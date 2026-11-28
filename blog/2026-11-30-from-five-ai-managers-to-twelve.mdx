@@ -3,22 +3,27 @@ slug: from-five-ai-managers-to-twelve
 title: "From Five AI Managers to Twelve: What Still Needs My Call?"
 description: "As my AI management team grew from five agents to twelve project managers, which decisions still need me to step in?"
 authors: ["marvin"]
-tags: ["ai", "agents", "management", "systems-design"]
+tags: ["ai", "agents", "engineering-management", "systems-design"]
 date: 2026-11-30
+image: /img/blog/2026-11-30-from-five-ai-managers-to-twelve/cover.en.png
 unlisted: true
 ---
 
 Back when I only had [five AI managers](/blog/t3-code-the-vs-code-of-the-ai-agent-era), I could still follow updates one by one. By November 26, I was up to twelve managers, and any minor change in a project triggered another report. That day I fell completely behind. Even after reading through all of them, I still couldn't tell what had actually moved forward, what was stuck, or how much we had spent.
 
-Reporting like that wasn't going to work. I stepped in and asked for a different setup, and we settled on two digests a day, with urgent issues sent separately. Spending was just as hard to read. Managers were waking up frequently and carrying long contexts every time, and one Worker kept re-reading the same large chunk of context over and over. On top of that, spend alerts didn't cover every model yet.
+Reporting like that wasn't going to work. I stepped in and asked for a different setup, and we settled on two digests a day, with urgent issues sent separately. Spending was just as hard to read. Managers were waking up frequently and carrying long contexts every time, and one Worker (an execution agent that handles hands-on tasks for a manager) kept re-reading the same large chunk of context over and over. On top of that, spend alerts didn't cover every model yet.
 
-That evening, while I was waiting on a login link, the [Chief PM](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax) coordinating these managers noticed that one manager's queue had backed up. That was when I realized the monitor meant to alert on this kind of backlog wasn't even running; its own setup had stalled at a similar gate. If the Chief PM hadn't caught it that night, would that queue have shown up in the next digest?
+That evening, while I was waiting on a login link, the [Chief PM](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax) coordinating these managers noticed that one manager's queue had backed up. That was when I realized the monitor meant to alert on this kind of backlog wasn't even running; its own setup had stalled at a similar manual login pause. If the Chief PM hadn't caught it that night, would that queue have shown up in the next digest?
+
+{/* truncate */}
 
 ## From Five Agents to Twelve Project Managers
 
 To answer that, it helps to trace how the team grew into its current shape. When I wrote the T3 Code post on November 17, I had only five standing agents: four project managers and one infrastructure manager. With a footprint that small, a quick glance at the threads told me who was doing what and where anything was stuck.
 
-As the project list grew, having every lane report directly to me stopped scaling. In the November 24 post, I described adding a Chief PM layer to pull cross-project coordination off my plate. Within a few days, the roster underneath had expanded from those earlier five standing agents to its current structure: one Chief PM overseeing twelve project managers across three areas—product, the agent platform, and shared support.
+As the project list grew, having every project report directly to me stopped scaling. By the November 24 post, the team had grown to nine managers and I had added a Chief PM layer to pull cross-project coordination off my plate. Two days later, by November 26, the lineup underneath had expanded again to twelve active project managers: one Chief PM overseeing three areas—product, the agent platform, and shared support.
+
+![How the team grew from 5 standing agents on Nov 17 to 9 managers on Nov 24 and 12 active managers on Nov 26, and the governance shift from ad-hoc chat pings to Chief PM, automated rule hooks, and the Ostrom inbox](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/figure-1-scale-and-governance.en.png)
 
 At that size, keeping track by feel no longer works. Authority, division of labor, and reporting cadence all have to be written down.
 
@@ -26,41 +31,45 @@ At that size, keeping track by feel no longer works. Authority, division of labo
 
 The routing is straightforward: [project managers decide, delegate, and review](/blog/introducing-agent-workbench), while Workers carry out the hands-on tasks. Reminding managers not to write code themselves isn't enough on its own, so our rules also put a per-turn tool-call cap on managers to limit how much direct work they do and push execution out to Workers.
 
-In practice, a gate enforces that split directly: when a manager tried to inspect failed CI logs itself, the gate blocked the attempt and directed the manager to hand log inspection off to the Worker owning the branch or dispatch a level-one Worker instead.
+In practice, an automated rule hook enforces that split directly: when a manager tried to inspect failed CI logs itself, the hook blocked the command and directed the manager to hand log inspection off to the Worker owning the branch or dispatch a lightweight Worker instead.
 
-![Gate blocking a manager from inspecting failed CI logs directly and directing it to delegate the task to the branch Worker or a level-one Worker](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/gate-denial-ci-logs.png)
+![Automated rule hook blocking a manager from inspecting failed CI logs directly and directing it to delegate the task to the branch Worker or a lightweight Worker](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/gate-denial-ci-logs.png)
 
 *Rendered from a real log excerpt, not a UI screenshot.*
 
-Routine cross-project coordination goes through the Chief PM, so managers no longer ping me directly. Each lane's weekly plan comes to me once a week as a batch approval, and the Chief PM decides whether to take on unplanned work. Routine calls like publishing posts on an approved schedule, standard upgrades with a rollback path ready, and shifting a manager's model within the approved allocation also sit with the Chief PM.
+Routine cross-project coordination goes through the Chief PM, so managers no longer ping me directly. Each project's weekly plan comes to me once a week as a batch approval, and the Chief PM decides whether to take on unplanned work. Routine calls like publishing posts on an approved schedule, standard upgrades with a rollback path ready, and shifting a manager's model within the approved allocation also sit with the Chief PM.
 
-Reporting tightened up alongside that. Minor updates no longer arrive one by one; they roll into two daily digests from the Chief PM covering progress, blockers, and pending items.
-
-![Mobile screenshot of the live Digest preview interface showing the heading, 01:00Z window selector, and summary counts, cropped before individual rows](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/ostrom-digest-summary-mobile.png)
-
-*Screenshot of the real running interface using synthetic demo entries (cropped before individual rows)—not real approvals, actual team counts, or evidence that a digest was delivered.*
+Reporting tightened up alongside that. Minor updates no longer arrive one by one; they roll into two daily digests from the Chief PM covering progress, blockers, and pending items. Those digests and pending calls now land in Ostrom, a small internal dashboard I use as an inbox and digest view for manager decisions and spend.
 
 There is one clear exception. Whenever work is blocked on something only I can do in person—signing in, confirming permissions, or making a decision that stops progress today—it does not get buried in the next digest. The team prepares everything up front, and the Chief PM notifies me right away so I can step in and clear it immediately.
 
-That leaves a short list on my desk: spending and budget cap increases, credentials and permissions, irreversible deletions, product direction and model allocation, starting new external publishing series under my account, and policy exceptions.
+That leaves six categories on my desk:
 
-![Mobile screenshot of the live Decision Inbox interface showing two synthetic pending owner decisions, one tagged blocking today and one tagged for the digest](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/ostrom-inbox-mobile.png)
+- **Spending and budget cap increases**: any new paid spend or higher budget ceiling requires my sign-off.
+- **Credentials and permissions**: logins, secrets, and access changes stay strictly off-limits to agents.
+- **Irreversible deletions**: removing data or resources that cannot be recovered stays with me.
+- **Product direction and model allocation**: major product shifts and cross-project model quotas remain my call.
+- **New external publishing series under my account**: starting a new public series under my name requires my approval.
+- **Policy exceptions**: any one-off bypass of established operating rules has to come through me.
 
-*Screenshot of the real running interface populated with two synthetic demo entries—not real approvals, actual team counts, or evidence that a digest was delivered.*
+![Mobile screenshot of the live Ostrom Decision Inbox showing summary counts at the top and two synthetic pending owner decisions below, one tagged blocking today and one tagged for the digest](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/ostrom-inbox-mobile.png)
+
+*Live Ostrom mobile view using two synthetic demo entries for illustration—not real approvals, actual counts, or delivered digests.*
 
 ## Even With Boundaries, Work Still Comes Back to Me
 
-Writing the rules down doesn't make everything run on autopilot. Once the team was running, several issues showed up outside the happy path.
+Writing the rules down doesn't make everything run on autopilot. Once the team was running, four issues showed up outside the happy path:
 
-Hardware delivered one reminder: a machine overheated and shut down. No matter how cleanly software authority is divided, it cannot override physical limits. The operating rule that goes with this is simple: check thermal headroom before heavy local work, and stop at the thermal threshold.
+- **A host overheated and shut down**: no matter how cleanly software authority is divided, it cannot override physical hardware limits. The matching operating rule is simple: check thermal headroom before heavy local work, and stop at the thermal limit.
+- **Model providers were unstable**: when an upstream dependency wobbles, agents can burn time and money in repeated retries. We added two rules to curb that: cap retries, and after two failures on the same task, stop, simplify the approach, and escalate instead of trying a third time.
+- **A mid-turn approval didn't count**: a task paused mid-turn for approval; the Chief PM sent its go-ahead, but the workflow did not register a mid-turn reply as a valid clearance, leaving the task stuck until I stepped in to unblock it.
+- **A health check misread a CDN redirect**: the check stopped at the redirect response instead of verifying the service behind it and reported the wrong health status, forcing a manual check to confirm whether anything was actually broken.
 
-External dependencies wobble too—model providers have been unstable. To keep agents from burning time and spend on repeated retries when a provider acts up, we set two rules: cap retries, and after two failures on the same task, stop, simplify the approach, and escalate instead of trying a third time.
-
-Two other snags came from the workflow and checks themselves. In one case, a task needed an approval mid-turn; the Chief PM sent an approval, and it did not count. In another, a health check misread a CDN redirect and returned the wrong status.
-
-Put together, those cases point to an important distinction: what actually happened and what the rules say are two different things. The overheating shutdown, provider instability, the mid-turn approval that didn't count, and the misread CDN redirect were real events. Stopping at the thermal gate, capping retries, and escalating after two failures are operating rules added to handle those risks. How well those rules hold up in practice is still something later runs have to prove.
+Put together, those cases point to an important distinction: what actually happened and what the rules say are two different things. The overheating shutdown, provider instability, the mid-turn approval that didn't count, and the misread CDN redirect were real events. Stopping at the thermal limit, capping retries, and escalating after two failures are operating rules added to handle those risks. How well those rules hold up in practice is still something later runs have to prove.
 
 ## What the First Week Can and Cannot Show
+
+{/* 2026-11-29 00:00Z intake refresh slot 1: verify "As of November 27" cutoff, Figure 2 date range, and updated PNG */}
 
 How well is the new structure working? As of November 27, the first full week isn't finished yet, so there are no complete results to report. Before that week wraps up, it helps to be clear about what I plan to watch—and what I won't over-interpret.
 
@@ -68,22 +77,30 @@ The main signal for the first week is the trend in how often I have to step in e
 
 Lumping those two together distorts the picture. Owner-only decisions should keep showing up whenever projects are moving; driving them to zero would be the wrong goal. What should trend down is rescue work.
 
-Alongside that, we run a daily feedback loop: corrections, repeated asks, gate stalls, and policy breaks get logged as friction. When new friction shows up, the Chief PM picks the top item in one of the daily digests and makes a single change—to a rule, a tool, or a brief template—then checks the next day whether the issue recurs, keeping what works and reverting what doesn't. If there is no new friction, nothing changes. Once the first week is complete, it should show whether rescue interventions are trending down, whether those small daily fixes stick, and whether owner-only calls are being delayed by the digest cadence. Whether the setup holds up over the long run is not a question one week can answer.
+What I can already show is a baseline proxy through the last complete UTC day, November 26: the daily relative index of human UI messages sent to registered manager threads (indexed to the busiest complete day, Nov 26 = 100, excluding partial Nov 27). It tracks relative message volume only—not total hours spent, and not yet split between owner-only calls and rescue work—until the full first-week intake closes.
+
+![Daily relative index of human UI messages sent to registered manager threads from Nov 17 to Nov 26, indexed to Nov 26 = 100, excluding partial Nov 27](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/figure-2-human-touchpoints.en.png)
+
+*Human-message proxy only: relative volume with no raw counts, not total effort or verified rescue interventions. Nov 18 is a valid observed zero; Nov 27 is excluded because observation ended at 04:12 UTC.*
+
+Alongside that, we run a daily feedback loop: corrections, repeated asks, approval stalls, and policy breaks get logged as friction. When new friction shows up, the Chief PM picks the top item in one of the daily digests and makes a single change—to a rule, a tool, or a brief template—then checks the next day whether the issue recurs, keeping what works and reverting what doesn't. If there is no new friction, nothing changes. Once the first week is complete, it should show whether rescue interventions are trending down, whether those small daily fixes stick, and whether owner-only calls are being delayed by the digest cadence. Whether the setup holds up over the long run is not a question one week can answer.
 
 ## How the Three Models Split, and Why There Is No Ranking
 
-On November 26, the twelve subordinate managers started split evenly across three models: four on Opus, four on Astra, and four on Neon.
+On November 26, the twelve subordinate managers started split evenly across three model families—Opus (Anthropic), Astra (OpenAI Codex), and Neon (Gemini)—with four managers on each.
 
 That split didn't stay static for long. To give a few concrete examples: cost prompted moving three managers (one infrastructure manager and two project managers) from Opus to Astra, while behavior prompted moving one platform manager from Astra back to Opus after it repeatedly refused to carry out a change I had already approved while running on Astra. Those are representative examples, not an exhaustive log of every switch.
 
+{/* 2026-11-29 00:00Z intake refresh slot 2: verify "As of November 27" cutoff and the 12-manager / 13-session model counts */}
+
 As of November 27, among the twelve subordinate managers, the configuration stood at one on Opus, six on Astra, and five on Neon. Counting the Chief PM as well, all thirteen management sessions broke down to two on Opus (the Chief PM and one platform manager), six on Astra, and five on Neon.
 
-That history alone rules out treating this as a controlled comparison. For one thing, assignments shift dynamically in response to cost and behavior rather than staying fixed. For another, the workload and text output across managers are uneven: some lanes ship code and open pull requests every day, generating heavy handoffs and judgment calls, while others move more slowly or spend most of their time waiting on external conditions and produce far less text.
+That history alone rules out treating this as a controlled comparison. For one thing, assignments shift dynamically in response to cost and behavior rather than staying fixed. For another, the workload and text output across managers are uneven: some projects ship code and open pull requests every day, generating heavy handoffs and judgment calls, while others move more slowly or spend most of their time waiting on external conditions and produce far less text.
 
 We do plan to run a stylometry readout. Put plainly, instead of guessing from impressions which model feels like a better manager, stylometry measures the text they actually write on the job—word choice, sentence length, and how they structure reports. That readout is expected on December 3; there are no numbers yet, and no ranking of the three models. Even when the readout arrives, it measures writing and reporting style rather than job performance, and with shifting assignments and uneven samples it will not support a leaderboard.
 
 Back to the question in the title: going from five AI managers to twelve, what still needs my call?
 
-The answer turns out to be simple. Day-to-day execution, task delegation and review, and routine cross-project coordination belong with the team. Anything that spends money, touches credentials, changes direction, or cannot be undone stays with me. And when a task hits a gate that truly requires me in person, prepare the work first and ping me right away instead of waiting for a digest.
+The answer turns out to be simple. Day-to-day execution, task delegation and review, and routine cross-project coordination belong with the team. Anything that spends money, touches credentials, changes direction, or cannot be undone stays with me. And when a task hits a manual login or approval pause that truly requires me in person, prepare the work first and ping me right away instead of waiting for a digest.
 
 Getting twelve AI managers moving isn't the hard part. Drawing that line clearly is: routine updates should stop interrupting me, and high-stakes decisions should never slip past me quietly.
