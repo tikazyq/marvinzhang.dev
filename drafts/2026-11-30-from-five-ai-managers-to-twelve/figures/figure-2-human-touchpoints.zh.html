@@ -24,7 +24,7 @@ h1{font-size:32px;line-height:1.25;margin:8px 0 0;font-weight:700;letter-spacing
 .partial b{color:var(--warn)}
 .caveat{margin-top:12px;font-size:18px;line-height:1.48;color:var(--soft)}
 .caveat b{color:var(--ink)}
-.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--faint);letter-spacing:.005em}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--faint);letter-spacing:.005em}.footer>:last-child{white-space:nowrap}
 </style></head><body><main class="canvas"><div class="figno">图 02 · 人工消息代理趋势</div><h1>发给经理线程的人工 UI 消息（相对指数）</h1><div class="subtitle">以完整日中最忙的 11 月 26 日为 100。这是人工消息量的代理指标，不代表完整工时或已核实的救火次数。</div><section class="chart-box"><div class="chart-head"><span>UTC 日期</span><span>每日相对指数 · 11 月 26 日 = 100（*基准日）</span><span class="num">指数</span></div><div class="plot" role="img" aria-label="11 月 17 日至 26 日的每日相对指数，11 月 18 日为有效观测为零，11 月 26 日为基准 100">
 <div class="row" style="--w:50%"><span class="date">11 月 17 日</span><span class="track"><span class="fill"></span></span><span class="val">50</span></div>
 <div class="row zero" style="--w:0%"><span class="date">11 月 18 日</span><span class="track"><span class="fill"></span><span class="note-tag">有效观测为零</span></span><span class="val">0</span></div>
@@ -37,4 +37,4 @@ h1{font-size:32px;line-height:1.25;margin:8px 0 0;font-weight:700;letter-spacing
 <div class="row" style="--w:63%"><span class="date">11 月 25 日</span><span class="track"><span class="fill"></span><span class="note-tag">最后线程加入</span></span><span class="val">63</span></div>
 <div class="row ref" style="--w:100%"><span class="date">11 月 26 日</span><span class="track"><span class="fill"></span></span><span class="val">100*</span></div>
 <!-- 2026-11-29 00:00Z REFRESH SLOT: append complete Nov 27 / Nov 28 rows here, re-index if peak shifts, and update .partial + .footer cutoff -->
-</div></section><div class="partial"><b>11 月 27 日未纳入柱图：</b> 仅观测至 04:12 UTC（部分时段）；11 月 28 日尚无数据，待 11 月 29 日 00:00Z 汇总后补齐。</div><div class="caveat"><b>读图边界：</b> 仅统计三台主机已注册经理线程收到的人工 UI 消息相对量（排除同级 agent、通知和委派完成消息），不公开原始次数，也不区分留权拍板与救火介入。11 月 23 日前尚无 Chief PM 线程，11 月 25 日前最后一个项目线程尚未加入。</div><footer class="footer"><span>来源：注册队列只读投影 · 截至 2026-11-27 04:12Z</span><span>图 2 / 2</span></footer></main></body></html>
+</div></section><div class="partial"><b>11 月 27 日未纳入柱图：</b> 仅观测至 04:12 UTC（部分时段）；11 月 28 日尚无数据，待 11 月 29 日 00:00Z 汇总后补齐。</div><div class="caveat"><b>读图边界：</b> 仅统计已注册经理线程收到的人工 UI 消息相对量（排除同级 agent、通知和委派完成消息），不公开原始次数，也不区分留权拍板与救火介入。11 月 23 日前尚无 Chief PM 线程，11 月 25 日前最后一个项目线程尚未加入。</div><footer class="footer"><span>来源：注册队列只读投影 · 截至 2026-11-27 04:12Z</span><span>图 2 / 2</span></footer></main></body></html>
