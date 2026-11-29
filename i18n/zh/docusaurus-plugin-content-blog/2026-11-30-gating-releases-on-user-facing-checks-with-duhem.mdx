@@ -1,0 +1,60 @@
+---
+slug: gating-releases-on-user-facing-checks-with-duhem
+title: "用 Duhem 把发布关设在用户入口：从一次假绿灯事故到 CI 落地"
+description: "把一道确定性的验收关设在用户真正访问的入口上：回顾 7 月 Crawlab Pro 假绿灯事故，拆解锁定在 v0.9.7 的 HTTP 教学示例与公开 CI 自验结果，并给出直接可抄的 CI 接入配方与边界说明。"
+authors: ["marvin"]
+tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
+date: 2026-11-30
+image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.zh.png
+unlisted: true
+---
+
+健康检查全绿、CI 流水线全过，照样可能把坏掉的用户入口发到线上。团队常见的反应是继续堆单元测试，或者每次发版前找人手工点一遍预发环境。可现在[写代码越来越便宜，人的注意力越来越贵](/blog/cheap-code-scarce-attention)，这两种办法都扛不住节奏。更省心的做法其实很窄：把**一道**确定性的验收检查设在用户真正访问的入口上，直接跑在即将发布的真实构建产物上，原有的健康检查和 CI 测试照旧保留。
+
+这道验收关和单元测试各有分工：我在[早前关于单元测试的文章](/blog/unit-tests-love-hate)里写过，单元测试检查的是隔离运行的代码；更高层的检查则能验证用户实际看到的行为。
+
+这正是开源验收工具 [Duhem](https://github.com/onsager-ai/duhem) 想干的活。往下展开之前，先把现有证据的底牌亮清楚。本文依据的全部材料，来自 **一次自用产品的事故复盘**（2026 年 7 月中旬的 Crawlab Pro）、一个你可以本地复现的 **录屏教学示例**，以及 Duhem 自己在 [v0.9.7 版本](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7)（提交 `d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`）上的 **公开 CI 自验记录**。目前经核实的外部团队采用案例仍是 0。所以这篇文章是一份自用实践拆解和上手指南，拿去在自己的构建上试跑最合适，先不谈什么行业背书。
+
+{/* truncate */}
+
+## 健康检查全绿，用户入口为什么还是挂了
+
+2026 年 7 月中旬，Crawlab Pro 的一个 `:edge` 镜像在晋级 `:stable` 前被拦了下来。根据我们在 [7 月 17 日公开文章中的记录](/blog/introducing-duhem#the-first-real-bug-it-caught)以及 [锁定提交的 README](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/README.md#L16-L20)，当时镜像里缺了 `envsubst` 工具，启动脚本里的输出重定向又吞掉了错误，结果 nginx 拿到了一份空配置。
+
+容器自带的健康探针全程没有报警。后端进程照常把健康状态写进本地文件，容器也就一直对外汇报“健康”。问题之所以没溜出去，是因为当时单独跑了一套直击用户入口的验收检查，在 `AC-1::AC-1.1` 这一条上亮了红灯：
+
+- **断言条件**：`$steps.front.outputs.status == 200`
+- **实测结果**：实际返回 `404`，预期 `200`
+
+修复动作不大：补装 `envsubst`，并把脚本改成渲染成功后再替换 nginx 配置。重新执行 `duhem run .duhem/regression`，结果变成 `pass`。那篇文章也交代了后续：事故当天这道验收关还是手动触发的，之后改成了每次 `:edge` 构建自动执行，必须过绿灯才能晋级 `:stable`。
+
+证据边界这里必须说透。以上技术细节和晋级经过，都来自 7 月 17 日的公开复盘和锁定版本的 README。当时那次运行的原始 CI 链接、Duhem 原始证据包、候选镜像摘要、晋级日志以及精确的事故时间戳，都没有归档在可核查的记录里。因此我们没有依据去算“省了多少停机分钟”“救了多少用户”，唯一能站得住的事实是：一道直接测用户入口的断言，拦住了容器内部文件健康检查漏掉的故障。
+
+## 用一个极简 HTTP 教学示例看懂自掩盖故障
+
+想看清“健康探针全绿，入口内容已坏”是怎么发生的，不用拉起一整套 Crawlab 集群。Duhem 仓库里自带了一个很小的教学示例 `demo/self-masking`（[服务代码](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/app.js#L8-L25)，[验证定义](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L14-L41)）。
+
+先把定位划清：这是一个**教学示例**，跟 Crawlab Pro 事故是两码事。它的两个接口都跑在监听 `127.0.0.1:8477` 的小型 Node JSON 服务上。Duhem 通过 `api/call` 发真实 HTTP 请求，环境变量 `APP_FIXED=1` 用来切换返回内容，里面的 `"Welcome to nginx!"` 只是 Node 服务返回的一段 JSON 字符串。
+
+![2026 年 7 月 Crawlab Pro 自用复盘与锁定版 demo/self-masking HTTP 教学示例对比：两者的内部健康信号均为通过，但独立的用户入口断言分别抓出了 404 状态码与错误的 JSON 标题](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.zh.png)
+
+把两个接口并排摆出来，问题一眼就能看穿：
+
+| 入口路径 | 故障模式 | 修复模式（`APP_FIXED=1`） | Duhem 断言 |
+| --- | --- | --- | --- |
+| `GET /health` | `200`，`{"status":"healthy"}` | `200`，`{"status":"healthy"}` | `AC-1.1`：状态码 `200` 且 `body.status == "healthy"` |
+| `GET /` | `200`，`{"app":"acme","title":"Welcome to nginx!"}` | `200`，`{"app":"acme","title":"Acme Dashboard"}` | `AC-2.1`：状态码 `200` 且 `body.title == "Acme Dashboard"` |
+
+两种模式下，两个路径返回的 HTTP 状态码全都是 `200`。盯着 `/health` 的探针永远是绿的，就算对 `/` 只查状态码也照样过关。真正把坏包和好包区分开的，是对响应体里业务标识字段的那条断言。
+
+仓库里保存的演示输出中，故障模式先打印出 `{"status":"healthy"}`，随后在 `AC-2::AC-2.1` 上报 `fail`：
+
+- **断言条件**：`$steps.front.outputs.body.title == "Acme Dashboard"`
+- **实测结果**：实际返回 `"Welcome to nginx!"`，预期 `"Acme Dashboard"`
+
+加上 `APP_FIXED=1` 再跑，结果变为 `pass`。这段演示输出的来源同样要说清楚：文本取自仓库里的 SVG 渲染脚本（[`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30)，于 `2026-07-20` `+08:00` 即 `2026-07-19 UTC` 提交在 [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)）。脚本注释说明文本采自两次实际运行，但播放节奏是合成的，里面也没有记录运行时间戳、CLI 版本、原始日志、证据包或 CI 链接。仓库里同样没有归档 `v0.9.7` 下的原始录屏，所以最靠谱的验证方式就是按下面的锁定命令在本地亲手跑一遍。
+
+### 本地复现锁定在 `v0.9.7` 的演示
+
+**前置条件**：Node.js 18+ 与 npm、Git、Bash、`curl`，可联网安装和克隆，受支持的运行平台（Linux 需 glibc），以及空闲的本地回环端口 `8477`。因为这个示例只做 HTTP 检查，**不需要安装 Chromium**。不想走 npm 的话，也可以直接去 [Release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) 下载对应平台的预编译压缩包，并用同页的 `SHA256SUMS.txt` 校验（演示服务本身仍需 Node.js）。
+

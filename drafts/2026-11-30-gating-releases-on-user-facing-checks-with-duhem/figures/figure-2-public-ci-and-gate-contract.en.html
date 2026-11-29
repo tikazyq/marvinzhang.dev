@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 2 / 2 — Public v0.9.7 Self-Verification &amp; CI Gate Boundary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink-soft: #334155;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --cobalt: #1E40AF;
+      --cobalt-bg: #EFF6FF;
+      --cobalt-border: #BFDBFE;
+      --green: #047857;
+      --green-bg: #ECFDF5;
+      --green-border: #A7F3D0;
+      --red: #B91C1C;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --slate-bg: #F1F5F9;
+      --slate-border: #64748B;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      width: 860px;
+      padding: 36px 38px 30px;
+      background: var(--bg);
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cobalt);
+      background: var(--cobalt-bg);
+      border: 1px solid var(--cobalt-border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    .zone-duhem {
+      background: var(--cobalt-bg);
+      border: 2px solid var(--cobalt);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .zone-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+
+    .zone-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .ci-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .ci-card {
+      background: var(--surface);
+      border: 1.5px solid var(--cobalt-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .ci-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ci-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pill-pass {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .pill-fail {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--red);
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .ci-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 18px;
+      line-height: 1.48;
+      color: var(--ink-soft);
+    }
+
+    .ci-list li {
+      margin-top: 4px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--ink);
+    }
+
+    .eval-strip {
+      background: var(--surface);
+      border: 1.5px solid var(--cobalt-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .eval-title {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .eval-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .eval-box {
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+    }
+
+    .eval-box.pass {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .eval-box.fail {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .eval-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .eval-detail {
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .zone-ordinary {
+      background: var(--slate-bg);
+      border: 2px dashed var(--slate-border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+    }
+
+    .ordinary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ordinary-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .badge-not-duhem {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--slate-border);
+      border-radius: 6px;
+      padding: 3px 10px;
+    }
+
+    .ordinary-body {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.48;
+      color: var(--ink-soft);
+    }
+
+    .gate-section {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+    }
+
+    .gate-title {
+      margin: 0 0 14px;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr 24px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      height: 100%;
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cobalt);
+      margin-bottom: 4px;
+    }
+
+    .step-cmd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 18px;
+      line-height: 1.38;
+      color: var(--ink-soft);
+    }
+
+    .arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="header">
+      <div class="eyebrow">FIGURE 2 / 2</div>
+      <h1>Public v0.9.7 Self-Verification &amp; CI Gate Boundary</h1>
+      <p class="subtitle">Exact-pin CI runs (2026-11-26 UTC), ordinary release scripts kept separate, and the reader gate contract.</p>
+    </div>
+
+    <div class="zone-duhem">
+      <div class="zone-head">
+        <h2 class="zone-title">Duhem Public Self-Verification</h2>
+        <span class="zone-meta">v0.9.7 · d9e8654</span>
+      </div>
+
+      <div class="ci-grid">
+        <div class="ci-card">
+          <div class="ci-card-head">
+            <span class="ci-name">self-verify (45747703234)</span>
+            <span class="pill-pass">PASS</span>
+          </div>
+          <ul class="ci-list">
+            <li><span class="mono">RunSummary v2</span> · <span class="mono">7P8D…DD3R</span></li>
+            <li>Shard 1: <span class="mono">2/2</span> + native <span class="mono">shell-smoke</span></li>
+            <li>Shard 2: <span class="mono">1/1</span> · Partition job OK</li>
+          </ul>
+        </div>
+
+        <div class="ci-card">
+          <div class="ci-card-head">
+            <span class="ci-name">Core CI Shard 1 (45747703230)</span>
+            <span class="pill-pass">PASS</span>
+          </div>
+          <ul class="ci-list">
+            <li>Scope: <span class="mono">6 of 7</span> leaves selected</li>
+            <li><span class="mono">16/16</span> checks · setup/teardown <span class="mono">1/1</span></li>
+            <li><span class="mono">cargo-test</span> &amp; <span class="mono">fmt</span> in Native runs</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="eval-strip">
+        <div class="eval-title">Controlled Eval Fixture in self-verify (job 139667716815)</div>
+        <div class="eval-pair">
+          <div class="eval-box pass">
+            <div class="eval-top">
+              <span>reference/app.mjs</span>
+              <span class="pill-pass">PASS · exit 0</span>
+            </div>
+            <div class="eval-detail">Prints <span class="mono">ready</span> · AC-1 pass, AC-2 pass</div>
+          </div>
+          <div class="eval-box fail">
+            <div class="eval-top">
+              <span>wrong/app.mjs</span>
+              <span class="pill-fail">FAIL · nonzero</span>
+            </div>
+            <div class="eval-detail">Prints <span class="mono">not ready</span> · AC-1 fail, AC-2 pass</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone-ordinary">
+      <div class="ordinary-head">
+        <h2 class="ordinary-title">Ordinary Release CI (Run 45747843011 · #724 / #731 / #732)</h2>
+        <span class="badge-not-duhem">NOT DUHEM</span>
+      </div>
+      <p class="ordinary-body"><strong>Bash cmp</strong> (release.yml) verified LICENSE &amp; NOTICE in 5 GitHub archives; <strong>Node publish.mjs</strong> checked 5 npm platform tarballs + launcher. Separate build checks alongside Duhem.</p>
+    </div>
+
+    <div class="gate-section">
+      <h2 class="gate-title">Your First User-Facing CI Gate (Direct CLI)</h2>
+      <div class="steps">
+        <div class="step-box">
+          <div class="step-num">STEP 1</div>
+          <div class="step-cmd">duhem validate</div>
+          <div class="step-desc">Check .duhem/duhem.yml schema before running.</div>
+        </div>
+        <div class="arrow">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 10H16M16 10L11 5M16 10L11 15" stroke="#1E40AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP 2</div>
+          <div class="step-cmd">duhem run --json</div>
+          <div class="step-desc">Hit real candidate route; assert status + body.</div>
+        </div>
+        <div class="arrow">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 10H16M16 10L11 5M16 10L11 15" stroke="#1E40AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step-box">
+          <div class="step-num">STEP 3</div>
+          <div class="step-cmd">Gate on exit 0</div>
+          <div class="step-desc">Require Pass to promote; retain JSON + DB on fail.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Exit contract: 0 = effective Pass; nonzero = Fail, Inconclusive, or setup/reporting error.</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+---
+slug: gating-releases-on-user-facing-checks-with-duhem
+title: "Gating Releases on User-Facing Checks with Duhem"
+description: "How to put one deterministic acceptance check on the route users actually hit before shipping—covering the July Crawlab Pro account, the pinned v0.9.7 HTTP demo, public CI self-verification, and a direct CI recipe."
+authors: ["marvin"]
+tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
+date: 2026-11-30
+image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.en.png
+unlisted: true
+---
+
+A green health check and a passing CI pipeline can still hand users a broken front door. The usual response is to pile on more unit tests or ask someone to click through staging before every release. Neither scales once [code gets cheap and human attention stays scarce](/blog/cheap-code-scarce-attention). A simpler move works better: put **one** deterministic acceptance check on the interface users actually depend on, run it against the real artifact you plan to ship, and keep your existing health checks and CI tests right where they are.
+
+That check complements unit tests: as I wrote in [an earlier look at unit testing](/blog/unit-tests-love-hate), unit tests exercise code in isolation, while higher-level checks can verify the behavior a user sees.
+
+That is the narrow, practical job [Duhem](https://github.com/onsager-ai/duhem) is built for. Before going further, it is worth stating plainly what the evidence actually supports today. Everything in this post comes from **one first-party incident account** (Crawlab Pro in mid-July 2026), a **recorded teaching fixture** you can reproduce locally, and **reproducible self-verification in Duhem's own public CI** at [release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) (commit `d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`). Confirmed independent outside adoption is still zero. Treat this as a first-party walkthrough and a recipe you can test on your own build, not an industry case study.
+
+{/* truncate */}
+
+## Why a green container still failed the front door
+
+In mid-July 2026, a Crawlab Pro `:edge` image was held before promotion to `:stable`. According to our [July 17 write-up](/blog/introducing-duhem#the-first-real-bug-it-caught) and the [pinned README](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/README.md#L16-L20), a missing `envsubst` utility, an output redirect, and a swallowed error left nginx with an empty configuration.
+
+Nothing in the container's own health probe complained. The backend kept writing its file-backed health status, so the container continued reporting healthy. The failure only surfaced because a separate acceptance check exercised the front door directly and failed on `AC-1::AC-1.1`:
+
+- **Assertion:** `$steps.front.outputs.status == 200`
+- **Observed:** actual `404`, expected `200`
+
+The reported fix was small: install `envsubst` and swap the nginx configuration only after a successful render. Rerunning `duhem run .duhem/regression` then returned `pass`. At the time of that incident, the write-up notes that the gate was triggered manually; afterward, it was automated on `:edge` builds with a green verdict required before promoting to `:stable`.
+
+To keep the evidence boundary straight: these technical and promotion details come from the public July 17 article and the pinned README. Original CI permalinks, raw Duhem run bundles, candidate image digests, promotion logs, and exact incident timestamps were not archived in the checked record. There is no basis to claim specific outage minutes avoided, hours saved, or users protected—only that a front-door assertion caught a class of failure that the container's file-backed health check missed.
+
+## The same failure mode in a small HTTP teaching demo
+
+You do not need a full Crawlab cluster to see why status-only checks and separate health probes miss front-door regressions. Duhem ships a small teaching fixture under `demo/self-masking` ([server](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/app.js#L8-L25), [Verification Definition](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L14-L41)).
+
+Be clear about what this fixture is—and is not. It is a **teaching example**, distinct from Crawlab Pro. Both endpoints are served by a tiny Node JSON server listening on `127.0.0.1:8477`. Duhem's `api/call` step sends real HTTP requests, `APP_FIXED=1` toggles the response payload, and `"Welcome to nginx!"` is simply a JSON string returned by the Node server.
+
+![Comparison of the July 2026 Crawlab Pro first-party incident account and the pinned demo/self-masking HTTP teaching fixture: both show healthy internal probes passing while a separate user-facing check catches the broken front door](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.en.png)
+
+Line up the two routes side by side and the point is obvious:
+
+| Surface | Broken mode | Fixed mode (`APP_FIXED=1`) | Duhem assertion |
+| --- | --- | --- | --- |
+| `GET /health` | `200`, `{"status":"healthy"}` | `200`, `{"status":"healthy"}` | `AC-1.1`: status `200` and `body.status == "healthy"` |
+| `GET /` | `200`, `{"app":"acme","title":"Welcome to nginx!"}` | `200`, `{"app":"acme","title":"Acme Dashboard"}` | `AC-2.1`: status `200` and `body.title == "Acme Dashboard"` |
+
+Both routes return HTTP `200` in both modes. A health probe on `/health` passes either way, and even a status-only check on `/` passes in broken mode. Asserting an identifying field in the response body is what separates the broken build from the fixed one.
+
+In the repository's recorded output, the broken run prints `{"status":"healthy"}` and then `fail` on `AC-2::AC-2.1`:
+
+- **Assertion:** `$steps.front.outputs.body.title == "Acme Dashboard"`
+- **Observed:** actual `"Welcome to nginx!"`, expected `"Acme Dashboard"`
+
+With `APP_FIXED=1`, the second run returns `pass`. A provenance note matters here too: that recorded text comes from the SVG renderer ([`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30), committed on `2026-07-20` `+08:00` / `2026-07-19 UTC` in [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)), which notes that its text was captured from two actual runs with synthesized pacing and includes no execution timestamp, CLI version, raw log, report bundle, or CI run URL. No raw `v0.9.7` capture is archived—so the right thing to do is run it yourself against the pinned `v0.9.7` release.
+
+### Reproduce the pinned `v0.9.7` demo locally
+
+**Prerequisites:** Node.js 18+ with npm, Git, Bash, `curl`, network access for install and clone, a supported platform (glibc on Linux), and a free loopback port `8477`. Because this demo only runs HTTP checks, it needs **no Chromium**. If you prefer not to install via npm, you can download the matching prebuilt archive from [Release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) and verify it against `SHA256SUMS.txt` (the demo server itself still requires Node.js).
+
