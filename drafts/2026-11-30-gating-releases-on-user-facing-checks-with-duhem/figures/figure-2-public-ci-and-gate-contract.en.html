@@ -221,13 +221,16 @@
       margin-bottom: 4px;
     }
 
-    .eval-top .pill-pass { white-space: nowrap; }
+    .eval-top .pill-pass,
+    .eval-top .pill-fail { white-space: nowrap; }
 
     .eval-detail {
       font-size: 18px;
       line-height: 1.4;
       color: var(--ink);
     }
+
+    .no-wrap { white-space: nowrap; }
 
     .zone-ordinary {
       background: var(--slate-bg);
@@ -391,7 +394,7 @@
               <span>wrong/app.mjs</span>
               <span class="pill-fail">FAIL · nonzero</span>
             </div>
-            <div class="eval-detail">not ready · AC-1 fail, AC-2 pass</div>
+            <div class="eval-detail"><span class="mono">not ready</span> · AC-1 fail, AC-2 pass</div>
           </div>
         </div>
       </div>
@@ -421,7 +424,7 @@
         <div class="step-box">
           <div class="step-num">STEP 2</div>
           <div class="step-cmd">duhem run</div>
-          <div class="step-desc">Assert real route status + body; use --reporter json.</div>
+          <div class="step-desc">Assert real route status + body; use <span class="no-wrap">--reporter json</span>.</div>
         </div>
         <div class="arrow">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">

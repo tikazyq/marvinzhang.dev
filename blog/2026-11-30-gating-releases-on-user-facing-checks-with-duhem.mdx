@@ -8,10 +8,10 @@ date: 2026-11-30
 image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.en.png
 unlisted: true
 ---
-That check complements unit tests: as I wrote in [an earlier look at unit testing](/blog/unit-tests-love-hate), unit tests exercise code in isolation, while higher-level checks can verify the behavior a user sees.
-
 
 A green health check and a passing CI pipeline can still hand users a broken front door. The usual response is to pile on more unit tests or ask someone to click through staging before every release. Neither scales once [code gets cheap and human attention stays scarce](/blog/cheap-code-scarce-attention). A simpler move works better: put **one** deterministic acceptance check on the interface users actually depend on, run it against the real artifact you plan to ship, and keep your existing health checks and CI tests right where they are.
+
+That check complements unit tests: as I wrote in [an earlier look at unit testing](/blog/unit-tests-love-hate), unit tests exercise code in isolation, while higher-level checks can verify the behavior a user sees.
 
 That is the narrow, practical job [Duhem](https://github.com/onsager-ai/duhem) is built for. Before going further, it is worth stating plainly what the evidence actually supports today. Everything in this post comes from **one first-party incident account** (Crawlab Pro in mid-July 2026), a **recorded teaching fixture** you can reproduce locally, and **reproducible self-verification in Duhem's own public CI** at [release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) (commit `d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`). Confirmed independent outside adoption is still zero. Treat this as a first-party walkthrough and a recipe you can test on your own build, not an industry case study.
 
