@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const slug = '2026-11-28-ai-and-cloudflare-again';
 const outDir = resolve(here, '../../../static/img/blog/', slug);
-const files = [
+const defaultFiles = [
   'cover.zh.html',
   'cover.en.html',
   'figure-1-then-vs-now.zh.html',
@@ -16,7 +16,10 @@ const files = [
   'figure-2-fit-vs-stuck.en.html',
   'figure-3-providers-comparison.zh.html',
   'figure-3-providers-comparison.en.html',
+  'cloudflare-ui-comparison.zh.html',
+  'cloudflare-ui-comparison.en.html',
 ];
+const files = process.argv.length > 2 ? process.argv.slice(2) : defaultFiles;
 
 mkdirSync(outDir, { recursive: true });
 let browser;

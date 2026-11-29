@@ -34,6 +34,12 @@ unlisted: false
 
 首先是后台终于收拢了。2026 年 10 月 12 日，Cloudflare 把原本分开的两套管理后台[合并成了同一套导航](https://developers.cloudflare.com/changelog/post/2026-10-12-unified-dashboard-navigation/)，不用再像以前那样管网站进一个页面、管访问权限切到另一个页面。排查问题也比以前直观，从 2026 年 2 月的[日志与监控界面改版](https://developers.cloudflare.com/changelog/post/2026-02-06-observability-ui-refresh/)，到 10 月 2 日全平台开放[请求追踪公测](https://blog.cloudflare.com/cloudflare-tracing/)，网页打不开时至少能看到请求卡在了哪一步。
 
+把 2018 年底的旧版后台和 2026 年的新版后台摆在一起，这种变化一眼就能看出来：以前顶部是一整排 16 个偏运维的蓝色图标标签，现在收成了左侧分组菜单、顶部全局搜索和 `Ask AI` 入口。
+
+![Cloudflare 新旧后台界面对比：上方为 2018 年 12 月旧版控制台，顶部排列 16 个蓝色运维图标标签与堆叠统计图；下方为 2026 年 3 月新版控制台，采用左侧统一导航栏、顶部全局搜索和 Ask AI 入口](/img/blog/2026-11-28-ai-and-cloudflare-again/cloudflare-ui-comparison.zh.png)
+
+*图片来源：上方旧版界面取自 [Cloudflare 官方博客（2018 年 12 月 11 日）](https://blog.cloudflare.com/a-new-look-on-your-cloudflare-dashboard/)；下方新版界面取自 [Cloudflare 官方更新日志（2026 年 3 月 17 日）](https://developers.cloudflare.com/changelog/post/2026-03-17-new-security-overview-ui/)。*
+
 其次是从代码到网址的衔接顺了很多。现在你只要连上代码仓库，每次保存更新，[内置构建服务](https://developers.cloudflare.com/workers/ci-cd/builds/)（2025 年 9 月 25 日上线）就会自动打包发布；2026 年 9 月 22 日上线的[预览链接功能](https://developers.cloudflare.com/changelog/post/2026-09-22-worker-previews/)，还能给每一次修改生成一个独立的测试网址，确认没改坏再覆盖线上版本。
 
 更贴近今年变化的一点，是 Cloudflare 专门顺着 AI 编程助手的习惯改了入口。它在文档顶部直接放了[给 AI 阅读的精简索引](https://developers.cloudflare.com/workers/llms.txt)，上线了覆盖 2500 多个操作的[官方 AI 工具接口](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/)，还在 2026 年 6 月 19 日推出了[无需注册账号的 60 分钟临时预览](https://developers.cloudflare.com/changelog/post/2026-06-19-temporary-accounts-for-agents/)。这意味着 AI 帮你写完一版页面，连账号都不用先建，就能先跑出一个真网址给你点开看效果。我在 [《AI Agent 时代的技术选型》](/blog/stack-selection-in-the-agent-era) 里提过，用 AI 做项目时，最重要的就是把“改完立刻看到结果”的周期压短。这一步，Cloudflare 确实踩准了点。
