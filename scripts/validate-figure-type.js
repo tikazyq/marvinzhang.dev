@@ -58,7 +58,7 @@ function figureFiles() {
     const dir = path.join(DRAFTS, slug, 'figures');
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
-      if (f.endsWith('.html')) out.push(path.join(dir, f));
+      if (f.toLowerCase().endsWith('.html')) out.push(path.join(dir, f));
     }
   }
   return out.sort();
@@ -118,6 +118,16 @@ function main() {
     files = files.filter((f) => f === p);
   }
   if (!files.length) return;
+
+  const disallowedCovers = files
+    .filter((file) => /^cover.*\.html$/i.test(path.basename(file)))
+    .map(rel);
+  if (disallowedCovers.length) {
+    console.error('\n❌ HTML cover text cards are not allowed:');
+    for (const file of disallowedCovers) console.error(`  ${file}`);
+    console.error('Blog covers and OG images must be generated with image gen 2.5 via Magpie, not HTML text cards (see AGENTS.md).\n');
+    process.exit(1);
+  }
 
   if (updating) {
     const recorded = {};

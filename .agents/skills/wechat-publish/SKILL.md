@@ -60,18 +60,19 @@ Run through these in order — each item came from a real publishing round:
      tell the author to. (Corrected 2026-08: this section used to ask for a
      crop step and a 1:1 square variant alongside. The crop is noise, and the
      square was never used — 公众号 takes the one cover.)
-   - Two routes to the image: (a) code-drawn via the article's figures
-     pipeline; (b) — author's current preference — write a text-to-image
-     prompt and hand it off to an external model. Give **one prompt for the
-     whole cover**, not per-element prompts (author preference 2026-07).
-   - Non-negotiables in a T2I prompt:
-     - **No text of any kind** — state it explicitly and emphatically. CJK
-       renders as garbage, and the model will add signage unless forbidden.
-     - **Fill the frame edge to edge.** Do not reserve space for a title;
-       公众号 renders its own, so a reserved gap just wastes the cover.
-     - **Carry the article's illustrations into the cover** when it has any:
-       name the recurring character's clothing and the palette so the cover
-       reads as part of the same set rather than a stock image bolted on.
+   - Generate with **image gen 2.5 through Magpie** (`magpie tool
+     generate_image`; inspect models and flags with `magpie tools
+     generate_image`). Prepare **2–3 candidates** for the owner to pick from
+     before committing the post. Keep the image text-free, or render any title
+     as a separate overlay afterwards, so CJK text is not garbled. Keep the
+     focal subject centred in the middle vertical band for both the WeChat
+     2.35:1 crop and blog OG image. If Magpie or image gen 2.5 is unavailable,
+     stop and report the exact error; never switch models or fall back to an
+     HTML text card.
+   - Each post's cover uses a distinct theme and palette; don't reuse an earlier post's motif.
+   - Give **one prompt for the whole cover**, not per-element prompts. Carry
+     the article's recurring characters and palette into the cover when it
+     has them, so it reads as part of the same set.
    - Digest: ≤120 chars, hook-first, no symbols the reader hasn't met.
 5. **Delivery**: send the bundle as files in the Claude chat — HTML
    first (paste source), then markdown, component screenshots, the cover;

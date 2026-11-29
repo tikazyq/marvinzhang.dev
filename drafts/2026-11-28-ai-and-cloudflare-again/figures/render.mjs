@@ -8,8 +8,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const slug = '2026-11-28-ai-and-cloudflare-again';
 const outDir = resolve(here, '../../../static/img/blog/', slug);
 const defaultFiles = [
-  'cover.zh.html',
-  'cover.en.html',
   'figure-1-then-vs-now.zh.html',
   'figure-1-then-vs-now.en.html',
   'figure-2-fit-vs-stuck.zh.html',
