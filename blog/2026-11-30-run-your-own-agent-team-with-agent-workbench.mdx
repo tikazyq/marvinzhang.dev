@@ -127,7 +127,7 @@ A few scoping notes matter when reading these numbers ([denial log format](https
 | `schedule` | 2 | 1 | Enforces registered schedule rules |
 | `sleep-loop` | 1 | 0 | Blocks `while`/`until` sleep loops |
 
-Four concrete failure patterns account for almost all of these denials:
+Three concrete failure patterns stand out across these denials:
 
 ### 1. Keeping the Manager deciding instead of editing
 
@@ -146,7 +146,7 @@ An unapproved Manager gets **5 counted work calls per turn**; the sixth and any 
 - **L3 approval and explicit models ([PR #129](https://github.com/onsager-ai/agent-workbench/pull/129), [PR #204](https://github.com/onsager-ai/agent-workbench/pull/204)):** On **2026-11-25 UTC**, a dry L3 dispatch started an Opus Worker inside a full-access session without showing a prompt. PR #129 locked approval-required and off-ladder routes behind an explicit `L3 approval: <link to the approval>` line in the dispatch brief, and PR #204 extended explicit-model enforcement across native dispatch, T3 delegation, and recognized `codex exec` commands. The November 28–29 logs show **3** `dispatch-approval` denials across Claude, Codex, and Antigravity (the log schema records the rule without storing the requested model or cost).
 - **Read-only Workers ([PR #179](https://github.com/onsager-ai/agent-workbench/pull/179)):** Added on **2026-11-28 UTC**, this gate accounted for **33** denials over those two days, all from Antigravity (**11** `write_file` and **20** `run_command` calls under the Worker role, plus **2** `run_command` calls with an unknown role). A read-only review tier can inspect diffs freely while the hook blocks covered edits and classified shell writes ([read-only coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)).
 
-### 4. What a denial actually looks like
+### What a denial actually looks like
 
 Every hook denial returns an explicit instruction back to the agent so it can recover on the next tool call instead of guessing ([`policy-hook.mjs` at `v0.2.50`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs)):
 

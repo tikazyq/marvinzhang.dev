@@ -30,7 +30,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
 .panel-title{font-size:20px;font-weight:700;color:var(--ink)}
 .panel-tag{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--pine);background:var(--pine-soft);padding:3px 10px;border-radius:6px;white-space:nowrap}
 .panel-tag.copper{color:var(--copper);background:var(--copper-soft)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:14px;margin-top:14px}
 .tcard{border:1.5px solid var(--line);border-left:5px solid var(--pine);border-radius:10px;padding:13px 15px;background:#fcfefd}
 .tcard.alert{border-left-color:var(--copper);background:#fffcf5}
 .tmeta{font-family:'JetBrains Mono','Noto Sans SC',monospace;font-size:18px;font-weight:700;color:var(--pine);white-space:nowrap}
@@ -50,7 +50,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
 <body>
 <main class="canvas">
   <div class="figno">图 2 / 2 · 护栏调优与团队搭建</div>
-  <h1>线上修好拦截误伤，再四步搭起 @onsager/awb 团队</h1>
+  <h1>修好拦截误伤，四步搭起 @onsager/awb 团队</h1>
   <div class="subtitle"><span class="nowrap">v0.2.49</span> 与 <span class="nowrap">v0.2.50</span> 解决监控计量被拦的经过，以及本地四步上手路径。</div>
 
   <section class="panel">
@@ -67,7 +67,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
       <article class="tcard">
         <div class="tmeta">v0.2.49 · 11-29 UTC</div>
         <div class="thead">豁免技能目录只读</div>
-        <div class="tbody">放行 Claude <span class="nowrap">Skill</span>（不含 <span class="nowrap">loop</span>）与技能目录读取，项目代码读改照常计数。</div>
+        <div class="tbody">放行 Claude <span class="nowrap">Skill</span>（不含 <span class="nowrap">loop</span>）与技能目录读取，项目读取照常计数，编辑门禁不变。</div>
       </article>
       <article class="tcard">
         <div class="tmeta">11-29 09:08–09:10Z</div>
@@ -95,7 +95,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">02</span><span class="stitle">信任钩子并查状态</span></div>
-        <div class="scmd">agent-workbench trust &amp; status</div>
+        <div class="scmd">awb trust &amp;&amp; status</div>
         <div class="sdesc">在 Codex 批过钩子（<span class="nowrap">/hooks</span>），核对 <span class="nowrap">codex_trust</span> 后重启会话。</div>
       </article>
       <article class="scard">
@@ -105,7 +105,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">04</span><span class="stitle">派单验收与看进度</span></div>
-        <div class="scmd">Manager (5-cap) → L1/L2 + lanes</div>
+        <div class="scmd">Manager → L1/L2 + lanes</div>
         <div class="sdesc">Manager（限 <span class="nowrap">5 次</span>调用）派给 Worker，复核 diff 与 CI，用 <span class="nowrap">lanes</span> 看 PR。</div>
       </article>
     </div>

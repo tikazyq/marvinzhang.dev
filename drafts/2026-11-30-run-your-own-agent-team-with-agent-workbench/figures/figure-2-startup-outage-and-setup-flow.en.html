@@ -30,7 +30,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 .panel-title{font-size:20px;font-weight:700;color:var(--ink)}
 .panel-tag{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--pine);background:var(--pine-soft);padding:3px 10px;border-radius:6px;white-space:nowrap}
 .panel-tag.copper{color:var(--copper);background:var(--copper-soft)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:14px;margin-top:14px}
 .tcard{border:1.5px solid var(--line);border-left:5px solid var(--pine);border-radius:10px;padding:13px 15px;background:#fcfefd}
 .tcard.alert{border-left-color:var(--copper);background:#fffcf5}
 .tmeta{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--pine);white-space:nowrap}
@@ -50,7 +50,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 <body>
 <main class="canvas">
   <div class="figno">FIGURE 2 / 2 · PRODUCTION TUNING &amp; SETUP FLOW</div>
-  <h1>Tuning the Gate Live—and Setting Up @onsager/awb</h1>
+  <h1>Tuning the Gate Live &amp; Setting Up @onsager/awb</h1>
   <div class="subtitle">How <span class="nowrap">v0.2.49–v0.2.50</span> unblocked hourly metering, followed by the four-step team setup.</div>
 
   <section class="panel">
@@ -95,7 +95,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">02</span><span class="stitle">Trust &amp; verify status</span></div>
-        <div class="scmd">agent-workbench trust &amp; status</div>
+        <div class="scmd">awb trust &amp;&amp; status</div>
         <div class="sdesc">Approve Codex hooks (<span class="nowrap">/hooks</span>), check <span class="nowrap">codex_trust</span>, then restart sessions.</div>
       </article>
       <article class="scard">
@@ -105,7 +105,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">04</span><span class="stitle">Delegate &amp; track lanes</span></div>
-        <div class="scmd">Manager (5-cap) → L1/L2 + lanes</div>
+        <div class="scmd">Manager → L1/L2 + lanes</div>
         <div class="sdesc">Manager hands fixes to Workers, checks diffs/CI, lists PRs via <span class="nowrap">lanes</span>.</div>
       </article>
     </div>
