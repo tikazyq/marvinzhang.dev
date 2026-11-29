@@ -9,8 +9,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const slug = '2026-12-01-when-ai-managers-push-back';
 const outDir = resolve(here, '../../../static/img/blog/', slug);
 const files = [
-  'cover.zh.html',
-  'cover.en.html',
   'figure-1-model-and-lane-rates.zh.html',
   'figure-1-model-and-lane-rates.en.html',
   'figure-2-rigidity-tradeoff.zh.html',
