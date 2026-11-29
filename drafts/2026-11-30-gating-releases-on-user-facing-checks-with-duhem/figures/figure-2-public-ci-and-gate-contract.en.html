@@ -214,11 +214,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 18px;
       font-weight: 600;
       margin-bottom: 4px;
     }
+
+    .eval-top .pill-pass { white-space: nowrap; }
 
     .eval-detail {
       font-size: 18px;
@@ -379,7 +382,7 @@
           <div class="eval-box pass">
             <div class="eval-top">
               <span>reference/app.mjs</span>
-              <span class="pill-pass">PASS · exit 0</span>
+              <span class="pill-pass">PASS · 0</span>
             </div>
             <div class="eval-detail">Prints <span class="mono">ready</span> · AC-1 pass, AC-2 pass</div>
           </div>
@@ -388,7 +391,7 @@
               <span>wrong/app.mjs</span>
               <span class="pill-fail">FAIL · nonzero</span>
             </div>
-            <div class="eval-detail">Prints <span class="mono">not ready</span> · AC-1 fail, AC-2 pass</div>
+            <div class="eval-detail">not ready · AC-1 fail, AC-2 pass</div>
           </div>
         </div>
       </div>
@@ -417,8 +420,8 @@
         </div>
         <div class="step-box">
           <div class="step-num">STEP 2</div>
-          <div class="step-cmd">duhem run --json</div>
-          <div class="step-desc">Hit real candidate route; assert status + body.</div>
+          <div class="step-cmd">duhem run</div>
+          <div class="step-desc">Assert real route status + body; use --reporter json.</div>
         </div>
         <div class="arrow">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">

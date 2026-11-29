@@ -8,10 +8,10 @@ date: 2026-11-30
 image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.en.png
 unlisted: true
 ---
+That check complements unit tests: as I wrote in [an earlier look at unit testing](/blog/unit-tests-love-hate), unit tests exercise code in isolation, while higher-level checks can verify the behavior a user sees.
+
 
 A green health check and a passing CI pipeline can still hand users a broken front door. The usual response is to pile on more unit tests or ask someone to click through staging before every release. Neither scales once [code gets cheap and human attention stays scarce](/blog/cheap-code-scarce-attention). A simpler move works better: put **one** deterministic acceptance check on the interface users actually depend on, run it against the real artifact you plan to ship, and keep your existing health checks and CI tests right where they are.
-
-That check complements unit tests: as I wrote in [an earlier look at unit testing](/blog/unit-tests-love-hate), unit tests exercise code in isolation, while higher-level checks can verify the behavior a user sees.
 
 That is the narrow, practical job [Duhem](https://github.com/onsager-ai/duhem) is built for. Before going further, it is worth stating plainly what the evidence actually supports today. Everything in this post comes from **one first-party incident account** (Crawlab Pro in mid-July 2026), a **recorded teaching fixture** you can reproduce locally, and **reproducible self-verification in Duhem's own public CI** at [release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) (commit `d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`). Confirmed independent outside adoption is still zero. Treat this as a first-party walkthrough and a recipe you can test on your own build, not an industry case study.
 
@@ -58,3 +58,85 @@ With `APP_FIXED=1`, the second run returns `pass`. A provenance note matters her
 
 **Prerequisites:** Node.js 18+ with npm, Git, Bash, `curl`, network access for install and clone, a supported platform (glibc on Linux), and a free loopback port `8477`. Because this demo only runs HTTP checks, it needs **no Chromium**. If you prefer not to install via npm, you can download the matching prebuilt archive from [Release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) and verify it against `SHA256SUMS.txt` (the demo server itself still requires Node.js).
 
+```sh
+npm install -g duhem@0.9.7
+duhem --version
+git clone --branch v0.9.7 --depth 1 https://github.com/onsager-ai/duhem.git duhem-0.9.7
+cd duhem-0.9.7
+git rev-parse HEAD
+duhem validate demo/self-masking
+PORT=8477 DUHEM=duhem bash demo/self-masking/run.sh
+```
+
+Two script details to keep in mind ([`run.sh`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/run.sh#L6-L24), [`duhem.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L6-L12)):
+
+1. **Read the two CLI verdicts, not the wrapper's exit code.** `run.sh` intentionally executes broken mode, continues past the first CLI failure, runs fixed mode, and cleans up the server. Its final shell status reflects cleanup, not a release gate.
+2. **Keep port `8477` unless you edit the Verification Definition.** Passing a different `PORT` only changes the Node server and readiness probe; the two input URLs in `demo/self-masking/duhem.yml` default to `8477`.
+
+## What a public CI run looks like at `v0.9.7`
+
+Incidents and local demos show the concept; public CI artifacts show what Duhem actually emits when it runs unattended. On **2026-11-26 03:15:08 UTC**, the exact-pin `self-verify` push workflow ran on `v0.9.7` (`d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`) in [Run `45747703234`](https://github.com/onsager-ai/duhem/actions/runs/45747703234).
+
+![Public v0.9.7 self-verification on 2026-11-26 UTC and the CI gate boundary: Duhem self-verify sharded JSON runs, Core CI shard 1, and controlled eval fail-versus-pass fixture inside the Duhem scope; Bash cmp and Node publish.mjs packaging checks explicitly outside as ordinary release CI; and a three-step reader CI gate contract](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-2-public-ci-and-gate-contract.en.png)
+
+Three concrete outputs from that exact commit pin are directly inspectable:
+
+1. **Sharded `RunSummary` v2 JSON artifacts (`Criterion-sized distributed selection`).** Running [`verifications/sharding-example/duhem.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/sharding-example/duhem.yml#L1-L27) produced two directly readable JSON archives sharing the same `RunSummary` header (`verification: verifications/sharding-example/duhem.yml`, `schema_version: "2"`, `origin: shard`, `parent_run_id: 7P8D37RTYSTD5CBJ4H1C2TDD3R`, `verdict: pass`):
+   - [Shard 1 JSON ZIP](https://github.com/onsager-ai/duhem/actions/runs/45747703234/artifacts/15084286418): `GREETING: pass`, `2/2` Duhem checks passed (`0` failed, `0` inconclusive, `failures: []`), alongside a separately reported native `shell-smoke` pass with `exit_code: 0`.
+   - [Shard 2 JSON ZIP](https://github.com/onsager-ai/duhem/actions/runs/45747703234/artifacts/15084071943): `SECOND: pass`, `1/1` Duhem check passed (`0` failed, `0` inconclusive, `failures: []`).
+   - The [partition verification job](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139668166750) confirmed shard coverage and passed.
+2. **A deliberate wrong candidate rejected in the same run.** In the [`eval task example and Harbor adapter`](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) job ([workflow](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/self-verify.yml#L226-L247), [VD](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/duhem.yml#L4-L33)), `duhem run` executed `Eval task example — readiness promise` against two candidate programs expecting exact stdout `ready\n` and exit `0`:
+   - [`reference/app.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/candidates/reference/app.mjs#L1) prints `ready` → `pass` (`AC-1 pass`, `AC-2 pass`, exit `0`).
+   - [`wrong/app.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/candidates/wrong/app.mjs#L1) prints `not ready` → `fail` (`AC-1 fail`, `AC-2 pass`, nonzero exit).
+
+   This is a controlled fixture rather than an unplanned regression. The CI job log and passing assertion step establish both verdicts, while the per-candidate JSON files stayed on the runner rather than being uploaded as job artifacts.
+3. **Core suite and workflow boundaries.** On the same commit, the root [`CI` workflow shard 1](https://github.com/onsager-ai/duhem/actions/runs/45747703230/job/139667677345) ([`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L56-L85)) printed `pass`, `Scope: 6 of 7 leaves selected`, and `Total: 16 checks · 16 passed · 0 failed · 0 inconclusive · setup 1/1 · teardown 1/1`, grouping `cargo-test` and `cargo-fmt` under `Native runs`. Workflow names here are easy to misread if you only skim the badge list: `ui-smoke` runs ordinary Cargo tests, `browser-autoprovision-smoke` invokes the Duhem CLI against a browser fixture ([`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L129-L231)), and [`dogfood`](https://github.com/onsager-ai/duhem/actions/runs/45747703228/job/139667677180) ([`dogfood.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/dogfood.yml#L69-L117)) specifically verifies action wiring, a CLI dry-run, and composite-action path-rejection rules before a verdict run.
+
+:::note Sidebar: What ordinary release CI checked alongside Duhem (not Duhem itself)
+On `2026-11-26 UTC`, release `v0.9.7` also closed a packaging defect reported in [`#724`](https://github.com/onsager-ai/duhem/issues/724)—earlier `v0.9.6` Linux x64 artifacts had omitted `NOTICE` (and in the npm packages, both `LICENSE` and `NOTICE`). After fixes in [`#731`](https://github.com/onsager-ai/duhem/pull/731) and [`#732`](https://github.com/onsager-ai/duhem/pull/732), a pre-merge release dry run ([`45745944023`](https://github.com/onsager-ai/duhem/actions/runs/45745944023), started `02:58:57 UTC`) and the `v0.9.7` tag push ([`45747843011`](https://github.com/onsager-ai/duhem/actions/runs/45747843011), started `03:16:23 UTC`, published `03:27:05 UTC`) verified both files across all five GitHub archives (plus `SHA256SUMS.txt`), all five npm platform packages, and the npm launcher (`verified LICENSE and NOTICE in duhem`, then `+ duhem@0.9.7`).
+
+**Duhem did not run those packaging checks.** Ordinary Bash extraction with `cmp` in [`release.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/release.yml#L92-L138) checked the GitHub archives, and Node code in [`npm/scripts/publish.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/npm/scripts/publish.mjs#L55-L91) checked the npm tarballs. (And `#731`'s missing-`NOTICE` negative check was a PR-reported local run, not a CI run.) Keeping build-artifact invariants in plain release scripts while Duhem checks user-facing behavior is the right split—do not wrap everything in one tool just because you have it.
+:::
+
+## Adding one user-facing check to your own CI
+
+When we wrote about [stopping agent babysitting](/blog/stop-babysitting-your-agent) and [scaling to twelve AI managers](/blog/from-five-ai-managers-to-twelve), the recurring lesson was that automated gates only work when they are small, deterministic, and wired directly into the path that blocks bad output. Start with **one** criterion in `.duhem/duhem.yml`:
+
+1. Start the actual candidate build or container image in CI and wait until it is reachable from the verification step.
+2. Use an `api/call` check on the user-facing route and assert **both** the HTTP status and an identifying value in the response body (if you start from the [product-repo template](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/templates/product-repo/README.md#L48-L124), replace its `echo` placeholder with that real check; the template doc still shows `v0.9.6` pin examples, while the recipe below pins `v0.9.7` and matches the [`v0.9.7` schema](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/docs/getting-started.md#L45-L70)).
+3. Run validation and execution as normal failing CI steps:
+
+```sh
+npm install -g duhem@0.9.7
+duhem validate .duhem/duhem.yml
+duhem run .duhem/duhem.yml --no-live --reporter json --db .duhem/evidence.db > duhem-summary.json
+```
+
+If you prefer a GitHub composite action, `onsager-ai/duhem/.github/actions/run@v0.9.7` accepts `verification-source: workspace` and `verification-path: .duhem/duhem.yml` ([action contract](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/actions/run/README.md#L13-L69)). Keep the tradeoff in mind: the composite action builds the pinned CLI and installs browser tooling, whereas the direct CLI commands above are faster and sufficient for HTTP-only checks.
+
+### Exit contract and wiring the gate
+
+Duhem's CLI exit contract is straightforward ([leaf run](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/crates/duhem-cli/src/run_cmd.rs#L989-L1004), [suite run](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/crates/duhem-cli/src/run_cmd.rs#L1048-L1060)):
+
+- **Exit `0`:** effective `Pass`.
+- **Nonzero exit:** `Fail`, effective `Inconclusive`, or a setup/reporting error. Policies and required cleanup also affect the effective verdict.
+
+Because a nonzero exit can come from a broken setup rather than a product regression, always inspect the emitted verdict and failure detail, and upload `duhem-summary.json` and `.duhem/evidence.db` on **failure as well as success** (`if: always()` in GitHub Actions). Require the job in branch protection for a merge gate, or make your image/release promotion job depend on it for a release gate. If you use the composite action, it propagates the CLI exit code and exposes summary-derived `verdict`, `store`, and `run-id` outputs when available.
+
+### What evidence to keep on each run
+
+A green check without context decays fast when someone asks two weeks later what actually ran. For each CI invocation, preserve:
+
+- **Run identity:** UTC timestamp, `duhem --version`, pinned Verification Definition commit SHA, candidate build SHA or image digest, environment/endpoint identity, command, exit status, and CI job URL.
+- **Structured verdict:** the JSON summary (`RunSummary` v2 for a single leaf Verification Definition, or `RunSetSummary` v1 with leaf summaries under `runs[]` for a manifest—check the selection counts, since they bound what a passing run actually claims; see [`docs/getting-started.md`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/docs/getting-started.md#L174-L189)).
+- **Diagnostic detail:** sanitized health and front-door responses, plus the failing check ID with actual and expected values. Keep the run ID and `.duhem/evidence.db` (or exported bundle) internally, and scrub secrets and customer data before sharing any excerpt publicly.
+
+## Limits, and an invitation to try one check
+
+Keep expectations grounded in what has actually been proven so far:
+
+- **Narrow evidence base:** Today we have one first-party incident account (without archived raw CI bundles or digests) and reproducible self-verification in Duhem's own CI. Confirmed outside adoption is still zero.
+- **No magic detection:** Duhem only verifies what you explicitly author and execute. If your Verification Definition never hits a route or never asserts a critical field, a green verdict says nothing about it.
+- **Complementary layer:** Duhem does not replace container health probes, unit and integration tests, or ordinary release packaging scripts. It sits beside them to check the user-facing path on the candidate you are about to ship.
+
+If you maintain a service where a green pipeline has ever shipped a broken front door, wire **one** user-facing check onto a real release candidate with `duhem@0.9.7`, run it against an actual build, and tell us what happened. Whether it catches a real regression or trips over a rough edge in your CI workflow, [open an issue on the Duhem repository](https://github.com/onsager-ai/duhem/issues) and share what worked and what fell short.

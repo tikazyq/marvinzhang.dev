@@ -161,6 +161,7 @@
 
     .card-pass .card-label { color: var(--teal); }
     .card-fail .card-label { color: var(--crimson); }
+    .card-fail .card-label span:last-child { white-space: nowrap; }
 
     .card-body {
       margin: 0;
@@ -303,11 +304,11 @@
         </div>
         <div class="card card-fail">
           <div class="card-label">
-            <span>Duhem Front-Door Check</span>
+            <span>Duhem Front Door</span>
             <span>FAIL · HELD</span>
           </div>
           <p class="card-body">Separate acceptance assertion hit the front door directly and held <strong>:edge</strong> before <strong>:stable</strong>.</p>
-          <div class="mono-line">AC-1::AC-1.1 → actual 404, exp 200</div>
+          <div class="mono-line">AC-1::AC-1.1: actual 404, exp 200</div>
         </div>
       </div>
       <div class="provenance-bar">Account only (July 17 write-up &amp; README): no raw CI bundle, digest, or timestamp archived.</div>
