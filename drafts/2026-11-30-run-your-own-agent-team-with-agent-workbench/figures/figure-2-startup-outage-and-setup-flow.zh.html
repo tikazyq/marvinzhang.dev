@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<title>护栏调优与四步团队搭建流程</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --sheet:#f4f7f5;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --slate:#475569;
+  --pine:#047857;
+  --pine-soft:#ecfdf5;
+  --copper:#b45309;
+  --copper-soft:#fef3c7;
+  --line:#d5e0d9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ffffff}
+body{font-family:Inter,'Noto Sans SC','WenQuanYi Zen Hei',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:30px 36px 24px;background:var(--sheet)}
+.figno{font-family:'JetBrains Mono','Noto Sans SC',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--slate)}
+h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:19px;line-height:1.45;color:var(--slate);margin-top:6px}
+.panel{margin-top:18px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1.5px solid var(--line)}
+.panel-title{font-size:20px;font-weight:700;color:var(--ink)}
+.panel-tag{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--pine);background:var(--pine-soft);padding:3px 10px;border-radius:6px;white-space:nowrap}
+.panel-tag.copper{color:var(--copper);background:var(--copper-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.tcard{border:1.5px solid var(--line);border-left:5px solid var(--pine);border-radius:10px;padding:13px 15px;background:#fcfefd}
+.tcard.alert{border-left-color:var(--copper);background:#fffcf5}
+.tmeta{font-family:'JetBrains Mono','Noto Sans SC',monospace;font-size:18px;font-weight:700;color:var(--pine);white-space:nowrap}
+.tcard.alert .tmeta{color:var(--copper)}
+.thead{font-size:19px;font-weight:700;line-height:1.35;margin-top:4px;color:var(--ink)}
+.tbody{font-size:18px;line-height:1.48;margin-top:5px;color:var(--slate)}
+.scard{border:1.5px solid var(--line);border-top:4px solid var(--pine);border-radius:10px;padding:13px 15px;background:#fcfefd}
+.shead{display:flex;align-items:center;gap:10px}
+.snum{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:#ffffff;background:var(--pine);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.stitle{font-size:19px;font-weight:700;color:var(--ink)}
+.scmd{margin-top:8px;padding:7px 9px;background:#f1f5f9;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);white-space:nowrap}
+.sdesc{font-size:18px;line-height:1.48;margin-top:7px;color:var(--slate)}
+.nowrap{white-space:nowrap}
+.footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'JetBrains Mono','Noto Sans SC',monospace;font-size:18px;color:var(--slate)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">图 2 / 2 · 护栏调优与团队搭建</div>
+  <h1>线上修好拦截误伤，再四步搭起 @onsager/awb 团队</h1>
+  <div class="subtitle"><span class="nowrap">v0.2.49</span> 与 <span class="nowrap">v0.2.50</span> 解决监控计量被拦的经过，以及本地四步上手路径。</div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">护栏调优时间线</div>
+      <div class="panel-tag copper">v0.2.49 → v0.2.50</div>
+    </div>
+    <div class="grid2">
+      <article class="tcard alert">
+        <div class="tmeta">11-28 11:19Z → 11-29 08:19Z</div>
+        <div class="thead">监控 <span class="nowrap">14/14</span> 全撞调用上限</div>
+        <div class="tbody">新会话读技能文件吃光 <span class="nowrap">5 次</span>额度，计量命令排不上队（<span class="nowrap">PR #211</span>）。</div>
+      </article>
+      <article class="tcard">
+        <div class="tmeta">v0.2.49 · 11-29 UTC</div>
+        <div class="thead">豁免技能目录只读</div>
+        <div class="tbody">放行 Claude <span class="nowrap">Skill</span>（不含 <span class="nowrap">loop</span>）与技能目录读取，项目代码读改照常计数。</div>
+      </article>
+      <article class="tcard">
+        <div class="tmeta">11-29 09:08–09:10Z</div>
+        <div class="thead">计量恢复，<span class="nowrap">0</span> 次拦截</div>
+        <div class="tbody">升级后首次巡检顺利拿回计量数据，该监控日志无拦截记录。</div>
+      </article>
+      <article class="tcard">
+        <div class="tmeta">v0.2.50 · 15:38Z 复核</div>
+        <div class="thead">原地调慢定时频率</div>
+        <div class="tbody">按精确任务 ID 与周期把巡检从 <span class="nowrap">1h</span> 改为 <span class="nowrap">2h</span>（<span class="nowrap">7,200,000 ms</span>，<span class="nowrap">PR #213</span>）。</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div class="panel-title">四步搭起 @onsager/awb 团队</div>
+      <div class="panel-tag">Node.js 22.20+</div>
+    </div>
+    <div class="grid2">
+      <article class="scard">
+        <div class="shead"><span class="snum">01</span><span class="stitle">安装技能与钩子</span></div>
+        <div class="scmd">npx @onsager/awb setup</div>
+        <div class="sdesc">装好技能、全局规则、钩子及 <span class="nowrap">~/.local/bin/agent-workbench</span>。</div>
+      </article>
+      <article class="scard">
+        <div class="shead"><span class="snum">02</span><span class="stitle">信任钩子并查状态</span></div>
+        <div class="scmd">agent-workbench trust &amp; status</div>
+        <div class="sdesc">在 Codex 批过钩子（<span class="nowrap">/hooks</span>），核对 <span class="nowrap">codex_trust</span> 后重启会话。</div>
+      </article>
+      <article class="scard">
+        <div class="shead"><span class="snum">03</span><span class="stitle">选模型梯队并生效</span></div>
+        <div class="scmd">workers.yml + install</div>
+        <div class="sdesc">纯 Claude 可配 <span class="nowrap">profile: null</span>；Antigravity 用 <span class="nowrap">--antigravity</span> 接入。</div>
+      </article>
+      <article class="scard">
+        <div class="shead"><span class="snum">04</span><span class="stitle">派单验收与看进度</span></div>
+        <div class="scmd">Manager (5-cap) → L1/L2 + lanes</div>
+        <div class="sdesc">Manager（限 <span class="nowrap">5 次</span>调用）派给 Worker，复核 diff 与 CI，用 <span class="nowrap">lanes</span> 看 PR。</div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>onsager-ai/agent-workbench v0.2.50 · T3 Code 可选</span>
+    <span class="nowrap">图 2 / 2</span>
+  </footer>
+</main>
+</body>
+</html>

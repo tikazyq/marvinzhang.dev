@@ -1,0 +1,194 @@
+---
+slug: run-your-own-agent-team-with-agent-workbench
+title: "用 onsager-ai/agent-workbench（@onsager/awb）搭一套自己的 Agent 团队"
+description: "一份面向 Claude Code、Codex 与 Antigravity 用户的实操指南：如何安装 onsager-ai/agent-workbench（@onsager/awb v0.2.50）跑起 Manager + Worker 协作、看懂真实拦截日志，以及这套护栏的边界在哪里。"
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
+date: 2026-11-30
+image: /img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/cover.zh.png
+unlisted: true
+---
+
+在 [从 5 个 AI 经理到 12 个：哪些决策还必须留在我手里？](/blog/from-five-ai-managers-to-twelve) 那篇里，我聊了多经理架构扩编后的真实运行情况。这篇换个角度，写成一份动手指南，面向已经在用 Claude Code、Codex 或 Antigravity 的工程师：怎么把这套 Manager + Worker 协作机制装到自己机器上，跑起一支不用每轮都盯着看的 Agent 团队。
+
+支撑这套流程的开源工具叫 [**onsager-ai/agent-workbench**](https://github.com/onsager-ai/agent-workbench)（npm 包名是 [**`@onsager/awb`**](https://www.npmjs.com/package/@onsager/awb)；市面上还有同名项目，所以下文都会带全称或包名，方便区分）。它不额外起后台服务，也不做新控制台，只是把一组技能文件、全局规则和策略钩子（Policy Hook）装进你现有的编程工具里。如果你想先看整体设计思路，可以先翻 [Agent Workbench 发布介绍](/blog/introducing-agent-workbench)。
+
+核心分工很直白：直接跟你对话的那个会话是 **Manager**，负责拆解计划、拍板和验收；具体写代码、查日志、做评审的活拆成有明确边界的小任务，派给 **Worker** 执行，完成后交回 diff 或核查结论。T3 Code 在基础原生流程里属于可选项，只有需要跨工具派单和多线程协调时才用得上。
+
+{/* truncate */}
+
+## 先从任务分支上的一个小改动跑起来
+
+别一上来就照搬十几个经理的架构，先拿仓库里一个明确的小 bug 试一轮。开一个新的 Manager 会话，给它交代清楚任务范围和验收标准，比如：
+
+> 修复 `src/list.ts` 里的分页越界问题，从 `origin/main` 切一条任务分支，补上回归测试，合入前核对 diff 和检查结果再向我汇报。
+
+装上 `@onsager/awb` 之后，这一轮会明显多出三道变化：
+
+1. **Manager 不再什么活都自己干到底**。它会写好带验收条件的任务简报，把修改派给更低档位的 Worker（走当前工具自带的子 agent，或者配置好之后走 T3 跨工具派单）。
+2. **默认分支由钩子兜底保护**。想切回本地 `main` / `master` 提交或推送会被直接拦下，逼着流程老老实实走类似 `git switch -c fix/widget origin/main` 的任务分支。
+3. **Manager 汇报前必须亲自验收**。它不能把 Worker 的总结原样复读给你，而要看真实的分支、diff、提交记录和检查状态。
+
+这跟我在 [怎么才能不用一直盯着 Agent 干活？](/blog/stop-babysitting-your-agent) 里聊的道理一致：靠口头提醒管不住长会话的漂移，最容易出事的边界必须交给钩子硬拦。
+
+## 安装与配置 `@onsager/awb`（`v0.2.50`）
+
+下面每条命令均基于 **2026-11-29 UTC** 发布的 [**`v0.2.50`**](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.50) 核对（参考 [`v0.2.50` README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/README.md) 与 [环境要求](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#requirements-and-workflow)）。
+
+**前置条件**：Linux 或 macOS 环境，安装 **Node.js 22.20 及以上**，并且已经装好、登录好至少一款支持的工具（Claude Code、Codex 或 Antigravity）。
+
+### 1. 一次装好技能、全局规则与策略钩子
+
+运行初始化命令：
+
+```sh
+npx @onsager/awb setup
+```
+
+这里有个新手常踩的小坑：`onsager-ai/agent-workbench` 也上架了 [skills.sh](https://skills.sh/onsager-ai/agent-workbench)，不过只装 skills.sh 仅仅是把技能文件拷过去，并不会替你装策略钩子和共享全局指令。`npx @onsager/awb setup` 会把这两步一起做完，同时把本地启动器装到 `~/.local/bin/agent-workbench`。
+
+启动器就位后，后续更新或重应用配置直接跑 `~/.local/bin/agent-workbench install` 即可。如果 `~/.local/bin` 已经在 `PATH` 里，可以直接打 `agent-workbench`；想直接敲 `awb`，需要用 `npm i -g @onsager/awb` 全局安装。另外要注意，单独锁死 npm 包装器版本并不会锁定技能仓库的检出版本（详见 [安装参考](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#install-and-update) 与 [启动脚本](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/bin/awb.mjs#L76)）。
+
+### 2. 信任钩子并检查状态（Codex 必看）
+
+使用 Codex 时，先审核并批准刚装上的钩子，再看一眼生效状态：
+
+```sh
+~/.local/bin/agent-workbench trust
+~/.local/bin/agent-workbench status
+```
+
+如果你用了独立的 Codex 目录，或者习惯在工具里审核，可以直接在 Codex 中输入 `/hooks`。确认状态输出里的 `codex_hooks` 和 `codex_trust` 均正常，再重启已在运行中的会话让配置生效。
+
+想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（默认 `~/.local/state`）下的 `agent-workbench/codex-managers.json`。登记格式和映射要求可以看 [Codex 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#enrol-a-native-codex-manager) 和 [`workbench-setup` 技能](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/workbench-setup/SKILL.md)。
+
+### 3. 按需在 `workers.yml` 里挑模型梯队（可选）
+
+安装包自带的 [`workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/workers.yml) 默认启用 `codex` 配置：L1 是 Luna 和 Haiku，L2 是 Sol 和 Sonnet，L3 是必须审批才能派出的 Opus。
+
+如果你打算只用 Claude 家族跑 Haiku / Sonnet / Opus 基础梯队，新建 `~/.config/agent-workbench/workers.yml`（如果 `$XDG_CONFIG_HOME` 是绝对路径，则放在 `$XDG_CONFIG_HOME/agent-workbench/workers.yml`），写入下面这一行覆盖即可（已有文件的话合并进去）：
+
+```yaml
+profile: null
+```
+
+在项目目录里核对实际生效的配置，然后重新执行安装使其生效：
+
+```sh
+~/.local/bin/agent-workbench workers --cwd "$PWD"
+~/.local/bin/agent-workbench install
+```
+
+更多自定义档位和模型映射可以看 [配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/configuration.md)。
+
+### 4. 开启新 Manager 会话，并用 `lanes` 看全局进度
+
+重新开一个 Manager 会话，把刚才那个小修复任务交出去。在任意 Git 仓库目录下，跑一条命令就能拉出当前打开的 PR 和本地 worktree 列表：
+
+```sh
+~/.local/bin/agent-workbench lanes
+```
+
+### 5. 按需接入 Antigravity（账号级规则 + 工作区钩子）
+
+Antigravity 接入默认关闭，需要时在目标工作区目录执行：
+
+```sh
+~/.local/bin/agent-workbench install --antigravity
+~/.local/bin/agent-workbench install --antigravity --workspace "$PWD"
+```
+
+第一条写入账号级指令，第二条在当前工作区注册 `.agents/hooks.json`；启用前要在 Antigravity 里选中这份钩子。如果想把某个顶层 T3 线程设为 Antigravity Manager，把它的 T3 线程 ID 登记到钩子状态目录下的 `agent-workbench/antigravity-managers.json`；其余未登记的会话默认按 Worker 规则走，并走配置好的 T3 派单链路。
+
+到了 `v0.2.50`（[PR #208](https://github.com/onsager-ai/agent-workbench/pull/208)），常规运行 `~/.local/bin/agent-workbench install` 会自动刷新此前已托管且未改动的 Antigravity 工作区注册，但首次接入仍需手动带 `--antigravity --workspace "$PWD"`。以后想移除某个工作区的注册，执行：
+
+```sh
+~/.local/bin/agent-workbench uninstall --antigravity --workspace "$PWD"
+```
+
+## 策略钩子在真实环境里拦下了什么
+
+只靠提示词约束，跑久了迟早松动。为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照：**2026-11-28** 总计 **61** 条，**2026-11-29** 截至 **16:29:26.843 UTC** 总计 **87** 条。
+
+读这组数字前先对齐三个口径（详见 [拦截日志格式](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#hook-denial-log)）：单次运行可能连续触发多条拦截；日志刻意不记命令原文、参数和消息内容；另外 [Stop 钩子拦截](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs#L1667) 走的是独立代码路径，不计入 61 条与 87 条总数。
+
+![双日对比横向柱状图：展示 onsager-ai/agent-workbench 在 2026-11-28 UTC（总计 61 条）与 2026-11-29 UTC 截至 16:29:26Z（总计 87 条）的 10 条策略钩子拦截次数，排名前三为 read-only-worker（10 与 23）、manager-work-limit（10 与 14）和 codex-shell-approval（9 与 11）。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-denial-log-breakdown.zh.png)
+
+| 日志规则名 | 2026-11-28 UTC | 2026-11-29 UTC | 实际拦住的动作 |
+| --- | ---: | ---: | --- |
+| `read-only-worker` | 10 | 23 | 禁止只读 Worker 改文件或执行会改状态的 shell 命令 |
+| `manager-work-limit` | 10 | 14 | 未授权 Manager 每轮最多 5 次计入额度的工作调用 |
+| `codex-shell-approval` | 9 | 11 | 把 Codex 交互式 shell 钩子审批转成可重试的拒绝提示 |
+| `manager-shell-write` | 5 | 6 | 拦下 Manager 发出的写盘类 shell 命令 |
+| `github-polling` | 2 | 4 | 拦下 `gh run watch`、`gh pr checks --watch` 与 `gh` 搭配 `sleep` 轮询 |
+| `protected-branch` | 1 | 3 | 禁止切回、修改或推送本地 `main` / `master` |
+| `manager-edit` | 2 | 1 | 禁止 Manager 直接调原生编辑工具改文件 |
+| `dispatch-approval` | 1 | 2 | 拦下未带审批的 L3 Opus 或阶梯外模型派单 |
+| `schedule` | 2 | 1 | 校验定时任务调用是否符合登记规则 |
+| `sleep-loop` | 1 | 0 | 拦下 `while` / `until` 形式的 `sleep` 循环 |
+
+把这两天拦下来的动作归类，核心就是四件事：
+
+### 1. 让 Manager 专心派单和验收，少亲自下场改代码
+
+11 月 28 日至 29 日 UTC，调用额度门禁一共拦了 **24** 次，直接编辑门禁拦了 **3** 次原生写入（11 月 28 日有 **2** 次 Claude `Write`，11 月 29 日有 **1** 次 Antigravity `write_file`），`manager-shell-write` 拦了 **11** 次。
+
+未经单独授权的 Manager 每轮只有 **5 次计入额度的工作调用**，第 6 次起一律拦截；即便 5 次还没用完，原生改文件也会被直接编辑门禁提前挡住（[PR #131](https://github.com/onsager-ai/agent-workbench/pull/131)、[PR #181](https://github.com/onsager-ai/agent-workbench/pull/181)、[PR #183](https://github.com/onsager-ai/agent-workbench/pull/183)，以及 [Manager 策略文档](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/manager.md)）。派单、生命周期管理和 T3 观察调用享受豁免，但单次拉取 GitHub 状态和 CI 日志会计入这 5 次额度。如果你本轮确实希望 Manager 自己动手改，只要在首条用户提示里加上 `Manager work approval: <link>` 即可放行本轮。
+
+### 2. 守住默认分支、掐掉死等轮询、把提问送对地方
+
+- **分支保护（[PR #56](https://github.com/onsager-ai/agent-workbench/pull/56)）**：两天日志里出现 **4** 次 `protected-branch` 拦截，全部来自 Codex `Bash`。钩子会拦下切到本地 `main` / `master`、推送受保护分支或直接改动当前受保护分支的命令。
+- **禁止轮询与死等（[PR #46](https://github.com/onsager-ai/agent-workbench/pull/46)、[PR #111](https://github.com/onsager-ai/agent-workbench/pull/111)）**：日志记下 **6** 次 `github-polling` 和 **1** 次 `sleep-loop`。凡是 `gh run watch`、`gh pr checks --watch`，或者拿 `gh` 配 `sleep` 写 `while` / `until` 循环的，一律拦截，要求改成单次查询，需要等待时交给 T3 的 `watch_pull_request`。
+- **Stop 钩子纠偏（[PR #171](https://github.com/onsager-ai/agent-workbench/pull/171)）**：在 Claude 和 Codex 里，如果 agent 结束一轮时把问题埋在普通正文里，Stop 钩子会把它打回去，让它改用原生提问工具，或者把该走协调层的决定发给登记好的协调者（相关机制我在 [管理经理的经理](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax) 里也写过）。**2026-11-28 UTC** 的 PR #171 修了一次误报：之前 agent 汇报“已把某决定转交协调者”时，会被误判成向用户发问；现在 [Stop 钩子测试](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571) 会明确区分直接提问、转述请求、引用文本和代码块。
+
+### 3. 管住 L3 高价模型，把评审员锁成只读
+
+- **L3 审批与显式模型校验（[PR #129](https://github.com/onsager-ai/agent-workbench/pull/129)、[PR #204](https://github.com/onsager-ai/agent-workbench/pull/204)）**：**2026-11-25 UTC** 有一次 L3 演练在全权限会话里直接起了一个 Opus Worker，中间根本没弹确认。PR #129 随后要求所有需要审批和阶梯外的派单必须在简报里带上 `L3 approval: <link to the approval>`，PR #204 又把显式模型校验扩到了原生派单、T3 派单以及可识别的 `codex exec` 命令。11 月 28 日至 29 日日志里一共记下 **3** 次 `dispatch-approval` 拦截，覆盖 Claude、Codex 和 Antigravity（日志字段本身不记录具体模型名和费用）。
+- **只读 Worker 强制拦截（[PR #179](https://github.com/onsager-ai/agent-workbench/pull/179)）**：**2026-11-28 UTC** 上线后，两天拦了 **33** 次，全部来自 Antigravity（Worker 角色下 **11** 次 `write_file` 和 **20** 次 `run_command`，外加未知角色下 **2** 次 `run_command`）。这样只读评审档位可以放心看 diff，凡是命中规则的编辑和写盘命令都会被挡住（详见 [只读 Worker 覆盖说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)）。
+
+### 4. 钩子触发时的真实提示长什么样
+
+每次拦截都会返回一段明确的英文提示，告诉 agent 为什么被挡、下一步该改用什么方式，避免它在原地瞎猜（摘自 [`v0.2.50` 的 `policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs)）：
+
+| 触发门禁 | 钩子返回的原始提示 |
+| --- | --- |
+| 工作调用上限 | `The sixth counted work call (Read) is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
+| 禁止直接编辑 | `apply_patch to a file is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
+| 分支保护 | `The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main.` |
+| 禁止轮询 | `Blocking GitHub waits are disabled. Use watch_pull_request for waiting and single-call reads for status or logs (see orchestrate-harnesses' GitHub API budget section).` |
+| Claude Stop 提问纠偏 | `If this asks the user something, re-ask it with AskUserQuestion, putting the recommended option first and offering your best guesses as options for open-ended answers.` |
+| L3 审批 | `L3 Opus Worker needs the user's approval for this task (orchestrate-harnesses Worker ladder).` |
+| 只读 Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
+| 定时任务守卫 | `This schedule_task call does not meet the registered schedule rules.` |
+
+## 当护栏误伤线上监控：`v0.2.49` 与 `v0.2.50` 怎么修的
+
+规则一严，难免碰到误伤。11 月 28 日到 29 日出过一次很典型的线上故障，正好能看出 `@onsager/awb` 怎么在不放松防线的前提下收窄规则。
+
+从 **2026-11-28 11:19:41.450 UTC** 到 **2026-11-29 08:19:55.029 UTC**，一个每小时跑一次的健康巡检监控连续记下 14 条拦截，其中 14 条全是 **`manager-work-limit`**。原因很简单：这个监控每次都在全新会话里启动，开场先读已安装的技能和规则文件，直接把 5 次工作调用额度吃光了，轮到后面真正采集计量数据时就被拦了下来。结果监控还能照常报健康状态，计量数据却悄悄断档。把计量读取单独提到第 1 次计费调用测试时立刻通过，彻底锁定了根因（[PR #211](https://github.com/onsager-ai/agent-workbench/pull/211)）。
+
+![两段式结构图：上半部分梳理 v0.2.49 与 v0.2.50 修复线上护栏误伤的时间线，从每小时监控 14/14 触发调用上限、放行技能目录只读、09:08–09:10Z 零拦截恢复计量，到 15:38Z 原地把周期调成 2 小时；下半部分概括四步搭起 @onsager/awb 团队的命令流。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.zh.png)
+
+**2026-11-29 UTC** 发布的 [**`v0.2.49`**](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.49)（[PR #211](https://github.com/onsager-ai/agent-workbench/pull/211)）没有粗暴放宽上限，只是精准豁免了两类只读：Claude 的 `Skill` 调用（排除 `loop`），以及解析路径严格落在已安装技能目录内部的 Claude `Read` 和 Antigravity `read_file`。读取普通项目代码照样计数，5 次上限和直接编辑门禁纹丝不动。上线后的第一次核验巡检（当天 **09:08–09:10 UTC**）顺利拿回计量数据，该监控的拦截日志归零。
+
+当天晚些时候，准备把这个监控的定时周期从 1 小时调慢到 2 小时时，又被定时任务守卫挡了下来。[**`v0.2.50`**](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.50)（[PR #213](https://github.com/onsager-ai/agent-workbench/pull/213)）为此补了一条极窄的原地更新通道：改完登记项后，调用只允许传 `scheduledTaskId` 和 `schedule` 两个精确字段，而且当前本地环境这一轮里的绑定 Manager、已登记任务 ID 和精确周期必须完全对得上（Codex 在这条路径上仅支持 `fixed_time` 和 `once`）。**15:38 UTC** 通过 T3 回读确认，原任务已按 **7,200,000 ms** 启用，原有的提示词、线程绑定和新会话设置全部保留。
+
+:::tip 调整护栏的一条经验
+遇到钩子挡住正常自动化，别图省事把门禁整条关掉。把豁免面缩到最小可验证集合（比如限定已安装技能目录，或限定精确的 `scheduledTaskId` + `schedule` 字段），升级后紧盯下一次运行是否回到 0 拦截。
+:::
+
+## 坦诚说清楚边界：`onsager-ai/agent-workbench` 不做什么
+
+打算上手 `@onsager/awb` 之前，把它的能力边界讲透更省时间。
+
+- **它是协作护栏，不充当安全沙箱**。真正的安全边界始终是编程工具原生权限、操作系统账号权限和容器/虚拟机隔离。钩子信任提示词里的审批文本和由人维护的状态文件，同一操作系统用户下的任意进程都可以修改这些状态或钩子本身。shell 分类器能识别重定向、常见文件操作和改写型 Git 命令，但像 `python -c` 这类任意脚本体，以及不带已识别重定向的 `dd`、`install`、`ln` 变更都不在拦截范围内（详见 [只读钩子限制](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)）。
+- **角色识别与各工具差异**。Claude 和 Codex 上的只读限制依赖可识别的档位身份或 T3 派单记录，单靠普通子 agent 改模型或传 agent ID 认不出档位。Antigravity 里未解析身份的 Worker 默认按只读处理，未登记会话按 Worker 规则走；Codex 里未登记会话保留普通策略（含受限浏览器访问和模糊自动化创建限制），但不启用 Manager 轮次门禁。此外，Codex 必须信任钩子、会把交互式钩子审批转成拒绝提示，也没有 Claude 的派单后模型复查和原生 agent 继承规则；Antigravity 同样无法在钩子里弹窗审批，它的工作区匹配靠显式列出的原生工具名和部分 T3 工具（未列出的工具、原生浏览器调用和其他 MCP 服务均不在列，且按原生工具名而非 T3 的 ACP 变更标签匹配），不支持 Stop 提问检查和唤醒工具映射，而且轮次计数只在匹配到的 `lastUserInput` 变化时重置，连续发两条一模一样的提示会共用同一个轮次（详见 [工具适配说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#profiles-and-worker-ladder) 与 [Antigravity 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#enrol-an-antigravity-manager)）。
+- **模型、上下文与费用上限**。模型路由、推理强度、超时、费用和上下文限制最终都受制于宿主工具本身的能力。默认的 `budget_usd: null` 不会加任何花销上限；上下文压缩走的是工具原生的就地阈值，既不封顶单次请求 token，也不封顶总花销。Claude Worker 的上下文窗口配置只能往下压、不能超过模型授予上限，且对 `codex exec` 无效。网关别名可能解析出不同底层模型，路由优先级属于指令层约定，T3 provider 档位要求写明具体 provider 实例和精确模型名，`target.options` 则交由调用方自定（详见 [上下文配置](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#context-windows)）。
+- **没有独立编排守护进程、任务库或 CI 自动重试**。`@onsager/awb` 直接依托原生会话、工具 ID 和 PR 证据工作，不另起调度服务、任务数据库或进程守护，也不会在 CI 挂掉时自动拉起 Worker。默认白名单里没有任何 T3 定时任务，Worker 不能创建或重新启用定时任务（已识别的任务仍可暂停），Antigravity 原生定时工具被禁用，Codex 对新建、间隔重激活以及改周期和改提示词有单独限制。可选的 [登记式前台任务](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#registered-foreground-jobs) 需要合规的 T3 Worker、Linux 用户级 `systemd` 和生效的 cgroup 配额；启动前先占 ID，带截止与过期时间，不建定时器也不做持久化重启，启动失败或超时会消耗掉该次占用。
+- **浏览器、消息、T3 线程控制与安装器范围**。[机器人浏览器授权](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#t3-bot-browser-profiles) 默认关闭，只校验打开和导航调用是否匹配指定 HTTPS 前缀、配置档案与当前轮次，页面重定向和点击不在检查范围内，脚本求值被禁用，同用户进程仍可读档案文件，真正兜底的是服务账号权限和吊销机制。可选的 [Chief PM 收件箱门禁](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#chief-pm-inbox) 只核对回复尾标格式，不查历史消息，也不管人类发送、附件发送和修改已排队消息（如果 Antigravity 的发送计数文件损坏，需要盖戳的发送会被直接拒绝）。拦截日志写入失败不会影响钩子放行或拒绝的判定；可选的 Stop 模型分类器默认关闭，开启后若请求失败或判断不明确会退回启发式规则。T3 顶层线程登记需要带清晰谱系的唯一记录（详见 [Manager 模型例外](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#manager-models-for-t3-thread-creation)）。最后，`setup` 不会动你的项目策略、凭据和未托管配置；`uninstall` 只删除未改动的托管项，保留你的手工编辑和私有备份；`~/.local/bin/agent-workbench lanes` 单次 GitHub 调用最多拉取 **100** 条打开中的 PR，汇总检查状态但不含必需检查元数据，PR 活跃时长按最后更新时间算，离线时本地 worktree 列表依然可用。
+
+## 今天就可以怎么迈出第一步
+
+别急着一口气搭出完整的多经理班子。选一个你每天都在动的仓库，跑一遍 `npx @onsager/awb setup` 和 `~/.local/bin/agent-workbench status`，只用 Claude 就顺手把 `workers.yml` 配成 `profile: null`，然后开一个新的 Manager 会话，交给它一个真实的任务分支小修复。
+
+跑完几轮之后，看看 Manager 是怎么派单和验收的，再翻一眼拦截日志。等这套单 Manager 配 Worker 的闭环跑得稳稳当当、不再需要你反复插手，再考虑要不要加只读评审档位、接 T3 跨工具派单，或者进一步扩成 [多经理协作体系](/blog/from-five-ai-managers-to-twelve)。
