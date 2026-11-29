@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Five-Layer Org &amp; Collaboration Protocols</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --canvas:#f2f6f7;
+  --card:#ffffff;
+  --teal:#0f4c5c;
+  --teal-mid:#2c6e7f;
+  --teal-soft:#e3eff2;
+  --ink:#1c262b;
+  --slate:#4b5c66;
+  --copper:#b45309;
+  --copper-soft:#fdf4e7;
+  --line:#cfdce0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ffffff}
+body{font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:30px 36px 24px;background:var(--canvas)}
+.figno{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--teal-mid)}
+h1{font-size:31px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:19px;line-height:1.4;color:var(--slate);margin-top:6px}
+.arch{display:grid;grid-template-columns:1fr 252px;gap:16px;margin-top:18px;align-items:stretch}
+.stack{display:flex;flex-direction:column;gap:8px}
+.layer{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;border-left:5px solid var(--teal)}
+.layer-owner{border-left-color:var(--copper);background:linear-gradient(90deg,var(--copper-soft) 0,#ffffff 34%)}
+.layer-chief{border-left-color:var(--teal);background:linear-gradient(90deg,var(--teal-soft) 0,#ffffff 34%)}
+.layer-mgr{border-left-color:var(--teal-mid)}
+.layer-wk{border-left-color:#334155;background:#f8fafb}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ltitle{font-size:21px;font-weight:700;line-height:1.25;color:var(--ink)}
+.lbadge{font-size:18px;font-weight:600;color:var(--teal);white-space:nowrap}
+.layer-owner .lbadge{color:var(--copper)}
+.layer-wk .lbadge{color:#334155}
+.ldesc{font-size:18px;line-height:1.38;color:var(--slate);margin-top:5px}
+.tiers{display:flex;gap:8px;margin-top:8px}
+.tier{flex:1;background:#ffffff;border:1px solid var(--line);border-radius:7px;padding:5px 6px;font-size:18px;font-weight:600;color:var(--ink);text-align:center}
+.tier-l3{border-color:#e5c39c;background:var(--copper-soft);color:var(--copper)}
+.flow{display:flex;align-items:center;justify-content:space-between;padding:2px 10px;font-size:18px;font-weight:600;color:var(--slate)}
+.flow-push{color:var(--copper)}
+.flow-pull{color:var(--teal)}
+.rail{display:flex;flex-direction:column;gap:12px}
+.sentinel{flex:1;background:var(--teal-soft);border:2px dashed var(--teal);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
+.rtag{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--teal)}
+.rtitle{font-size:21px;font-weight:700;line-height:1.25;color:var(--ink);margin-top:4px}
+.rlist{margin:10px 0 0;padding-left:20px}
+.rlist li{font-size:18px;line-height:1.36;color:var(--ink);margin-bottom:7px}
+.rlist li:last-child{margin-bottom:0}
+.rmeta{margin-top:auto;padding-top:10px;border-top:1px dashed #9abbc4;font-size:18px;line-height:1.35;color:var(--teal);font-weight:600}
+.ostrom{background:var(--card);border:1.5px solid var(--teal-mid);border-radius:10px;padding:12px 16px}
+.ostrom .rtitle{font-size:20px}
+.ostrom .ldesc{margin-top:4px}
+.legend{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.leg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:18px;line-height:1.35;color:var(--slate)}
+.leg b{color:var(--ink)}
+.leg-push{border-left:4px solid var(--copper)}
+.leg-push b{color:var(--copper)}
+.leg-pull{border-left:4px solid var(--teal)}
+.leg-pull b{color:var(--teal)}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--slate)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">FIG 03 · ORG &amp; COLLABORATION</div>
+  <h1>Five Layers: Pull Routine Status, Push Exceptions</h1>
+  <div class="subtitle">Ostrom reconciles routine status automatically; hooks and Sentinel enforce boundaries.</div>
+
+  <section class="arch">
+    <div class="stack">
+      <article class="layer layer-owner">
+        <div class="lhead">
+          <span class="ltitle">1. Owner (Human)</span>
+          <span class="lbadge">6 reserved · L3 gate</span>
+        </div>
+        <div class="ldesc">Spend, credentials, deletions, direction &amp; split; Rule 4a urgent ping.</div>
+      </article>
+
+      <div class="flow">
+        <span class="flow-push">↑ 2× daily digest + Rule 4a</span>
+        <span class="flow-pull">↓ Plans / bypasses</span>
+      </div>
+
+      <article class="layer layer-chief">
+        <div class="lhead">
+          <span class="ltitle">2. Chief PM</span>
+          <span class="lbadge">Hook-guarded inbox</span>
+        </div>
+        <div class="ldesc">Cross-lane sync, triage &amp; batching; accepts asks, alerts &amp; re-tagged replies.</div>
+      </article>
+
+      <div class="flow">
+        <span class="flow-push">↕ WB_MSG (id/re) push</span>
+        <span class="flow-pull">⇢ Ostrom auto-pull</span>
+      </div>
+
+      <article class="layer layer-mgr">
+        <div class="lhead">
+          <span class="ltitle">3. 12 Managers</span>
+          <span class="lbadge">No edits · 5-call cap</span>
+        </div>
+        <div class="ldesc">Product, platform &amp; support (incl. Harness &amp; Infra PM); plan &amp; verify.</div>
+      </article>
+
+      <div class="flow">
+        <span>↓ Dispatch by tier; hook blocks inherited models</span>
+      </div>
+
+      <article class="layer layer-wk">
+        <div class="lhead">
+          <span class="ltitle">4. Workers</span>
+          <span class="lbadge">No nesting · no self-OK</span>
+        </div>
+        <div class="tiers">
+          <div class="tier">L1 Fast</div>
+          <div class="tier">L2 Standard</div>
+          <div class="tier tier-l3">L3 Opus (Gate)</div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="rail">
+      <article class="sentinel">
+        <div class="rtag">LAYER 5 · READ-ONLY</div>
+        <div class="rtitle">Sentinel</div>
+        <ul class="rlist">
+          <li>2h sweep across 3 hosts</li>
+          <li>Watches Chief PM too</li>
+          <li>Flags stalls &amp; spikes</li>
+          <li>Zero writes; self-alerts</li>
+        </ul>
+        <div class="rmeta">103 runs · 50k/run, 1.2M/day uncached cap</div>
+      </article>
+
+      <article class="ostrom">
+        <div class="rtag">PULL · AUTO-SYNC</div>
+        <div class="rtitle">Ostrom Panel</div>
+        <div class="ldesc">Reconciles 3-host state &amp; goals; no heartbeat spam.</div>
+      </article>
+    </aside>
+  </section>
+
+  <section class="legend">
+    <div class="leg leg-push"><b>Push:</b> WB_MSG sends alerts, blockers &amp; asks only</div>
+    <div class="leg leg-pull"><b>Pull:</b> Ostrom reconciles routine status &amp; goals</div>
+  </section>
+
+  <footer class="footer">
+    <span>Org &amp; hook policy as of 2026-11-29</span>
+    <span>Figure 3</span>
+  </footer>
+</main>
+</body>
+</html>

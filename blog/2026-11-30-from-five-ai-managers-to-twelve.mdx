@@ -1,7 +1,7 @@
 ---
 slug: from-five-ai-managers-to-twelve
 title: "From Five AI Managers to Twelve: What Still Needs My Call?"
-description: "As my AI management team grew from five agents to twelve project managers, which decisions still need me to step in?"
+description: "How a 12-manager AI org actually runs—its five-layer structure and collaboration protocols, seven lessons from real incidents, first-week telemetry, and what still stays on my desk."
 authors: ["marvin"]
 tags: ["ai", "agents", "engineering-management", "systems-design"]
 date: 2026-11-30
@@ -27,21 +27,36 @@ As the project list grew, having every project report directly to me stopped sca
 
 At that size, keeping track by feel no longer works. Authority, division of labor, and reporting cadence all have to be written down.
 
-## How the Work Splits, and What the Chief PM Decides
+## Org Structure and Collaboration: Five Layers, Protocols, and Authority
 
-The routing is straightforward: [project managers decide, delegate, and review](/blog/introducing-agent-workbench), while Workers carry out the hands-on tasks. Reminding managers not to write code themselves isn't enough on its own, so our rules also put a per-turn tool-call cap on managers to limit how much direct work they do and push execution out to Workers.
+Back when I wrote about [the coordination tax in multi-agent teams](/blog/multi-agent-teams-and-the-measurable-coordination-tax), the problem was a handful of execution agents stepping on each other. At twelve project managers, that coordination tax turns into an org chart. The setup now runs across five layers: me at the top (Owner), a Chief PM coordinating across lanes, twelve product and platform managers (including a Harness PM who owns the workbench and hooks, and an Infra PM who owns hosts and timers), tiered L1/L2/L3 Workers underneath, and an independent read-only observer—Sentinel—watching every layer including the Chief PM on equal terms.
 
-In practice, an automated rule hook enforces that split directly: when a manager tried to inspect failed CI logs itself, the hook blocked the command and directed the manager to hand log inspection off to the Worker owning the branch or dispatch a lightweight Worker instead.
+![Five-layer org and collaboration protocol: Owner, Chief PM, 12 lane and platform managers, and L1/L2/L3 Workers stacked vertically, with read-only Sentinel monitoring across 3 hosts on the right and Ostrom routine pull separated from WB_MSG exception push](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/figure-3-org-and-collaboration.en.png)
+
+Each layer's authority and hard boundaries are encoded in policy and hooks:
+
+| Layer / Role | Model / Tier | Can Decide | Hard Boundary (Escalated or Hook-Blocked) |
+| --- | --- | --- | --- |
+| Owner (Human) | Human | Spend, credentials, irreversible deletes, direction & model split, batched weekly plans, L3 approvals | Interrupted only for live incidents or Rule 4a same-day blockers; everything else batches into 2× daily digests |
+| Chief PM (Coordinator) | Standing manager | Everything outside Owner's list: cross-lane sync, unplanned work, approved-schedule posts, rollback-ready upgrades, in-split model shifts | Cannot approve owner-list items; hook-guarded inbox accepts only `decision-request`, `blocked`, `alert`, or `re`-matched `result` |
+| 12 Lane & Platform Managers | Neon / Astra / Opus mix | Lane-internal planning, delegation, review, and merges; Harness PM owns hooks & policy, Infra PM owns hosts & timers | Blocked from editing code or mutating shell commands; 5-call per-turn cap (6th blocked); cannot ping Owner directly |
+| Workers (Execution) | L1 Fast / L2 Standard / L3 Opus | Reading diffs & CI logs, editing code, committing, pushing, opening PRs, independent reviews | No nested subagents; cannot self-accept; L3 requires explicit Owner approval link; cannot inherit a Manager's model |
+| Sentinel (Independent Observer) | Sol (read-only) | Cross-host sweeps across 3 hosts for stalls, growing queues, repeated hook denials, and token spikes—including Chief PM | Zero write permissions; capped at 50k uncached/run and 1.2M/UTC day; must self-alert after 2 consecutive degraded runs |
+
+With five layers in place, the communication protocol rests on one split: **pull routine status, push exceptions**.
+
+- **Structured cross-layer messages (`WB_MSG`)**: Every cross-manager thread message ends with a compact metadata footer carrying `kind`, sequence `id`, and reply reference `re`. That makes request/reply chains auditable, and peer messages are strictly treated as requests or evidence—never Owner authority.
+- **Pull routine status through Ostrom**: Managers update their own weekly goals directly rather than spamming Chief PM with "still alive" heartbeats. Ostrom runs automatic read-only reconciliation across all three connected hosts to surface active threads, weekly goals, and pending items in one view.
+- **Push only exceptions to Chief PM**: A hook guards Chief PM's inbox so only `decision-request`, `blocked`, `alert`, or a `result` matching an existing `re` ID gets through. Routine progress updates pushed to Chief PM are rejected on the spot.
+- **Owner escalation (digests + Rule 4a)**: Routine progress rolls into two daily digests (`01:00 UTC` and `13:00 UTC`). The one clear exception is Rule 4a: whenever work hits a human-only step (signing in, confirming permissions, or a call blocking progress today), the team prepares everything up front and Chief PM pings me immediately instead of burying it in the next digest.
+
+Inside each lane, the routing stays straightforward: [project managers decide, delegate, and review](/blog/introducing-agent-workbench), while Workers handle hands-on execution. Reminding managers not to write code isn't enough on its own, so automated hooks enforce both an edit gate and a per-turn tool-call ceiling.
+
+In practice, that hook catches boundary crossings immediately: when a manager tried to inspect failed CI logs itself, the hook blocked the command and directed it to hand log inspection off to the branch Worker or dispatch a lightweight Worker instead.
 
 ![Automated rule hook blocking a manager from inspecting failed CI logs directly and directing it to delegate the task to the branch Worker or a lightweight Worker](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/gate-denial-ci-logs.png)
 
 *Rendered from a real log excerpt, not a UI screenshot.*
-
-Routine cross-project coordination goes through the Chief PM, so managers no longer ping me directly. Each project's weekly plan comes to me once a week as a batch approval, and the Chief PM decides whether to take on unplanned work. Routine calls like publishing posts on an approved schedule, standard upgrades with a rollback path ready, and shifting a manager's model within the approved allocation also sit with the Chief PM.
-
-Reporting tightened up alongside that. Minor updates no longer arrive one by one; they roll into two daily digests from the Chief PM covering progress, blockers, and pending items. Those digests and pending calls now land in Ostrom, a small internal dashboard I use as an inbox and digest view for manager decisions and spend.
-
-There is one clear exception. Whenever work is blocked on something only I can do in person—signing in, confirming permissions, or making a decision that stops progress today—it does not get buried in the next digest. The team prepares everything up front, and the Chief PM notifies me right away so I can step in and clear it immediately.
 
 That leaves six categories on my desk:
 
@@ -56,20 +71,55 @@ That leaves six categories on my desk:
 
 *Live Ostrom mobile view using two synthetic demo entries for illustration—not real approvals, actual counts, or delivered digests.*
 
-## Even With Boundaries, Work Still Comes Back to Me
+## Seven Practical Lessons From Real Incidents
 
-Writing the rules down doesn't make everything run on autopilot. Once the team was running, four issues showed up outside the happy path:
+Writing rules down doesn't make a multi-agent org run cleanly. Over two weeks of real operation, every major guardrail we now trust came out of a specific failure. Here are the seven lessons most worth stealing.
 
-- **A host overheated and shut down**: no matter how cleanly software authority is divided, it cannot override physical hardware limits. The matching operating rule is simple: check thermal headroom before heavy local work, and stop at the thermal limit.
-- **Model providers were unstable**: when an upstream dependency wobbles, agents can burn time and money in repeated retries. We added two rules to curb that: cap retries, and after two failures on the same task, stop, simplify the approach, and escalate instead of trying a third time.
-- **A mid-turn approval didn't count**: a task paused mid-turn for approval; the Chief PM sent its go-ahead, but the workflow did not register a mid-turn reply as a valid clearance, leaving the task stuck until I stepped in to unblock it.
-- **A health check misread a CDN redirect**: the check stopped at the redirect response instead of verifying the service behind it and reported the wrong health status, forcing a manual check to confirm whether anything was actually broken.
+### 1. Prompt rules don't stop managers from doing hands-on work—hooks do, if someone tunes false positives
 
-Put together, those cases point to an important distinction: what actually happened and what the rules say are two different things. The overheating shutdown, provider instability, the mid-turn approval that didn't count, and the misread CDN redirect were real events. Stopping at the thermal limit, capping retries, and escalating after two failures are operating rules added to handle those risks. How well those rules hold up in practice is still something later runs have to prove.
+As I argued in [Stop Babysitting Your Agent](/blog/stop-babysitting-your-agent), prose reminders fade fast under load. On November 26 we turned on hard PreToolUse hooks: managers cannot edit files or run mutating shell commands, and each turn caps counted work calls at 5 (blocking the 6th). Across November 28 and 29 on the primary workstation alone, hooks logged **90 total denials** (`61` on Nov 28, dropping to `29` on Nov 29). The top five rules were `manager-work-limit` (`18`), `read-only-worker` (`16`), `codex-shell-approval` (`10`), `manager-shell-write` (`6`), and `chief-inbox` (`6`). Tight gates immediately exposed false positives, so we gave Harness PM explicit ownership of hook maintenance. Once `v0.2.49` exempted startup skill reads from the 5-call budget on November 29, daily denials dropped by more than half.
 
-## What the First Week Can and Cannot Show
+**Takeaway**: Treat prompt rules as documentation and PreToolUse hooks as enforcement—and assign someone to tune false positives the moment you tighten a gate.
 
-How well is the new structure working? As of November 29, 00:00 UTC, the first full week has just closed, but that is still too short a window for a verdict. Before looking at the numbers, it helps to be clear about what I plan to watch—and what I won't over-interpret.
+### 2. A silent watcher went blind for over 32 hours without telling anyone
+
+From `2026-11-28 00:19 UTC` through `2026-11-29 08:20 UTC` (more than 32 consecutive hours), Sentinel's hourly check couldn't read usage telemetry. All `14/14` logged denials for Sentinel were `manager-work-limit` (call #6 blocked), because fresh runs spent 2 to 4 of their 5 allowed calls reading startup skills before touching metering. Because its brief only said to alert on *new fleet incidents*, Sentinel quietly wrote "metering unavailable" into its own thread every hour for over a day without notifying Chief PM. On the morning of November 29, I added a self-alert rule—any degraded or skipped check component for 2 consecutive runs must alert Chief PM once—and `v0.2.49` exempted startup skill reads. The very next check (`09:09 UTC`) ran with **0 denials**.
+
+**Takeaway**: Observer agents must alert on *their own degradation* (missing telemetry, skipped checks, blocked tools), or a quiet permission bug turns your safety net into theater.
+
+### 3. Never run recurring checks inside one endlessly growing session
+
+On November 27, Sentinel accumulated **16.93M processed tokens** in a single UTC day—**14× its 1.2M daily cap**—with one step burning `309,888` tokens, simply because every hourly wake re-read its entire prior thread history. We switched scheduled checks to `freshSession: true` that evening so each run starts clean, and paired standing managers with an idle-compaction policy (compacting once per idle stretch after ≥30 minutes idle with >100k context).
+
+**Takeaway**: Start every recurring health check in a fresh session and write concise handoff state outside the conversation.
+
+### 4. Exclude cache reads from budget caps—and cut cadence before raising limits
+
+On `2026-11-29 10:09 UTC`, the first check after Sentinel's metering recovered aborted mid-run at `81,675` processed tokens because `50,688` of them were cache reads counted against its `50k` per-check ceiling. Earlier on November 26, a Worker burst tripped an hourly alert at `21.5M` input tokens that turned out to be `262k` fresh input plus `22.67M` cached input (`98.9%` cached across `160` tool calls in `28` minutes). We changed Sentinel's `50k/check` and `1.2M/UTC day` ceilings to count **uncached input + output only**, reporting cache reads separately. Later on November 29 (`~14:57 UTC`), extra runs still pushed uncached burn to `1.14M / 1.2M`. Instead of silently raising the cap, we kept `1.2M` fixed and halved Sentinel's cadence from hourly to every 2 hours.
+
+**Takeaway**: Separate uncached burn from cache reads in every alert and circuit breaker—and when you still hit a cap, try cutting frequency before bumping the ceiling.
+
+### 5. Keep L3 owner-only and block silent model inheritance
+
+Workers run on a three-tier ladder: L1 for fast writes/reads, L2 for standard implementation and deeper research, and L3 (Opus) locked behind explicit Owner approval per task. Two leaks showed up quickly: in automated permission modes, conversational approvals get rubber-stamped; and if a manager omits the model field on dispatch, a Worker silently inherits the manager's expensive model. Our PreToolUse hook now blocks both: any L3 dispatch without `L3 approval:` in the brief is rejected, and any Worker dispatch with an omitted or inherited model is rejected too.
+
+**Takeaway**: A model ladder without a hook blocking omitted/inherited models leaks quietly into your spend.
+
+### 6. Always queue into threads with open human questions, and ban hanging schedule tools
+
+Concurrency surfaced two concrete T3 Code coordination hazards. First (`pingdotgg/t3code#44729`), sending `steer` or `auto` messages to a thread holding an open user question breaks turn handling; policy now requires checking `pendingRequestCount` and sending `mode: "queue"` whenever a human question is pending. Second (`pingdotgg/t3code#41467`), the native `schedule` tool hung turns, so `v0.2.48` denies it unconditionally via hook. On November 29, Chief PM also sat `running` for **4 hours 27 minutes** while holding an open owner question, stacking `4` queued messages behind it—prompting a 30-minute held-turn rule in Sentinel (`running` >30 minutes with no background tasks triggers a stall alert).
+
+**Takeaway**: Keep manager turns short, never hold a live turn open waiting on asynchronous work, and always queue—never steer—into threads with open human prompts.
+
+### 7. Put hardware and editorial taste boundaries in tooling, not chat reminders
+
+Software governance doesn't repeal two stubborn realities. First, physical limits: on November 23 a workstation overheated and shut down under concurrent local builds, and on November 25 a bulk transfer over a relayed Tailscale DERP path (on a host with no outbound UDP) saturated the relay and cut off T3 and SSH for ~20 minutes. Heavy builds, tests, and typechecks now run strictly in CI, local heavy work must clear a thermal gate (admit `<75 °C`, block `≥85 °C`), and bulk transfers off the relayed host are banned. Second, creative drift: on November 29 we caught a draft accidentally reusing an earlier post's cover motif. We codified the fix in `AGENTS.md` and CI: every cover uses image gen 2.5 via Magpie with 2–3 candidates, keeps each post's theme and palette distinct, centers the subject for WeChat's `2.35:1` crop, avoids baked-in AI text, and `validate-figure-type.js` now blocks rendered HTML cover cards (`cover*.html`).
+
+**Takeaway**: Anything that breaks when people "try to remember next time"—from CPU thermals to cover-art repetition—belongs in an automated check.
+
+## First-Week Numbers: What They Show and What They Don't
+
+How well is the new structure working? As of November 29, the first full week has just closed, which is still too short a window for a long-term verdict. Before looking at the numbers, it helps to be clear about what I plan to watch—and what I won't over-interpret.
 
 The main signal for the first week is the trend in how often I have to step in each day. Two ground rules apply. First, watch the direction of the trend, never treat raw daily counts as a scorecard. Workload fluctuates from day to day, so a single day's count doesn't tell you whether the setup is getting steadier or noisier. Second, separate two very different kinds of intervention: decisions that are supposed to come to me (raising budget caps, handling credentials, setting direction) versus rescue work for tasks that were already delegated and went sideways.
 
@@ -83,6 +133,17 @@ Here is the proxy series through the November 29, 00:00 UTC cutoff: the daily re
 
 As a rough output check over the same stretch, comparing two matched six-day UTC windows (Nov 17–22 vs. Nov 23–28), distinct merged pull requests rose from 177 to 220 across accessible organization repositories, and from 6 to 69 across the original four personal-account team repositories. Those figures count all authors by merge time alone and are subject to GitHub indexing and account visibility—enough to confirm the expanded team is shipping, not enough to prove the governance structure caused the jump.
 
+Alongside human touchpoints and merged PRs, we pulled the underlying single-workstation model telemetry, Ostrom database snapshot, and hook logs through November 29—every figure scoped explicitly, with no raw dollar invoices:
+
+![First-week single-workstation telemetry and governance metrics for Nov 23–29: 53,113 calls, 68.1% overall cache-read share, 90 hook denials falling from 61 to 29, 16 of 24 Ostrom weekly goals completed, and Nov 25 peak vs Nov 28 showing active hours doubling while uncached burn fell 70%](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/figure-4-ops-telemetry.en.png)
+
+*Single-workstation telemetry (excluding the other two hosts) plus Ostrom and hook log snapshots through 2026-11-29; raw spend invoices omitted.*
+
+- **7-day single-workstation model telemetry (Magpie, cutoff `2026-11-29 ~15:15 UTC`)**: Combining both non-overlapping buckets—gateway (`38,514` calls / `183` sessions, including `8,509` unpriced calls, overwhelmingly a lightweight local classifier) and direct local sessions (`14,599` calls / `560` sessions)—totals **53,113 model calls across 743 sessions**. Volume was `1.51B` uncached input, `3.23B` cache reads, and `19.7M` output, with `97` errors (`24` recovered on retry). Overall cache-read share of total input was **68.1%**, rising to **95.3%** on direct local sessions; notably, one Opus gateway route logged `cache_read: 0`, lumping all of its prompt volume into uncached input and pulling down the blended cache rate.
+- **Efficiency shift (`magpie sessions --days 7`, Claude Code + Codex on the primary workstation, Nov 23–29, `168h 27m` active)**: At the November 25 peak, agents burned `506M` uncached tokens (`341M` cache reads) across `28h 51m` active. After hooks, fresh sessions, and tighter briefs landed, November 28 **doubled active hours** (`57h 2m`) while **cutting uncached burn 70%** (`152M`) and more than doubling cache reads (`779M`).
+- **Ostrom snapshot (`2026-11-29 15:17 UTC`)**: `12` tracked lanes (`11` active, `1` paused), all `12` carrying weekly goals for the week of November 23: **24 goal rows—16 completed, 8 open** across `7` distinct lanes with at least one completed (across all recorded weeks including early Nov 30 entries, `32` rows with `21` completed and `11` open). Between `11-28 07:21 UTC` and `11-29 14:07 UTC`, managers across `11` lanes logged **53 audited self-service goal writes** (`41` `set`, `12` `complete`). Automatic read-only reconciliation across `3` connected hosts observed **141 active agent threads** in the trailing 24 hours, and the live Decision Inbox (populated since Nov 28) held **3 owner-authority decisions** (`1` approved, `2` pending; earlier decisions that week happened in chat).
+- **Hooks & Sentinel footprint (Nov 26–29)**: `90` logged hook denials across Nov 28–29 on the primary workstation (`61` → `29`), and **103 Sentinel runs** across `3` hosts (`2026-11-26 15:03 UTC` – `2026-11-29 15:10 UTC`).
+
 Alongside that, we run a daily feedback loop: corrections, repeated asks, approval stalls, and policy breaks get logged as friction. When new friction shows up, the Chief PM picks the top item in one of the daily digests and makes a single change—to a rule, a tool, or a brief template—then checks the next day whether the issue recurs, keeping what works and reverting what doesn't. If there is no new friction, nothing changes. What this loop needs to show over the coming weeks is whether rescue interventions trend down, whether those small daily fixes stick, and whether owner-only calls are being delayed by the digest cadence. Whether the setup holds up over the long run is not a question one week can answer.
 
 ## How the Three Models Split, and Why There Is No Ranking
@@ -90,6 +151,8 @@ Alongside that, we run a daily feedback loop: corrections, repeated asks, approv
 On November 26, the twelve subordinate managers started split evenly across three model families—Opus (Anthropic), Astra (OpenAI Codex), and Neon (Gemini)—with four managers on each.
 
 That split didn't stay static for long. To give a few concrete examples: cost prompted moving three managers (one infrastructure manager and two project managers) from Opus to Astra, while behavior prompted moving one platform manager from Astra back to Opus after it repeatedly refused to carry out a change I had already approved while running on Astra. Those are representative examples, not an exhaustive log of every switch.
+
+A bounded 10-day read-only audit (`2026-11-20` – `11-29`, `324` peer-manager owner-decision turns) put numbers on that refusal pattern: in policy and gate lanes, Astra refused or widened owner decisions in **9/60 (`15.0%`)** turns versus **1/68 (`1.5%`, `0` refusals)** for Opus in those same lanes—while in product lanes, Astra sat at **0/52 (`0.0%`)**. Real confounds sit underneath those counts (lane mix, message relays, harness wrappers), so they explain why policy-heavy lanes moved back to Opus without turning into a model leaderboard.
 
 At midnight UTC on November 29, the best-supported selected model split across all thirteen management sessions—twelve project managers plus the Chief PM—was six Neon, five Astra, one Sol (OpenAI Codex's standard tier alongside Astra), and one Opus. One of the Astra selections is inferred from repeated pre-cutoff run selections where the change record was missing, and the two remote-host selections were confirmed against their pre-cutoff runs. Eleven minutes after the cutoff (00:11 UTC), the Sol session switched to Neon as well.
 
