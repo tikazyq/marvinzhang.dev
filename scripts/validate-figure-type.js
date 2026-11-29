@@ -48,12 +48,6 @@ const DESKTOP_CEILING = 18.5;
 /** The title is allowed to exceed the ceiling, up to this, in desktop px. */
 const TITLE_CEILING = 28.5;
 
-// Grandfathered only until the Cloudflare Magpie 2.5 cover replacement PR removes them.
-const LEGACY_HTML_COVERS = new Set([
-  'drafts/2026-11-28-ai-and-cloudflare-again/figures/cover.zh.html',
-  'drafts/2026-11-28-ai-and-cloudflare-again/figures/cover.en.html',
-]);
-
 function figureFiles() {
   const out = [];
   if (!fs.existsSync(DRAFTS)) return out;
@@ -127,8 +121,7 @@ function main() {
 
   const disallowedCovers = files
     .filter((file) => /^cover.*\.html$/i.test(path.basename(file)))
-    .map(rel)
-    .filter((file) => !LEGACY_HTML_COVERS.has(file));
+    .map(rel);
   if (disallowedCovers.length) {
     console.error('\n❌ HTML cover text cards are not allowed:');
     for (const file of disallowedCovers) console.error(`  ${file}`);
