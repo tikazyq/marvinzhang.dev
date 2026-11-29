@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<title>五层架构与协作协议</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --canvas:#f2f6f7;
+  --card:#ffffff;
+  --teal:#0f4c5c;
+  --teal-mid:#2c6e7f;
+  --teal-soft:#e3eff2;
+  --ink:#1c262b;
+  --slate:#4b5c66;
+  --copper:#b45309;
+  --copper-soft:#fdf4e7;
+  --line:#cfdce0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ffffff}
+body{font-family:Inter,'Noto Sans SC','WenQuanYi Zen Hei',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:30px 36px 24px;background:var(--canvas)}
+.figno{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--teal-mid)}
+h1{font-size:31px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:19px;line-height:1.4;color:var(--slate);margin-top:6px}
+.arch{display:grid;grid-template-columns:1fr 252px;gap:16px;margin-top:18px;align-items:stretch}
+.stack{display:flex;flex-direction:column;gap:8px}
+.layer{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;border-left:5px solid var(--teal)}
+.layer-owner{border-left-color:var(--copper);background:linear-gradient(90deg,var(--copper-soft) 0,#ffffff 34%)}
+.layer-chief{border-left-color:var(--teal);background:linear-gradient(90deg,var(--teal-soft) 0,#ffffff 34%)}
+.layer-mgr{border-left-color:var(--teal-mid)}
+.layer-wk{border-left-color:#334155;background:#f8fafb}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ltitle{font-size:21px;font-weight:700;line-height:1.25;color:var(--ink)}
+.lbadge{font-size:18px;font-weight:600;color:var(--teal);white-space:nowrap}
+.layer-owner .lbadge{color:var(--copper)}
+.layer-wk .lbadge{color:#334155}
+.ldesc{font-size:18px;line-height:1.38;color:var(--slate);margin-top:5px}
+.tiers{display:flex;gap:8px;margin-top:8px}
+.tier{flex:1;background:#ffffff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:18px;font-weight:600;color:var(--ink);text-align:center}
+.tier-l3{border-color:#e5c39c;background:var(--copper-soft);color:var(--copper)}
+.flow{display:flex;align-items:center;justify-content:space-between;padding:2px 12px;font-size:18px;font-weight:600;color:var(--slate)}
+.flow-push{color:var(--copper)}
+.flow-pull{color:var(--teal)}
+.rail{display:flex;flex-direction:column;gap:12px}
+.sentinel{flex:1;background:var(--teal-soft);border:2px dashed var(--teal);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column}
+.rtag{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--teal)}
+.rtitle{font-size:21px;font-weight:700;line-height:1.25;color:var(--ink);margin-top:4px}
+.rlist{margin:10px 0 0;padding-left:20px}
+.rlist li{font-size:18px;line-height:1.38;color:var(--ink);margin-bottom:7px}
+.rlist li:last-child{margin-bottom:0}
+.rmeta{margin-top:auto;padding-top:10px;border-top:1px dashed #9abbc4;font-size:18px;line-height:1.35;color:var(--teal);font-weight:600}
+.ostrom{background:var(--card);border:1.5px solid var(--teal-mid);border-radius:10px;padding:12px 16px}
+.ostrom .rtitle{font-size:20px}
+.ostrom .ldesc{margin-top:4px}
+.legend{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.leg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:18px;line-height:1.35;color:var(--slate)}
+.leg b{color:var(--ink)}
+.leg-push{border-left:4px solid var(--copper)}
+.leg-push b{color:var(--copper)}
+.leg-pull{border-left:4px solid var(--teal)}
+.leg-pull b{color:var(--teal)}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--slate)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">图 02 · 组织架构与协作协议</div>
+  <h1>五层分工：日常靠拉取，例外才推送</h1>
+  <div class="subtitle">Ostrom 自动聚合日常进展；跨层消息与权限边界交给规则钩子和独立观察者把关。</div>
+
+  <section class="arch">
+    <div class="stack">
+      <article class="layer layer-owner">
+        <div class="lhead">
+          <span class="ltitle">1. Owner（我本人）</span>
+          <span class="lbadge">6 类留权 · L3 审批</span>
+        </div>
+        <div class="ldesc">预算、凭据、不可逆删除、方向配额；急事按 4a 立即叫人。</div>
+      </article>
+
+      <div class="flow">
+        <span class="flow-push">↑ 每日 2 次摘要 + 4a 急事直达</span>
+        <span class="flow-pull">↓ 批周计划 / 破例</span>
+      </div>
+
+      <article class="layer layer-chief">
+        <div class="lhead">
+          <span class="ltitle">2. Chief PM（统筹）</span>
+          <span class="lbadge">钩子把守收件箱</span>
+        </div>
+        <div class="ldesc">跨项目协调、计划外增活与去重；只收待拍板、阻塞、告警与带 re 回复。</div>
+      </article>
+
+      <div class="flow">
+        <span class="flow-push">↕ WB_MSG（id / re）推例外</span>
+        <span class="flow-pull">⇢ Ostrom 自动拉状态</span>
+      </div>
+
+      <article class="layer layer-mgr">
+        <div class="lhead">
+          <span class="ltitle">3. 12 个项目与平台经理</span>
+          <span class="lbadge">禁改代码 · 5 次上限</span>
+        </div>
+        <div class="ldesc">产品、平台与公共支持（含 Harness PM、Infra PM）；只做拆活与验收。</div>
+      </article>
+
+      <div class="flow">
+        <span>↓ 按梯队派单，钩子禁止继承昂贵模型</span>
+      </div>
+
+      <article class="layer layer-wk">
+        <div class="lhead">
+          <span class="ltitle">4. Workers（一线执行）</span>
+          <span class="lbadge">禁嵌套 · 禁自验收</span>
+        </div>
+        <div class="tiers">
+          <div class="tier">L1 快写 / 快读</div>
+          <div class="tier">L2 标准 / 深读</div>
+          <div class="tier tier-l3">L3 Opus 需批</div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="rail">
+      <article class="sentinel">
+        <div class="rtag">第 5 层 · 独立只读</div>
+        <div class="rtitle">Sentinel 观察者</div>
+        <ul class="rlist">
+          <li>每 2 小时巡检 3 台主机</li>
+          <li>连 Chief PM 一起盯</li>
+          <li>报卡死、积压与超额</li>
+          <li>零写权限，降级自告警</li>
+        </ul>
+        <div class="rmeta">103 次巡检 · 50k / 次，1.2M / 天未命中上限</div>
+      </article>
+
+      <article class="ostrom">
+        <div class="rtag">PULL · 自动对账</div>
+        <div class="rtitle">Ostrom 面板</div>
+        <div class="ldesc">跨 3 台主机拉取状态与周目标，替代刷屏心跳。</div>
+      </article>
+    </aside>
+  </section>
+
+  <section class="legend">
+    <div class="leg leg-push"><b>推送（Push）：</b>仅异常、阻塞、待拍板经 WB_MSG 进收件箱</div>
+    <div class="leg leg-pull"><b>拉取（Pull）：</b>日常状态与周目标由 Ostrom 自动对账</div>
+  </section>
+
+  <footer class="footer">
+    <span>架构与钩子规则截至 2026 年 11 月 29 日</span>
+    <span>图 2 / 4</span>
+  </footer>
+</main>
+</body>
+</html>

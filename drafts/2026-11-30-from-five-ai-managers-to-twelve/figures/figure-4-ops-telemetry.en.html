@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>First-Week Ops Telemetry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --canvas:#faf6f0;
+  --card:#ffffff;
+  --navy:#1e293b;
+  --steel:#475569;
+  --teal:#0d9488;
+  --teal-soft:#e6f7f5;
+  --ochre:#c2410c;
+  --ochre-soft:#fff1eb;
+  --line:#e4dcd0;
+  --track:#f1ece4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ffffff}
+body{font-family:Inter,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:30px 36px 24px;background:var(--canvas)}
+.figno{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--steel)}
+h1{font-size:31px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--navy)}
+.subtitle{font-size:19px;line-height:1.4;color:var(--steel);margin-top:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;border-top:4px solid var(--navy)}
+.kpi-teal{border-top-color:var(--teal)}
+.kpi-ochre{border-top-color:var(--ochre)}
+.klabel{font-size:18px;font-weight:600;color:var(--steel)}
+.kval{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.25}
+.kpi-teal .kval{color:var(--teal)}
+.kpi-ochre .kval{color:var(--ochre)}
+.ksub{font-size:18px;color:var(--steel);margin-top:3px;line-height:1.35}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ptitle{font-size:20px;font-weight:700;color:var(--navy)}
+.pleg{display:flex;gap:12px;font-size:18px;font-weight:600;color:var(--steel);white-space:nowrap}
+.dot-o{color:var(--ochre)}
+.dot-t{color:var(--teal)}
+.rows{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:92px 1fr 1fr;gap:12px;align-items:center;padding:5px 8px;border-radius:8px}
+.row-peak{background:var(--ochre-soft)}
+.row-best{background:var(--teal-soft)}
+.rdate{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--navy)}
+.barwrap{display:flex;align-items:center;gap:8px}
+.track{flex:1;height:14px;background:var(--track);border-radius:7px;overflow:hidden}
+.fill-o{height:100%;background:var(--ochre);border-radius:7px}
+.fill-t{height:100%;background:var(--teal);border-radius:7px}
+.bval{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--navy);min-width:62px;text-align:right}
+.row-peak .bval-o{color:var(--ochre)}
+.row-best .bval-t{color:var(--teal)}
+.callout{margin-top:14px;background:var(--teal-soft);border-left:5px solid var(--teal);border-radius:8px;padding:11px 14px;font-size:18px;line-height:1.42;color:var(--navy)}
+.callout b{color:var(--teal)}
+.nw{white-space:nowrap}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--steel)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">FIG 04 · FIRST-WEEK OPS TELEMETRY</div>
+  <h1>Active Hours Doubled While Uncached Burn Fell 70%</h1>
+  <div class="subtitle">Nov 23–29 single-workstation telemetry plus Ostrom and hook logs (no raw invoices).</div>
+
+  <section class="kpis">
+    <article class="kpi">
+      <div class="klabel">7d Calls (Single Host)</div>
+      <div class="kval">53,113 · 743 sessions</div>
+      <div class="ksub">38,514 gateway + 14,599 direct</div>
+    </article>
+    <article class="kpi kpi-teal">
+      <div class="klabel">Cache-Read Input Share</div>
+      <div class="kval">68.1% all · 95.3% direct</div>
+      <div class="ksub">3.23B cached / 1.51B uncached</div>
+    </article>
+    <article class="kpi kpi-ochre">
+      <div class="klabel">2d Hook Denials (1 Host)</div>
+      <div class="kval">90 total (61 → 29)</div>
+      <div class="ksub">Nov 28–29 · fell after tuning</div>
+    </article>
+    <article class="kpi">
+      <div class="klabel">Ostrom Goals (Wk Nov 23)</div>
+      <div class="kval">16 / 24 completed</div>
+      <div class="ksub">12 lanes · 141 active (24h)</div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="phead">
+      <div class="ptitle">Daily Uncached Burn vs. Active Hours (Nov 23–29)</div>
+      <div class="pleg">
+        <span><span class="dot-o">■</span> Uncached</span>
+        <span><span class="dot-t">■</span> Active hrs</span>
+      </div>
+    </div>
+
+    <div class="rows">
+      <div class="row">
+        <div class="rdate">Nov 23</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:42.7%"></div></div><div class="bval">216M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:21.7%"></div></div><div class="bval">12.4h</div></div>
+      </div>
+      <div class="row">
+        <div class="rdate">Nov 24</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:52.2%"></div></div><div class="bval">264M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:19.2%"></div></div><div class="bval">10.9h</div></div>
+      </div>
+      <div class="row row-peak">
+        <div class="rdate">Nov 25</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:100%"></div></div><div class="bval bval-o">506M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:50.6%"></div></div><div class="bval">28.9h</div></div>
+      </div>
+      <div class="row">
+        <div class="rdate">Nov 26</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:36.8%"></div></div><div class="bval">186M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:52.1%"></div></div><div class="bval">29.7h</div></div>
+      </div>
+      <div class="row">
+        <div class="rdate">Nov 27</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:24.1%"></div></div><div class="bval">122M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:35.3%"></div></div><div class="bval">20.1h</div></div>
+      </div>
+      <div class="row row-best">
+        <div class="rdate">Nov 28</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:30.0%"></div></div><div class="bval">152M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:100%"></div></div><div class="bval bval-t">57.0h</div></div>
+      </div>
+      <div class="row">
+        <div class="rdate">Nov 29*</div>
+        <div class="barwrap"><div class="track"><div class="fill-o" style="width:3.0%"></div></div><div class="bval">9.2M</div></div>
+        <div class="barwrap"><div class="track"><div class="fill-t" style="width:16.5%"></div></div><div class="bval">9.4h</div></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Nov 25 peak → Nov 28:</b> active hours doubled <span class="nw">(28.9h → 57.0h)</span> while uncached burn fell 70% <span class="nw">(506M → 152M)</span> and cache reads rose <span class="nw">341M → 779M.</span>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Single-host Claude Code + Codex · *Nov 29 to ~15:15 UTC</span>
+    <span>Figure 4 / 4</span>
+  </footer>
+</main>
+</body>
+</html>
