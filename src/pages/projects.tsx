@@ -52,17 +52,17 @@ const projects: Project[] = [
     id: 'artipub',
     content: {
       en: {
-        title: 'ArtiPub',
-        description: 'Cross-platform article publishing and management tool. Supports simultaneous publishing to multiple platforms including WeChat, Zhihu, Juejin, SegmentFault, and more. Streamlines content distribution for technical writers.',
+        title: 'Kirzner (formerly ArtiPub)',
+        description: 'Cross-platform article publishing and content distribution tool, rewritten in Rust (formerly ArtiPub). Helps technical writers publish and sync articles across WeChat, Zhihu, Juejin, and other platforms. Legacy Node.js ArtiPub remains archived on legacy/artipub.',
       },
       zh: {
-        title: 'ArtiPub',
-        description: '跨平台文章发布管理工具。支持同时发布到微信、知乎、掘金、SegmentFault等多个平台。为技术写作者简化内容分发流程。',
+        title: 'Kirzner（原 ArtiPub）',
+        description: '跨平台文章发布与内容分发工具，现已用 Rust 重写（原 ArtiPub）。帮助技术作者将文章同步发布到微信、知乎、掘金等多个平台，初代 Node.js 版源码归档在 legacy/artipub 分支。',
       },
     },
     image: '/img/projects/artipub.png',
-    tags: ['Open Source', 'Node.js', 'Content Management'],
-    githubUrl: 'https://github.com/crawlab-team/artipub',
+    tags: ['Open Source', 'Rust', 'Content Management'],
+    githubUrl: 'https://github.com/onsager-ai/kirzner',
     blogUrl: '/blog/artipub',
   },
   {
