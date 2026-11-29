@@ -86,7 +86,7 @@
     .panel.crimson .panel-tag { color: var(--crimson); }
     .payload-row {
       display: grid;
-      grid-template-columns: 215px 1fr 195px;
+      grid-template-columns: 215px 1fr 215px;
       align-items: center;
       gap: 12px;
       margin-bottom: 10px;
@@ -115,6 +115,7 @@
       font-weight: 600;
       text-align: right;
       color: var(--ink);
+      white-space: nowrap;
     }
     .payload-note {
       margin-top: 10px;
@@ -237,10 +238,10 @@
       <div class="payload-row">
         <div class="payload-label">仅路径投影（信息更少）</div>
         <div class="track"><div class="fill cobalt" style="width: 1.5%;"></div></div>
-        <div class="payload-val">657 B · 1 次</div>
+        <div class="payload-val">657 B</div>
       </div>
       <div class="payload-note">
-        <b>默认上限提醒：</b>历史默认上限漏掉 2/6 导入与 2/6 被导入，加 <b>--limit 1000</b> 才找齐 12 条。未测量审稿耗时变化。
+        <b>默认上限提醒：</b>历史默认上限漏掉 2/6 导入与 2/6 被导入，加 <b style="white-space: nowrap;">--limit 1000</b> 才找齐 12 条。未测量评审耗时变化。
       </div>
     </section>
 
@@ -252,7 +253,7 @@
       </article>
       <article class="subcard">
         <div class="sub-kicker">2B · #313 边界核对试点</div>
-        <div class="sub-headline">Semon 7/7 入 · 2/2 出｜Duhem 4/4 入</div>
+        <div class="sub-headline">Semon 7/7 入 · 2/2 出<br />Duhem 4/4 入</div>
         <div class="sub-body">Duhem 重导出准确指回定义文件；公开记录中未见 Duhem 合并过使用 Tolmap 的维护 PR。</div>
       </article>
     </section>

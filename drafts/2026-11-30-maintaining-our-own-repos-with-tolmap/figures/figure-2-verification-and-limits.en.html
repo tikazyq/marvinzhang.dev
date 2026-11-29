@@ -87,7 +87,7 @@
     .panel.crimson .panel-tag { color: var(--crimson); }
     .payload-row {
       display: grid;
-      grid-template-columns: 235px 1fr 185px;
+      grid-template-columns: 215px 1fr 215px;
       align-items: center;
       gap: 12px;
       margin-bottom: 10px;
@@ -116,6 +116,7 @@
       font-weight: 600;
       text-align: right;
       color: var(--ink);
+      white-space: nowrap;
     }
     .payload-note {
       margin-top: 10px;
@@ -238,10 +239,10 @@
       <div class="payload-row">
         <div class="payload-label">Path-only (less detail)</div>
         <div class="track"><div class="fill cobalt" style="width: 1.5%;"></div></div>
-        <div class="payload-val">657 B · 1 call</div>
+        <div class="payload-val">657 B</div>
       </div>
       <div class="payload-note">
-        <b>Default limit caveat:</b> Historical default missed 2/6 imports &amp; 2/6 importers until <b>--limit 1000</b> returned all 12. No review-time savings measured.
+        <b>Default limit caveat:</b> Historical default missed 2/6 imports &amp; 2/6 importers until <b style="white-space: nowrap;">--limit 1000</b> returned all 12. No review-time savings measured.
       </div>
     </section>
 
@@ -253,7 +254,7 @@
       </article>
       <article class="subcard">
         <div class="sub-kicker">2B · #313 BOUNDARY PILOT</div>
-        <div class="sub-headline">Semon 7/7 in · 2/2 out | Duhem 4/4 in</div>
+        <div class="sub-headline">Semon 7/7 in · 2/2 out<br />Duhem 4/4 in</div>
         <div class="sub-body">Duhem's re-export resolved to the defining file. No merged Duhem maintenance PR using Tolmap surfaced.</div>
       </article>
     </section>

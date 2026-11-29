@@ -35,11 +35,11 @@ unlisted: true
 
 当天合入的第一笔改动是 [Semon #701](https://github.com/onsager-ai/semon/pull/701)（11:01 UTC 合并）。原本原生用量记录和解码逻辑跟事件编排混写在 [`crates/semon-sessions/src/events.rs`](https://github.com/onsager-ai/semon/blob/fe77ddb157581d818efb5822b6520b5e063391aa/crates/semon-sessions/src/events.rs) 里。我们把其中 **182 行现成代码** 搬进了新文件 [`events/usage.rs`](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/crates/semon-sessions/src/events/usage.rs)（[合并 diff](https://github.com/onsager-ai/semon/commit/a872b1c2b1301242207c1a762136cfdcfd2ff777)），保留原有的类型路径和 `serde` 字段定义。
 
-这个 PR 记录了针对同一基线和提交 `713d03d93185df2743483fd4550eaa7cdc7e4f66` 的参考检查结果：共改动 **2 个 Rust 文件**，落在 1 个基线分区 内，新拆出来的 `events/usage.rs` 归入同一分区，而那份 Markdown 重构计划被列在 Rust 依赖图之外（`outside_graph`）。对比前后的债务报告，`events.rs` 的加权扇入从 96.95 降到 85.72，复杂度从 965 降到 962。行为层面的验证靠的是 [PR #701 的 CI 检查](https://github.com/onsager-ai/semon/pull/701/checks)：Rust 的 `fmt`、`clippy`、`test` 以及 `semon-asi` 的 DuckDB 测试全部通过。
+这个 PR 记录了针对同一基线和提交 `713d03d93185df2743483fd4550eaa7cdc7e4f66` 的参考检查结果：共改动 **2 个 Rust 文件**，落在 1 个基线分区内，新拆出来的 `events/usage.rs` 归入同一分区，而那份 Markdown 重构计划被列在 Rust 依赖图之外（`outside_graph`）。对比前后的债务报告，`events.rs` 的加权扇入从 96.95 降到 85.72，复杂度从 965 降到 962。行为层面的验证靠的是 [PR #701 的 CI 检查](https://github.com/onsager-ai/semon/pull/701/checks)：Rust 的 `fmt`、`clippy`、`test` 以及 `semon-asi` 的 DuckDB 测试全部通过。
 
 如果只盯着上面那两组下降的数字，很容易产生错觉，所以必须把附带前提紧挨着写出来：
 
-- **总体债务数没少。** 合完 `#701` 之后，5 个上帝文件 和 8 个热点 一个没减，隐性耦合对反而从 125 涨到了 126。
+- **总体债务数没少。** 合完 `#701` 之后，5 个上帝文件和 8 个热点一个没减，隐性耦合对反而从 125 涨到了 126。
 - **提交记录推高了热点分。** 重构本身给 `events.rs` 增加了新的提交频次（churn），结果合入后的报告里，`events` 的热点分不降反升。
 - **冷启动重分区误伤了未改动文件。** 在新提交上全量重算地图时，分区数从 **6 个变成了 7 个**。光靠这次重分区，压根没被 `#701` 碰过的 `origin_projection.rs` 就自动摘掉了“放错位置”的标签。
 - **参考检查和冷重算口径不同。** PR 里的参考检查是按基线分区算的，所以报告里的“跨 1 个分区”跟全量冷重算的变化完全是两码事。
@@ -70,9 +70,9 @@ unlisted: true
 
 同一周里另外几组小范围实测和报告过滤修复，也说明了结构查询强在哪里、默认参数和过滤规则踩过什么坑：
 
-- **定向查询体积 vs 全图加载（[PR #309](https://github.com/onsager-ai/tolmap/pull/309)，11 月 15 日，[记录 75](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3576)）：** 在固定的自测图上回放四个真实任务时，复盘已合并的 `#304` 用单次定向查询只输出了 2,034 字节（1 次调用），而加载全图再投影需要 433,400 字节（3 次调用）；只投影路径虽然更小（657 字节），但分析信息也少了一截。另一个任务里，历史默认的依赖条数上限漏掉了 6 条已审计导入中的 2 条 和 6 条被导入关系中的 2 条，手动加上 `--limit 1000` 才把 12 条 全部找齐。这组数据量的是输出体积、调用次数和边界完整度，没测过它到底能不能帮人省下评审时间。
-- **靠实测倒逼出来的降噪修复：** 在同一份自测图上，补齐代码生成器关联后，隐性耦合报告去掉了 51 对生成绑定别名，只留下 7 对 实测跟绑定相关的条目（[记录 72](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3512)）。11 月 28 日的 [PR #427](https://github.com/onsager-ai/tolmap/pull/427) 用单元测试夹具验证了 Storybook story 到生产代码的排除规则；11 月 15 日的 [PR #304](https://github.com/onsager-ai/tolmap/pull/304) 用 Rust 加 TypeScript 的合成多语言仓库验证了未被构图覆盖的改动文件会如实出现在 `outside_graph` 里。
-- **Semon 与 Duhem 边界核对试点（[PR #313](https://github.com/onsager-ai/tolmap/pull/313)，11 月 15 日，[记录 77](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3867)）：** 两个仓库各挑一个文件人工核对边界。Semon 命中 7/7 条入边 和 2/2 条出边；[Duhem](/blog/introducing-duhem) 命中 4/4 条入边，唯一一条经过重导出（re-export）的出边也被 Tolmap 准确解析到了定义它的源文件。这只能说明特定提交上的查询准确度；我们在公开记录里并没有查到 Duhem 用 Tolmap 合并过维护型 PR。
+- **定向查询体积 vs 全图加载（[PR #309](https://github.com/onsager-ai/tolmap/pull/309)，11 月 15 日，[记录 75](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3576)）：** 在固定的自测图上回放四个真实任务时，复盘已合并的 `#304` 用单次定向查询只输出了 2,034 字节（1 次调用），而加载全图再投影需要 433,400 字节（3 次调用）；只投影路径虽然更小（657 字节），但分析信息也少了一截。另一个任务里，历史默认的依赖条数上限漏掉了 6 条已审计导入中的 2 条和 6 条被导入关系中的 2 条，手动加上 `--limit 1000` 才把 12 条全部找齐。这组数据量的是输出体积、调用次数和边界完整度，没测过它到底能不能帮人省下评审时间。
+- **靠实测倒逼出来的降噪修复：** 在同一份自测图上，补齐代码生成器关联后，隐性耦合报告去掉了 51 对生成绑定别名，只留下 7 对实测跟绑定相关的条目（[记录 72](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3512)）。11 月 28 日的 [PR #427](https://github.com/onsager-ai/tolmap/pull/427) 用单元测试夹具验证了 Storybook story 到生产代码的排除规则；11 月 15 日的 [PR #304](https://github.com/onsager-ai/tolmap/pull/304) 用 Rust 加 TypeScript 的合成多语言仓库验证了未被构图覆盖的改动文件会如实出现在 `outside_graph` 里。
+- **Semon 与 Duhem 边界核对试点（[PR #313](https://github.com/onsager-ai/tolmap/pull/313)，11 月 15 日，[记录 77](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3867)）：** 两个仓库各挑一个文件人工核对边界。Semon 命中 7/7 条入边和 2/2 条出边；[Duhem](/blog/introducing-duhem) 命中 4/4 条入边，唯一一条经过重导出（re-export）的出边也被 Tolmap 准确解析到了定义它的源文件。这只能说明特定提交上的查询准确度；我们在公开记录里并没有查到 Duhem 用 Tolmap 合并过维护型 PR。
 
 ## 哪些输出该信，哪些不该信？
 
