@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Semon 2026-11-17 基线与同一天四次拆模块</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --card: #FFFFFF;
+      --ink: #162436;
+      --soft: #475569;
+      --slate: #1E3A5F;
+      --teal: #0F766E;
+      --teal-bg: #E6F4F1;
+      --ochre: #B45309;
+      --ochre-bg: #FEF3C7;
+      --line: #DCD6CA;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #FFFFFF; }
+    body {
+      font-family: Inter, 'Noto Sans SC', 'WenQuanYi Zen Hei', sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas {
+      width: 860px;
+      padding: 32px 36px 26px;
+      background: var(--paper);
+    }
+    .figno {
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--slate);
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.26;
+      margin: 8px 0 0;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .subtitle {
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--soft);
+      margin-top: 8px;
+    }
+    .sec-head {
+      margin-top: 22px;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+    .baseline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-top: 4px solid var(--slate);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-num {
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--slate);
+      line-height: 1.28;
+    }
+    .stat-label {
+      font-size: 18px;
+      line-height: 1.38;
+      color: var(--soft);
+      margin-top: 4px;
+    }
+    .cycle-note {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--ochre-bg);
+      border: 1.5px solid #E9C488;
+      border-left: 5px solid var(--ochre);
+      font-size: 18.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .cycle-note b { color: var(--ochre); }
+    .pr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pr-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-left: 5px solid var(--teal);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .pr-card.warn {
+      border-left-color: var(--ochre);
+      background: linear-gradient(180deg, #FFFBF0 0%, #FFFFFF 55%);
+    }
+    .pr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .pr-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+    .pr-card.warn .pr-id { color: var(--ochre); }
+    .pr-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: var(--soft);
+    }
+    .pr-move {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .pr-detail {
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--soft);
+      margin-top: 6px;
+    }
+    .pr-flag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--ochre-bg);
+      color: var(--ochre);
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .caveat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--line);
+    }
+    .box.moved {
+      background: var(--teal-bg);
+      border-color: #B4DDD6;
+    }
+    .box.held {
+      background: var(--ochre-bg);
+      border-color: #E9C488;
+    }
+    .box-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--teal);
+    }
+    .box.held .box-title { color: var(--ochre); }
+    .box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .box li {
+      font-size: 18px;
+      line-height: 1.44;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .box li:last-child { margin-bottom: 0; }
+    .footer {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      color: var(--soft);
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <div class="figno">图 1 / 2 · SEMON 重写前拆解（2026-11-17）</div>
+    <h1>Semon 基线快照与同一天四次拆模块</h1>
+    <div class="subtitle">基线提交 fe77ddb1 的 Rust 依赖图圈出候选切口，源码核对决定哪些要拆、哪条告警不管。</div>
+
+    <div class="sec-head">1 · Rust 范围基线快照</div>
+    <section class="baseline-grid">
+      <div class="stat">
+        <div class="stat-num">178 / 1,377</div>
+        <div class="stat-label">Rust 文件 / 保留依赖边</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5 上帝 · 8 热点</div>
+        <div class="stat-label">高扇入文件与热点</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">125 对 · 1 个</div>
+        <div class="stat-label">隐性耦合 · 放错位置</div>
+      </div>
+    </section>
+    <div class="cycle-note">
+      <b>1 条分区循环（决定不修）：</b>读源码确认只是普通 CLI 导入加测试夹具，包级视图里 Rust crate 并无循环依赖。
+    </div>
+
+    <div class="sec-head">2 · 当天合并的四次拆模块（11:01–12:10 UTC）</div>
+    <section class="pr-grid">
+      <article class="pr-card">
+        <div class="pr-top"><span class="pr-id">#701</span><span class="pr-time">11:01 UTC</span></div>
+        <div class="pr-move">events.rs → events/usage.rs</div>
+        <div class="pr-detail">迁出 182 行 · 2 文件落 1 基线分区 · 计划文档在图外</div>
+      </article>
+      <article class="pr-card">
+        <div class="pr-top"><span class="pr-id">#702</span><span class="pr-time">11:21 UTC</span></div>
+        <div class="pr-move">model.rs → model/native_text.rs</div>
+        <div class="pr-detail">2 文件跨 2 分区 · 边 +5 / −1 · 模块度 −0.000705</div>
+      </article>
+      <article class="pr-card">
+        <div class="pr-top"><span class="pr-id">#703</span><span class="pr-time">11:46 UTC</span></div>
+        <div class="pr-move">events/store/rows.rs</div>
+        <div class="pr-detail">跨 1 分区 · 边 +1 / −1 · SQL 与列序保持不变</div>
+      </article>
+      <article class="pr-card warn">
+        <div class="pr-top"><span class="pr-id">#704</span><span class="pr-time">12:10 UTC</span></div>
+        <div class="pr-move">lib.rs → native_homes.rs</div>
+        <div class="pr-detail">跨 1 分区，只看数字会漏掉新文件盲区：</div>
+        <div class="pr-flag">新文件标为 unplaced</div>
+      </article>
+    </section>
+
+    <div class="sec-head">3 · #701 前后变化与必须并列阅读的前提</div>
+    <section class="caveat-grid">
+      <div class="box moved">
+        <div class="box-title">events.rs 实测变化</div>
+        <ul>
+          <li>加权扇入：96.95 → 85.72</li>
+          <li>复杂度：965 → 962</li>
+          <li>CI 绿灯：fmt/clippy/test + DuckDB</li>
+        </ul>
+      </div>
+      <div class="box held">
+        <div class="box-title">前提（没降下去的部分）</div>
+        <ul>
+          <li>5 上帝文件与 8 热点均未减少</li>
+          <li>隐性耦合 125 → 126；变更推高热点分</li>
+          <li>冷重算 6 → 7 区，未改动文件误摘标</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>来源：onsager-ai/semon #701–#704 与 debt-refactor-plan.md</span>
+      <span>图 1 / 2</span>
+    </footer>
+  </main>
+</body>
+</html>

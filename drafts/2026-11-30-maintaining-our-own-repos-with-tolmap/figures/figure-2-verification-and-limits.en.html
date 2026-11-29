@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Measured Evidence: Where Structural Checks Held Up vs. Where Rankings Failed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ground: #F4F6F9;
+      --card: #FFFFFF;
+      --ink: #111827;
+      --soft: #475569;
+      --cobalt: #1D4ED8;
+      --cobalt-bg: #EFF6FF;
+      --crimson: #B91C1C;
+      --crimson-bg: #FEF2F2;
+      --basebar: #64748B;
+      --line: #D5DCE6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #FFFFFF; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas {
+      width: 860px;
+      padding: 32px 36px 26px;
+      background: var(--ground);
+    }
+    .figno {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--cobalt);
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.24;
+      margin: 8px 0 0;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .subtitle {
+      font-size: 19px;
+      line-height: 1.42;
+      color: var(--soft);
+      margin-top: 8px;
+    }
+    .panel {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .panel.cobalt { border-top: 4px solid var(--cobalt); }
+    .panel.crimson {
+      border-top: 4px solid var(--crimson);
+      background: linear-gradient(180deg, var(--crimson-bg) 0%, #FFFFFF 36%);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .panel.crimson .panel-title { color: var(--crimson); }
+    .panel-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--cobalt);
+      white-space: nowrap;
+    }
+    .panel.crimson .panel-tag { color: var(--crimson); }
+    .payload-row {
+      display: grid;
+      grid-template-columns: 215px 1fr 215px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .payload-label {
+      font-size: 18px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .track {
+      height: 20px;
+      background: #E8EEF5;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+    .fill.cobalt { background: var(--cobalt); }
+    .fill.base { background: var(--basebar); }
+    .fill.crimson { background: var(--crimson); }
+    .payload-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .payload-note {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--cobalt-bg);
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+    .payload-note b { color: var(--cobalt); }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .subcard {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-left: 5px solid var(--cobalt);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .sub-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    .sub-headline {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+    .sub-body {
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--soft);
+      margin-top: 6px;
+    }
+    .bt-group { margin-bottom: 12px; }
+    .bt-group:last-of-type { margin-bottom: 0; }
+    .bt-heading {
+      font-size: 18.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .bt-row {
+      display: grid;
+      grid-template-columns: 215px 1fr 74px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 7px;
+    }
+    .bt-label {
+      font-size: 18px;
+      color: var(--soft);
+    }
+    .bt-label.fail {
+      color: var(--crimson);
+      font-weight: 600;
+    }
+    .bt-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--soft);
+    }
+    .bt-num.fail { color: var(--crimson); }
+    .verdict {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--crimson-bg);
+      border: 1.5px solid #F2B8B8;
+      font-size: 18.5px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .verdict b { color: var(--crimson); }
+    .footer {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: var(--soft);
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <div class="figno">FIGURE 2 / 2 · MEASURED EVIDENCE VS. RANKING LIMITS</div>
+    <h1>Where Structural Checks Held Up—and Where Rankings Failed</h1>
+    <div class="subtitle">Scoped queries and byte-level regression checks held up; predictive debt rankings lost to raw Git history.</div>
+
+    <section class="panel cobalt">
+      <div class="panel-head">
+        <div class="panel-title">1. Scoped Query Payload on #304 Replay</div>
+        <div class="panel-tag">tolmap#309</div>
+      </div>
+      <div class="payload-row">
+        <div class="payload-label">Full map + projection</div>
+        <div class="track"><div class="fill base" style="width: 100%;"></div></div>
+        <div class="payload-val">433,400 B · 3 calls</div>
+      </div>
+      <div class="payload-row">
+        <div class="payload-label">Scoped query</div>
+        <div class="track"><div class="fill cobalt" style="width: 3%;"></div></div>
+        <div class="payload-val">2,034 B · 1 call</div>
+      </div>
+      <div class="payload-row">
+        <div class="payload-label">Path-only (less detail)</div>
+        <div class="track"><div class="fill cobalt" style="width: 1.5%;"></div></div>
+        <div class="payload-val">657 B</div>
+      </div>
+      <div class="payload-note">
+        <b>Default limit caveat:</b> Historical default missed 2/6 imports &amp; 2/6 importers until <b style="white-space: nowrap;">--limit 1000</b> returned all 12. No review-time savings measured.
+      </div>
+    </section>
+
+    <section class="two-col">
+      <article class="subcard">
+        <div class="sub-kicker">2A · tolmap#290 REGRESSION</div>
+        <div class="sub-headline">14 / 14 rows byte-identical JSON</div>
+        <div class="sub-body">src/extract.rs → extract::workspace (325 del / 328 new). Matched across 2 self-maps + 2 fixtures, 3 candidate builds + green CI.</div>
+      </article>
+      <article class="subcard">
+        <div class="sub-kicker">2B · #313 BOUNDARY PILOT</div>
+        <div class="sub-headline">Semon 7/7 in · 2/2 out<br />Duhem 4/4 in</div>
+        <div class="sub-body">Duhem's re-export resolved to the defining file. No merged Duhem maintenance PR using Tolmap surfaced.</div>
+      </article>
+    </section>
+
+    <section class="panel crimson">
+      <div class="panel-head">
+        <div class="panel-title">3. Preregistered Backtest (50 Cutoffs × 10 Repos)</div>
+        <div class="panel-tag">tolmap#383</div>
+      </div>
+      <div class="bt-group">
+        <div class="bt-heading">File Precision@10</div>
+        <div class="bt-row">
+          <div class="bt-label">Raw Git churn</div>
+          <div class="track"><div class="fill base" style="width: 70.8%;"></div></div>
+          <div class="bt-num">0.708</div>
+        </div>
+        <div class="bt-row">
+          <div class="bt-label fail">Tolmap ranking</div>
+          <div class="track"><div class="fill crimson" style="width: 45.4%;"></div></div>
+          <div class="bt-num fail">0.454</div>
+        </div>
+      </div>
+      <div class="bt-group">
+        <div class="bt-heading">Pair Precision@10</div>
+        <div class="bt-row">
+          <div class="bt-label">Raw co-change</div>
+          <div class="track"><div class="fill base" style="width: 59.4%;"></div></div>
+          <div class="bt-num">0.594</div>
+        </div>
+        <div class="bt-row">
+          <div class="bt-label fail">Tolmap ranking</div>
+          <div class="track"><div class="fill crimson" style="width: 22.2%;"></div></div>
+          <div class="bt-num fail">0.222</div>
+        </div>
+      </div>
+      <div class="verdict">
+        <b>Won or tied on 0 of 10 repositories.</b> Failed acceptance criteria—do not use scores as change-prediction rankings.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>onsager-ai/tolmap #290, #309, #313, #383 (Nov 2026)</span>
+      <span>Figure 2 / 2</span>
+    </footer>
+  </main>
+</body>
+</html>
