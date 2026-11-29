@@ -30,6 +30,10 @@ Validation gates and checklists for marvinzhang.dev articles.
 - Source everything: Link to primary sources for claims
 
 ### Visual Content
+- [ ] Cover / OG image is generated with image gen 2.5 via Magpie, not an HTML text card; the owner picked it from 2–3 candidates
+- [ ] Cover is text-free or uses a separate title overlay, with its focal subject centred for the WeChat 2.35:1 crop and blog OG image
+- [ ] Cover is present under the expected `static/img/blog/<date-slug>/` path
+- [ ] If Magpie or image gen 2.5 is unavailable, report the exact error; do not substitute another model
 - [ ] Mermaid diagrams for processes/architectures
 - [ ] Tables for comparisons (no prose lists)
 - [ ] **No argument-carrying table left as a bare table** — if the prose points at
@@ -133,6 +137,7 @@ pnpm medium <slug> --en -o    # Medium
 ## Pre-Publish Checklist
 
 - [ ] Build succeeds without errors
+- [ ] Cover / OG image follows the Magpie image gen 2.5 rule: owner picked from 2–3 candidates, text-free or with a separate title overlay, focal subject centred for WeChat 2.35:1 and blog OG, and present at `static/img/blog/<date-slug>/`; report exact Magpie/model errors without substituting another model
 - [ ] Both EN and ZH files have matching slug and metadata
 - [ ] Visual element (diagram/table) in each main section
 - [ ] All claims sourced with inline links

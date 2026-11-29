@@ -66,6 +66,14 @@ marvinzhang.dev/
 
 ## Operational Directives
 
+### Cover & OG Image Rule
+
+- Every post cover and OG image (`image:` in frontmatter) must be generated with **image gen 2.5 through Magpie** (`magpie tool generate_image`; inspect available models and flags with `magpie tools generate_image`). Never use a rendered HTML text card (`cover*.html`); `html-to-image` remains for inline diagrams, charts, tables, and comparison plates.
+- Generate **2–3 candidates** for the owner to pick from before committing to a post.
+- Keep generated images **text-free**, or add any title as a separate overlay afterwards, so CJK text is not garbled.
+- Keep the focal subject **centred in the middle vertical band** so both the blog OG image (`1.905:1`) and WeChat 公众号 `2.35:1` center crop frame it cleanly.
+- If Magpie or image gen 2.5 is unavailable, report the exact error. Do not switch models or fall back to a rendered text card.
+
 **Before touching files:**
 1. Check `drafts/` for an existing workspace on the topic
 2. For a new deep article, scaffold one—never hand-create the workspace: `node scripts/drafts/scaffold.js "Article Title" "YYYY-MM-DD"`
@@ -120,7 +128,7 @@ The three-piece kit is the default path for deep articles, not a hard requiremen
 | Chinese voice      | `pnpm run validate:zh-voice`           | Automatic — fires on file write, on commit, and in CI |
 | Chinese–English spacing | `pnpm run validate:zh-spacing`      | Automatic — fires on commit and in CI |
 | Internal links     | `pnpm run validate:internal-links`     | Automatic — fires on commit and in CI (broken slugs + posts citing nothing from the archive) |
-| Figure type        | `pnpm run validate:figure-type`        | Automatic — fires on commit and in CI (phone floor + desktop ceiling; one PNG serves both) |
+| Figure type        | `pnpm run validate:figure-type`        | Automatic — fires on commit and in CI (phone floor + desktop ceiling; one PNG serves both; blocks new `drafts/*/figures/cover*.html` text cards) |
 | WeChat export      | `pnpm wechat <slug> --zh -o`           | After Chinese translation complete    |
 | Medium export      | `pnpm medium <slug> --en -o`           | After English article complete        |
 | X Article export   | `pnpm x <slug>`                        | Before posting to X Articles          |
