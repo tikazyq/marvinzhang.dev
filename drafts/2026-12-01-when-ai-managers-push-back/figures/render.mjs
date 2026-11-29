@@ -1,6 +1,7 @@
 // Render the bilingual article figures to PNGs under static/img/blog/.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -20,7 +21,7 @@ mkdirSync(outDir, { recursive: true });
 let browser;
 let launchError;
 for (const executablePath of [
-  '/home/marvin/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome',
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?? resolve(homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'),
   '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
   undefined,
 ]) {
