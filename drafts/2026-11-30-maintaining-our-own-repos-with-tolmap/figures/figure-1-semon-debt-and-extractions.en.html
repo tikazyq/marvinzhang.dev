@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Semon 2026-11-17 Baseline &amp; Four Same-Day Extractions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --card: #FFFFFF;
+      --ink: #162436;
+      --soft: #475569;
+      --slate: #1E3A5F;
+      --slate-bg: #EEF3F8;
+      --teal: #0F766E;
+      --teal-bg: #E6F4F1;
+      --ochre: #B45309;
+      --ochre-bg: #FEF3C7;
+      --line: #DCD6CA;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #FFFFFF; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .canvas {
+      width: 860px;
+      padding: 32px 36px 26px;
+      background: var(--paper);
+    }
+    .figno {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--slate);
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.24;
+      margin: 8px 0 0;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .subtitle {
+      font-size: 19px;
+      line-height: 1.42;
+      color: var(--soft);
+      margin-top: 8px;
+    }
+    .sec-head {
+      margin-top: 22px;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--slate);
+      letter-spacing: 0.02em;
+    }
+    .baseline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-top: 4px solid var(--slate);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--slate);
+      line-height: 1.25;
+    }
+    .stat-label {
+      font-size: 18px;
+      line-height: 1.35;
+      color: var(--soft);
+      margin-top: 4px;
+    }
+    .cycle-note {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--ochre-bg);
+      border: 1.5px solid #E9C488;
+      border-left: 5px solid var(--ochre);
+      font-size: 18.5px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+    .cycle-note b { color: var(--ochre); }
+    .pr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pr-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-left: 5px solid var(--teal);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .pr-card.warn {
+      border-left-color: var(--ochre);
+      background: linear-gradient(180deg, #FFFBF0 0%, #FFFFFF 55%);
+    }
+    .pr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .pr-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+    .pr-card.warn .pr-id { color: var(--ochre); }
+    .pr-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: var(--soft);
+    }
+    .pr-move {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .pr-detail {
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--soft);
+      margin-top: 6px;
+    }
+    .pr-flag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--ochre-bg);
+      color: var(--ochre);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .caveat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--line);
+    }
+    .box.moved {
+      background: var(--teal-bg);
+      border-color: #B4DDD6;
+    }
+    .box.held {
+      background: var(--ochre-bg);
+      border-color: #E9C488;
+    }
+    .box-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--teal);
+    }
+    .box.held .box-title { color: var(--ochre); }
+    .box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .box li {
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .box li:last-child { margin-bottom: 0; }
+    .footer {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      color: var(--soft);
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <div class="figno">FIGURE 1 / 2 · SEMON REWRITE PREP (2026-11-17)</div>
+    <h1>Semon Baseline &amp; Four Same-Day Extractions</h1>
+    <div class="subtitle">Rust-scoped map at fe77ddb1 narrowed candidate seams; source review decided what to split—and what to skip.</div>
+
+    <div class="sec-head">1 · BASELINE SNAPSHOT (RUST SCOPE)</div>
+    <section class="baseline-grid">
+      <div class="stat">
+        <div class="stat-num">178 / 1,377</div>
+        <div class="stat-label">Rust files / kept edges</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5 god · 8 hot</div>
+        <div class="stat-label">High fan-in &amp; hotspots</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">125 · 1</div>
+        <div class="stat-label">Hidden pairs · misplaced</div>
+      </div>
+    </section>
+    <div class="cycle-note">
+      <b>1 district cycle — left alone:</b> Source check traced it to an ordinary CLI import + test fixture; package view showed no Rust crate cycle.
+    </div>
+
+    <div class="sec-head">2 · FOUR MERGED EXTRACTIONS (11:01–12:10 UTC)</div>
+    <section class="pr-grid">
+      <article class="pr-card">
+        <div class="pr-top"><span class="pr-id">#701</span><span class="pr-time">11:01 UTC</span></div>
+        <div class="pr-move">events.rs → events/usage.rs</div>
+        <div class="pr-detail">182 lines moved · 2 Rust files in 1 base district · plan .md outside graph</div>
+      </article>
+      <article class="pr-card">
+        <div class="pr-top"><span class="pr-id">#702</span><span class="pr-time">11:21 UTC</span></div>
+        <div class="pr-move">model.rs → model/native_text.rs</div>
+        <div class="pr-detail">2 files across 2 districts · +5 / −1 edges · modularity −0.000705</div>
+      </article>
+      <article class="pr-card">
+        <div class="pr-top"><span class="pr-id">#703</span><span class="pr-time">11:46 UTC</span></div>
+        <div class="pr-move">events/store.rs → store/rows.rs</div>
+        <div class="pr-detail">1 district crossed · +1 / −1 edges · SQL &amp; column order kept stable</div>
+      </article>
+      <article class="pr-card warn">
+        <div class="pr-top"><span class="pr-id">#704</span><span class="pr-time">12:10 UTC</span></div>
+        <div class="pr-move">lib.rs → native_homes.rs</div>
+        <div class="pr-detail">1 district crossed, but count alone hides the new file's blind spot:</div>
+        <div class="pr-flag">new file: unplaced</div>
+      </article>
+    </section>
+
+    <div class="sec-head">3 · #701 BEFORE / AFTER — KEEP CAVEATS BESIDE NUMBERS</div>
+    <section class="caveat-grid">
+      <div class="box moved">
+        <div class="box-title">Measured Shift on events.rs</div>
+        <ul>
+          <li>Weighted fan-in: 96.95 → 85.72</li>
+          <li>Complexity: 965 → 962</li>
+          <li>CI green: fmt/clippy/test + DuckDB</li>
+        </ul>
+      </div>
+      <div class="box held">
+        <div class="box-title">Caveats (What Did Not Drop)</div>
+        <ul>
+          <li>5 god files &amp; 8 hotspots unchanged</li>
+          <li>Hidden pairs 125 → 126; churn raised hotspot</li>
+          <li>Cold map 6 → 7 cleared untouched file</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>onsager-ai/semon #701–#704 &amp; debt-refactor-plan.md</span>
+      <span>Figure 1 / 2</span>
+    </footer>
+  </main>
+</body>
+</html>
