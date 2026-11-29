@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>72-Hour VSM Audit: Gaps and Non-Fixes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?fami%6Cy=Inter:wght@400;500;600;700&fami%6Cy=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --canvas:#F5F7FA;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --muted:#475569;
+  --cobalt:#1D4ED8;
+  --cobalt-soft:#EFF6FF;
+  --ochre:#B45309;
+  --ochre-soft:#FFFBEB;
+  --crimson:#B91C1C;
+  --crimson-soft:#FEF2F2;
+  --pine:#047857;
+  --pine-soft:#ECFDF5;
+  --slate-bar:#94A3B8;
+  --line:#CBD5E1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#FFFFFF}
+body{font-f\61 mily:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:28px 36px 24px;background:var(--canvas)}
+.figno{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--cobalt)}
+h1{font-size:30px;line-height:1.2;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:18px;line-height:1.38;color:var(--muted);margin-top:6px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ptitle{font-size:20px;font-weight:700;color:var(--ink)}
+.pmeta{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--muted);white-space:nowrap}
+.nw{white-space:nowrap}
+.bars{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:238px minmax(0,1fr) 136px;gap:10px;align-items:center}
+.blabel{font-size:18px;font-weight:600;color:var(--ink)}
+.track{height:20px;background:#E2E8F0;border-radius:6px;overflow:hidden}
+.fill-cob{height:100%;background:var(--cobalt);border-radius:6px}
+.fill-och{height:100%;background:var(--ochre);border-radius:6px}
+.fill-sla{height:100%;background:#64748B;border-radius:6px}
+.fill-zero{height:100%;width:4px;background:var(--crimson);border-radius:4px}
+.bval{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
+.bval-red{color:var(--crimson)}
+.strip{margin-top:10px;padding:8px 12px;border-radius:7px;background:var(--crimson-soft);border-left:4px solid var(--crimson);font-size:18px;line-height:1.34;color:var(--ink)}
+.strip b{color:var(--crimson)}
+.stack-rows{display:flex;flex-direction:column;gap:10px}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.slabel{font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap}
+.strack{display:flex;height:28px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:#FFFFFF;white-space:nowrap}
+.seg-s5{background:var(--cobalt)}
+.seg-s3{background:var(--ochre)}
+.seg-bd{background:#64748B}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:18px;font-weight:600;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.d-cob{background:var(--cobalt)}
+.d-och{background:var(--ochre)}
+.d-sla{background:#64748B}
+.callouts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.stat{background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.stat-red{background:var(--crimson-soft);border-color:#FCA5A5}
+.stat-och{background:var(--ochre-soft);border-color:#FCD34D}
+.snum{font-f\61 mily:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap}
+.stat-red .snum{color:var(--crimson)}
+.stat-och .snum{color:var(--ochre)}
+.scap{font-size:18px;line-height:1.32;color:var(--muted);margin-top:3px}
+.verdicts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.vcard{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:13px 15px;border-top:5px solid var(--crimson)}
+.v-no{border-top-color:var(--pine)}
+.vhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vtitle{font-size:20px;font-weight:700}
+.vt-fix{color:var(--crimson)}
+.vt-no{color:var(--pine)}
+.vbadge{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.vb-fix{background:var(--crimson-soft);color:var(--crimson)}
+.vb-no{background:var(--pine-soft);color:var(--pine)}
+.vlist{margin:0;padding-left:20px}
+.vlist li{font-size:18px;line-height:1.38;color:var(--ink);margin-bottom:6px}
+.vlist li:last-child{margin-bottom:0}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">FIG 02 · EMPIRICAL VSM AUDIT (72 HOURS)</div>
+  <h1>72-Hour VSM Audit: Gaps and Non-Fixes</h1>
+  <div class="subtitle">Gap-free audit of 22 Research briefs (Nov 26–29) and 4,285 Chief PM items (Nov 26–29 UTC).</div>
+
+  <section class="panel">
+    <div class="phead">
+      <div class="ptitle">Test (a) · S4 Crowding Out by Initiator</div>
+      <div class="pmeta">n = 22 briefs</div>
+    </div>
+    <div class="bars">
+      <div class="brow">
+        <div class="blabel">Chief PM / Owner via S3</div>
+        <div class="track"><div class="fill-cob" style="width:77.3%"></div></div>
+        <div class="bval">17/22 (77.3%)</div>
+      </div>
+      <div class="brow">
+        <div class="blabel">Self-selected (S3 wake)</div>
+        <div class="track"><div class="fill-och" style="width:13.6%"></div></div>
+        <div class="bval">3/22 (13.6%)</div>
+      </div>
+      <div class="brow">
+        <div class="blabel">Direct S1 PM request</div>
+        <div class="track"><div class="fill-sla" style="width:9.1%"></div></div>
+        <div class="bval">2/22 (9.1%)</div>
+      </div>
+      <div class="brow">
+        <div class="blabel">Unprompted S4 wakeup</div>
+        <div class="track"><div class="fill-zero"></div></div>
+        <div class="bval bval-red">0/22 (0.0%)</div>
+      </div>
+    </div>
+    <div class="strip"><b>Result:</b> dormant S4 caused <b>6 late outward catches</b> (market fit, namesake, HN limits, CI gates).</div>
+  </section>
+
+  <section class="panel">
+    <div class="phead">
+      <div class="ptitle">Test (b) · S5 Variety Overload (Chief PM → Owner)</div>
+      <div class="pmeta">160 prompts · 199 asks</div>
+    </div>
+    <div class="stack-rows">
+      <div class="srow">
+        <div class="slabel">Prompts (160)</div>
+        <div class="strack">
+          <div class="seg seg-s5" style="width:65.0%">65.0%</div>
+          <div class="seg seg-s3" style="width:23.8%">23.8%</div>
+          <div class="seg seg-bd" style="width:11.2%">11.2%</div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="slabel">Asks (199)</div>
+        <div class="strack">
+          <div class="seg seg-s5" style="width:63.3%">63.3%</div>
+          <div class="seg seg-s3" style="width:24.6%">24.6%</div>
+          <div class="seg seg-bd" style="width:12.1%">12.1%</div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="dot d-cob"></span>True S5</span>
+      <span><span class="dot d-och"></span>Avoidable S3 (24.5% pushback)</span>
+      <span><span class="dot d-sla"></span>Borderline</span>
+    </div>
+    <div class="callouts">
+      <div class="stat stat-och">
+        <div class="snum">106/156 (67.9%)</div>
+        <div class="scap">Cards from 5 fragmented topics</div>
+      </div>
+      <div class="stat stat-red">
+        <div class="snum">9 Violations</div>
+        <div class="scap">Unilateral S3 → S5 overrides</div>
+      </div>
+      <div class="stat">
+        <div class="snum">24 Pushbacks</div>
+        <div class="scap">Even split: 8 over / 8 under / 8 rework</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="verdicts">
+    <article class="vcard">
+      <div class="vhead">
+        <span class="vtitle vt-fix">Fix Needed</span>
+        <span class="vbadge vb-fix">Minimal</span>
+      </div>
+      <ul class="vlist">
+        <li>Weekly S4 trigger + 3 policy entry checks</li>
+        <li>Batch S5 asks + delegate 5 routine S3 items</li>
+        <li>True algedonic bypass around S3 holds</li>
+        <li>Break <span class="nw">16.93M/day</span> history loop via fresh runs</li>
+      </ul>
+    </article>
+
+    <article class="vcard v-no">
+      <div class="vhead">
+        <span class="vtitle vt-no">Not Needed</span>
+        <span class="vbadge vb-no">Restraint</span>
+      </div>
+      <ul class="vlist">
+        <li>No S3/S4 org split (keep Chief PM intact)</li>
+        <li>No second observer alongside Sentinel</li>
+        <li>No Ostrom write API or new harness</li>
+        <li>No extra relay, thermal, or launch harnesses</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <span>Strict 72h: 2026-11-26 16:48Z – 11-29 16:48Z · Zero speculation</span>
+    <span class="nw">Figure 2 / 2</span>
+  </footer>
+</main>
+</body>
+</html>

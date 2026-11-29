@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<title>把 12 个 AI 经理放进可行系统模型（VSM）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?fami%6Cy=Inter:wght@400;500;600;700&fami%6Cy=Noto+Sans+SC:wght@400;500;600;700&fami%6Cy=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --canvas:#FAF8F3;
+  --card:#FFFFFF;
+  --ink:#111827;
+  --muted:#4B5563;
+  --indigo:#1E3A8A;
+  --indigo-soft:#EEF2FF;
+  --teal:#0F766E;
+  --teal-soft:#F0FDFA;
+  --amber:#B45309;
+  --amber-soft:#FFFBEB;
+  --crimson:#991B1B;
+  --crimson-soft:#FEF2F2;
+  --line:#D6D3CD;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#FFFFFF}
+body{font-f\61 mily:Inter,'Noto Sans SC','WenQuanYi Zen Hei',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:28px 36px 24px;background:var(--canvas)}
+.figno{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--indigo)}
+h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:18px;line-height:1.4;color:var(--muted);margin-top:6px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:14px;margin-top:16px;align-items:stretch}
+.core{display:flex;flex-direction:column;gap:10px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 15px;border-left:5px solid var(--teal)}
+.b-s5{border-left-color:var(--indigo);background:linear-gradient(90deg,var(--indigo-soft) 0,#FFFFFF 30%)}
+.b-s4{border-left-color:var(--indigo)}
+.b-s3{border-left-color:var(--teal);background:linear-gradient(90deg,var(--teal-soft) 0,#FFFFFF 30%)}
+.b-s3s{border-left-color:var(--amber);background:var(--amber-soft);border-style:dashed;border-color:var(--amber);border-left-style:solid}
+.b-s2{border-left-color:var(--teal)}
+.b-s1{border-left-color:var(--ink);background:#FFFFFF}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.title{font-size:20px;font-weight:700;line-height:1.25;color:var(--ink)}
+.tag{font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;font-weight:600;white-space:nowrap}
+.t-ind{color:var(--indigo)}
+.t-teal{color:var(--teal)}
+.t-amb{color:var(--amber)}
+.t-ink{color:var(--ink)}
+.desc{font-size:18px;line-height:1.38;color:var(--muted);margin-top:5px}
+.desc b{color:var(--ink)}
+.note{margin-top:7px;padding:6px 10px;border-radius:6px;font-size:18px;line-height:1.34;font-weight:600}
+.n-ind{background:var(--indigo-soft);color:var(--indigo)}
+.s3grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.homeostat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:7px;background:#EFECE4;font-size:18px;font-weight:600;color:var(--ink)}
+.nw{white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{background:var(--teal-soft);border:1px solid #99D5CE;border-radius:6px;padding:4px 9px;font-size:18px;font-weight:600;color:var(--teal);white-space:nowrap}
+.recurse{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.mini{background:#F8F6F0;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:18px;line-height:1.34;color:var(--ink)}
+.mini b{color:var(--teal)}
+.rail{display:flex;flex-direction:column;gap:10px}
+.algedonic{flex:1;background:var(--crimson-soft);border:2px solid var(--crimson);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.rhead{font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;font-weight:600;color:var(--crimson)}
+.rtitle{font-size:20px;font-weight:700;line-height:1.25;color:var(--ink);margin-top:4px}
+.rbody{font-size:18px;line-height:1.38;color:var(--ink);margin-top:8px}
+.rcatch{margin-top:10px;padding-top:9px;border-top:1.5px dashed #DC2626;font-size:18px;line-height:1.36;color:var(--crimson);font-weight:600}
+.env{background:var(--card);border:1.5px solid var(--indigo);border-radius:10px;padding:12px 14px}
+.env .rhead{color:var(--indigo)}
+.env .rbody{color:var(--muted)}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">图 01 · 可行系统模型映射</div>
+  <h1>把 12 个 AI 经理放进可行系统模型（VSM）</h1>
+  <div class="subtitle">比尔的五层职能、直接审计（S3*）、痛乐旁路与可递归项目线。</div>
+
+  <section class="board">
+    <div class="core">
+      <article class="box b-s5">
+        <div class="head">
+          <span class="title">S5 · 政策与身份</span>
+          <span class="tag t-ind">人类老板</span>
+        </div>
+        <div class="desc">留权范围：预算、凭据、不可逆删除、方向、模型分配，并平衡 S3 与 S4。</div>
+      </article>
+
+      <article class="box b-s4">
+        <div class="head">
+          <span class="title">S4 · 外部情报与前瞻</span>
+          <span class="tag t-ind">Research · Peirce</span>
+        </div>
+        <div class="desc">在多周投入或公开发布前，扫描市场、竞品、平台规则和模型表现。</div>
+        <div class="note n-ind">审计发现：0 / 22 主动唤醒 → 补每周定频 + 发版前置核查</div>
+      </article>
+
+      <div class="homeostat">
+        <span>S3 ↔ S4 稳态平衡</span>
+        <span class="nw">保今天交付 vs. 顾未来变化</span>
+      </div>
+
+      <div class="s3grid">
+        <article class="box b-s3">
+          <div class="head">
+            <span class="title">S3 · 运营控制</span>
+            <span class="tag t-teal">Chief PM</span>
+          </div>
+          <div class="desc">向上衰减噪音，向下把老板规则放大到 12 条线。</div>
+        </article>
+
+        <article class="box b-s3s">
+          <div class="head">
+            <span class="title">S3* · 直接审计</span>
+            <span class="tag t-amb">Sentinel</span>
+          </div>
+          <div class="desc">绕开常规汇报，直接抽查真实队列、卡顿和用量。</div>
+        </article>
+      </div>
+
+      <article class="box b-s2">
+        <div class="head">
+          <span class="title">S2 · 防震荡协调</span>
+          <span class="tag t-teal">共享护栏</span>
+        </div>
+        <div class="pills">
+          <span class="pill">结构化消息协议</span>
+          <span class="pill">策略钩子（@onsager/awb）</span>
+          <span class="pill">Ostrom 注册表</span>
+        </div>
+      </article>
+
+      <article class="box b-s1">
+        <div class="head">
+          <span class="title">S1 · 一线运营（12 条线）</span>
+          <span class="tag t-ink">递归小 VSM</span>
+        </div>
+        <div class="desc">每条项目线都是独立的小可行系统，直接面对各自仓库与 CI 环境。</div>
+        <div class="recurse">
+          <div class="mini"><b>项目经理：</b>本地拆活、派单、评审与 Ostrom 目标</div>
+          <div class="mini"><b>L1–L3 Workers：</b>改代码、跑测试、提 PR 与独立复核</div>
+        </div>
+      </article>
+    </div>
+
+    <aside class="rail">
+      <article class="algedonic">
+        <div>
+          <div class="rhead">痛乐旁路</div>
+          <div class="rtitle">S1 / S3* → S5 直达</div>
+          <div class="rbody">底层突发故障时的紧急信号，必须跳过 S3 常规过滤直接送达老板。</div>
+        </div>
+        <div class="rcatch">11 月 29 日实测漏洞：告警排在 Chief PM 4h 27m 阻塞回合后面，必须绕开 S3 拥堵。</div>
+      </article>
+
+      <article class="env">
+        <div class="rhead">外部与本地环境</div>
+        <div class="rtitle">双层接触面</div>
+        <div class="rbody"><b>S4 盯外面：</b>市场变化、HN / 目录门槛、竞品动态。<br/><b>S1 干一线：</b>代码仓库、CI 流水线、线上站点。</div>
+      </article>
+    </aside>
+  </section>
+
+  <footer class="footer">
+    <span>Beer（1979，1981）· 12 经理实跑系统映射</span>
+    <span class="nw">图 1 / 2</span>
+  </footer>
+</main>
+</body>
+</html>
