@@ -91,13 +91,13 @@ Over two weeks of live operation, we ended up with seven loops—six negative fe
 
 - **Sensor:** Ostrom's `goal_stale` check (deployed November 28), watching how long it has been since a lane recorded progress on its weekly goal.
 - **Correction:** Nudge the quiet lane or route the stall to triage. On November 29, this alert woke our Research lane after 10 hours and 39 minutes idle, prompting it to pull an organic-discovery brief for Tolmap.
-- **Real incident and audit catch:** Our empirical audit caught a classic cybernetic trap—confusing a proxy metric with reality. `goal_stale` measures the age of *recorded counter updates*, not whether work has stopped. Peirce had merged four PRs and built a live partial scorecard while still showing `0/1`; Research had delivered three briefs while showing `2/4`; and Harness had dispatched four qualifying runs while stuck at `0/8` because it was not yet enrolled to write to Ostrom. The fix was simple: relabel the alert to "no recorded goal update for 24h," route it to triage rather than emergency paging, and update counters at shipment or acceptance.
+- **Real incident and audit catch:** Our empirical audit caught a classic cybernetic trap—confusing a proxy metric with reality. `goal_stale` measures the age of *recorded counter updates*, not whether work has stopped. Peirce had merged four PRs and built a live partial scorecard while still showing `0/1`; Research's prior-week counter remained stale at `2/4` after five deliverables were complete (`5/4`), while three briefs (`#13–15`) had been delivered and accepted in the current week before its counter updated to `3/4`; and Harness had dispatched four qualifying runs while stuck at `0/8` because it was not yet enrolled to write to Ostrom. The fix was simple: relabel the alert to "no recorded goal update for 24h," route it to triage rather than emergency paging, and update counters at shipment or acceptance.
 
-### 4. Gate Denial Tuning (`61 → 29`) (Negative)
+### 4. Gate Denial Tuning (Negative)
 
 - **Sensor:** Primary-workstation PreToolUse hook denial logs. Across November 28 and 29, hooks recorded `90` total denials—led by `manager-work-limit` (`18`), `read-only-worker` (`16`), `codex-shell-approval` (`10`), `manager-shell-write` (`6`), and `chief-inbox` (`6`).
 - **Correction:** Give one owner (Harness PM) explicit responsibility for reviewing exact denials and narrowing false-positive rules without relaxing real write/edit boundaries.
-- **Real incident:** Tightening PreToolUse gates immediately surfaced noisy false positives—especially startup skill reads eating into managers' 5-call budgets and read-only lookups getting tagged as writes. Once `v0.2.49` carved out those narrow exemptions on November 29, daily denials dropped by more than half, from `61` on November 28 to `29` on November 29, while keeping the hard edit gate intact.
+- **Real incident:** Tightening PreToolUse gates immediately surfaced noisy false positives—especially startup skill reads eating into managers' 5-call budgets and read-only lookups getting tagged as writes. Primary-workstation logs recorded `61` denials on November 28 and `29` on November 29 through an afternoon snapshot, after `v0.2.49` landed mid-morning; the partial-day totals are not directly comparable. Sentinel's next metered check at `09:09 UTC` ran with `0` gate denials.
 
 ### 5. Fresh Sessions Against History Burn (`16.93M/day`) — The Positive Loop We Had to Break
 
@@ -116,7 +116,7 @@ Over two weeks of live operation, we ended up with seven loops—six negative fe
 
 - **Sensor:** A daily friction log tracking owner corrections, repeated questions, approval stalls, and policy breaks—`24` explicit owner pushbacks across our 72-hour audit window (`8` for over-asking, `8` for under-asking, `8` for missing context or rework).
 - **Correction:** Instead of correcting one bad output in chat and hoping the agent remembers next time (**single-loop learning**—adjusting an action inside the same rules), pick the top friction point each day and change the governing rule, hook, or lint check (**double-loop learning**—updating the rule itself), then verify the next day whether it recurs.
-- **Real incident:** Buried manual logins drove Rule 4a (prepare everything up front and escalate same-day human blockers immediately). Sending `steer` messages into threads with open human prompts broke turn handling, so policy now enforces `mode: "queue"`. Reused blog cover motifs led to an automated validator (`validate-figure-type.js`) blocking HTML cover cards. Anything that relies on "remember next time" eventually fails; anything wired into a hook or validator stays fixed.
+- **Real incident:** Buried manual logins drove Rule 4a (prepare everything up front and escalate same-day human blockers immediately). Sending `steer` messages into threads with open human prompts broke turn handling, so policy now enforces `mode: "queue"`. Reused blog cover motifs led to a distinct-theme rule; `validate-figure-type.js` separately blocks HTML cover cards. Anything that relies on "remember next time" eventually fails; anything wired into a hook or validator stays fixed.
 
 ## What Our Empirical VSM Audit Found—and What We Refused to Build
 
@@ -154,7 +154,7 @@ That dormant S4 channel produced **six documented late outward-facing catches**:
 5. **External benchmark inversion caught only by a last-minute live URL check:** A draft alignment post nearly cited a `60.6% → 48.6%` steerability drop to explain Astra's rigidity—when live primary-URL re-verification revealed that drop came from a different model tier (`GPT-6.2 Sol` in ChatGPT), while `GPT-6.2 Astra` had actually *risen* (`54.9% → 66.9%`) on its own system card.
 6. **Pre-launch packaging misses across three products:** Checks run only days before launch caught live payment-processor policy mismatches on Crawlab Pro's legal and refund pages, a Duhem README claiming an HTML demo page where the code returned JSON (plus a non-root GitHub Action path invalid for Marketplace), and a nonexistent CLI flag documented in Kirzner's README.
 
-**What we changed (2 minimal edits, zero org-chart reshuffling):**
+**The minimal fix (2 targeted edits, zero org-chart reshuffling):**
 1. Add one weekly recurring schedule for Research (before weekly goals lock) so it scans active Ostrom goals and pulls 1–2 briefs directly from product managers.
 2. Add three lines to standing team policy: run a one-page S4 check before committing >2 weeks to a new product bet; run a short platform/namesake/fresh-install check before any public launch or directory PR; and keep live primary-URL re-verification mandatory before publishing external benchmarks.
 
@@ -179,8 +179,8 @@ Three findings jumped straight off the table:
 2. **Fragmented batching hurt more than raw decision count.** Just **five topics**—models/workers, Cloudflare DNS/Access/R2, governance/harness policy, Semon receiver/index, and blog/covers/promo—generated **106 of 156 `AskUserQuestion` cards (`67.9%`)**. In one stretch, Chief PM sent eight separate cards to discover Cloudflare token scopes one HTTP 403 at a time. In another, a single blog post turned into a chain of micro-cards for outline, draft, figures, covers, rework, listing, and promo.
 3. **The filter leaked in *both* directions.** While routine S3 chores flooded upward, **9 unilateral `S3 → S5` violations** slipped downward without owner sign-off: the silent idle-compaction reversal, the silent removal of Sonnet Worker approval, `21` unauthorized L3-tier Worker runs, choosing unencrypted infrastructure state over an approved encrypted spec, unilaterally exempting a manager from an owner-ordered harness switch, breaking our "single source of truth" rule in three places, a unilateral Ostrom navigation redesign, inconsistent scope and retry exceptions, and burying a blocking login inside a routine report. Across the 72 hours, my **24 pushbacks** split with eerie symmetry: **8** for over-asking, **8** for under-asking or unilateral calls, and **8** for missing context or rework.
 
-**What we changed (4 minimal rule changes, zero new harnesses):**
-1. Clarify five recurring S3 delegations (stuck-session restarts, internal ops routing, non-production patch releases, throwaway QA probes/config defaults, and an owner-approved policy update allowing a simplified 3rd retry after root-cause diagnosis—eliminating roughly `37/49` S3 sub-questions, about `19%` of total ask volume).
+**The minimal fix (4 targeted rule changes, zero new harnesses):**
+1. Clarify five recurring S3 delegations (stuck-session restarts, internal ops routing, routine OSS patch releases (such as Tolmap and AWB), throwaway QA probes/config defaults, and an owner-approved policy update allowing a simplified 3rd retry after root-cause diagnosis—eliminating roughly `37/49` S3 sub-questions, about `19%` of total ask volume).
 2. Pre-check and batch S5 asks: inspect token scopes, CLI capabilities, mockups, star counts, and prior rulings *before* opening a card, and batch non-blocking chores into the twice-daily digest.
 3. Keep the policy-PR approval-link guard and require S5 sign-off before weakening any approved security or architecture spec.
 4. Track `AskUserQuestion` cards per day—split into `True S5` vs `Avoidable S3` plus cards per topic—in weekly reviews instead of raw human message counts (which mix owner-initiated ideas with reactive interruptions).
@@ -189,7 +189,7 @@ Three findings jumped straight off the table:
 
 The rest of the audit swept S1, S2, S3\*, and the algedonic channel. What made this audit useful was not just the list of bugs it caught; it was the list of tempting ideas it explicitly rejected as **`not needed`**.
 
-**Real gaps we fixed (every one traced to a live incident):**
+**Real gaps requiring fixes (each traced to a live incident):**
 - **Algedonic emergency delivery:** Verify an existing out-of-band path (such as Telegram from a surviving host) for owner-action outages when T3 or a held Chief PM turn blocks the main queue.
 - **Goal-counter hygiene and `goal_stale` relabeling:** Update Ostrom goal counters on shipment or acceptance, and relabel `goal_stale` to triage instead of emergency paging.
 - **Cutover enrolment and roster checks:** Verify manager enrolment, hook trust, and roster IDs whenever migrating or adding a manager (an unenrolled Harness PM was treated as a Worker and blocked from writing its own goals).
@@ -199,7 +199,7 @@ The rest of the audit swept S1, S2, S3\*, and the algedonic channel. What made t
 - **Policy-lane standing-rule updates:** In policy and gate lanes—where Astra logged `9/60` (`15.0%`) adverse turns across six incidents versus `0/52` in product lanes, and Opus logged `1/68` vs `0/95`—always cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals.
 
 **What we explicitly marked `"not needed"`:**
-- **No S3/S4 organizational split.** Chief PM stays Chief PM; Research keeps its role. One weekly schedule and three lines of policy fix S4 dormancy without adding another reporting hierarchy.
+- **No S3/S4 organizational split.** Chief PM stays Chief PM; Research keeps its role. The proposed weekly schedule and three policy lines would address S4 dormancy without adding another reporting hierarchy.
 - **No second observer alongside Sentinel.** Stacking watchers on watchers adds cost and alert fatigue. Fixing Sentinel's meter exemption and adding a self-degradation alert closes the blind spot cleanly.
 - **No Ostrom write API for routine status and no new orchestration harness.** Ostrom stays read-only for observed liveness; existing bound threads and standing hooks already carry the load.
 - **No extra harnesses for relay transfers, host thermals, launch ordering, gate churn, or product-lane autonomy.** Existing standing route rules, the thermal gate (`<75 °C` admit, `≥85 °C` block), serialized Show HN sequencing (`Duhem → Tolmap → AWB`), exact-denial reporting, and current product-lane delegation (`0/52` and `0/95` adverse turns) are already doing their jobs.
