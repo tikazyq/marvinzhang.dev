@@ -70,6 +70,7 @@ marvinzhang.dev/
 
 - Every post cover and OG image (`image:` in frontmatter) must be generated with **image gen 2.5 through Magpie** (`magpie tool generate_image`; inspect available models and flags with `magpie tools generate_image`). Never use a rendered HTML text card (`cover*.html`); `html-to-image` remains for inline diagrams, charts, tables, and comparison plates.
 - Generate **2–3 candidates** for the owner to pick from before committing to a post.
+- Each post's cover uses a distinct theme and palette; don't reuse an earlier post's motif.
 - Keep generated images **text-free**, or add any title as a separate overlay afterwards, so CJK text is not garbled.
 - Keep the focal subject **centred in the middle vertical band** so both the blog OG image (`1.905:1`) and WeChat 公众号 `2.35:1` center crop frame it cleanly.
 - If Magpie or image gen 2.5 is unavailable, report the exact error. Do not switch models or fall back to a rendered text card.

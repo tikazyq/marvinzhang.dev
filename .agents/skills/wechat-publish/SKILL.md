@@ -69,6 +69,7 @@ Run through these in order — each item came from a real publishing round:
      2.35:1 crop and blog OG image. If Magpie or image gen 2.5 is unavailable,
      stop and report the exact error; never switch models or fall back to an
      HTML text card.
+   - Each post's cover uses a distinct theme and palette; don't reuse an earlier post's motif.
    - Give **one prompt for the whole cover**, not per-element prompts. Carry
      the article's recurring characters and palette into the cover when it
      has them, so it reads as part of the same set.
