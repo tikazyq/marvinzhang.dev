@@ -17,6 +17,10 @@ h1{font-size:32px;line-height:1.25;margin:8px 0 0;font-weight:700;letter-spacing
 .row.zero .fill{width:0}
 .row.ref .fill{background:var(--warn)}
 .row.ref .date,.row.ref .val{color:var(--warn)}
+.row.gap .track{background:repeating-linear-gradient(-45deg,#f5f5f5,#f5f5f5 6px,#eceff1 6px,#eceff1 12px);border:1.5px dashed #bdbdbd}
+.row.gap .fill{display:none}
+.row.gap .note-tag{padding-left:10px;color:var(--warn);font-weight:600}
+.row.gap .val{color:var(--faint)}
 .note-tag{font-size:18px;font-weight:500;color:var(--soft);white-space:nowrap}
 .row.zero .note-tag{padding-left:10px;color:var(--faint)}
 .val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -25,7 +29,7 @@ h1{font-size:32px;line-height:1.25;margin:8px 0 0;font-weight:700;letter-spacing
 .caveat{margin-top:12px;font-size:18px;line-height:1.48;color:var(--soft)}
 .caveat b{color:var(--ink)}
 .footer{margin-top:14px;border-top:1px solid var(--line);padding-top:11px;display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--faint);letter-spacing:.005em}.footer>:last-child{white-space:nowrap}
-</style></head><body><main class="canvas"><div class="figno">FIG 02 · HUMAN-MESSAGE PROXY TREND</div><h1>Human UI Messages to Manager Threads</h1><div class="subtitle">Indexed to the busiest complete UTC day (Nov 26 = 100). A proxy for human UI input only, not total effort or verified rescue calls.</div><section class="chart-box"><div class="chart-head"><span>UTC Day</span><span>Daily relative index · Nov 26 = 100 (*reference)</span><span class="num">Index</span></div><div class="plot" role="img" aria-label="Daily index from Nov 17 through Nov 26. Nov 18 is a valid observed zero; Nov 26 is the reference value of 100.">
+</style></head><body><main class="canvas"><div class="figno">FIG 02 · HUMAN-MESSAGE PROXY TREND</div><h1>Human UI Messages to Manager Threads</h1><div class="subtitle">Indexed to the busiest complete UTC day (Nov 26 = 100). A proxy for human UI input only, not total effort or verified rescue calls.</div><section class="chart-box"><div class="chart-head"><span>UTC Day</span><span>Daily relative index · Nov 26 = 100 (*reference)</span><span class="num">Index</span></div><div class="plot" role="img" aria-label="Daily index from Nov 17 through Nov 28. Nov 18 is a verified observed zero, Nov 26 is the reference value of 100, Nov 27 is left blank as a gap, and Nov 28 is 59.">
 <div class="row" style="--w:50%"><span class="date">Nov 17</span><span class="track"><span class="fill"></span></span><span class="val">50</span></div>
 <div class="row zero" style="--w:0%"><span class="date">Nov 18</span><span class="track"><span class="fill"></span><span class="note-tag">observed zero</span></span><span class="val">0</span></div>
 <div class="row" style="--w:25%"><span class="date">Nov 19</span><span class="track"><span class="fill"></span></span><span class="val">25</span></div>
@@ -36,5 +40,6 @@ h1{font-size:32px;line-height:1.25;margin:8px 0 0;font-weight:700;letter-spacing
 <div class="row" style="--w:38%"><span class="date">Nov 24</span><span class="track"><span class="fill"></span></span><span class="val">38</span></div>
 <div class="row" style="--w:63%"><span class="date">Nov 25</span><span class="track"><span class="fill"></span><span class="note-tag">full cohort active</span></span><span class="val">63</span></div>
 <div class="row ref" style="--w:100%"><span class="date">Nov 26</span><span class="track"><span class="fill"></span></span><span class="val">100*</span></div>
-<!-- 2026-11-29 00:00Z REFRESH SLOT: append complete Nov 27 / Nov 28 rows here, re-index if peak shifts, and update .partial + .footer cutoff -->
-</div></section><div class="partial"><b>Nov 27 excluded (partial day):</b> Observed through 04:12 UTC only; Nov 28 not yet observed (pending 2026-11-29 00:00Z intake).</div><div class="caveat"><b>Scope &amp; caveat:</b> Relative volume of human-authored UI messages to registered manager threads (peers, alerts, and delegate completions excluded). No raw counts; does not split owner calls from rescue work. Earlier days predate Chief PM (Nov 23) and the last project thread (Nov 25).</div><footer class="footer"><span>Source: registered-cohort read-only projection · cutoff 2026-11-27 04:12Z</span><span>Figure 2 / 2</span></footer></main></body></html>
+<div class="row gap"><span class="date">Nov 27</span><span class="track"><span class="fill"></span><span class="note-tag">missing (rank unknown)</span></span><span class="val">—</span></div>
+<div class="row" style="--w:59%"><span class="date">Nov 28</span><span class="track"><span class="fill"></span><span class="note-tag">all 3 origins</span></span><span class="val">59</span></div>
+</div></section><div class="partial"><b>Nov 27 left blank (gap):</b> One of three registered origins lacks a verified full-day count, so it is not plotted as zero and its true rank is unknown. Nov 28 covers all three origins.</div><div class="caveat"><b>Scope &amp; caveat:</b> Relative volume of human-authored UI messages to registered manager threads (peers, alerts, scheduled prompts, and delegate completions excluded). No raw counts; does not split owner calls from rescue work. Nov 17–26 use the saved Nov 27 baseline cut; earlier days predate Chief PM (Nov 23) and the last project thread (Nov 25).</div><footer class="footer"><span>Source: registered-cohort proxy · cutoff 2026-11-29 00:00Z</span><span>Figure 2 / 2</span></footer></main></body></html>

@@ -69,21 +69,21 @@ Put together, those cases point to an important distinction: what actually happe
 
 ## What the First Week Can and Cannot Show
 
-{/* 2026-11-29 00:00Z intake refresh slot 1: verify "As of November 27" cutoff, Figure 2 date range, and updated PNG */}
-
-How well is the new structure working? As of November 27, the first full week isn't finished yet, so there are no complete results to report. Before that week wraps up, it helps to be clear about what I plan to watch—and what I won't over-interpret.
+How well is the new structure working? As of November 29, 00:00 UTC, the first full week has just closed, but that is still too short a window for a verdict. Before looking at the numbers, it helps to be clear about what I plan to watch—and what I won't over-interpret.
 
 The main signal for the first week is the trend in how often I have to step in each day. Two ground rules apply. First, watch the direction of the trend, never treat raw daily counts as a scorecard. Workload fluctuates from day to day, so a single day's count doesn't tell you whether the setup is getting steadier or noisier. Second, separate two very different kinds of intervention: decisions that are supposed to come to me (raising budget caps, handling credentials, setting direction) versus rescue work for tasks that were already delegated and went sideways.
 
 Lumping those two together distorts the picture. Owner-only decisions should keep showing up whenever projects are moving; driving them to zero would be the wrong goal. What should trend down is rescue work.
 
-What I can already show is a baseline proxy through the last complete UTC day, November 26: the daily relative index of human UI messages sent to registered manager threads (indexed to the busiest complete day, Nov 26 = 100, excluding partial Nov 27). It tracks relative message volume only—not total hours spent, and not yet split between owner-only calls and rescue work—until the full first-week intake closes.
+Here is the proxy series through the November 29, 00:00 UTC cutoff: the daily relative index of human UI messages sent to registered manager threads from November 17 through November 28 (indexed to Nov 26 = 100, the busiest fully observed UTC day). November 18 is a verified observed zero. November 27 is left blank as a gap—never plotted as zero—because one of the three registered origins lacks a verified full-day count, so its true rank is unknown. November 28 covers all three origins and came in at 59. Earlier complete days (Nov 17–26) use the saved November 27 baseline cut, since the live projection later shifted on some earlier dates. Even with the week closed, this tracks relative human UI message volume only—not total hours spent, and not split between owner-only calls and rescue work.
 
-![Daily relative index of human UI messages sent to registered manager threads from Nov 17 to Nov 26, indexed to Nov 26 = 100, excluding partial Nov 27](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/figure-2-human-touchpoints.en.png)
+![Daily relative index of human UI messages sent to registered manager threads from Nov 17 to Nov 28, indexed to Nov 26 = 100, with Nov 18 as an observed zero, Nov 27 left blank due to a missing origin count, and Nov 28 at 59](/img/blog/2026-11-30-from-five-ai-managers-to-twelve/figure-2-human-touchpoints.en.png)
 
-*Human-message proxy only: relative volume with no raw counts, not total effort or verified rescue interventions. Nov 18 is a valid observed zero; Nov 27 is excluded because observation ended at 04:12 UTC.*
+*Human-message proxy only: relative volume with no raw counts, not total effort or verified rescue interventions. Nov 18 is a verified observed zero; Nov 27 is left blank (missing count from one of three origins; true rank unknown); Nov 28 covers all three origins; Nov 17–26 use the saved Nov 27 baseline cut.*
 
-Alongside that, we run a daily feedback loop: corrections, repeated asks, approval stalls, and policy breaks get logged as friction. When new friction shows up, the Chief PM picks the top item in one of the daily digests and makes a single change—to a rule, a tool, or a brief template—then checks the next day whether the issue recurs, keeping what works and reverting what doesn't. If there is no new friction, nothing changes. Once the first week is complete, it should show whether rescue interventions are trending down, whether those small daily fixes stick, and whether owner-only calls are being delayed by the digest cadence. Whether the setup holds up over the long run is not a question one week can answer.
+As a rough output check over the same stretch, comparing two matched six-day UTC windows (Nov 17–22 vs. Nov 23–28), distinct merged pull requests rose from 177 to 220 across accessible organization repositories, and from 6 to 69 across the original four personal-account team repositories. Those figures count all authors by merge time alone and are subject to GitHub indexing and account visibility—enough to confirm the expanded team is shipping, not enough to prove the governance structure caused the jump.
+
+Alongside that, we run a daily feedback loop: corrections, repeated asks, approval stalls, and policy breaks get logged as friction. When new friction shows up, the Chief PM picks the top item in one of the daily digests and makes a single change—to a rule, a tool, or a brief template—then checks the next day whether the issue recurs, keeping what works and reverting what doesn't. If there is no new friction, nothing changes. What this loop needs to show over the coming weeks is whether rescue interventions trend down, whether those small daily fixes stick, and whether owner-only calls are being delayed by the digest cadence. Whether the setup holds up over the long run is not a question one week can answer.
 
 ## How the Three Models Split, and Why There Is No Ranking
 
@@ -91,9 +91,7 @@ On November 26, the twelve subordinate managers started split evenly across thre
 
 That split didn't stay static for long. To give a few concrete examples: cost prompted moving three managers (one infrastructure manager and two project managers) from Opus to Astra, while behavior prompted moving one platform manager from Astra back to Opus after it repeatedly refused to carry out a change I had already approved while running on Astra. Those are representative examples, not an exhaustive log of every switch.
 
-{/* 2026-11-29 00:00Z intake refresh slot 2: verify "As of November 27" cutoff and the 12-manager / 13-session model counts */}
-
-As of November 27, among the twelve subordinate managers, the configuration stood at one on Opus, six on Astra, and five on Neon. Counting the Chief PM as well, all thirteen management sessions broke down to two on Opus (the Chief PM and one platform manager), six on Astra, and five on Neon.
+At midnight UTC on November 29, the best-supported selected model split across all thirteen management sessions—twelve project managers plus the Chief PM—was six Neon, five Astra, one Sol (OpenAI Codex's standard tier alongside Astra), and one Opus. One of the Astra selections is inferred from repeated pre-cutoff run selections where the change record was missing, and the two remote-host selections were confirmed against their pre-cutoff runs. Eleven minutes after the cutoff (00:11 UTC), the Sol session switched to Neon as well.
 
 That history alone rules out treating this as a controlled comparison. For one thing, assignments shift dynamically in response to cost and behavior rather than staying fixed. For another, the workload and text output across managers are uneven: some projects ship code and open pull requests every day, generating heavy handoffs and judgment calls, while others move more slowly or spend most of their time waiting on external conditions and produce far less text.
 
