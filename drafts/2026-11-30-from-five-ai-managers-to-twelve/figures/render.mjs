@@ -8,8 +8,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const slug = '2026-11-30-from-five-ai-managers-to-twelve';
 const outDir = resolve(here, '../../../static/img/blog/', slug);
 const files = [
-  'cover.zh.html',
-  'cover.en.html',
   'figure-1-scale-and-governance.zh.html',
   'figure-1-scale-and-governance.en.html',
   'figure-2-human-touchpoints.zh.html',
