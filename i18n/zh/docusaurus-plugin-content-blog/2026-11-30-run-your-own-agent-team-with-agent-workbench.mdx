@@ -11,7 +11,7 @@ unlisted: true
 
 在[从 5 个 AI 经理到 12 个：哪些事还得我拍板？](/blog/from-five-ai-managers-to-twelve)那篇里，我聊了多经理架构扩编后的真实运行情况。这篇换个角度，写成一份动手指南，面向已经在用 Claude Code、Codex 或 Antigravity 的工程师：怎么把这套 Manager + Worker 协作机制装到自己机器上，跑起一支不用每轮都盯着看的 Agent 团队。
 
-关于 [Agent Workbench（AWB）](https://github.com/onsager-ai/agent-workbench) 是什么、我们为什么做它，可以先看[发布介绍](/blog/introducing-agent-workbench)；基础原生工作流不依赖 T3 Code。
+关于 [Agent Workbench（AWB）](https://github.com/onsager-ai/agent-workbench)是什么、我们为什么做它，可以先看[发布介绍](/blog/introducing-agent-workbench)；基础原生工作流不依赖 T3 Code。
 
 ![真实 Claude Code 会话：Manager 把分页越界修复交给 Haiku Worker，再检查 diff。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-session-demo.gif)
 
@@ -136,7 +136,7 @@ profile: null
 
 ![`v0.2.51` 沙盒中的真实 `agent-workbench lanes` 输出，home 路径显示为 `~`。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-lanes-output.png)
 
-*AWB v0.2.51 沙盒中的 `lanes` 实录；home 路径已显示为 `~`。*
+*AWB `v0.2.51` 沙盒中的 `lanes` 实录；home 路径已显示为 `~`。*
 
 ### 5. 接入 Antigravity
 
@@ -215,7 +215,7 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 | 只读 Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | 定时任务守卫 | `This schedule_task call does not meet the registered schedule rules.` |
 
-下面是 AWB v0.2.51 对 `git push origin main` 的试运行（dry-run）真实 `PreToolUse` 拦截输出：
+下面是 AWB `v0.2.51` 对 `git push origin main` 的试运行（dry-run）真实 `PreToolUse` 拦截输出：
 
 ```json
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main."}}
