@@ -1,7 +1,7 @@
 ---
 slug: maintaining-our-own-repos-with-tolmap
-title: "我们怎么用 Tolmap 维护自己的代码库"
-description: "发 Show HN 之前，摊开我们用 Tolmap 维护自家仓库的真实记录：Semon 同一天四次拆模块、一次查源码后放过不管的假循环告警、一次实测没跑赢基线的排序回测，以及哪些输出该信、哪些不该信。"
+title: "我们怎么用 Tolmap 判断哪些代码值得重构"
+description: "重写 Semon 的数据仓库之前，我们用 Tolmap 找到了四处可以先拆的 Rust 代码，还查清了一条可以先放着的依赖循环告警。"
 authors: ["marvin"]
 tags: ["software-engineering", "architecture", "development-tools", "open-source"]
 date: 2026-11-30
@@ -9,126 +9,54 @@ image: /img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover.zh.png
 unlisted: true
 ---
 
-把 [Tolmap](https://github.com/onsager-ai/tolmap) 发上 Show HN 之前，我想先把我们自己怎么用它的真实记录摊开讲清楚。这里没有外部客户的成功案例，也不吹什么长期维护降本。文里每一个合并进主干的改动，都来自我们自家组织下的仓库：`onsager-ai/semon`、`onsager-ai/tolmap`，再加上一次针对 `onsager-ai/duhem` 的边界核对试点。
-
-最直接的一次实战发生在 2026 年 11 月 17 日，当时 Semon 正准备做一次仓库重写。动手前我们面临一个所有团队都会碰上的老问题：**这堆代码里哪些模块会在重写后留下来，哪些臃肿文件现在就值得先拆开？** 就像我之前在 [《代码变便宜，注意力更稀缺》](/blog/cheap-code-scarce-attention) 里聊过的，拆文件本身已经不贵了，真正耗精力的是挑对边界，以及看清一次重构到底改了什么、没改什么。
-
-在这套日常维护里，Tolmap 确实帮我们缩小了排查范围，在每个 PR 里留下了结构检查记录，还在 Tolmap 自己的一次内部拆模块中，用逐字节一致的 JSON 输出做完了回归核对。但与此同时，它也暴露了不少噪音和局限：干干净净拆完一个模块，5 个上帝文件和 8 个热点仍然存在，隐性耦合对数从 125 增至 126；全量重算分区后，一个压根没动的文件莫名其妙摘掉了“放错位置”的标签；某个 PR 的检查摘要把新文件列在 `unplaced_files`（未归入分区），只看分区跨度根本发现不了；还有一次预先注册的回测（backtest），Tolmap 的预测排序在 0 个仓库胜出或打平 Git 基线。好用的地方和失灵的地方，这篇文章一并交代清楚。
+重写 Semon 的数据仓库之前，我们得先弄清楚自家代码里哪些大文件值得现在拆，哪些代码很快就会被替换。[Tolmap](https://github.com/onsager-ai/tolmap) 是个开源的代码地图工具，把联系紧密的文件归到同一个分区（district），再把识别到的依赖画出来，方便开发者和编程智能体看清整个仓库的结构。用在 Semon 上，它帮我们缩小了翻源码的范围，最后合了四次小规模的 Rust 拆分，即将退役的代码先放着（[Tolmap 介绍](/blog/introducing-tolmap)）。
 
 {/* truncate */}
 
-## Semon 重写之前：先找切口，再放过一条假循环告警
+## 重写前先拆哪几处
 
-2026 年 11 月 17 日，我们在 Semon 提交 `fe77ddb157581d818efb5822b6520b5e063391aa` 上跑了一份 Rust 范围的基线报告，并把拆分思路写进了 [Semon 债务重构计划](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md)。Rust 范围基线记录了 **178 个文件**和 **1,377 条保留边**；这两个数字都是下限。Tolmap 的报告列出了这些高风险项：
+2026 年 11 月 17 日，我们先给 Semon 的 Rust 代码画了张图。打开源码之前，看一眼图上的 `events & store`、`semon-asi` 和 `storage & postgres`，就能先认个方向。分区按代码之间识别到的依赖来划，因此不同目录里的文件也可能出现在同一区里。想弄清两个分区怎么连上的，可以沿着图上的线回去翻源码。
 
-- **5 个“上帝文件”（god files）**：复杂度和扇入（fan-in）两项都排在前列
-- **8 个热点文件（hotspots）**
-- **125 对隐性耦合（hidden coupling）**
-- **1 个放错位置的文件（misplaced）**
-- **1 个分区循环（district cycle）**
+![Semon 的 Rust 代码地图，图中标出了 events & store、semon-asi 和 storage & postgres 等分区](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/01-semon-districts.png)
 
-实际动手时，`overview`、`where` 和 `deps` 这几个命令帮我们很快圈出了几处拥挤模块，但做决定的依然是人。维护者还是得去读源码，核清真实的调用方和访问边界，再对照新仓库的设计方案筛一遍。即将退役的发布流水线代码一律不动，把马上要删的模块拆得再整齐也是白忙活。
+*这是 Semon #701 评审提交的地图，179 个 Rust 文件分在 8 个区里，其中一个是 `events & store`。*
 
-整份计划里最有启发的一个决定，是不处理 Tolmap 报告中的分区循环告警。源码检查没有在这些保留边上发现 Rust crate 循环。结构图擅长把可疑接缝指给你看，但它无法单独判断这条边是否代表架构问题。
+两张图都来自同一个浅克隆（shallow checkout）。我们用 `tolmap@0.2.3` 重新索引了 [#701 的评审提交 `713d03d9`](https://github.com/onsager-ai/semon/commit/713d03d93185df2743483fd4550eaa7cdc7e4f66)，范围只包括 Rust 文件。文里的改动前后数据取自 [Semon #701](https://github.com/onsager-ai/semon/pull/701) 和 [Semon 的重构计划](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md)。
 
-## `semon#701`：从 `events.rs` 拆出 182 行，连同所有前提一起看
+有了图，我们知道先看哪些大文件。再对照数据仓库的设计，确认哪些代码会留下，翻源码核对调用方和它们用到的接口。旧的发布流程已经排上了退役日程，没必要再拆一遍。弄清楚哪块代码该负责什么，动手拆起来就简单多了（[《代码变便宜，注意力更稀缺》](/blog/cheap-code-scarce-attention)）。
 
-当天合入的第一笔改动是 [Semon #701](https://github.com/onsager-ai/semon/pull/701)（11:01 UTC 合并）。原本原生用量记录和解码逻辑跟事件编排混写在 [`crates/semon-sessions/src/events.rs`](https://github.com/onsager-ai/semon/blob/fe77ddb157581d818efb5822b6520b5e063391aa/crates/semon-sessions/src/events.rs) 里。我们把其中 **182 行现成代码** 搬进了新文件 [`events/usage.rs`](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/crates/semon-sessions/src/events/usage.rs)（[合并 diff](https://github.com/onsager-ai/semon/commit/a872b1c2b1301242207c1a762136cfdcfd2ff777)），保留原有的类型路径和 `serde` 字段定义。
+`events.rs` 里原本既有事件编排，也有原生用量记录和解码代码。新的数据仓库还要用这些记录，我们就把 182 行现有代码挪进了 `events/usage.rs`，保留原来的类型路径和 `serde` 字段布局。两次债务报告里，`events.rs` 的加权扇入（weighted fan-in）从 96.95 降到 85.72。这个分数反映图上有多少依赖指向它，并给这些依赖算了权重。行为由 PR 的检查来核对，Rust 的 `fmt`、`clippy`、`test` 和 `semon-asi` 的 DuckDB 测试全部通过。（[原文件](https://github.com/onsager-ai/semon/blob/fe77ddb157581d818efb5822b6520b5e063391aa/crates/semon-sessions/src/events.rs) · [新模块](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/crates/semon-sessions/src/events/usage.rs) · [合并改动](https://github.com/onsager-ai/semon/commit/a872b1c2b1301242207c1a762136cfdcfd2ff777) · [PR 检查](https://github.com/onsager-ai/semon/pull/701/checks)）
 
-这个 PR 记录了针对同一基线和提交 `713d03d93185df2743483fd4550eaa7cdc7e4f66` 的参考检查结果：共改动 **2 个 Rust 文件**，落在 1 个基线分区内，新拆出来的 `events/usage.rs` 归入同一分区，而那份 Markdown 重构计划被列在 Rust 依赖图之外（`outside_graph`）。对比前后的债务报告，`events.rs` 的加权扇入从 96.95 降到 85.72，复杂度从 965 降到 962。行为层面的验证靠的是 [PR #701 的 CI 检查](https://github.com/onsager-ai/semon/pull/701/checks)：Rust 的 `fmt`、`clippy`、`test` 以及 `semon-asi` 的 DuckDB 测试全部通过。
+#701 的改动检查显示，2 个改过的 Rust 文件落在 1 个基线分区里，新拆出的用量文件也归到这个区。Markdown 计划文档则在 Rust 依赖图之外。评审时可以对着改动前的地图看这次动到了哪里。（[Semon #701](https://github.com/onsager-ai/semon/pull/701)）
 
-如果只盯着上面那两组下降的数字，很容易产生错觉，所以必须把附带前提紧挨着写出来：
+接下来的 69 分钟里，我们又合了三次小拆分，分别移出文本解码、SQLite 中事件和用量记录的行读写，以及原生主目录查找。每个 PR 都附了 Tolmap 的检查结果，方便评审时看这次动到了哪些地方。（[Semon #702](https://github.com/onsager-ai/semon/pull/702) · [Semon #703](https://github.com/onsager-ai/semon/pull/703) · [Semon #704](https://github.com/onsager-ai/semon/pull/704)）
 
-- **总体债务数没少。** 合完 `#701` 之后，5 个上帝文件和 8 个热点一个没减，隐性耦合对反而从 125 涨到了 126。
-- **提交记录推高了热点分。** 重构本身给 `events.rs` 增加了新的提交频次（churn），结果合入后的报告里，`events` 的热点分不降反升。
-- **冷启动重分区误伤了未改动文件。** 在新提交上全量重算地图时，分区数从 **6 个变成了 7 个**。光靠这次重分区，压根没被 `#701` 碰过的 `origin_projection.rs` 就自动摘掉了“放错位置”的标签。
-- **参考检查和冷重算口径不同。** PR 里的参考检查是按基线分区算的，所以报告里的“跨 1 个分区”跟全量冷重算的变化完全是两码事。
-- **加权扇入不是正确性证明。** 扇入反映的是静态图结构，序列化和查询有没有改坏，靠的是 CI 跑通。
+## 有一条循环告警，我们查完就放下了
 
-![Semon 的 Rust 范围基线至少记录了 178 个文件和 1,377 条保留边；Tolmap 报告标出 1 条分区循环，源码检查没有在这些保留边上发现 Rust crate 循环。同日四次拆模块（#701 至 #704），其中 #704 的检查摘要报告 native_homes.rs 未归入分区，对应 JSON 的 unplaced_files 列表记录了该文件；5 个上帝文件和 8 个热点仍然存在，隐性耦合对数从 125 增至 126。](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/figure-1-semon-debt-and-extractions.zh.png)
+Tolmap 标出了一处分区循环（district cycle）。沿着分区之间识别到的依赖走一圈，会回到原来的分区。切到 Debt 视图，就能看到这条路线，以及工具建议从哪里断开。
 
-## 同一天上午的另外三次拆分，以及为什么必须看 `#704` 的 `unplaced_files`
+![Semon 的 Debt 视图高亮了一处分区循环，红色线路标出建议断开的位置，侧栏列出导入关系](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png)
 
-我们把每次拆分都控制得很克制，接下来的 69 分钟里又连续合入了三个 PR，每一笔都附带了 Tolmap 检查记录：
+*图上红线是对分区循环 `cycle-12574a5a830d8762` 给出的启发式断开建议。侧栏列出识别到的导入，也标出哪些路段只表示路线在同一分区里继续。*
 
-| 合并时间（UTC）| PR | 具体代码移动 | 记录到的 Tolmap 检查结果 |
-| --- | --- | --- | --- |
-| 11:01 | [Semon #701](https://github.com/onsager-ai/semon/pull/701) | 从 `events.rs` 拆出 182 行用量记录与解码到 `events/usage.rs`，保留类型路径与 `serde` 字段 | 2 个 Rust 文件落在 1 个基线分区；新模块归入同区；计划 Markdown 落在 `outside_graph`；`events.rs` 扇入 `96.95 → 85.72`，复杂度 `965 → 962` |
-| 11:21 | [Semon #702](https://github.com/onsager-ai/semon/pull/702) | 从 `model.rs` 拆出指定来源的文本解码辅助函数到 `model/native_text.rs`，Builder、中继匹配与因果分组留在原文件 | 2 个改动文件跨 2 个分区；静态边 `+5 / −1`；无 `outside_graph` 路径；模块度（modularity）变化 `−0.000705` |
-| 11:46 | [Semon #703](https://github.com/onsager-ai/semon/pull/703) | 从 `events/store.rs` 拆出 SQLite 事件与用量行编解码（含事件状态 JSON）到 `events/store/rows.rs`，事务编排、SQL 与列序不变 | 跨 1 个分区；静态边 `+1 / −1`；无 `outside_graph` 路径；PR 记录了输入提交号 |
-| 12:10 | [Semon #704](https://github.com/onsager-ai/semon/pull/704) | 从 `lib.rs` 拆出原生主目录解析到 `native_homes.rs`，对外接口与树编排留在 `lib.rs` | 跨 1 个分区；#704 的检查摘要报告 `native_homes.rs` 未归入分区，对应 JSON `unplaced_files` 列表记录了该文件 |
+当时我们顺着报告去读源码，一处是 CLI 导入公开的 ASI 读取接口，另一处是测试用 `RepoId` 生成测试数据。我们没在图上保留的这些依赖里找到 Rust crate 循环的证据，就把代码留在了原处。遇到陌生项目时，也可以参考[我以前写的源码阅读方法](/blog/source-code-reading)（[Semon 的重构计划](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md#findings-that-should-not-become-cleanup-prs-yet)）。
 
-重点看 [Semon #704](https://github.com/onsager-ai/semon/pull/704)。如果评审时只扫一眼汇总数字“跨 1 个分区”，它看着跟 `#703` 没区别。#704 的检查摘要报告新建的 `native_homes.rs` 未归入分区；对应的 JSON `unplaced_files` 列表记录了这个文件。
+[Semon #704](https://github.com/onsager-ai/semon/pull/704) 的检查摘要说，新文件 `native_homes.rs` 没归入分区，JSON 里的 `unplaced_files` 列表也记了这笔。看改动跨了几个区时，我们会顺手翻一下这个列表和 `outside_graph`，看看地图还有哪些地方没覆盖到。
 
-这件小事是看懂 Tolmap 报告最关键的一条经验：**永远别孤立地看分区跨度数字。** 必须把 **`unplaced_files`** 和 **`outside_graph`** 跟改动边数、跨区数放在一起读，因为这两项直接标出了静态图的盲区在哪里。
+## 我们怎么核对结果
 
-## 用 Tolmap 维护自己，再顺手核对一次 Duhem
+- Semon 最早那份 Rust 报告数到了 178 个文件和 1,377 条保留的依赖边，这两个数都是下限。#701 之后，5 个上帝文件（god files）和 8 个热点（hotspots）都还在。上帝文件指复杂度和扇入都排在前列的文件。隐性耦合（hidden coupling）从 125 对增至 126 对。从头重算地图时，分区从 6 个变成 7 个，分区重排还让 `origin_projection.rs` 少了一条告警，尽管这个文件没有动过。（[Semon #701](https://github.com/onsager-ai/semon/pull/701) · [重构计划](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md)）
+- Tolmap 自己也拆过一次模块。我们对照重构前的基线做了三次候选构建，每次都比了 14 组测试配置与夹具，包括两种范围的 Tolmap 自测地图和两组合成夹具。每一组的地图和符号 JSON 都与基线逐字节一致。（[Tolmap #290](https://github.com/onsager-ai/tolmap/pull/290) · [比对记录](https://github.com/onsager-ai/tolmap/actions/runs/42949007285)）
+- 回放已合并的 #304 评审时，加载全图再提取所需数据用了 3 次调用，共 433,400 字节。只查这次改动用了 1 次调用，共 2,034 字节。这次只量了返回的数据量和调用次数，人工评审耗时没测。另一次依赖查询显式指定 `--limit 1000`，返回了人工核对过的全部 12 条路径。现在 `deps` 每个方向默认返回 25 条，`where` 默认合计返回 25 条。两个仓库各挑一处核对，Semon 的入边命中 7/7、出边命中 2/2。Duhem 的入边命中 4/4、按源码字面写法算的出边命中 0/1。我们翻源码确认，Tolmap 沿着重导出（re-export）找到了定义所在的文件。（[Tolmap #309](https://github.com/onsager-ai/tolmap/pull/309) · [回放记录](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3576) · [查询默认值](https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/QUERY.md) · [Tolmap #313](https://github.com/onsager-ai/tolmap/pull/313) · [边界核对](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3867) · [重导出核对](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3960)）
+- 我们事先定好了回测（backtest）规则，在 10 个仓库的 50 个切点上，看债务排序能不能预判哪些文件和文件对接下来会改。按前十名的命中率（`Precision@10`）算，文件排序是 Tolmap 0.454 对原始 Git 变更频次（churn）0.708，文件对排序是 Tolmap 0.222 对原始共同变更（co-change）0.594。两种排序各自在 10 个仓库里赢或打平的次数都是 0。我们平时用 Tolmap 看仓库现在的结构，以及一次改动波及了哪里。（[Tolmap #383](https://github.com/onsager-ai/tolmap/pull/383) · [回测运行记录](https://github.com/onsager-ai/tolmap/actions/runs/45178407444) · [结果](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L4158)）
+- 外部团队有没有独立采用，现有记录还无法确认。Awesome Tree-sitter 的目录条目是 Tolmap 维护者自己提交的，11 月 29 日合入。（[目录 PR](https://github.com/HerringtonDarkholme/awesome-tree-sitter/pull/12)）
 
-除了 Semon，我们也在 Tolmap 自己的仓库里用过它。最实在的例子是 11 月 11 日合并的 [Tolmap #290](https://github.com/onsager-ai/tolmap/pull/290)：把 workspace manifest 和 `tsconfig` 的解析逻辑从 `src/extract.rs` 拆到私有模块 `extract::workspace`，旧文件删了 **325 行**，新文件 **328 行**。
-
-怎么确认这次拆模块没把提取结果改歪？我们把基线版本和候选版本逐项比对，覆盖 **14 组测试配置与夹具**，其中包括两个不同范围的自测图和两组合成夹具。三次候选构建中的每一组，地图与符号 JSON 都与基线**逐字节一致**（[字节比对流水线](https://github.com/onsager-ai/tolmap/actions/runs/42949007285)），同时同一提交基线上的 [核心 CI](https://github.com/onsager-ai/tolmap/actions/runs/42948784307) 也全部通过。就像我在 [《Agent 时代的技术栈选择》](/blog/stack-selection-in-the-agent-era) 里强调的，确定性的机器校验比启发式打分靠谱得多。话也要说透：`#290` 证明的是“针对一次既定内部重构的窄范围回归核对”管用，并不能证明是债务排序替我们挑出了这次重构。
-
-同一周里另外几组小范围实测和报告过滤修复，也说明了结构查询强在哪里、默认参数和过滤规则踩过什么坑：
-
-- **定向查询体积 vs 全图加载（[PR #309](https://github.com/onsager-ai/tolmap/pull/309)，11 月 15 日，[记录 75](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3576)）：** 在固定的自测图上回放四个真实任务时，复盘已合并的 `#304` 用单次定向查询只输出了 2,034 字节（1 次调用），而加载全图再投影需要 433,400 字节（3 次调用）；只投影路径虽然更小（657 字节），但分析信息也少了一截。当前 `deps` 每个方向默认返回 25 条，`where` 默认合计返回 25 条。另一次 11 月查询中，历史默认值返回了 6 个已审计导入和 6 个导入者中的各 4 个，并标记了结果截断；`--limit 1000` 返回了全部 12 个。这组数据量的是输出体积、调用次数和边界完整度，没测过它到底能不能帮人省下评审时间。
-- **靠实测倒逼出来的降噪修复：** 另一份自测图的记录 72 显示，51 对别名被过滤，剩下 7 对（[记录 72](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3512)）。11 月 28 日合入 `main` 分支的 [PR #427](https://github.com/onsager-ai/tolmap/pull/427) 用单元测试夹具验证了 Storybook story 到生产代码的排除规则；公开发布的 `0.2.2` 二进制输出 `DebtReport v10`；11 月 15 日的 [PR #304](https://github.com/onsager-ai/tolmap/pull/304) 用 Rust 加 TypeScript 的合成多语言仓库验证了未被构图覆盖的改动文件会如实出现在 `outside_graph` 里。
-- **Semon 与 Duhem 边界核对试点（[PR #313](https://github.com/onsager-ai/tolmap/pull/313)，11 月 15 日，[记录 77](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3867)）：** 两个仓库各挑一个文件人工核对边界。Semon 命中 7/7 条入边和 2/2 条出边；[Duhem](/blog/introducing-duhem) 命中 4/4 条入边和 0/1 条字面出边。Tolmap 返回了重导出对应的定义文件，源码检查也确认了这条重导出关系（[记录 77](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3960)）。
-
-## 哪些输出该信，哪些不该信？
-
-手头证据里最值得拿出来泼冷水的一条，是 11 月 23 日合并的一份预先注册回测（[Tolmap #383](https://github.com/onsager-ai/tolmap/pull/383)，[记录 80](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L4158)）。我们在 **10 个仓库、50 个切点** 上检验 Tolmap 的债务排序能不能预测接下来哪些文件和文件对会改动，结果很干脆：
-
-- **文件排序准确率（`Precision@10`）：**Tolmap 拿到 **0.454**，直接按原始 Git 变更频次（churn）排是 **0.708**（[回测记录](https://github.com/onsager-ai/tolmap/actions/runs/45178407444)）。
-- **文件对排序准确率（`Precision@10`）：**Tolmap 拿到 **0.222**，直接按原始共同变更（co-change）排是 **0.594**。
-- **胜负记录：** 两组排序都未通过预先设定的验收线，在 **10 个仓库里赢或打平的次数是 0**。
-
-这份回测直接定了我们的基调：静态结构适合回答“**现在谁连着谁**”，但拿综合债务分去预测“未来哪块会频繁改”，连最简单的 Git 原始统计都跑不赢。
-
-![Tolmap 实测证据：#309 的定向查询为 2,034 B/1 次调用，全图为 433,400 B/3 次调用，路径查询为 657 B；历史默认查询返回 6 个导入和 6 个导入者中各 4 个，并标记截断，--limit 1000 返回全部 12 个。#290 在 14 组测试配置与夹具上比对地图与符号 JSON，覆盖 2 组不同范围的自测图和 2 组合成夹具，三次候选构建中每组均与基线逐字节一致；#313 的边界核对为 Semon 入边 7/7、出边 2/2，Duhem 入边 4/4、字面出边 0/1，源码追溯发现重导出指向定义文件。#383 在 50 个切点、10 个仓库上的回测中未有仓库胜出或打平；原始变更频次 0.708 对 Tolmap 0.454，共同变更 0.594 对 Tolmap 0.222。](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/figure-2-verification-and-limits.zh.png)
-
-如果你打算在自己的仓库里试一试，下面这张对照表是我们日常看报告时遵守的边界：
-
-| 信号 / 输出 | 可以拿来做什么 | 千万别拿来做什么 |
-| --- | --- | --- |
-| `where` 与 `deps`（带明确 `--limit`）| 查文件归属哪个分区、拉静态导入与被导入关系（含重导出解析）| 盲信被截断的默认条数，不检查是否漏边 |
-| `check` 的改动边与跨区统计 | 看一次已提交改动相对基线分区的结构波及面 | 忽略 `unplaced_files` 和 `outside_graph`，只拿分区数下结论 |
-| `outside_graph` 与 `unplaced_files` 字段 | 主动暴露盲区，比如文档、未覆盖语言或没落入基线分区的新文件 | 把“没告警”当成行为正确 |
-| 逐字节 JSON 比对（`#290` 做法）| 核对一次纯内部拆模块有没有把构图和符号输出改歪 | 用来证明“重构目标本身是债务排序挑出来的” |
-| 综合债务分、热点分与循环告警 | 结合路线图圈定值得翻源码检查的候选文件 | 预测未来改动（`#383` 在 10 个仓库中 0 个胜出或打平）、拿单次提交后的分数起伏论成败，或不读源码就硬拆循环 |
-
-### 还有哪些事目前没有验证
-
-就像我在 [《从 5 个 AI 经理到 12 个》](/blog/from-five-ai-managers-to-twelve) 里把实测遥测和未证实的效果划开一样，截至 2026 年 11 月 30 日，以下几件事目前都**没有**可靠证据支撑：
-
-- **外部团队的独立采用：** 公开 PR 与网页检索只查得到我们自家组织的 Semon 连续拆分、内部产品试点，以及 Tolmap 维护者提交并于 11 月 29 日合并的 [`awesome-tree-sitter` 目录条目](https://github.com/HerringtonDarkholme/awesome-tree-sitter/pull/12)。这些记录无法证明有独立采用。
-- **长期维护收益：** Semon 的记录只覆盖了一个上午的四次拆模块和合入检查，后续几个月改代码有没有变省事、缺陷率有没有下降，都还没量过。
-- **评审耗时缩短：** `#309` 证明了定向查询返回的数据小得多，不等于人工评审真的省了多少分钟。
-- **npm 真实使用人数：** 包下载和请求次数噪音太大，不拿来做任何采用率背书。
-
-## 自己动手试一遍：环境要求与参考 Diff 检查
-
-光听我们讲没用，不如直接在你手头的一个仓库上跑一次。先核对运行环境：公开的 npm 包（[`tolmap@0.2.2`](https://www.npmjs.com/package/tolmap/v/0.2.2)，[固定版本环境说明](https://github.com/onsager-ai/tolmap/blob/16d1ea53ec4010c1e595fa6bf7309e943a39b2eb/docs/NPM.md)）内置了 CLI 和本地网页查看器，目前只支持 **Linux x64**：
-
-- **必需环境：**Linux x64、`glibc ≥ 2.35`、`Node.js ≥ 22.14.0`、`PATH` 中有 `git`，以及系统自带的 `libstdc++` 和 `libgcc` 运行时。
-- **暂不支持：**macOS、Windows、Linux arm64、Alpine / musl。
-
-在一个已有的 Git 仓库根目录下执行 [README 快速上手命令](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/README.md#quickstart)（注意 `tolmap add .` 只索引已提交文件，不读未提交的工作区改动），把 `src/main.ts` 换成你仓库里真实跟踪的源文件即可：
+想拿自己的仓库试一下，可以在 Linux x64 上跑。需要 glibc ≥ 2.35、Node.js ≥ 22.14.0、能从 `PATH` 找到的 Git，以及系统的 `libstdc++` 和 `libgcc` 运行库。在已有的 Git 仓库根目录执行下面这几行（[安装要求](https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/NPM.md)）。
 
 ```sh
-npm install -g tolmap@0.2.2
+npm install -g tolmap@0.2.3
 tolmap add .
-tolmap where src/main.ts --format text
 tolmap web
 ```
 
-我们在 11 月 28 日用 `tolmap@0.2.2` 复测公开示例仓库时（[PR #442](https://github.com/onsager-ai/tolmap/pull/442)、[PR #443](https://github.com/onsager-ai/tolmap/pull/443)），TypeScript 示例返回了 `src/main.ts [ui & prices]`，Go 示例返回了 `cmd/inventory/main.go [cmd & catalog]`。方括号里的名字就是 Tolmap 为当前仓库算出来的**分区（district）**，也就是一组联系紧密的文件。跑 `tolmap web` 后，本地界面会监听在 `http://127.0.0.1:8787/`。
-
-如果想对一次已提交的改动跑参考 diff 检查，保证两个提交都在本地可用，在仓库根目录运行：
-
-```sh
-tolmap check . --base HEAD^ --head HEAD --all-sources --report-only --format json
-```
-
-这里的 `--all-sources` 会选择在基线工作树中达到检测阈值的来源。如果是审一整个分支，把 `HEAD^` 换成该分支的 merge base（详细参数见 [固定版本 `CHECK.md`](https://github.com/onsager-ai/tolmap/blob/16d1ea53ec4010c1e595fa6bf7309e943a39b2eb/docs/CHECK.md) 与 [`QUERY.md`](https://github.com/onsager-ai/tolmap/blob/16d1ea53ec4010c1e595fa6bf7309e943a39b2eb/docs/QUERY.md)）。看结果时顺手守住两条习惯：第一，把 `outside_graph` 和 `unplaced_files` 跟改动边数、跨区数放在一起读；第二，`#701` 里贴出的报告属于历史快照，后续 npm 版本可能调整报告结构和索引格式，具体引用和行为还是以读源码和跑 CI 为准。
-
-按这个边界来用，Tolmap 是张顺手的静态结构图和 diff 检查器，最终拍板的依然是人和 CI。先把排序失灵的地方摊在台面上，它真正好用的那部分才敢放心用。
+打开本地界面 [http://127.0.0.1:8787/](http://127.0.0.1:8787/)，看到的是这个仓库里已经提交的文件（[Tolmap 介绍和完整上手步骤](/blog/introducing-tolmap)）。
