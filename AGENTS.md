@@ -66,6 +66,12 @@ marvinzhang.dev/
 
 ## Operational Directives
 
+### Article Publishing Rule
+
+- Publish at most one listed article per calendar day. Never merge a listed post with a future `date:`; keep queued posts `unlisted: true` until listing day, then set `date:` and the matching `YYYY-MM-DD-` filename prefix to that day when setting `unlisted: false`.
+- Keep an explicit frontmatter `slug:` so changing `date:` on listing day preserves `/blog/<slug>`, `/zh/blog/<slug>`, canonical links, and `static/img/blog/...` asset paths.
+- If a scheduled post's fixes are not ready on its target day, slide it and subsequent queued posts forward by a day rather than listing two posts on the same date.
+
 ### Cover & OG Image Rule
 
 - Every post cover and OG image (`image:` in frontmatter) must be generated with **image gen 2.5 through Magpie** (`magpie tool generate_image`; inspect available models and flags with `magpie tools generate_image`). Never use a rendered HTML text card (`cover*.html`); `html-to-image` remains for inline diagrams, charts, tables, and comparison plates.
