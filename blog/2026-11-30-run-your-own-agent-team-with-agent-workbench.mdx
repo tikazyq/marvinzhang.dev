@@ -1,7 +1,7 @@
 ---
 slug: run-your-own-agent-team-with-agent-workbench
 title: "Run Your Own Agent Team with Agent Workbench (AWB)"
-description: "A hands-on guide to installing Agent Workbench (AWB) v0.2.51, running a Manager and Worker team across Claude Code or Codex, reading real policy-hook denials, and understanding the guardrails' limits."
+description: "A hands-on guide to installing Agent Workbench (AWB) v0.2.52, running a Manager and Worker team across Claude Code or Codex, reading real policy-hook denials, and understanding the guardrails' limits."
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
 date: 2026-11-30
@@ -15,9 +15,9 @@ For what [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench) 
 
 {/* truncate */}
 
-## Set up AWB (`v0.2.51`)
+## Set up AWB (`v0.2.52`)
 
-This walkthrough follows [the `v0.2.51` README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/README.md), published **2026-11-30 UTC** with the README rewrite in [PR #215](https://github.com/onsager-ai/agent-workbench/pull/215).
+This walkthrough follows [the `v0.2.52` README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.52/README.md), released **2026-11-30 UTC** ([release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.52), [PR #221](https://github.com/onsager-ai/agent-workbench/pull/221)).
 
 **Prerequisites:** Linux or macOS, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in; Codex hooks require CLI **0.141 or newer**.
 
@@ -29,47 +29,51 @@ For skills only, run:
 npx skills add onsager-ai/agent-workbench
 ```
 
-This copies the skills without installing shared instructions, the launcher, or hooks. For the full setup, run:
+This copies the skills without installing shared instructions or hooks. For the primary quickstart, install the CLI globally and run setup:
 
 ```sh
-npx @onsager/awb setup
+npm install -g @onsager/awb
+awb setup
 ```
 
-Full setup installs the skills, `~/.local/bin/agent-workbench`, hooks, shared instructions, and the resolved Worker configuration. You can also install the npm launcher globally with `npm i -g @onsager/awb`.
+`awb` is now the primary command; `agent-workbench` remains as a compatibility alias. If you prefer not to install globally, `npx @onsager/awb setup` still works and prints a shell-aware `PATH` hint when `~/.local/bin` is missing from `PATH`. Full setup installs the skills, hooks, shared instructions, and the resolved Worker configuration.
 
 ### 2. Trust hooks and check status
 
 Run the launcher’s trust and status commands:
 
 ```sh
-~/.local/bin/agent-workbench trust
-~/.local/bin/agent-workbench status
+awb trust
+awb status
 ```
 
-In Codex, review and accept the trust prompt with `/hooks`, then rerun `status` and confirm the hooks are `trusted`. The clean `v0.2.51` capture below shows the Bash hook applied but still untrusted before that approval.
+In Codex, review and accept the trust prompt with `/hooks`, then rerun `status` and confirm the hooks are `trusted`. The clean `v0.2.52` capture below shows the Bash hook applied but still untrusted before that approval.
 
 ```text
+$ awb status
 ok  setup: applied
 ok  resolved Worker configuration: applied
-...
+ok  claude setting autoCompactWindow: applied
+ok  codex setting model_auto_compact_token_limit: applied
 ok  Claude hook .*: applied
-...
+ok  Claude hook UserPromptSubmit: applied
+ok  Claude hook PostToolUse:Agent|Task: applied
+ok  Claude hook Stop: applied
+ok  Codex hook Agent|spawn_agent: applied
 ok  Codex hook Bash: applied
 ...
-missing  Codex trust Bash: untrusted; run /hooks in Codex once
+missing  Codex hook trust: 19/19 untrusted; run awb trust (or /hooks in Codex)
 ...
-ok  Claude agent haiku: applied
-ok  Claude agent opus: applied
 ok  Claude agent sonnet: applied
 ```
 
-*Verbatim status excerpt from a clean `v0.2.51` sandbox; repeated per-tool lines are elided.*
+*Verbatim `awb status` capture from the clean `v0.2.52` sandbox; repeated Codex hook lines are elided.*
 
-For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
+For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.52/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.52/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
 
 ### 3. Choose a Worker ladder
 
-Out of the box, the [shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/workers.yml) uses the `codex` profile: **Luna** and **Haiku** at L1, **Sol** and **Sonnet** at L2, and **Opus** (approval-gated) at L3.
+Out of the box, the [shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.52/skills/orchestrate-harnesses/workers.yml) uses the `codex` profile: **Luna** and **Haiku** at L1, **Sol** and **Sonnet** at L2, and **Opus** (approval-gated) at L3.
 
 If you want a Claude-only team using the base Haiku, Sonnet, and Opus ladder, create `~/.config/agent-workbench/workers.yml` (or `$XDG_CONFIG_HOME/agent-workbench/workers.yml` when that variable is absolute) with a minimal override—merging the key if the file already exists:
 
@@ -80,7 +84,7 @@ profile: null
 Inspect the resolved ladder from your repository directory:
 
 ```sh
-~/.local/bin/agent-workbench workers --cwd "$PWD"
+awb workers --cwd "$PWD"
 ```
 
 The command prints the resolved `ladder` values, including the approval requirement for L3:
@@ -118,46 +122,45 @@ The command prints the resolved `ladder` values, including the approval requirem
   ],
 ```
 
-*Verbatim excerpt from `workers --cwd "$PWD"` in a clean `v0.2.51` sandbox; other configuration fields are elided.*
+*Verbatim excerpt from `awb workers --cwd "$PWD"` in a clean `v0.2.52` sandbox; other configuration fields are elided.*
 
-For why the ladder is split this way, see [the launch post](/blog/introducing-agent-workbench). See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
+For why the ladder is split this way, see [the launch post](/blog/introducing-agent-workbench). See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.52/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
 
 ### 4. Start a Manager session
 
 Open a fresh Manager session and give it this bounded fix with an acceptance check: “Fix the off-by-one pagination bug in `src/list.ts`, start on a task branch off `origin/main`, add a regression test, and verify the diff and checks before reporting back.” Inside any Git repository, you can inspect your open PRs and local worktrees in one shot:
 
 ```sh
-~/.local/bin/agent-workbench lanes
+awb lanes
 ```
 
-![Real `v0.2.51` sandbox output from `agent-workbench lanes`; home paths are shown as `~`.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-lanes-output.png)
+![Real `v0.2.52` sandbox output from `awb lanes`; home paths are shown as `~`.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-lanes-output.png)
 
-*A real `v0.2.51` sandbox capture of `lanes`; home paths are shown as `~`.*
+*A real `v0.2.52` sandbox capture of `lanes`; home paths are shown as `~`.*
 
 ### 5. Add Antigravity support
 
 Antigravity integration is opt-in. From your target workspace, run:
 
 ```sh
-~/.local/bin/agent-workbench install --antigravity
-~/.local/bin/agent-workbench install --antigravity --workspace "$PWD"
+awb install --antigravity
+awb install --antigravity --workspace "$PWD"
 ```
 
 The first command adds the account-level instructions. The workspace command registers `.agents/hooks.json`; select that hook in Antigravity before activation. To mark a T3 top-level Antigravity session as a Manager, add its T3 thread ID to `agent-workbench/antigravity-managers.json` under the hook state root; all other Antigravity sessions receive Worker rules and use configured T3 delegation.
 
-Running plain `~/.local/bin/agent-workbench install` refreshes unchanged, previously owned Antigravity registrations; first registration still needs the explicit `--antigravity --workspace "$PWD"` command ([PR #208](https://github.com/onsager-ai/agent-workbench/pull/208)). To remove a workspace registration later:
+Running plain `awb install` refreshes unchanged, previously owned Antigravity registrations; first registration still needs the explicit `--antigravity --workspace "$PWD"` command ([PR #208](https://github.com/onsager-ai/agent-workbench/pull/208)). To remove a workspace registration later:
 
 ```sh
-~/.local/bin/agent-workbench uninstall --antigravity --workspace "$PWD"
+awb uninstall --antigravity --workspace "$PWD"
 ```
 
 ### Uninstall
 
-Before undoing the full setup, stop the optional thermal logger if you enabled it, then run:
+Before undoing the full setup, stop the optional thermal logger if you enabled it, then run `awb uninstall`. It removes setup changes, including newly created empty instruction files; afterward it prints optional follow-up commands for removing the installed skills and global npm package.
 
 ```sh
-~/.local/bin/agent-workbench uninstall
-npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host-ops workbench-setup review-storybook
+awb uninstall
 ```
 
 ## What hooks catch
@@ -211,7 +214,7 @@ Every hook denial returns an explicit instruction back to the agent so it can re
 | Read-only Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | Schedule guard | `This schedule_task call does not meet the registered schedule rules.` |
 
-The `v0.2.51` dry-run capture for `git push origin main` returns this real `PreToolUse` denial:
+The `v0.2.52` `PreToolUse` dry-run for `git push origin main` returns this real denial:
 
 ```json
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main."}}
