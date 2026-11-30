@@ -85,11 +85,11 @@ ok  Claude agent sonnet: applied
 
 *`v0.2.51` 干净沙盒中的真实状态输出，重复的逐工具行已省略。*
 
-想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（默认 `~/.local/state`）下的 `agent-workbench/codex-managers.json`。登记格式和映射要求可以看[Codex 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#enrol-a-native-codex-manager)和[`workbench-setup` 技能](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/workbench-setup/SKILL.md)。
+想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（默认 `~/.local/state`）下的 `agent-workbench/codex-managers.json`。登记格式和映射要求可以看[Codex 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/docs/reference.md#enrol-a-native-codex-manager)和[`workbench-setup` 技能](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/workbench-setup/SKILL.md)。
 
 ### 3. 配置 Worker 梯队
 
-安装包自带的[`workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/workers.yml)默认启用 `codex` 配置：L1 是 Luna 和 Haiku，L2 是 Sol 和 Sonnet，L3 是必须审批才能派出的 Opus。
+安装包自带的[`workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/workers.yml)默认启用 `codex` 配置：L1 是 Luna 和 Haiku，L2 是 Sol 和 Sonnet，L3 是必须审批才能派出的 Opus。
 
 如果你打算只用 Claude 家族跑 Haiku / Sonnet / Opus 基础梯队，新建 `~/.config/agent-workbench/workers.yml`（如果 `$XDG_CONFIG_HOME` 是绝对路径，则放在 `$XDG_CONFIG_HOME/agent-workbench/workers.yml`），写入下面这一行覆盖即可（已有文件的话合并进去）：
 
@@ -142,7 +142,7 @@ profile: null
 
 安装还会设置默认 **300,000-token 自动摘要目标**，用于整理较长会话，并非单次请求或总花费上限。
 
-更多自定义档位和模型映射可以看[配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/configuration.md)。
+更多自定义档位和模型映射可以看[配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md)。
 
 ### 4. 开启会话并查看进度
 
@@ -274,7 +274,7 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 - setup 只管理托管文件；uninstall 仅删除未改动的托管项，并保留手动编辑和私有备份。
 - `lanes` 每次最多读取 100 个打开的 PR，不显示必需检查元数据；离线时仍可列出本地 worktree。
 
-## 从一个小修复开始
+## 挑一个仓库试一轮
 
 别急着一口气搭出完整的多经理班子。选一个你每天都在动的仓库，跑一遍 `npx @onsager/awb setup` 和 `~/.local/bin/agent-workbench status`，只用 Claude 就顺手把 `workers.yml` 配成 `profile: null`，然后开一个新的 Manager 会话，交给它一个真实的任务分支小修复。
 

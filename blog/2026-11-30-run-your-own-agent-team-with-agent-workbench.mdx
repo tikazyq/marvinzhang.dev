@@ -11,7 +11,7 @@ unlisted: true
 
 In [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve), I wrote about what happened when a multi-manager agent setup grew past the point where I could follow every thread by hand. This post is the practical companion for engineers who already use Claude Code, Codex, or Antigravity and want to run their own Manager and Worker team without supervising every turn.
 
-The package behind that setup is [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench). Instead of adding a new server or dashboard, AWB installs a set of skills, shared instructions, and policy hooks directly into your existing coding harness. If you want the high-level launch overview first, read [the launch overview](/blog/introducing-agent-workbench).
+The package behind that setup is [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench). Instead of adding a new server or dashboard, AWB installs a set of skills, shared instructions, and policy hooks directly into your existing coding harness. If you want the high-level launch overview first, read [the launch post](/blog/introducing-agent-workbench).
 
 The core split is simple: the session you talk to acts as the **Manager** and holds the plan, decisions, and acceptance criteria, while bounded implementation and review tasks go to **Workers** that return a diff, commit, or findings. T3 Code is optional for the basic native workflow and supplies cross-harness delegation and coordination when configured.
 
@@ -85,11 +85,11 @@ ok  Claude agent sonnet: applied
 
 *Verbatim status excerpt from a clean `v0.2.51` sandbox; repeated per-tool lines are elided.*
 
-For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
+For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
 
 ### 3. Choose a Worker ladder
 
-Out of the box, the [shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/workers.yml) uses the `codex` profile: **Luna** and **Haiku** at L1, **Sol** and **Sonnet** at L2, and **Opus** (approval-gated) at L3.
+Out of the box, the [shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/workers.yml) uses the `codex` profile: **Luna** and **Haiku** at L1, **Sol** and **Sonnet** at L2, and **Opus** (approval-gated) at L3.
 
 If you want a Claude-only team using the base Haiku, Sonnet, and Opus ladder, create `~/.config/agent-workbench/workers.yml` (or `$XDG_CONFIG_HOME/agent-workbench/workers.yml` when that variable is absolute) with a minimal override—merging the key if the file already exists:
 
@@ -142,7 +142,7 @@ The command prints the resolved `ladder` values, including the approval requirem
 
 Setup also sets a default **300,000-token auto-summarization target**; it is a target for long conversations, not a hard request or spend cap.
 
-See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
+See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
 
 ### 4. Start a Manager session
 
@@ -274,7 +274,7 @@ When a guardrail blocks a real workflow, do not disable the gate—narrow the ex
 - Setup manages its owned files, while uninstall removes only unchanged managed items and preserves manual edits and private backups.
 - `lanes` fetches at most 100 open PRs per GitHub call, omits required-check metadata, and can show local worktrees when offline.
 
-## Start with one fix
+## Try it on one repo
 
 Do not try to mirror a twelve-manager setup on day one. Run `npx @onsager/awb setup` on one active repository, check `~/.local/bin/agent-workbench status`, pick your ladder in `workers.yml` if you are Claude-only, and hand a fresh Manager session one real bug fix on a task branch.
 
