@@ -38,6 +38,10 @@ unlisted: true
 
 ![2026 年 7 月 Crawlab Pro 自用复盘与锁定版 demo/self-masking HTTP 教学示例对比：两者的内部健康信号均为通过，但独立的用户入口断言分别抓出了 404 状态码与错误的 JSON 标题](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.zh.png)
 
+![Duhem v0.9.7 控制台总览：demo/self-masking 教学示例的两次运行通过率为 50%，demo #2 通过，demo #1 失败](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-overview.png)
+
+*Duhem v0.9.7 控制台实拍，来自 demo/self-masking 教学示例（不是 Crawlab 事故）；回环地址显示为 [local fixture]。*
+
 把两个接口并排摆出来，问题一眼就能看穿：
 
 | 入口路径 | 故障模式 | 修复模式（`APP_FIXED=1`） | Duhem 断言 |
@@ -52,7 +56,17 @@ unlisted: true
 - **断言条件**：`$steps.front.outputs.body.title == "Acme Dashboard"`
 - **实测结果**：实际返回 `"Welcome to nginx!"`，预期 `"Acme Dashboard"`
 
-加上 `APP_FIXED=1` 再跑，结果变为 `pass`。这段演示输出的来源同样要说清楚：文本取自仓库里的 SVG 渲染脚本（[`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30)，于 `2026-07-20` `+08:00` 即 `2026-07-19 UTC` 提交在 [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)）。脚本注释说明文本采自两次实际运行，但播放节奏是合成的，里面也没有记录运行时间戳、CLI 版本、原始日志、证据包或 CI 链接。仓库里同样没有归档 `v0.9.7` 下的原始录屏，所以最靠谱的验证方式就是按下面的锁定命令在本地亲手跑一遍。
+![Duhem v0.9.7 的 demo #1 失败详情：两条判据中一条通过，AC-1 为绿、AC-2.1 为红；预期标题 Acme Dashboard 与实际响应 Welcome to nginx! 及 JSON 响应体并列显示](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-failing-check.png)
+
+*Duhem v0.9.7 控制台实拍，来自 demo/self-masking 教学示例（不是 Crawlab 事故）；回环地址显示为 [local fixture]。*
+
+加上 `APP_FIXED=1` 再跑，第二次结果变为 `pass`。
+
+![Duhem v0.9.7 的 demo #2 通过详情：两条判据均为绿色，并选中 AC-1.1 展示健康检查返回的 JSON 响应体](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-passing-check.png)
+
+*Duhem v0.9.7 控制台实拍，来自 demo/self-masking 教学示例（不是 Crawlab 事故）；回环地址显示为 [local fixture]。*
+
+这里也要交代演示材料的来源：文本取自仓库里的 SVG 渲染脚本（[`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30)，于 `2026-07-20` `+08:00` 即 `2026-07-19 UTC` 提交在 [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)）。脚本注释说明文本采自两次实际运行，但播放节奏是合成的；其中没有记录运行时间戳、CLI 版本、原始日志、证据包或 CI 链接。上面的控制台截图是 Duhem PM 另行实拍的真实画面，展示的是 `demo/self-masking` 教学示例，不是 SVG 输出，也不是 Crawlab 事故。想完整复现的话，可以按下面锁定在 `v0.9.7` 的步骤操作。
 
 ### 本地复现锁定在 `v0.9.7` 的演示
 
@@ -90,7 +104,7 @@ PORT=8477 DUHEM=duhem bash demo/self-masking/run.sh
    - [`wrong/app.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/candidates/wrong/app.mjs#L1) 打印 `not ready`，判定 `fail`（`AC-1 fail`、`AC-2 pass`，非零退出）。
 
    需要说明的是，这是一组受控测试夹具，不算线上突发回归；CI 日志和通过的断言步骤证实了这两个判定，但单候选人的 JSON 文件留在了 runner 本地，没有作为构建产物上传。
-3. **主干 CI 与工作流命名边界**。同一提交上的主干 [`CI` 分片 1](https://github.com/onsager-ai/duhem/actions/runs/45747703230/job/139667677345)（[`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L56-L85)）输出了 `pass`、`Scope: 6 of 7 leaves selected` 以及 `Total: 16 checks · 16 passed · 0 failed · 0 inconclusive · setup 1/1 · teardown 1/1`，并把 `cargo-test` 和 `cargo-fmt` 归类在 `Native runs` 下。看仓库工作流名字时别望文生义：`ui-smoke` 跑的是普通 Cargo 测试，`browser-autoprovision-smoke` 才是用 Duhem CLI 跑浏览器夹具（[`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L129-L231)），在 `v0.9.7`，[`dogfood`](https://github.com/onsager-ai/duhem/actions/runs/45747703228/job/139667677180) 任务（[`dogfood.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/dogfood.yml#L69-L117)）做了一次 CLI 试跑，并确认复合 action 会拒绝两种无效的验证路径；另一个 [`self-verify`](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) 任务通过 CLI 分别跑了应通过和应失败的候选版本。
+3. **主干 CI 与工作流命名边界**。同一提交上的主干 [`CI` 分片 1](https://github.com/onsager-ai/duhem/actions/runs/45747703230/job/139667677345)（[`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L56-L85)）输出了 `pass`、`Scope: 6 of 7 leaves selected` 以及 `Total: 16 checks · 16 passed · 0 failed · 0 inconclusive · setup 1/1 · teardown 1/1`，并把 `cargo-test` 和 `cargo-fmt` 归类在 `Native runs` 下。看仓库工作流名字时别望文生义：`ui-smoke` 跑的是普通 Cargo 测试，`browser-autoprovision-smoke` 才是用 Duhem CLI 跑浏览器夹具（[`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L129-L231)）。在 `v0.9.7`，[`dogfood`](https://github.com/onsager-ai/duhem/actions/runs/45747703228/job/139667677180) 任务（[`dogfood.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/dogfood.yml#L69-L117)）做了一次 CLI 试跑，并确认复合 action 会拒绝两种无效的验证路径；另一个 [`self-verify`](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) 任务通过 CLI 分别跑了应通过和应失败的候选版本。
 
 :::note 旁注：普通发布 CI 与 Duhem 各管一摊（别混为一谈）
 `2026-11-26 UTC` 当天，`v0.9.7` 发版还修掉了一个打包漏文件的问题（[`#724`](https://github.com/onsager-ai/duhem/issues/724) 报告 `v0.9.6` 的 Linux x64 压缩包少了 `NOTICE`，npm 入口包和平台包同时缺了 `LICENSE` 和 `NOTICE`）。经 [`#731`](https://github.com/onsager-ai/duhem/pull/731) 与 [`#732`](https://github.com/onsager-ai/duhem/pull/732) 修复后，合入前演练（[`45745944023`](https://github.com/onsager-ai/duhem/actions/runs/45745944023)，`02:58:57 UTC` 启动）与 `v0.9.7` 正式打标发布（[`45747843011`](https://github.com/onsager-ai/duhem/actions/runs/45747843011)，`03:16:23 UTC` 启动，`03:27:05 UTC` 发布）校验了全部 5 份 GitHub 压缩包（含 `SHA256SUMS.txt`）、5 个 npm 平台包以及 npm 入口包（日志记录 `verified LICENSE and NOTICE in duhem` 和 `+ duhem@0.9.7`）。
