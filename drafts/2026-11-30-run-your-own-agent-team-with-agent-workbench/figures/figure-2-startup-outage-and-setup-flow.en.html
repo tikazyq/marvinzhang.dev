@@ -41,7 +41,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 .shead{display:flex;align-items:center;gap:10px}
 .snum{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:#ffffff;background:var(--pine);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .stitle{font-size:19px;font-weight:700;color:var(--ink)}
-.scmd{margin-top:8px;padding:7px 9px;background:#f1f5f9;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);white-space:nowrap}
+.scmd{margin-top:8px;padding:7px 9px;background:#f1f5f9;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);white-space:normal}
 .sdesc{font-size:18px;line-height:1.42;margin-top:7px;color:var(--slate)}
 .nowrap{white-space:nowrap}
 .footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--slate)}
@@ -90,29 +90,29 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
     <div class="grid2">
       <article class="scard">
         <div class="shead"><span class="snum">01</span><span class="stitle">Install skills &amp; hooks</span></div>
-        <div class="scmd">npx @onsager/awb setup</div>
-        <div class="sdesc">Installs skills, global rules, hooks, and <span class="nowrap">~/.local/bin/agent-workbench</span>.</div>
+        <div class="scmd">npm install -g @onsager/awb<br/>awb setup</div>
+        <div class="sdesc">Installs skills, hooks, shared instructions, and Worker configuration.</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">02</span><span class="stitle">Trust &amp; verify status</span></div>
-        <div class="scmd">trust + status</div>
+        <div class="scmd">awb trust + status</div>
         <div class="sdesc">Approve Codex hooks (<span class="nowrap">/hooks</span>), check <span class="nowrap">setup: applied &amp; trusted</span>, then restart sessions.</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">03</span><span class="stitle">Pick ladder &amp; install</span></div>
-        <div class="scmd">workers.yml + install</div>
+        <div class="scmd">workers.yml + awb install</div>
         <div class="sdesc">Optional <span class="nowrap">profile: null</span> for Claude-only; run <span class="nowrap">--antigravity</span> to opt in.</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">04</span><span class="stitle">Delegate &amp; track lanes</span></div>
-        <div class="scmd">Manager → L1/L2 + lanes</div>
+        <div class="scmd">Manager → L1/L2 + awb lanes</div>
         <div class="sdesc">Manager hands fixes to Workers, checks diffs/CI, lists PRs via <span class="nowrap">lanes</span>.</div>
       </article>
     </div>
   </section>
 
   <footer class="footer">
-    <span>AWB v0.2.51 · T3 Code optional</span>
+    <span>AWB v0.2.52 · T3 Code optional</span>
     <span class="nowrap">Figure 2 / 2</span>
   </footer>
 </main>

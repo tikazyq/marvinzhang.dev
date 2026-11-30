@@ -41,7 +41,7 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
 .shead{display:flex;align-items:center;gap:10px}
 .snum{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:#ffffff;background:var(--pine);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .stitle{font-size:19px;font-weight:700;color:var(--ink)}
-.scmd{margin-top:8px;padding:7px 9px;background:#f1f5f9;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);white-space:nowrap}
+.scmd{margin-top:8px;padding:7px 9px;background:#f1f5f9;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);white-space:normal}
 .sdesc{font-size:18px;line-height:1.48;margin-top:7px;color:var(--slate)}
 .nowrap{white-space:nowrap}
 .footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'JetBrains Mono','Noto Sans SC',monospace;font-size:18px;color:var(--slate)}
@@ -90,29 +90,29 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
     <div class="grid2">
       <article class="scard">
         <div class="shead"><span class="snum">01</span><span class="stitle">安装技能与钩子</span></div>
-        <div class="scmd">npx @onsager/awb setup</div>
-        <div class="sdesc">装好技能、全局规则、钩子及 <span class="nowrap">~/.local/bin/agent-workbench</span>。</div>
+        <div class="scmd">npm install -g @onsager/awb<br/>awb setup</div>
+        <div class="sdesc">安装技能、钩子、共享指令和 Worker 配置。</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">02</span><span class="stitle">信任钩子并查状态</span></div>
-        <div class="scmd">trust + status</div>
+        <div class="scmd">awb trust + status</div>
         <div class="sdesc">在 Codex 批过钩子（<span class="nowrap">/hooks</span>），核对 <span class="nowrap">setup: applied 与 trusted</span> 后重启会话。</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">03</span><span class="stitle">选模型梯队并生效</span></div>
-        <div class="scmd">workers.yml + install</div>
+        <div class="scmd">workers.yml + awb install</div>
         <div class="sdesc">纯 Claude 可配 <span class="nowrap">profile: null</span>；Antigravity 用 <span class="nowrap">--antigravity</span> 接入。</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">04</span><span class="stitle">派单验收与看进度</span></div>
-        <div class="scmd">Manager → L1/L2 + lanes</div>
+        <div class="scmd">Manager → L1/L2 + awb lanes</div>
         <div class="sdesc">Manager（限 <span class="nowrap">5 次</span>调用）派给 Worker，复核 diff 与 CI，用 <span class="nowrap">lanes</span> 看 PR。</div>
       </article>
     </div>
   </section>
 
   <footer class="footer">
-    <span>AWB v0.2.51 · T3 Code 可选</span>
+    <span>AWB v0.2.52 · T3 Code 可选</span>
     <span class="nowrap">图 2 / 2</span>
   </footer>
 </main>
