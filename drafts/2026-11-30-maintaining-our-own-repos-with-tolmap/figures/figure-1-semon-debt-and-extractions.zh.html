@@ -214,7 +214,7 @@
     <section class="baseline-grid">
       <div class="stat">
         <div class="stat-num">178 / 1,377</div>
-        <div class="stat-label">Rust 文件 / 保留依赖边</div>
+        <div class="stat-label">文件 / 保留边（下限）</div>
       </div>
       <div class="stat">
         <div class="stat-num">5 上帝 · 8 热点</div>
@@ -226,7 +226,7 @@
       </div>
     </section>
     <div class="cycle-note">
-      <b>1 条分区循环（决定不修）：</b>读源码确认只是普通 CLI 导入加测试夹具，包级视图里 Rust crate 并无循环依赖。
+      <b>循环说明：</b>源码检查没有发现这些保留边上存在 Rust crate 循环。
     </div>
 
     <div class="sec-head">2 · 当天合并的四次拆模块（11:01–12:10 UTC）</div>
@@ -250,7 +250,7 @@
         <div class="pr-top"><span class="pr-id">#704</span><span class="pr-time">12:10 UTC</span></div>
         <div class="pr-move">lib.rs → native_homes.rs</div>
         <div class="pr-detail">跨 1 分区，只看数字会漏掉新文件盲区：</div>
-        <div class="pr-flag">新文件标为 unplaced</div>
+        <div class="pr-flag">检查摘要：native_homes.rs 列在 unplaced_files</div>
       </article>
     </section>
 
@@ -267,7 +267,7 @@
       <div class="box held">
         <div class="box-title">前提（没降下去的部分）</div>
         <ul>
-          <li>5 上帝文件与 8 热点均未减少</li>
+          <li>5 个上帝文件与 8 个热点仍然存在</li>
           <li>隐性耦合 125 → 126；变更推高热点分</li>
           <li>冷重算 6 → 7 区，未改动文件误摘标</li>
         </ul>
