@@ -232,35 +232,35 @@
       </div>
       <div class="payload-row">
         <div class="payload-label">单次定向查询</div>
-        <div class="track"><div class="fill cobalt" style="width: 3%;"></div></div>
+        <div class="track"><div class="fill cobalt" style="width: 0.469%;"></div></div>
         <div class="payload-val">2,034 B · 1 次</div>
       </div>
       <div class="payload-row">
         <div class="payload-label">仅路径投影（信息更少）</div>
-        <div class="track"><div class="fill cobalt" style="width: 1.5%;"></div></div>
+        <div class="track"><div class="fill cobalt" style="width: 0.152%;"></div></div>
         <div class="payload-val">657 B</div>
       </div>
       <div class="payload-note">
-        <b>默认上限提醒：</b>历史默认上限漏掉 2/6 导入与 2/6 被导入，加 <b style="white-space: nowrap;">--limit 1000</b> 才找齐 12 条。未测量评审耗时变化。
+        <b>默认上限提醒：</b>另一次 11 月查询中，历史默认值返回 6 个已审计导入和 6 个导入者中各 4 个，并标记截断；<b style="white-space: nowrap;">--limit 1000</b> 返回全部 12 条。未测量评审耗时变化。
       </div>
     </section>
 
     <section class="two-col">
       <article class="subcard">
         <div class="sub-kicker">2A · tolmap#290 回归比对</div>
-        <div class="sub-headline">14 / 14 行 JSON 逐字节一致</div>
-        <div class="sub-body">src/extract.rs → extract::workspace（删 325 / 增 328 行），覆盖 2 组自测图 + 2 组夹具、3 个候选构建，核心 CI 全绿。</div>
+        <div class="sub-headline">地图与符号 JSON 在 14 组配置与夹具、三次候选构建中均与基线逐字节一致</div>
+        <div class="sub-body">src/extract.rs → extract::workspace（删 325 / 增 328 行）。14 组配置与夹具包括 2 组不同范围的自测图和 2 组合成夹具；每组在三次候选构建中都与基线一致。</div>
       </article>
       <article class="subcard">
         <div class="sub-kicker">2B · #313 边界核对试点</div>
-        <div class="sub-headline">Semon 7/7 入 · 2/2 出<br />Duhem 4/4 入</div>
-        <div class="sub-body">Duhem 重导出准确指回定义文件；公开记录中未见 Duhem 合并过使用 Tolmap 的维护 PR。</div>
+        <div class="sub-headline">Semon 7/7 入 · 2/2 出<br />Duhem 4/4 入 · 0/1 字面出</div>
+        <div class="sub-body">源码检查追溯 Duhem 的重导出到了定义文件（记录 77）。</div>
       </article>
     </section>
 
     <section class="panel crimson">
       <div class="panel-head">
-        <div class="panel-title">3. 预注册回测（10 个仓库 × 50 个历史切点）</div>
+        <div class="panel-title">3. 预注册回测（50 个切点、10 个仓库）</div>
         <div class="panel-tag">tolmap#383</div>
       </div>
       <div class="bt-group">
@@ -290,7 +290,7 @@
         </div>
       </div>
       <div class="verdict">
-        <b>10 个仓库中 0 胜 0 平。</b>未通过预注册验收标准，切勿把债务分当成未来变更预测榜。
+        <b>10 个仓库中 0 个胜出或打平。</b>未通过预注册验收标准，切勿把债务分当成未来变更预测榜。
       </div>
     </section>
 

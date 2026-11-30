@@ -211,13 +211,13 @@
   <main class="canvas">
     <div class="figno">FIGURE 1 / 2 · SEMON REWRITE PREP (2026-11-17)</div>
     <h1>Semon Baseline &amp; Four Same-Day Extractions</h1>
-    <div class="subtitle">Rust-scoped map at fe77ddb1 narrowed candidate seams; source review decided what to split—and what to skip.</div>
+    <div class="subtitle">Rust-scoped baseline: at least 178 files and 1,377 retained edges; source review found no evidence of a Rust crate cycle along those edges.</div>
 
     <div class="sec-head">1 · BASELINE SNAPSHOT (RUST SCOPE)</div>
     <section class="baseline-grid">
       <div class="stat">
         <div class="stat-num">178 / 1,377</div>
-        <div class="stat-label">Rust files / kept edges</div>
+        <div class="stat-label">files / retained edges (lower bounds)</div>
       </div>
       <div class="stat">
         <div class="stat-num">5 god · 8 hot</div>
@@ -229,7 +229,7 @@
       </div>
     </section>
     <div class="cycle-note">
-      <b>1 district cycle — left alone:</b> Source check traced it to an ordinary CLI import + test fixture; package view showed no Rust crate cycle.
+      <b>Cycle caveat:</b> 1 district cycle reported; source inspection found no evidence of a Rust crate cycle along the retained edges.
     </div>
 
     <div class="sec-head">2 · FOUR MERGED EXTRACTIONS (11:01–12:10 UTC)</div>
@@ -253,7 +253,7 @@
         <div class="pr-top"><span class="pr-id">#704</span><span class="pr-time">12:10 UTC</span></div>
         <div class="pr-move">lib.rs → native_homes.rs</div>
         <div class="pr-detail">1 district crossed, but count alone hides the new file's blind spot:</div>
-        <div class="pr-flag">new file: unplaced</div>
+        <div class="pr-flag">check summary: native_homes.rs reported unplaced; JSON list: unplaced_files</div>
       </article>
     </section>
 
@@ -270,7 +270,7 @@
       <div class="box held">
         <div class="box-title">Caveats (What Did Not Drop)</div>
         <ul>
-          <li>5 god files &amp; 8 hotspots unchanged</li>
+          <li>5 god files &amp; 8 hotspots remained</li>
           <li>Hidden pairs 125 → 126; churn raised hotspot</li>
           <li>Cold map 6 → 7 cleared untouched file</li>
         </ul>

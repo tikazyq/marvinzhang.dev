@@ -233,35 +233,35 @@
       </div>
       <div class="payload-row">
         <div class="payload-label">Scoped query</div>
-        <div class="track"><div class="fill cobalt" style="width: 3%;"></div></div>
+        <div class="track"><div class="fill cobalt" style="width: 0.469%;"></div></div>
         <div class="payload-val">2,034 B · 1 call</div>
       </div>
       <div class="payload-row">
         <div class="payload-label">Path-only (less detail)</div>
-        <div class="track"><div class="fill cobalt" style="width: 1.5%;"></div></div>
+        <div class="track"><div class="fill cobalt" style="width: 0.152%;"></div></div>
         <div class="payload-val">657 B</div>
       </div>
       <div class="payload-note">
-        <b>Default limit caveat:</b> Historical default missed 2/6 imports &amp; 2/6 importers until <b style="white-space: nowrap;">--limit 1000</b> returned all 12. No review-time savings measured.
+        <b>Default limit caveat:</b> Historical default in a separate November query returned 4/6 audited imports and 4/6 audited importers and flagged truncation; <b style="white-space: nowrap;">--limit 1000</b> returned all 12. No review-time savings measured.
       </div>
     </section>
 
     <section class="two-col">
       <article class="subcard">
         <div class="sub-kicker">2A · tolmap#290 REGRESSION</div>
-        <div class="sub-headline">14 / 14 rows byte-identical JSON</div>
-        <div class="sub-body">src/extract.rs → extract::workspace (325 del / 328 new). Matched across 2 self-maps + 2 fixtures, 3 candidate builds + green CI.</div>
+        <div class="sub-headline">Map and symbol JSON matched byte-for-byte across 14 rows in all 3 builds</div>
+        <div class="sub-body">src/extract.rs → extract::workspace (325 del / 328 new). The 14 fixture/configuration rows included 2 self-map scopes and 2 synthetic fixtures; each matched baseline in every candidate build.</div>
       </article>
       <article class="subcard">
         <div class="sub-kicker">2B · #313 BOUNDARY PILOT</div>
-        <div class="sub-headline">Semon 7/7 in · 2/2 out<br />Duhem 4/4 in</div>
-        <div class="sub-body">Duhem's re-export resolved to the defining file. No merged Duhem maintenance PR using Tolmap surfaced.</div>
+        <div class="sub-headline">Semon 7/7 in · 2/2 out<br />Duhem 4/4 in · 0/1 literal out</div>
+        <div class="sub-body">Source review traced the Duhem re-export to its defining file (finding 77).</div>
       </article>
     </section>
 
     <section class="panel crimson">
       <div class="panel-head">
-        <div class="panel-title">3. Preregistered Backtest (50 Cutoffs × 10 Repos)</div>
+        <div class="panel-title">3. Preregistered Backtest (50 Cutoffs Across 10 Repositories)</div>
         <div class="panel-tag">tolmap#383</div>
       </div>
       <div class="bt-group">
@@ -291,7 +291,7 @@
         </div>
       </div>
       <div class="verdict">
-        <b>Won or tied on 0 of 10 repositories.</b> Failed acceptance criteria—do not use scores as change-prediction rankings.
+        <b>Won or tied in 0 of 10 repositories.</b> Failed acceptance criteria—do not use scores as change-prediction rankings.
       </div>
     </section>
 
