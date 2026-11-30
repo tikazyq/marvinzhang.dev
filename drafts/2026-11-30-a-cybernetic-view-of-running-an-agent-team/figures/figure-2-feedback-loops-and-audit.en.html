@@ -82,13 +82,16 @@ h1{font-size:30px;line-height:1.2;margin:6px 0 0;font-weight:700;letter-spacing:
 .vlist li{font-size:18px;line-height:1.38;color:var(--ink);margin-bottom:6px}
 .vlist li:last-child{margin-bottom:0}
 .footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;color:var(--muted)}
+.seg-req,.d-req{background:var(--pine)}
+.audit-sample{font-size:18px;color:var(--muted);margin:0 0 8px}
+.audit-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
 </style>
 </head>
 <body>
 <main class="canvas">
   <div class="figno">FIG 02 · EMPIRICAL VSM AUDIT</div>
   <h1>VSM Audit: Research and Chief PM</h1>
-  <div class="subtitle">Research ledger, Nov 26–29. Chief PM 72h audit: 4,285 activity items reviewed.</div>
+  <div class="subtitle">Research ledger, Nov 26–29. Separate 72-hour review of Chief PM activity.</div>
 
   <section class="panel">
     <div class="phead">
@@ -122,44 +125,48 @@ h1{font-size:30px;line-height:1.2;margin:6px 0 0;font-weight:700;letter-spacing:
 
   <section class="panel">
     <div class="phead">
-      <div class="ptitle">Test (b) · S5 Variety Overload (Chief PM → Owner)</div>
-      <div class="pmeta">160 prompts · 199 asks</div>
+      <div class="ptitle">Test (b) · Requests to the Owner</div>
     </div>
-    <div class="stack-rows">
+    <p class="audit-sample">72h · at least 172 prompts and at least 211 asks</p>
+    <p class="audit-sample">Original sample · prompts (160) / individual asks (199)</p>
+    <div class="stack-rows" aria-hidden="true">
       <div class="srow">
         <div class="slabel">Prompts (160)</div>
         <div class="strack">
-          <div class="seg seg-s5" style="width:65.0%">65.0%</div>
-          <div class="seg seg-s3" style="width:23.8%">23.8%</div>
-          <div class="seg seg-bd" style="width:11.2%">11.2%</div>
+          <div class="seg seg-s5" style="width:65.00%"></div>
+          <div class="seg seg-req" style="width:8.75%"></div>
+          <div class="seg seg-bd" style="width:13.75%"></div>
+          <div class="seg seg-s3" style="width:12.50%"></div>
         </div>
       </div>
       <div class="srow">
         <div class="slabel">Asks (199)</div>
         <div class="strack">
-          <div class="seg seg-s5" style="width:63.3%">63.3%</div>
-          <div class="seg seg-s3" style="width:24.6%">24.6%</div>
-          <div class="seg seg-bd" style="width:12.1%">12.1%</div>
+          <div class="seg seg-s5" style="width:63.3%"></div>
+          <div class="seg seg-req" style="width:8.0%"></div>
+          <div class="seg seg-bd" style="width:14.6%"></div>
+          <div class="seg seg-s3" style="width:14.1%"></div>
         </div>
       </div>
     </div>
-    <div class="legend">
-      <span><span class="dot d-cob"></span>True S5</span>
-      <span><span class="dot d-och"></span>Avoidable S3 (24.5% pushback)</span>
-      <span><span class="dot d-sla"></span>Borderline</span>
+    <div class="legend audit-legend">
+      <span><span class="dot d-cob"></span>Owner-reserved · <span class="nw">65.00% / 63.3%</span></span>
+      <span><span class="dot d-req"></span>Required / undelegated · <span class="nw">8.75% / 8.0%</span></span>
+      <span><span class="dot d-sla"></span>Borderline / other · <span class="nw">13.75% / 14.6%</span></span>
+      <span><span class="dot d-och"></span>Avoidable · <span class="nw">12.50% / 14.1%</span></span>
     </div>
     <div class="callouts">
       <div class="stat stat-och">
         <div class="snum">106/156 (67.9%)</div>
-        <div class="scap">Cards from 5 fragmented topics</div>
+        <div class="scap">Cards across five topics. Daily deliveries fell from 61 to 54 to 41.</div>
       </div>
       <div class="stat stat-red">
-        <div class="snum">9 Violations</div>
-        <div class="scap">Unilateral S3 → S5 overrides</div>
+        <div class="snum">Chief PM overrides</div>
+        <div class="scap">0 silent, 3 disclosed after deciding. Harness PM made 1 silent reversal in the window. A joint reversal occurred before the window.</div>
       </div>
       <div class="stat">
-        <div class="snum">24 Pushbacks</div>
-        <div class="scap">Even split: 8 over / 8 under / 8 rework</div>
+        <div class="snum">24 owner corrections</div>
+        <div class="scap">8 for unnecessary asks or friction, 8 for escalation, execution, or design issues, and 8 for missing context or rework.</div>
       </div>
     </div>
   </section>
@@ -172,7 +179,7 @@ h1{font-size:30px;line-height:1.2;margin:6px 0 0;font-weight:700;letter-spacing:
       </div>
       <ul class="vlist">
         <li>Weekly Research trigger pending. Two pre-check rules and a separate benchmark source check adopted.</li>
-        <li>Batch S5 asks + delegate 5 routine S3 items</li>
+        <li>Apply S3 delegations, check and batch S5 asks, keep approval links, and track cards.</li>
         <li>True algedonic bypass around S3 holds</li>
         <li>Break <span class="nw">16.93M/day</span> history loop via fresh runs</li>
       </ul>

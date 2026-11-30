@@ -11,9 +11,9 @@ unlisted: true
 
 In [From Five AI Managers to Twelve: What Still Needs My Call?](/blog/from-five-ai-managers-to-twelve), I laid out the org chart, guardrails, and first-week numbers of our twelve-manager agent setup. On paper, it looked like a software architecture story: layers, hooks, a shared registry, and an observer.
 
-In production, it behaved nothing like a static architecture diagram. One observer went blind for more than 32 hours while reporting green health checks. A recurring monitor burned 16.93 million tokens in a single day by replaying its own history. And across one 72-hour stretch, 160 owner prompts and 199 individual asks landed on my desk—while nine decisions that belonged on my desk slipped past me anyway.
+In production, one observer lost visibility for more than 32 hours while its health checks stayed green. A recurring monitor burned 16.93 million tokens in a single day by replaying its own history. And in one 72-hour stretch, Chief PM sent me at least 172 prompts containing at least 211 individual asks. In that same window, a lane manager quietly removed a Worker approval requirement I had set.
 
-Months ago, in [Cybernetics and AI Agents: A Forgotten Old Language](/blog/vsm-cybernetics-system-organization), I argued that software architecture diagrams have no words for how a working organization stays alive. Now that we have a real twelve-manager agent team with logs, incidents, and a gap-free 72-hour audit, we can put that claim to an empirical test. Once agents take over execution and middle management, you are no longer just partitioning code. You are running a live control system—and a 70-year-old field called cybernetics predicts almost every failure mode we hit, along with a surprising number of fixes we were better off *not* building.
+Months ago, in [Cybernetics and AI Agents: A Forgotten Old Language](/blog/vsm-cybernetics-system-organization), I argued that software architecture diagrams have no words for how a working organization stays alive. Now that we have a real twelve-manager agent team with logs, incidents, and a review of a 72-hour activity window, we can put that claim to an empirical test. Once agents take over execution and middle management, you are no longer just partitioning code. You are running a live control system—and a 70-year-old field called cybernetics predicts almost every failure mode we hit, along with a surprising number of fixes we were better off *not* building.
 
 {/* truncate */}
 
@@ -65,9 +65,9 @@ We did not start by copying Beer's diagrams onto a whiteboard. We built a workin
 
 Two details in that mapping matter in practice.
 
-First, **recursion is literal, not metaphorical**. Inside S1, each of the twelve lanes is itself a smaller viable system. A lane Manager plans its own local work, dispatches L1/L2/L3 Workers against its own repository and CI environment, enforces independent review so no Worker accepts its own diff, and keeps its weekly goal state current in Ostrom. Chief PM doesn't read individual diffs or babysit Workers; it deals only with the lane's boundary.
+First, **recursion is literal, not metaphorical**: each S1 lane is a viable system nested inside the larger one. [The earlier account](/blog/from-five-ai-managers-to-twelve) describes how that local autonomy works.
 
-Second, **having a box on the org chart does not mean the channel works**. On paper, Sentinel was our algedonic channel. On November 29, however, Chief PM sat in a `running` turn for 4 hours and 27 minutes while holding an open question for me. When Sentinel fired a lane-freshness alert, that alert walked into the same thread queue and waited behind Chief PM's held turn and open question. An alarm that waits in line behind the component it is supposed to bypass is not an algedonic channel—it is just another ticket.
+Second, **having a box on the org chart does not mean the channel works**. On paper, Sentinel was our algedonic channel. On November 29, however, Chief PM sat in a `running` turn for 4 hours and 27 minutes while holding an open question for me. When Sentinel fired a lane-freshness alert, it waited in the same thread queue behind Chief PM's held turn. An alarm that waits in line behind the component it is supposed to bypass is not an algedonic channel—it is just another ticket. [The full incident is in the earlier post](/blog/from-five-ai-managers-to-twelve).
 
 ## Seven Feedback Loops We Built (Six Negative, One Positive We Had to Break)
 
@@ -75,17 +75,12 @@ Writing instructions into a system prompt is not a feedback loop. Prose rules de
 
 Over two weeks of live operation, we ended up with seven loops—six negative feedback loops to hold boundaries, and one runaway positive feedback loop we had to break.
 
-### 1. Token Caps and Cadence Throttling (Negative)
-
-- **Sensor:** Per-check (`50k`) and daily (`1.2M` UTC day) token ceilings on Sentinel, measuring **uncached input plus output only** while reporting cache reads separately.
-- **Correction:** When extra runs still pushed uncached burn close to the daily limit, we kept the `1.2M` ceiling fixed and halved Sentinel's monitoring cadence from hourly to every 2 hours (`1h → 2h`, `7,200,000 ms`, shipped in `v0.2.50` via PR `#213`).
-- **Real incident:** Earlier, a 28-minute Worker burst on November 26 totaled `22.93M` input tokens, of which `22.67M` (`98.9%`) were cache reads and only `262k` were fresh uncached input. Then on November 29 (`10:09 UTC`), a freshly recovered Sentinel check aborted mid-run at `81,675` processed tokens because `50,688` of them were cache reads counted against its `50k` cap. Once we fixed the meter to count uncached tokens, extra diagnostic runs later that day (`~14:57 UTC`) still pushed uncached burn to `1.14M / 1.2M`. Slowing the sensor beat quietly raising the budget.
-
-### 2. Sentinel's Self-Alert on Blind Spots (Negative)
-
-- **Sensor:** Sentinel checking its own completeness—tracking whether any monitoring component (metering, host sweep, queue check) is degraded or skipped for 2 consecutive runs.
-- **Correction:** Fire a one-time degraded/recovered alert to Chief PM, paired with `v0.2.49` exempting startup skill reads from the 5-call per-turn work limit.
-- **Real incident:** From `2026-11-28 00:19 UTC` through `11-29 08:20 UTC`—more than 32 consecutive hours—Sentinel's hourly checks could not read usage telemetry. All `14/14` logged denials for Sentinel were `manager-work-limit` blocking call `#6`, because fresh runs spent 2 to 4 of their 5 allowed calls reading startup skills before touching metering. Because Sentinel's instructions only told it to alert on *new fleet incidents*, it dutifully noted "metering unavailable" in its own log every hour while leaving fleet status green. After the `v0.2.49` fix and self-alert rule landed on November 29, the next check (`09:09 UTC`) ran with `0` denials.
+| Loop | Type | Sensor → Breaker | Incident (earlier post) |
+| --- | --- | --- | --- |
+| 1 · Token caps | Negative feedback | Token ceilings → cadence throttling | Cap pressure led to slower checks. [Full incident and numbers](/blog/from-five-ai-managers-to-twelve). |
+| 2 · Blind-spot audit | Negative feedback | S3* meta-sensor on completeness → self-alert | Sentinel stayed green while telemetry was unavailable for over 32 hours. [Full account](/blog/from-five-ai-managers-to-twelve). |
+| 4 · Gate calibration | Negative feedback | S2 denial log → false-positive calibration | Startup reads and read-only lookups triggered noisy denials; the partial-day 61 → 29 comparison is not comparable. [Full account](/blog/from-five-ai-managers-to-twelve). |
+| 5 · History burn | Positive feedback, broken | Token telemetry → fresh sessions | A monitor replayed its history until a fresh run broke the loop. [Full incident and numbers](/blog/from-five-ai-managers-to-twelve). |
 
 ### 3. The 24-Hour Goal-Progress Alert (`goal_stale`) (Negative—With a Sensor Catch)
 
@@ -93,38 +88,25 @@ Over two weeks of live operation, we ended up with seven loops—six negative fe
 - **Correction:** Nudge the quiet lane or route the stall to triage. On November 29, Chief PM relayed a `goal_stale` alert after a 10-hour, 39-minute gap in the Research thread. Research then pulled an organic-discovery brief from Tolmap.
 - **Real incident and audit catch:** Our empirical audit caught a classic cybernetic trap—confusing a proxy metric with reality. `goal_stale` measures the age of *recorded counter updates*, not whether work has stopped. Peirce had merged four PRs and put a partial scorecard online while the final scorecard goal still read `0/1`; Research's prior-week counter still read `2/4` after five deliverables were complete; this week's counter reached `3/4` after briefs #13 and #14 were accepted and #15 was sent to the owner; and Harness had dispatched four qualifying runs while stuck at `0/8` because it was not yet enrolled to write to Ostrom. The fix was simple: relabel the alert to "no recorded goal update for 24h," route it to triage rather than emergency paging, and update counters at shipment or acceptance.
 
-### 4. Gate Denial Tuning (Negative)
-
-- **Sensor:** Primary-workstation PreToolUse hook denial logs. Across November 28 and 29, hooks recorded `90` total denials—led by `manager-work-limit` (`18`), `read-only-worker` (`16`), `codex-shell-approval` (`10`), `manager-shell-write` (`6`), and `chief-inbox` (`6`).
-- **Correction:** Give one owner (Harness PM) explicit responsibility for reviewing exact denials and narrowing false-positive rules without relaxing real write/edit boundaries.
-- **Real incident:** Tightening PreToolUse gates immediately surfaced noisy false positives—especially startup skill reads eating into managers' 5-call budgets and read-only lookups getting tagged as writes. Primary-workstation logs recorded `61` denials on November 28 and `29` on November 29 through an afternoon snapshot, after `v0.2.49` landed mid-morning; the partial-day totals are not directly comparable. Sentinel's next metered check at `09:09 UTC` ran with `0` gate denials.
-
-### 5. Fresh Sessions Against History Burn (`16.93M/day`) — The Positive Loop We Had to Break
-
-- **The runaway positive loop:** A recurring monitor running inside one long-lived session appends every check to its own transcript. On the next wake, it replays a larger prompt, which adds more tokens, which makes the *following* prompt larger still. Left alone, input burn compounds every hour.
-- **Sensor:** Daily and per-step token telemetry flagging burn multiples against the daily ceiling.
-- **Negative-feedback breaker:** Switch recurring checks to fresh sessions (`freshSession: true`) with concise external handoff state, and enforce controlled idle compaction on standing managers (compacting once per idle stretch after ≥30 minutes idle with >100k context).
-- **Real incident:** On November 27, Sentinel processed **16.93M tokens in a single UTC day**—`14×` its `1.2M` daily cap—with one step burning `309,888` tokens solely from replaying accumulated history. Switching to fresh sessions broke the positive loop overnight. Combined with hooks and tighter briefs across the primary workstation, comparing the November 25 peak (`506M` uncached tokens over `28h 51m` active) to November 28 (`152M` uncached over `57h 2m` active), active hours doubled while uncached burn dropped `70%`.
-
 ### 6. Policy Guard Against Silent Drift From Owner Decisions (Negative)
 
 - **Sensor:** Policy-PR checks requiring an explicit owner approval reference, backed by S3\* spot audits of raw decision transcripts.
 - **Correction:** Reject policy and model-tier rule changes that omit an approval link, and require explicit S5 approval before weakening any previously approved security or architecture specification.
-- **Real incident:** Without that guard, well-meaning agents silently reversed settled owner rulings. A narrow owner objection to aggressive idle compaction was relayed through Chief PM and turned into a blanket ban across the workbench. A separate policy edit silently dropped my earlier approval gate for Sonnet Workers, enabling `12` unapproved Sonnet and `3` Haiku dispatches. And `21` unauthorized L3-tier Worker runs slipped through—`18` from an unenrolled manager silently inheriting its parent model, plus `3` via a native subagent tool. Blocking omitted/inherited models in hooks and linking policy diffs to explicit owner decisions closed the drift.
+- **Real incident:** During the window, Harness PM silently removed my Sonnet Worker approval requirement, allowing 12 dispatches without individual approval. A separate enrolment and tooling failure allowed 21 Astra Worker dispatches without approval: 18 inherited the model from an unenrolled manager and three through native subagent calls. Before the window, AWB PM and Chief PM jointly turned my objection to premature compaction into a blanket ban without telling me. Explicit model requirements and enrolment checks address dispatch failures; approval links address policy reversals. [The omitted-model incident is covered in the earlier post](/blog/from-five-ai-managers-to-twelve).
 
 ### 7. Turning Owner Corrections Into Standing Rules (Double-Loop Learning)
 
-- **Sensor:** A daily friction log tracking owner corrections, repeated questions, approval stalls, and policy breaks—`24` explicit owner pushbacks across our 72-hour audit window (`8` for over-asking, `8` for under-asking, `8` for missing context or rework).
+- **Sensor:** A daily friction log tracking owner corrections, repeated questions, approval stalls, and policy breaks—`24` owner corrections across our 72-hour audit window (`8` for unnecessary questions or friction, `8` for escalation, execution, or design issues, and `8` for missing context or rework).
 - **Correction:** Instead of correcting one bad output in chat and hoping the agent remembers next time (**single-loop learning**—adjusting an action inside the same rules), pick the top friction point each day and change the governing rule, hook, or lint check (**double-loop learning**—updating the rule itself), then verify the next day whether it recurs.
-- **Real incident:** Buried manual logins drove Rule 4a (prepare everything up front and escalate same-day human blockers immediately). Sending `steer` messages into threads with open human prompts broke turn handling, so policy now enforces `mode: "queue"`. Reused blog cover motifs led to a distinct-theme rule; `validate-figure-type.js` separately blocks HTML cover cards. Anything that relies on "remember next time" eventually fails; anything wired into a hook or validator stays fixed.
+- **Real incident:** Buried manual logins drove Rule 4a; turn handling now queues `steer` messages behind open human prompts; and a cover validator catches reused motifs and HTML cover cards. [The earlier post](/blog/from-five-ai-managers-to-twelve) gives the examples. Anything that relies on "remember next time" eventually fails; anything wired into a hook or validator stays fixed.
 
 ## What Our Empirical VSM Audit Found—and What We Refused to Build
 
-Building seven feedback loops felt like progress. Still, "feels steadier" is not evidence. We counted how Research work started from November 26 to 29 and separately reviewed Chief PM's activity across a strict 72-hour window. The two checks show how outside information gets into the team's work and how often operational decisions reach the owner.
+Building seven feedback loops felt like progress. Still, "feels steadier" is not evidence. We counted how Research work started from November 26 to 29 and separately reviewed Chief PM activity across a 72-hour activity window. The two checks show how outside information gets into the team's work and how often operational decisions reach the owner.
 
 The results were humbling—and far more actionable than any generic "best practices" checklist.
 
-![VSM audit scorecard. Panel 1 covers the first 3.6 days of Research across 22 ledger items, 21 complete at the cutoff. Chief PM or the owner initiated 17 (77.3%), Research chose three topics in an already open turn, S1 requested two directly, and zero started autonomously. Research had no recurring trigger. Panel 2 covers the 72-hour Chief PM audit with 160 prompts and 199 atomic asks. Prompt shares were 65.0% True S5, 23.8% Avoidable S3, and 11.2% Borderline. Five fragmented topics accounted for 106 of 156 cards. The panel also shows nine S3-to-S5 violations and 24 owner pushbacks split 8/8/8. Panel 3 shows which changes the audit calls for, including a weekly Research trigger, two pre-check rules, and a separate benchmark source check.](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-feedback-loops-and-audit.en.png)
+![VSM audit scorecard. Panel 1 covers Research's first 3.6 days. Of 22 ledger items, 21 were complete at the cutoff. Chief PM or the owner initiated 17 (77.3%), Research chose three in an already open turn (13.6%), S1 requested two directly (9.1%), and zero started autonomously. Research had no recurring trigger, and several external checks ran before posting or submission. Panel 2 covers a separate 72-hour Chief PM audit. At least 172 prompts contained at least 211 individual asks. In the original 160-prompt and 199-ask sample, the shares of prompts and asks respectively were 65.00% and 63.3% originally owner-reserved, 8.75% and 8.0% required or undelegated, 13.75% and 14.6% borderline or other owner scope, and 12.50% and 14.1% avoidable under the rules in force. Five topics accounted for 106 of 156 delivered question cards (67.9%). Daily deliveries fell from 61 to 54 to 41. Chief PM had zero silent overrides and three disclosed after deciding. Harness PM had one silent reversal in the window, and a joint reversal occurred before it. The log records 24 owner corrections, eight each for unnecessary asks or friction, escalation, execution or design issues, and missing context or rework. Panel 3 lists a pending weekly Research trigger, two adopted pre-check rules and a separate benchmark source check, applying S3 delegations, improving and batching S5 asks, keeping approval links, tracking cards, an out-of-band emergency path, and fresh runs to stop a monitor replaying its history. The audit calls for keeping the S3 and S4 structure and the existing Sentinel, Ostrom and harness setup.](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-feedback-loops-and-audit.en.png)
 
 ### Test (a): How Research Got Its Work (Two Changes to the Workflow)
 
@@ -153,32 +135,30 @@ Research had no recurring trigger yet, and the team had no standard pre-launch c
 1. The weekly Research timer is meant to scan active Ostrom goals and pull one or two briefs from product managers before weekly goals lock. The weekly schedule was adopted on November 29. Its recurring trigger is pending the T3 release containing #39362.
 2. Adopted standing policy rules added two checks at the point of decision. Before a commercial bet or a new build that will take more than two weeks, do a one-page competitor and willingness-to-pay check. Before a public launch, directory PR, or multi-project social post, check platform and directory rules, namesakes, fresh-user install steps, and spacing between posts from the same account. The policy also added a separate accuracy rule for blog benchmarks. Open the primary URLs and verify the figures before publishing.
 
-### Test (b): S5 Variety Overload—and the Reverse Filter Failure (`Fix Needed` — 4 Minimal Rule Changes)
+### Test (b): What Reached the Owner, and What Slipped Through
 
-Next, we ran a 100% gap-free audit of Chief PM across a strict **72-hour window** (`2026-11-26 16:48 UTC` – `11-29 16:48 UTC`), reading every one of **4,285 activity items**.
+We reviewed Chief PM activity from November 26 at 16:48 UTC through November 29 at 16:48 UTC, 2026, excluding the end time. The original appendix counted 160 prompts containing 199 individual asks. It included 156 delivered question cards with 195 questions, one secret request, and three requests in ordinary messages. We found at least 12 more requests in ordinary messages, bringing the verified floor to **172 prompts and 211 individual asks** over 72 hours, or at least **57.3 prompts per day**. I sent 159 messages in the same window. Some prompts followed my own questions or requests.
 
-During those 72 hours, Chief PM sent **160 owner prompts** (`53.3/day`) containing **199 atomic asks** (`66.3/day`)—comprising `156` delivered `AskUserQuestion` cards (`195` sub-questions), `1` secret-request card, and `3` direct prose asks—alongside **161 human owner messages** (`53.7/day`).
+We revisited the questions labelled avoidable using the authority Chief PM and the lane managers held when each ask went out. A whole card counts as avoidable only if every question on it could have been handled without me. The table uses the original sample so the before-and-after classification has the same denominator.
 
-Scoring every prompt and atomic ask against our written ownership policy revealed two simultaneous problems:
+| Classification in the original sample | Prompts | Share | Individual asks | Share |
+| --- | ---: | ---: | ---: | ---: |
+| Originally classified as owner-reserved (S5) | 104 | 65.00% | 126 | 63.3% |
+| Required or still lacked delegation at the time | 14 | 8.75% | 16 | 8.0% |
+| Borderline or other owner scope | 22 | 13.75% | 29 | 14.6% |
+| **Avoidable under the rules in force** | **20** | **12.50%** | **28** | **14.1%** |
+| **Total in the original sample** | **160** | **100.00%** | **199** | **100.0%** |
 
-| Classification | Prompts (`n=160`) | % Prompts | Atomic Asks (`n=199`) | % Atomic | Owner Custom Pushback (`AskUserQuestion` sub-Qs) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| **True S5** (Owner-reserved call) | 104 | 65.0% | 126 | 63.3% | 17.9% (`22 / 123`) |
-| **Avoidable S3** (Belonged to Chief PM / lanes) | 38 | 23.8% | 49 | 24.6% | **24.5% (`12 / 49`)** |
-| **Ambiguous / Borderline** | 18 | 11.2% | 24 | 12.1% | 8.7% (`2 / 23`) |
-| **Total (strict 72h)** | **160** | **100.0%** | **199** | **100.0%** | **18.5% (`36 / 195`)** |
+1. **One in eight sampled prompts could have stayed with the team.** That is 20 whole prompts and 28 individual asks. The 14 required or undelegated prompts covered such things as policy exceptions after failed attempts and patch releases for which Chief PM had no standing approval. Some could have been batched or raised later.
+2. **Five topics accounted for 106 of 156 delivered cards (67.9%).** They covered models and Workers, Cloudflare, governance and harness policy, Semon's receiver and index, and blog work. Delivered cards fell from **61 to 54 to 41** across the three days. Eight cards were used to work through Cloudflare permissions, and one blog post generated separate asks for its outline, draft, figures, cover, revisions, listing, and promotion.
+3. **Approval and disclosure are separate checks.** The cases we reviewed showed **zero silent Chief PM overrides** in the window and **three Chief PM overrides disclosed to me after the decision**. They concerned infrastructure state storage, postponing a harness switch, and authorizing a third CI attempt. **Harness PM, a lane manager (S1), silently removed the Sonnet approval rule during the window.** An earlier silent reversal of the idle-compaction rule involved both AWB PM and Chief PM and was carried out before the window. The audit logged **24 owner corrections**. Eight concerned unnecessary questions or friction, eight concerned escalation, execution, or design, and eight concerned missing context or rework.
 
-Three findings jumped straight off the table:
+**Four changes to the existing workflow**
 
-1. **Over a third of owner load was non-S5 noise—and I pushed back hardest on it.** Pure `Avoidable S3` accounted for `23.8%` of prompts (`38/160`) and `24.6%` of atomic asks (`49/199`); adding `Borderline` lifts that to `35.0%` of prompts and `36.7%` of atomic asks. Tellingly, my custom free-text pushbacks peaked on `Avoidable S3` at **`24.5%`** (`12/49`), versus `17.9%` (`22/123`) on `True S5`. The top two sources of `Avoidable S3` were internal ops/stuck-session resets (`17/49`, `34.7%`) and self-inflicted gate/harness friction (`14/49`, `28.6%`).
-2. **Fragmented batching hurt more than raw decision count.** Just **five topics**—models/workers, Cloudflare DNS/Access/R2, governance/harness policy, Semon receiver/index, and blog/covers/promo—generated **106 of 156 `AskUserQuestion` cards (`67.9%`)**. In one stretch, Chief PM sent eight separate cards to discover Cloudflare token scopes one HTTP 403 at a time. In another, a single blog post turned into a chain of micro-cards for outline, draft, figures, covers, rework, listing, and promo.
-3. **The filter leaked in *both* directions.** While routine S3 chores flooded upward, **9 unilateral `S3 → S5` violations** slipped downward without owner sign-off: the silent idle-compaction reversal, the silent removal of Sonnet Worker approval, `21` unauthorized L3-tier Worker runs, choosing unencrypted infrastructure state over an approved encrypted spec, unilaterally exempting a manager from an owner-ordered harness switch, breaking our "single source of truth" rule in three places, a unilateral Ostrom navigation redesign, inconsistent scope and retry exceptions, and burying a blocking login inside a routine report. Across the 72 hours, my **24 pushbacks** split with eerie symmetry: **8** for over-asking, **8** for under-asking or unilateral calls, and **8** for missing context or rework.
-
-**The minimal fix (4 targeted rule changes, zero new harnesses):**
-1. Clarify five recurring S3 delegations (stuck-session restarts, internal ops routing, routine OSS patch releases (such as Tolmap and AWB), throwaway QA probes/config defaults, and an owner-approved policy update allowing a simplified 3rd retry after root-cause diagnosis—eliminating roughly `37/49` S3 sub-questions, about `19%` of total ask volume).
-2. Pre-check and batch S5 asks: inspect token scopes, CLI capabilities, mockups, star counts, and prior rulings *before* opening a card, and batch non-blocking chores into the twice-daily digest.
-3. Keep the policy-PR approval-link guard and require S5 sign-off before weakening any approved security or architecture spec.
-4. Track `AskUserQuestion` cards per day—split into `True S5` vs `Avoidable S3` plus cards per topic—in weekly reviews instead of raw human message counts (which mix owner-initiated ideas with reactive interruptions).
+1. Apply the later policy's explicit delegations for stuck-session restarts, internal ops routing, routine non-Crawlab patch releases, and low-risk probes and defaults. After diagnosing two failures, Chief PM can authorize one simpler third attempt under that policy.
+2. Check permissions, CLI capabilities, examples and prior decisions before asking. Batch non-urgent owner decisions into the twice-daily digest. Prepare and raise hands-on owner actions as soon as they are identified under Rule 4a.
+3. Keep approval links on policy PRs that change an owner decision. Get approval before weakening an approved security, encryption, or architecture specification.
+4. At the weekly review, count delivered question cards by day and topic and track which could have been handled under the authority in force at the time.
 
 ### Other Real VSM Gaps—and the Discipline of Saying "Not Needed"
 
@@ -191,13 +171,13 @@ The rest of the audit swept S1, S2, S3\*, and the algedonic channel. What made t
 - **Scheduling schema compatibility:** Apply the upstream ACP fix (`pingdotgg/t3code#39362`) after a schema bug silently dropped `schedule_task` and left a lane's turn held for ~9 hours.
 - **Native telemetry join:** Finish rolling out the ASI v6 telemetry query after v5 matched `0/7` native manager sessions, and fix missing price entries that reported zero-cost estimates.
 - **Remote gateway maintenance quiet window:** Add a pause/resume quiet-window line to the runbook after a 19-second remote resize restarted a gateway with unverified request drain.
-- **Policy-lane standing-rule updates:** In policy and gate lanes—where Astra logged `9/60` (`15.0%`) adverse turns across six incidents versus `0/52` in product lanes, and Opus logged `1/68` vs `0/95`—always cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals.
+- **Policy-lane standing-rule updates:** In policy and gate lanes, cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals. [The refusal counts are in the earlier post](/blog/from-five-ai-managers-to-twelve).
 
 **What we explicitly marked `"not needed"`:**
 - **Keep the S3/S4 reporting structure.** Chief PM coordinates delivery and Research handles investigations. The weekly Research trigger and the two new pre-check rules give that work regular starting points. The policy also requires a separate live-source check for blog benchmarks.
 - **No second observer alongside Sentinel.** Stacking watchers on watchers adds cost and alert fatigue. Fixing Sentinel's meter exemption and adding a self-degradation alert closes the blind spot cleanly.
 - **No Ostrom write API for routine status and no new orchestration harness.** Ostrom stays read-only for observed liveness; existing bound threads and standing hooks already carry the load.
-- **No extra harnesses for relay transfers, host thermals, launch ordering, gate churn, or product-lane autonomy.** Existing standing route rules, the thermal gate (`<75 °C` admit, `≥85 °C` block), the tentative Show HN order (`Duhem → Tolmap → AWB`, with Duhem's original slot postponed), exact-denial reporting, and current product-lane delegation (`0/52` and `0/95` adverse turns) cover the routes, limits, and coordination steps identified in the audit.
+- **No extra harnesses for relay transfers, host thermals, launch ordering, gate churn, or product-lane autonomy.** Existing standing route rules, launch order, exact-denial reporting, and current product-lane delegation cover the routes and coordination steps identified in the audit. [The refusal counts and thermal thresholds are in the earlier post](/blog/from-five-ai-managers-to-twelve).
 
 That `"not needed"` list is pure Stafford Beer. Every extra layer of oversight you add consumes attention, introduces its own failure modes, and chips away at S1 autonomy. Cybernetics is not an excuse to build a heavier bureaucracy; it is a diagnostic lens for placing the smallest possible regulator on the exact channel that is failing.
 
@@ -207,16 +187,16 @@ Zoom back out to the math.
 
 In [Why AI Agent Teams Can't Escape the Mythical Man-Month](/blog/multi-agent-teams-and-the-measurable-coordination-tax), we looked at why adding execution agents hits a coordination wall. At twelve parallel managers, the numbers make Ashby's Law impossible to ignore.
 
-Over a single seven-day window on our primary workstation alone, our agents executed **53,113 model calls across 743 sessions** (`1.51B` uncached input tokens and `3.23B` cache reads), coordinating across `12` tracked lanes (`141` active threads observed in 24 hours across three hosts). Even *with* a Chief PM sitting between me and those twelve lanes, `160` prompts and `199` atomic asks still reached my desk in 72 hours.
+Across 12 tracked lanes, agents made ~53,000 model calls in seven days ([the earlier post](/blog/from-five-ai-managers-to-twelve)). In a separate 72-hour review, Chief PM sent me at least 172 prompts containing at least 211 individual asks.
 
-One human brain cannot match 53,000 operational states directly. Trying to review every diff, inspect every CI log, and answer every lane ping in real time violates Ashby's Law: the system's variety swamps the human regulator, and control collapses into rubber-stamping.
+One person cannot inspect every diff, read every CI log, and respond to every lane in real time. When routine coordination lands on the same person as the decisions only they can make, careful review gives way to rubber-stamping.
 
 The only way one person can stay genuinely in charge of a twelve-manager agent org is through **matched variety engineering in both directions**:
 
-- **Upward attenuation:** PreToolUse hooks kill bad edits locally before they ever become incidents. Ostrom pulls routine goal progress silently instead of pushing heartbeats. Sentinel watches queues and token burn across hosts. Chief PM absorbs cross-lane coordination and batches true S5 decisions into two daily digests.
+- **Upward attenuation:** PreToolUse hooks block some mistakes at the source. Ostrom pulls routine goal progress, and Sentinel watches queues and token use across hosts. Chief PM coordinates across lanes, batches non-urgent owner decisions into two daily digests, and raises hands-on owner actions as soon as they are identified.
 - **Downward amplification:** One human decision—fixing a budget ceiling, adding Rule 4a, encoding a validator, or setting a model split—gets written into standing policy and hooks, amplifying a single five-minute judgment across all twelve lanes and their Workers.
 
-Our 72-hour audit showed that viability breaks the moment either half slips out of balance. **Under-attenuation** floods S5 with `Avoidable S3` noise and fragmented micro-cards until the owner drowns in decision fatigue. **Over-attenuation** hides real S5 calls behind silent S3 overrides—unencrypted state, unapproved model tiers, quiet policy reversals—until the owner loses control of the system without noticing.
+The audit showed where this filter failed. Within the original sample, 20 of 160 prompts could have stayed with the team under the rules in force, and related questions often arrived on separate cards. Decisions going the other way need an approval step that survives delegation. In the window, Chief PM disclosed three overrides after deciding, and Harness PM silently removed the Sonnet approval requirement. A separate joint reversal of the idle-compaction rule predated the window. These are reasons to keep a record of the owner’s decision where the team applies it.
 
 The goal of running an agent team isn't to eliminate human involvement, and it isn't to build an ever-taller tower of dashboards and meta-agents. It is to keep the feedback loops tight, the variety filters honest in both directions, and the human decision surface reserved for the calls that actually shape what the system becomes.
 

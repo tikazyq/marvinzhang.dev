@@ -81,13 +81,16 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 .vlist li{font-size:18px;line-height:1.4;color:var(--ink);margin-bottom:6px}
 .vlist li:last-child{margin-bottom:0}
 .footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;color:var(--muted)}
+.seg-req,.d-req{background:var(--pine)}
+.audit-sample{font-size:18px;color:var(--muted);margin:0 0 8px}
+.audit-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
 </style>
 </head>
 <body>
 <main class="canvas">
   <div class="figno">图 02 · VSM 实证审计</div>
   <h1>VSM 审计：Research 与 Chief PM</h1>
-  <div class="subtitle">Research 台账覆盖 11 月 26 至 29 日。Chief PM 的 72 小时审计核查了 4,285 条活动记录。</div>
+  <div class="subtitle">Research 台账覆盖 11 月 26 至 29 日。Chief PM 的活动另按 72 小时窗口核查。</div>
 
   <section class="panel">
     <div class="phead">
@@ -121,44 +124,48 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 
   <section class="panel">
     <div class="phead">
-      <div class="ptitle">测试（b）· S5 多样性过载（Chief PM → 老板）</div>
-      <div class="pmeta">160 次提示 · 199 个问题</div>
+      <div class="ptitle">测试（b）· 哪些事报到了老板这里</div>
     </div>
-    <div class="stack-rows">
+    <p class="audit-sample">72 小时 · 至少 172 次请求、至少 211 个单项请求</p>
+    <p class="audit-sample">原样本 · 请求次数（160）/ 单项请求（199）</p>
+    <div class="stack-rows" aria-hidden="true">
       <div class="srow">
-        <div class="slabel">提示（160）</div>
+        <div class="slabel">请求次数（160）</div>
         <div class="strack">
-          <div class="seg seg-s5" style="width:65.0%">65.0%</div>
-          <div class="seg seg-s3" style="width:23.8%">23.8%</div>
-          <div class="seg seg-bd" style="width:11.2%">11.2%</div>
+          <div class="seg seg-s5" style="width:65.00%"></div>
+          <div class="seg seg-req" style="width:8.75%"></div>
+          <div class="seg seg-bd" style="width:13.75%"></div>
+          <div class="seg seg-s3" style="width:12.50%"></div>
         </div>
       </div>
       <div class="srow">
-        <div class="slabel">问题（199）</div>
+        <div class="slabel">单项请求（199）</div>
         <div class="strack">
-          <div class="seg seg-s5" style="width:63.3%">63.3%</div>
-          <div class="seg seg-s3" style="width:24.6%">24.6%</div>
-          <div class="seg seg-bd" style="width:12.1%">12.1%</div>
+          <div class="seg seg-s5" style="width:63.3%"></div>
+          <div class="seg seg-req" style="width:8.0%"></div>
+          <div class="seg seg-bd" style="width:14.6%"></div>
+          <div class="seg seg-s3" style="width:14.1%"></div>
         </div>
       </div>
     </div>
-    <div class="legend">
-      <span><span class="dot d-cob"></span>真 S5</span>
-      <span><span class="dot d-och"></span>可避免 S3（反驳率 24.5%）</span>
-      <span><span class="dot d-sla"></span>边界项</span>
+    <div class="legend audit-legend">
+      <span><span class="dot d-cob"></span>原归为老板拍板 · <span class="nw">65.00% / 63.3%</span></span>
+      <span><span class="dot d-req"></span>当时须上报或尚未授权 · <span class="nw">8.75% / 8.0%</span></span>
+      <span><span class="dot d-sla"></span>边界 / 其他 · <span class="nw">13.75% / 14.6%</span></span>
+      <span><span class="dot d-och"></span>按当时规则可以省掉 · <span class="nw">12.50% / 14.1%</span></span>
     </div>
     <div class="callouts">
       <div class="stat stat-och">
-        <div class="snum">106/156 (67.9%)</div>
-        <div class="scap">5 个碎片化主题占绝大多数卡片</div>
+        <div class="snum">106/156（67.9%）</div>
+        <div class="scap">卡片集中在五个主题。三天送达量依次为 61、54、41 张。</div>
       </div>
       <div class="stat stat-red">
-        <div class="snum">9 次越权</div>
-        <div class="scap">S3 绕过 S5 单方面改规则</div>
+        <div class="snum">Chief PM 越权情况</div>
+        <div class="scap">0 次静默，3 次事后告知。Harness PM 在窗口内静默翻案 1 次。另有 1 次共同翻案发生在窗口前。</div>
       </div>
       <div class="stat">
-        <div class="snum">24 次打回</div>
-        <div class="scap">8 多问 / 8 越权 / 8 返工</div>
+        <div class="snum">24 次老板纠偏</div>
+        <div class="scap">8 次多问或额外麻烦，8 次上报、执行或设计问题，8 次缺背景或返工。</div>
       </div>
     </div>
   </section>
@@ -171,7 +178,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
       </div>
       <ul class="vlist">
         <li>Research 周任务待启用；两项前置核查与评测原文核对已写入团队规则。</li>
-        <li>打包 S5 提问 + 下放 5 类常规 S3 事项</li>
+        <li>落实 S3 授权，核查并合并 S5 提问，保留审批链接，统计送达卡片。</li>
         <li>痛乐告警绕开 S3 阻塞，走带外直达</li>
         <li>用新鲜会话掐断 <span class="nw">16.93M / 天</span> 正反馈</li>
       </ul>
