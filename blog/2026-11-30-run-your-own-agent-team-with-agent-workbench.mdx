@@ -1,7 +1,7 @@
 ---
 slug: run-your-own-agent-team-with-agent-workbench
-title: "Run Your Own Agent Team with onsager-ai/agent-workbench (@onsager/awb)"
-description: "A hands-on guide to installing onsager-ai/agent-workbench (@onsager/awb v0.2.50), running a Manager and Worker team across Claude Code, Codex, or Antigravity, reading real policy-hook denials, and understanding where the guardrails stop."
+title: "Run Your Own Agent Team with Agent Workbench (AWB)"
+description: "A hands-on guide to installing Agent Workbench (AWB) v0.2.51, running a Manager and Worker team across Claude Code or Codex, reading real policy-hook denials, and understanding the guardrails' limits."
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
 date: 2026-11-30
@@ -11,19 +11,23 @@ unlisted: true
 
 In [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve), I wrote about what happened when a multi-manager agent setup grew past the point where I could follow every thread by hand. This post is the practical companion for engineers who already use Claude Code, Codex, or Antigravity and want to run their own Manager and Worker team without supervising every turn.
 
-The package behind that setup is [**onsager-ai/agent-workbench**](https://github.com/onsager-ai/agent-workbench) (published on npm as [**`@onsager/awb`**](https://www.npmjs.com/package/@onsager/awb); I use the full repository and package names throughout so it is not confused with other projects called "Agent Workbench"). Instead of adding a new server or dashboard, `@onsager/awb` installs a set of skills, shared instructions, and policy hooks directly into your existing coding harness. If you want the high-level launch overview first, read [Agent Workbench: Run Your Coding Agents as One Team](/blog/introducing-agent-workbench).
+The package behind that setup is [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench). Instead of adding a new server or dashboard, AWB installs a set of skills, shared instructions, and policy hooks directly into your existing coding harness. If you want the high-level launch overview first, read [the launch post](/blog/introducing-agent-workbench).
 
 The core split is simple: the session you talk to acts as the **Manager** and holds the plan, decisions, and acceptance criteria, while bounded implementation and review tasks go to **Workers** that return a diff, commit, or findings. T3 Code is optional for the basic native workflow and supplies cross-harness delegation and coordination when configured.
 
+![A real Claude Code Manager delegates an off-by-one fix to a Haiku Worker, then reviews the diff.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-session-demo.gif)
+
+*A real `v0.2.51` session: the Manager delegates a pagination fix and reviews the Worker’s diff.*
+
 {/* truncate */}
 
-## Start with one fix on a task branch
+## Start with one small fix
 
 Before touching multi-manager topologies or cross-provider routing, test the loop on a single small change. Open a fresh Manager session in a Git repository and give it a bounded fix plus explicit acceptance checks—for example:
 
 > Fix the off-by-one pagination bug in `src/list.ts`, start on a task branch off `origin/main`, add a regression test, and verify the diff and checks before reporting back.
 
-Here is what changes once `@onsager/awb` is installed:
+Here is what changes once AWB is installed:
 
 1. **The Manager stops trying to do the whole job inline.** It writes a brief with scope and acceptance checks, then hands the edit to a lower-tier Worker (through your harness's native Worker route, or configured T3 delegation when crossing providers).
 2. **The branch rule is enforced mechanically.** Checking out, committing to, or pushing local `main` or `master` is blocked by hook; the work starts on a task branch with a command such as `git switch -c fix/widget origin/main`.
@@ -31,40 +35,61 @@ Here is what changes once `@onsager/awb` is installed:
 
 That separation is the same principle behind [How Do I Stop Babysitting My Agent?](/blog/stop-babysitting-your-agent): stop relying on chat reminders to keep an agent within its lane, and put the sharpest boundaries in hooks.
 
-## Setting up `@onsager/awb` (`v0.2.50`)
+## Set up AWB (`v0.2.51`)
 
-These commands were verified against [**`v0.2.50`**](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.50) (published **2026-11-29 UTC**; see the [`v0.2.50` README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/README.md) and [requirements](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#requirements-and-workflow)).
+This walkthrough follows [the `v0.2.51` README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/README.md), published **2026-11-30 UTC** with the README rewrite in [PR #215](https://github.com/onsager-ai/agent-workbench/pull/215).
 
-**Prerequisites:** **Node.js 22.20 or newer** on Linux or macOS, plus an installed, authenticated coding harness (Claude Code, Codex, or Antigravity) signed in through its own setup.
+**Prerequisites:** Linux or macOS, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in; Codex hooks require CLI **0.141 or newer**.
 
-### 1. Bootstrap skills, shared instructions, and policy hooks
+### 1. Install skills and hooks
 
-Run the setup bootstrap:
+For skills only, run:
+
+```sh
+npx skills add onsager-ai/agent-workbench
+```
+
+This copies the skills without installing shared instructions, the launcher, or hooks. For the full setup, run:
 
 ```sh
 npx @onsager/awb setup
 ```
 
-One distinction trips people up early: `onsager-ai/agent-workbench` is also listed on [skills.sh](https://skills.sh/onsager-ai/agent-workbench), and a skills-only install copies the skill files without wiring up the policy hooks or shared global instructions. `npx @onsager/awb setup` handles both and installs the local launcher at `~/.local/bin/agent-workbench`.
+Full setup installs the skills, `~/.local/bin/agent-workbench`, hooks, shared instructions, and the resolved Worker configuration. You can also install the npm launcher globally with `npm i -g @onsager/awb`.
 
-Once the launcher exists, `~/.local/bin/agent-workbench install` applies the installed skills. If `~/.local/bin` is on your `PATH`, you can invoke it as `agent-workbench`; if you want bare `awb`, install the npm wrapper globally with `npm i -g @onsager/awb`. Note that pinning the npm wrapper alone leaves the skills checkout unpinned (see the [install reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#install-and-update) and [bootstrap script](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/bin/awb.mjs#L76)).
+### 2. Trust hooks and check status
 
-### 2. Trust hooks and verify status (especially for Codex)
-
-For Codex, review and approve the installed hooks, then check live status:
+Run the launcher’s trust and status commands:
 
 ```sh
 ~/.local/bin/agent-workbench trust
 ~/.local/bin/agent-workbench status
 ```
 
-If you use a separate Codex home directory or prefer reviewing inside the harness, run `/hooks` in Codex instead. Confirm that both `codex_hooks` and `codex_trust` report healthy, then restart any already-running sessions so they pick up the updated settings.
+In Codex, review and accept the trust prompt with `/hooks`, then rerun `status` and confirm the hooks are `trusted`. The clean `v0.2.51` capture below shows the Bash hook applied but still untrusted before that approval.
 
-For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
+```text
+ok  setup: applied
+ok  resolved Worker configuration: applied
+...
+ok  Claude hook .*: applied
+...
+ok  Codex hook Bash: applied
+...
+missing  Codex trust Bash: untrusted; run /hooks in Codex once
+...
+ok  Claude agent haiku: applied
+ok  Claude agent opus: applied
+ok  Claude agent sonnet: applied
+```
 
-### 3. Pick your Worker ladder in `workers.yml` (optional)
+*Verbatim status excerpt from a clean `v0.2.51` sandbox; repeated per-tool lines are elided.*
 
-Out of the box, the [shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/workers.yml) uses the `codex` profile: **Luna** and **Haiku** at L1, **Sol** and **Sonnet** at L2, and **Opus** (approval-gated) at L3.
+For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
+
+### 3. Choose a Worker ladder
+
+Out of the box, the [shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/workers.yml) uses the `codex` profile: **Luna** and **Haiku** at L1, **Sol** and **Sonnet** at L2, and **Opus** (approval-gated) at L3.
 
 If you want a Claude-only team using the base Haiku, Sonnet, and Opus ladder, create `~/.config/agent-workbench/workers.yml` (or `$XDG_CONFIG_HOME/agent-workbench/workers.yml` when that variable is absolute) with a minimal override—merging the key if the file already exists:
 
@@ -72,16 +97,54 @@ If you want a Claude-only team using the base Haiku, Sonnet, and Opus ladder, cr
 profile: null
 ```
 
-Inspect the resolved ladder from your repository directory, then re-apply it:
+Inspect the resolved ladder from your repository directory:
 
 ```sh
 ~/.local/bin/agent-workbench workers --cwd "$PWD"
-~/.local/bin/agent-workbench install
 ```
 
-See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
+The command prints the resolved `ladder` values, including the approval requirement for L3:
 
-### 4. Start a fresh Manager session and inspect lanes
+```json
+"ladder": [
+    {
+      "level": "L1",
+      "tiers": [
+        "luna",
+        "haiku"
+      ]
+    },
+...
+    {
+      "level": "L2",
+      "tiers": [
+        "sol",
+        "sonnet"
+      ],
+      "start_for": [
+        "spike",
+        "research",
+        "architecture"
+      ]
+    },
+...
+    {
+      "level": "L3",
+      "tiers": [
+        "opus"
+      ],
+      "approval": "required"
+    }
+  ],
+```
+
+*Verbatim excerpt from `workers --cwd "$PWD"` in a clean `v0.2.51` sandbox; other configuration fields are elided.*
+
+Setup also sets a default **300,000-token auto-summarization target**; it is a target for long conversations, not a hard request or spend cap.
+
+See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
+
+### 4. Start a Manager session
 
 Open a fresh Manager session and give it that first small fix with an acceptance check. Inside any Git repository, you can inspect your open PRs and local worktrees in one shot:
 
@@ -89,7 +152,11 @@ Open a fresh Manager session and give it that first small fix with an acceptance
 ~/.local/bin/agent-workbench lanes
 ```
 
-### 5. Opt in to Antigravity (account instructions + workspace hook)
+![Real `v0.2.51` sandbox output from `agent-workbench lanes`; home paths are shown as `~`.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-lanes-output.png)
+
+*A real `v0.2.51` sandbox capture of `lanes`; home paths are shown as `~`.*
+
+### 5. Add Antigravity support
 
 Antigravity integration is opt-in. From your target workspace, run:
 
@@ -100,19 +167,33 @@ Antigravity integration is opt-in. From your target workspace, run:
 
 The first command adds the account-level instructions. The workspace command registers `.agents/hooks.json`; select that hook in Antigravity before activation. To mark a T3 top-level Antigravity session as a Manager, add its T3 thread ID to `agent-workbench/antigravity-managers.json` under the hook state root; all other Antigravity sessions receive Worker rules and use configured T3 delegation.
 
-In `v0.2.50` ([PR #208](https://github.com/onsager-ai/agent-workbench/pull/208)), running plain `~/.local/bin/agent-workbench install` refreshes unchanged, previously owned Antigravity registrations, while initial registration still requires the explicit `--antigravity --workspace "$PWD"` command. To remove a workspace registration later:
+Running plain `~/.local/bin/agent-workbench install` refreshes unchanged, previously owned Antigravity registrations; first registration still needs the explicit `--antigravity --workspace "$PWD"` command ([PR #208](https://github.com/onsager-ai/agent-workbench/pull/208)). To remove a workspace registration later:
 
 ```sh
 ~/.local/bin/agent-workbench uninstall --antigravity --workspace "$PWD"
 ```
 
-## What the policy hooks actually catch
+On Linux, the optional thermal helper checks temperature before heavy work and gates the command:
+
+```sh
+~/.local/bin/agent-workbench ops thermal now
+~/.local/bin/agent-workbench ops thermal gate -- <command>
+```
+
+To undo the full setup, first stop the optional thermal logger if you enabled it, then run:
+
+```sh
+~/.local/bin/agent-workbench uninstall
+npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host-ops workbench-setup review-storybook
+```
+
+## What hooks catch
 
 Instructions alone fade over a long session. To see what the hooks block in real use, here is a UTC denial-log snapshot from one installation covering **2026-11-28** (**61** total rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** total rows).
 
 A few scoping notes matter when reading these numbers ([denial log format](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#hook-denial-log)): a single run can emit several denials; the logs omit command text, tool arguments, and message content; and [Stop-hook blocks](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs#L1667) follow a separate code path and are absent from the 61 and 87 row totals.
 
-![Paired horizontal bar chart showing ten logged policy-hook rules in onsager-ai/agent-workbench across 2026-11-28 UTC (61 total rows) and 2026-11-29 UTC through 16:29:26Z (87 total rows), led by read-only-worker (10 and 23), manager-work-limit (10 and 14), and codex-shell-approval (9 and 11).](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-denial-log-breakdown.en.png)
+![Paired horizontal bar chart showing ten logged policy-hook rules in AWB across 2026-11-28 UTC (61 total rows) and 2026-11-29 UTC through 16:29:26Z (87 total rows), led by read-only-worker (10 and 23), manager-work-limit (10 and 14), and codex-shell-approval (9 and 11).](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-denial-log-breakdown.en.png)
 
 | Logged rule | 2026-11-28 UTC | 2026-11-29 UTC | What it protects |
 | --- | ---: | ---: | --- |
@@ -129,24 +210,24 @@ A few scoping notes matter when reading these numbers ([denial log format](https
 
 Three concrete failure patterns stand out across these denials:
 
-### 1. Keeping the Manager deciding instead of editing
+### 1. Keep Managers on decisions
 
 Across November 28–29 UTC, the work-limit gate blocked **24** calls, the direct-edit gate blocked **3** native writes (**2** Claude `Write` calls on November 28 and **1** Antigravity `write_file` call on November 29), and `manager-shell-write` blocked **11** calls.
 
 An unapproved Manager gets **5 counted work calls per turn**; the sixth and any later counted calls are denied, and the edit gate can block a native file edit even before those five calls are used up ([PR #131](https://github.com/onsager-ai/agent-workbench/pull/131), [PR #181](https://github.com/onsager-ai/agent-workbench/pull/181), [PR #183](https://github.com/onsager-ai/agent-workbench/pull/183), [Manager policy](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/manager.md)). Exempt delegation, lifecycle, and T3 observation calls continue normally, while one-shot GitHub status and CI log reads count against the five-call budget. When you deliberately want the Manager to do direct hands-on work for a turn, include a `Manager work approval: <link>` line in the first user prompt.
 
-### 2. Protecting `main`, killing polling loops, and routing questions
+### 2. Protect branches and route work
 
 - **Protected branches ([PR #56](https://github.com/onsager-ai/agent-workbench/pull/56)):** The two-day snapshot recorded **4** `protected-branch` denials, all from Codex `Bash`. The hook catches recognized attempts to switch to local `main` or `master`, push a protected source or destination ref, or mutate a protected current branch.
 - **Polling and sleep loops ([PR #46](https://github.com/onsager-ai/agent-workbench/pull/46), [PR #111](https://github.com/onsager-ai/agent-workbench/pull/111)):** The snapshot recorded **6** `github-polling` denials and **1** `sleep-loop` denial. Instead of letting an agent sit in `gh run watch`, `gh pr checks --watch`, or a `while` / `until` sleep loop burning session time, the hook forces one-shot status reads and hands waits to T3's `watch_pull_request` when available.
 - **Stop-hook question bounce ([PR #171](https://github.com/onsager-ai/agent-workbench/pull/171)):** On Claude and Codex, ending a turn with a prose question bounces the agent so it re-asks through the native question tool or routes the decision to its registered coordinator (the coordination pattern I covered in [Managing Managers](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax)). On **2026-11-28 UTC**, PR #171 refined this check after status reports describing decisions sent to a coordinator were mistaken for direct user questions; the [Stop tests](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571) now distinguish direct asks from reported requests, quotes, and code.
 
-### 3. Gating L3 spend and keeping reviewers read-only
+### 3. Gate L3 and review edits
 
 - **L3 approval and explicit models ([PR #129](https://github.com/onsager-ai/agent-workbench/pull/129), [PR #204](https://github.com/onsager-ai/agent-workbench/pull/204)):** On **2026-11-25 UTC**, a dry L3 dispatch started an Opus Worker inside a full-access session without showing a prompt. PR #129 locked approval-required and off-ladder routes behind an explicit `L3 approval: <link to the approval>` line in the dispatch brief, and PR #204 extended explicit-model enforcement across native dispatch, T3 delegation, and recognized `codex exec` commands. The November 28–29 logs show **3** `dispatch-approval` denials across Claude, Codex, and Antigravity (the log schema records the rule without storing the requested model or cost).
 - **Read-only Workers ([PR #179](https://github.com/onsager-ai/agent-workbench/pull/179)):** Added on **2026-11-28 UTC**, this gate accounted for **33** denials over those two days, all from Antigravity (**11** `write_file` and **20** `run_command` calls under the Worker role, plus **2** `run_command` calls with an unknown role). A read-only review tier can inspect diffs freely while the hook blocks covered edits and classified shell writes ([read-only coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)).
 
-### What a denial actually looks like
+### What denials look like
 
 Every hook denial returns an explicit instruction back to the agent so it can recover on the next tool call instead of guessing ([`policy-hook.mjs` at `v0.2.50`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs)):
 
@@ -161,13 +242,19 @@ Every hook denial returns an explicit instruction back to the agent so it can re
 | Read-only Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | Schedule guard | `This schedule_task call does not meet the registered schedule rules.` |
 
-## When a guardrail causes an outage: the `v0.2.49` and `v0.2.50` fixes
+The `v0.2.51` dry-run capture for `git push origin main` returns this real `PreToolUse` denial:
 
-Strict gates have a failure mode of their own: false positives that quietly break legitimate automation. Watching one unfold over November 28–29 shows how `@onsager/awb` tunes its rules without punching wide holes in them.
+```json
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main."}}
+```
+
+## When guardrails cause outages
+
+Strict gates have a failure mode of their own: false positives that quietly break legitimate automation. Watching one unfold over November 28–29 shows how AWB tunes its rules without punching wide holes in them.
 
 From **2026-11-28 11:19:41.450 UTC** through **2026-11-29 08:19:55.029 UTC**, **14 of 14** denials for an hourly health-check monitor were `manager-work-limit`. Because the monitor started each run in a fresh session, reading its installed skills and policy files consumed the same five-call allowance that its metering read needed. The monitor could still report basic health while silently dropping metering data. Running the metering command as the first counted call succeeded, isolating the work-limit counter as the cause ([PR #211](https://github.com/onsager-ai/agent-workbench/pull/211)).
 
-![Two-part diagram: top panel tracks the v0.2.49 and v0.2.50 guardrail tuning timeline from 14/14 monitor manager-work-limit denials through skill-dir read exemptions, 0-denial metering recovery at 09:08–09:10Z, and in-place schedule update to 2 hours at 15:38Z; bottom panel summarizes the four-step @onsager/awb team setup.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.en.png)
+![Two-part diagram: top panel tracks the v0.2.49 and v0.2.50 guardrail tuning timeline from 14/14 monitor manager-work-limit denials through skill-dir read exemptions, 0-denial metering recovery at 09:08–09:10Z, and in-place schedule update to 2 hours at 15:38Z; bottom panel summarizes the four-step AWB team setup.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.en.png)
 
 The fix in [**`v0.2.49`**](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.49) (**2026-11-29 UTC**, [PR #211](https://github.com/onsager-ai/agent-workbench/pull/211)) stayed narrow: it exempted Claude `Skill` calls (except `loop`) and Claude `Read` / Antigravity `read_file` calls whose resolved paths sit strictly inside installed skill directories. Ordinary project reads still count, and both the five-call cap and edit gate stayed intact. The very next verified check after rollout, at **09:08–09:10 UTC**, returned metering data with **0** denials for the monitor.
 
@@ -177,17 +264,17 @@ Later that same day, changing that monitor's existing schedule from **1 hour** t
 When a guardrail blocks a real workflow, do not disable the gate—narrow the exemption to the exact verified path (like resolved skill directories or an exact `scheduledTaskId` + `schedule` update) and verify the next run drops back to zero denials.
 :::
 
-## Honest limits: what `onsager-ai/agent-workbench` does not do
+## What AWB doesn't do
 
-Before adopting `@onsager/awb`, it helps to be clear about what it deliberately leaves out and where its boundaries sit.
+- AWB is a cooperative guardrail, not an OS sandbox; same-user processes can edit its hooks and state.
+- Read-only rules require recognized role identity and vary by harness; unrecognized tools, browser calls, and shell forms may fall outside coverage.
+- Model, context, timeout, and spend controls depend on the host harness; the 300,000-token summary target is not a hard request or spend cap.
+- AWB has no orchestration daemon, task database, or automatic Worker relaunch after CI failure.
+- Browser and messaging checks cover only configured calls and reply footers; redirects, clicks, message history, and human sends remain outside them.
+- Setup manages its owned files, while uninstall removes only unchanged managed items and preserves manual edits and private backups.
+- `lanes` fetches at most 100 open PRs per GitHub call, omits required-check metadata, and can show local worktrees when offline.
 
-- **Cooperative guardrail, not a security sandbox.** Your security boundary is still native harness permissions, OS account rights, and container/VM isolation. Hooks trust prompt approval text and operator-maintained state files; any process running under the same OS user can edit that state or the hook itself. The shell classifier catches redirects, common file operations, and mutating Git commands, but arbitrary script bodies such as `python -c` and mutating tools such as `dd`, `install`, or `ln` without a classified redirect fall outside its coverage ([read-only hook limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)).
-- **Role identity and harness gaps.** Read-only enforcement on Claude and Codex requires a recognized tier identity or a T3 delegation record—a generic subagent with a model override or bare agent ID does not identify a tier. On Antigravity, an unresolved Worker defaults to read-only and unenrolled sessions receive Worker rules; on Codex, unenrolled sessions keep ordinary Codex policy (including restricted browser access and ambiguous automation creation) without the Manager turn gate. Codex requires trusted hooks, turns interactive hook approvals into retryable denials, and lacks Claude's post-dispatch model check and native-agent inheritance rule. Antigravity cannot prompt from this hook either, relies on an explicit matcher list of native tool names and selected T3 tools (omitting unlisted tools, native browser calls, and other MCP servers, and matching native names rather than T3's ACP change label), has no Stop question check or wakeup-tool mapping, and resets its turn counter only when matched `lastUserInput` changes—so identical consecutive prompts share one turn ([harness adapters](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#profiles-and-worker-ladder), [Antigravity enrolment](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#enrol-an-antigravity-manager)).
-- **Models, context windows, and spend.** Real model selection, reasoning effort, timeouts, spend limits, and context controls still depend on native harness support. The default `budget_usd: null` adds no monetary cap. Compaction is a native in-place threshold, not a hard request-token or spend cap. A Claude Worker context setting can only lower the model's granted window and has no effect on `codex exec`. Gateway aliases can resolve differently, routing order is instruction-level, and T3 provider tiers require an explicit provider instance and exact model while leaving `target.options` to the caller ([context settings](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#context-windows)).
-- **No orchestration daemon, task DB, or CI auto-retry.** `@onsager/awb` uses native sessions, tool IDs, and PR evidence. It does not ship a background scheduler, task database, process supervisor, or automatic Worker launch on CI failure. No T3 schedules are allowlisted by default, Workers cannot create or re-enable schedules (though an identified schedule can still be paused), Antigravity's native scheduler is blocked, and Codex enforces separate restrictions on creation, interval reactivation, and schedule-versus-prompt edits. Optional [registered foreground jobs](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#registered-foreground-jobs) require an eligible T3 Worker, Linux user `systemd`, and an enforced cgroup quota; they claim an ID before `systemd` starts, run with deadlines and expiry, create no timer or persistent restart, and a failed start or timeout consumes the claim.
-- **Browser, messaging, T3 thread controls, and installer scope.** [Bot browser grants](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#t3-bot-browser-profiles) are off by default and check open/navigation calls against a configured HTTPS prefix, profile, and current turn—redirects and clicks are outside enforcement, bot script evaluation is blocked, and same-OS-user processes can read profile files, so service-account rights and revocation remain the real boundary. The optional [Chief PM inbox gate](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#chief-pm-inbox) validates reply footer formatting without verifying request history, and human/attachment sends or edits to queued messages sit outside it (Antigravity rejects a send needing a stamp if its send counter is corrupt). A failed denial-log write leaves the hook decision intact, and the optional Stop model classifier is off by default (falling back to the heuristic if it fails or returns uncertain). Top-level T3 thread enrolment requires a unique record with explicit lineage ([Manager model exceptions](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#manager-models-for-t3-thread-creation)). Finally, `setup` leaves project policy, credentials, and unmanaged config with you; `uninstall` removes owned, unmodified items while preserving personal edits and private backups; and `~/.local/bin/agent-workbench lanes` queries up to **100** open PRs in one GitHub call without required-check metadata (basing PR age on last update), while its local worktree list still works without GitHub.
-
-## Where to start today
+## Try it on one repo
 
 Do not try to mirror a twelve-manager setup on day one. Run `npx @onsager/awb setup` on one active repository, check `~/.local/bin/agent-workbench status`, pick your ladder in `workers.yml` if you are Claude-only, and hand a fresh Manager session one real bug fix on a task branch.
 
