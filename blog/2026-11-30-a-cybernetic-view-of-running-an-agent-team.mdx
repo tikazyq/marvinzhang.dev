@@ -51,7 +51,7 @@ That vocabulary is half a century old. Look how tightly it maps onto a modern mu
 
 We did not start by copying Beer's diagrams onto a whiteboard. We built a working team—from five agents to nine in [Managing Managers: When an AI Starts Running AI Managers](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax), and then to twelve—by reacting to bottlenecks as they appeared. When we later mapped our live setup onto VSM, almost every piece we had invented by trial and error snapped into one of Beer's boxes.
 
-![Viable System Model diagram of our 12-manager agent system: S5 Human Owner at top with an algedonic bypass channel from S3* and S1, S4 Research and Peirce scanning the external environment, S3 Chief PM balancing operational control alongside S3* Sentinel direct audit, S2 message protocol, policy hooks, and Ostrom registry preventing oscillation, and S1 12 recursive product and engineering lanes](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-1-vsm-agent-architecture.en.png)
+![Viable System Model diagram of the 12-manager team. The owner is S5, with an emergency bypass from S3* and S1. Chief PM handles S3 coordination, Sentinel provides S3* direct audit, and S4 pairs Research's market and launch checks with Peirce's model studies. New policy calls for checks before commercial or longer build commitments and public launches. Research logged zero autonomous starts across 22 items and its weekly trigger is pending. S2 uses shared protocols, hooks, and Ostrom to coordinate 12 recursive S1 lanes](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-1-vsm-agent-architecture.en.png)
 
 | VSM Function | Role in the Theory | Live Component in Our 12-Manager Agent System |
 | --- | --- | --- |
@@ -90,8 +90,8 @@ Over two weeks of live operation, we ended up with seven loops—six negative fe
 ### 3. The 24-Hour Goal-Progress Alert (`goal_stale`) (Negative—With a Sensor Catch)
 
 - **Sensor:** Ostrom's `goal_stale` check (deployed November 28), watching how long it has been since a lane recorded progress on its weekly goal.
-- **Correction:** Nudge the quiet lane or route the stall to triage. On November 29, this alert woke our Research lane after 10 hours and 39 minutes idle, prompting it to pull an organic-discovery brief for Tolmap.
-- **Real incident and audit catch:** Our empirical audit caught a classic cybernetic trap—confusing a proxy metric with reality. `goal_stale` measures the age of *recorded counter updates*, not whether work has stopped. Peirce had merged four PRs and built a live partial scorecard while still showing `0/1`; Research's prior-week counter remained stale at `2/4` after five deliverables were complete (`5/4`), while three briefs (`#13–15`) had been delivered and accepted in the current week before its counter updated to `3/4`; and Harness had dispatched four qualifying runs while stuck at `0/8` because it was not yet enrolled to write to Ostrom. The fix was simple: relabel the alert to "no recorded goal update for 24h," route it to triage rather than emergency paging, and update counters at shipment or acceptance.
+- **Correction:** Nudge the quiet lane or route the stall to triage. On November 29, Chief PM relayed a `goal_stale` alert after a 10-hour, 39-minute gap in the Research thread. Research then pulled an organic-discovery brief from Tolmap.
+- **Real incident and audit catch:** Our empirical audit caught a classic cybernetic trap—confusing a proxy metric with reality. `goal_stale` measures the age of *recorded counter updates*, not whether work has stopped. Peirce had merged four PRs and put a partial scorecard online while the final scorecard goal still read `0/1`; Research's prior-week counter still read `2/4` after five deliverables were complete; this week's counter reached `3/4` after briefs #13 and #14 were accepted and #15 was sent to the owner; and Harness had dispatched four qualifying runs while stuck at `0/8` because it was not yet enrolled to write to Ostrom. The fix was simple: relabel the alert to "no recorded goal update for 24h," route it to triage rather than emergency paging, and update counters at shipment or acceptance.
 
 ### 4. Gate Denial Tuning (Negative)
 
@@ -120,43 +120,38 @@ Over two weeks of live operation, we ended up with seven loops—six negative fe
 
 ## What Our Empirical VSM Audit Found—and What We Refused to Build
 
-Building seven feedback loops felt like progress. Still, "feels steadier" is not evidence. At the end of our first full week at twelve managers, we commissioned an empirical VSM audit of the live system—testing two classic VSM failure modes directly against raw logs, plus a sweep of every remaining system boundary.
+Building seven feedback loops felt like progress. Still, "feels steadier" is not evidence. We counted how Research work started from November 26 to 29 and separately reviewed Chief PM's activity across a strict 72-hour window. The two checks show how outside information gets into the team's work and how often operational decisions reach the owner.
 
 The results were humbling—and far more actionable than any generic "best practices" checklist.
 
-![Empirical 72-hour VSM audit scorecard: Panel 1 shows S4 crowding out across 22 Research deliverables with 17/22 or 77.3% directed by Chief PM or Owner via Chief PM and 0/22 unprompted wakeups leading to 6 late catches; Panel 2 shows S5 variety overload across 72 hours with 160 prompts and 199 atomic asks, 65.0% True S5 vs 23.8% Avoidable S3 and 11.2% Borderline, 106/156 cards from 5 fragmented topics, 9 unilateral S3-to-S5 violations, and 24 owner pushbacks split 8/8/8; Panel 3 contrasts Fix Needed items against Not Needed verdicts](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-feedback-loops-and-audit.en.png)
+![VSM audit scorecard. Panel 1 covers the first 3.6 days of Research across 22 ledger items, 21 complete at the cutoff. Chief PM or the owner initiated 17 (77.3%), Research chose three topics in an already open turn, S1 requested two directly, and zero started autonomously. Research had no recurring trigger. Panel 2 covers the 72-hour Chief PM audit with 160 prompts and 199 atomic asks. Prompt shares were 65.0% True S5, 23.8% Avoidable S3, and 11.2% Borderline. Five fragmented topics accounted for 106 of 156 cards. The panel also shows nine S3-to-S5 violations and 24 owner pushbacks split 8/8/8. Panel 3 shows which changes the audit calls for, including a weekly Research trigger, two pre-check rules, and a separate benchmark source check.](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-feedback-loops-and-audit.en.png)
 
-### Test (a): S3/S4 Crowding Out (`Fix Needed` — 2 Minimal Changes, No Org Split)
+### Test (a): How Research Got Its Work (Two Changes to the Workflow)
 
-In Beer's model, one of the most common organizational pathologies is S3 swallowing S4: the urgency of today's delivery drowns out external intelligence until the outside world blindsides you.
+Beer's model asks whether day-to-day delivery leaves room to look outside. We checked how Research work started from November 26 to 29, 2026. At the November 29 cutoff, the lane had existed for 86 hours and 32 minutes, about three and a half days. The ledger covers 21 completed items plus this audit, which was commissioned at the cutoff and delivered later that day.
 
-We tallied the initiator of all **22 Research deliverables** across November 26–29, 2026:
-
-| Initiator Class | Deliverables (`n=22`) | Share |
+| Initiator | Ledger items (`n = 22`) | Share |
 | --- | ---: | ---: |
-| Owner requested (relayed via Chief PM) | 9 | 40.9% |
-| Chief PM assigned (S3) | 8 | 36.4% |
-| **Subtotal: S3 / S5-directed** | **17** | **77.3%** |
-| Research self-selected (inside a Chief PM-triggered turn) | 3 | 13.6% |
-| Direct S1 product/blog manager request | 2 | 9.1% |
-| **Purely unprompted S4 wakeups** | **0** | **0.0%** |
+| Owner request relayed by Chief PM (S5) | 9 | 40.9% |
+| Chief PM assignment (S3) | 8 | 36.4% |
+| **Subtotal: S3 or S5** | **17** | **77.3%** |
+| Research picked the topic in a Chief PM-triggered turn | 3 | 13.6% |
+| Product or Blog PM asked directly (S1) | 2 | 9.1% |
+| **Autonomous Research starts** | **0** | **0.0%** |
 
-Look at that bottom line: **`0 / 22` (`0.0%`)** started from an autonomous S4 wakeup. Even the three deliverables Research chose on its own only began because Chief PM woke the thread with a weekly-goal broadcast or a `goal_stale` alert. And even after Chief PM explicitly told Research on November 28 to pull asks directly from product managers without waiting, lateral S1↔S4 scoping rose (`3/10` post-mandate vs `0/12` before), yet unprompted wakeups stayed `0/10` and Research still sat idle for 10 hours and 39 minutes the next day until `goal_stale` nudged it.
+After Chief PM asked Research to approach product managers directly on November 28, direct scoping rose from `0/12` to `3/10`: two requests came in from lane PMs, and Research pulled one brief from Tolmap. Autonomous starts stayed at `0/10`. On November 29, Chief PM relayed a `goal_stale` alert after a 10-hour, 39-minute gap in the Research thread. Research used that turn to ask Tolmap what it needed. These counts cover Research PM. Peirce had already configured its own weekly schedule, with the first run due December 3.
 
-The root cause was not Chief PM hostility. It was **structural dormancy**—Research had no recurring schedule—combined with no standing trigger requiring product lanes to request an external check before shipping.
+Research had no recurring trigger yet, and the team had no standard pre-launch check. In this sample, outside checks started when the owner, Chief PM, or a lane PM asked, or when Research picked a topic in a turn that was already open. Some checks were part of launch prep. Others looked at repositories that were already public.
 
-That dormant S4 channel produced **six documented late outward-facing catches**:
+- **Checking a commercial option.** We had built Semon and Ostrom for our own agent operations over roughly 17 weeks. When we explored selling standalone services on November 28, we found a crowded market. Vibe Kanban had ended its subscriptions in April, and Langfuse and Datadog already offered tracing for coding agents. That's a check worth doing before committing to a commercial build.
+- **Checks before posting or submitting.** On November 29, AWB found `cvelasquez/agent-workbench` on three awesome lists before submitting to them. The same check found that our English quick start had told new users to run `awb trust` since the November 21 announcement. AWB merged the fix that day and shipped it in `v0.2.51` early on November 30 UTC. When I raised the risk of posting to HN and V2EX, Research checked before any Show HN went out. It found HN's `/showlim` contributor restriction and its rule against AI-edited text. We used multi-week spacing as a conservative planning guideline. Tolmap screened out `analysis-tools.dev` before filing a PR and went with `awesome-tree-sitter`, where its PR merged in about four hours.
+- **Payments and product prep.** Crawlab's November 27–28 payments and Paddle review came more than five weeks ahead of the planned submission after January 5. Checks on Duhem and Kirzner surfaced internal documentation mismatches during prep, including a demo that returned JSON and a CLI flag the code never accepted.
+- **Checking the accuracy of external figures.** Research attributed a November 23 ChatGPT Sol steerability drop to Astra in its own brief. About 13 minutes later, Blog PM asked for another look at the primary sources. Research corrected the comparison before drafting began and before PR #95 opened. That check belongs in the publishing process whenever we cite external benchmark figures.
 
-1. **Late market-commoditization check:** Two internal observability and orchestration products (Semon and Ostrom) ran for roughly 17 weeks (over `1,600` combined PR numbers) before a market check found that prominent standalone paid competitors had already shut down their paid tiers and native harness tooling already covered most of the standalone surface.
-2. **Namesake collision and README bug at release 50:** `onsager-ai/agent-workbench` shipped `50` releases (`v0.2.50`) before a launch check caught that another repository with the same `agent-workbench` name was already listed on three flagship awesome-lists—and that our own quick-start README told fresh installers to run a bare alias instead of the installed launcher binary.
-3. **Platform launch-rate rules caught while three Show HNs were queuing:** Duhem, Tolmap, and AWB were all lining up Show HN posts before a risk check uncovered Hacker News's active `/showlim` contributor throttle, takedowns of LLM-edited launch prose, and multi-week same-account spacing constraints.
-4. **Distribution and directory CI gates hit after 72 days of building:** `tolmap@0.2.2` shipped as Linux-x64-only with a stale root README flow, then immediately ran into automated directory CI gates (`analysis-tools.dev` auto-closing PRs for repositories under 6 months old, 20 stars, or 2 human contributors).
-5. **External benchmark inversion caught only by a last-minute live URL check:** A draft alignment post nearly cited a `60.6% → 48.6%` steerability drop to explain Astra's rigidity—when live primary-URL re-verification revealed that drop came from a different model tier (`GPT-6.2 Sol` in ChatGPT), while `GPT-6.2 Astra` had actually *risen* (`54.9% → 66.9%`) on its own system card.
-6. **Pre-launch packaging misses across three products:** Checks run only days before launch caught live payment-processor policy mismatches on Crawlab Pro's legal and refund pages, a Duhem README claiming an HTML demo page where the code returned JSON (plus a non-root GitHub Action path invalid for Marketplace), and a nonexistent CLI flag documented in Kirzner's README.
+**Two changes to make the checks routine**
 
-**The minimal fix (2 targeted edits, zero org-chart reshuffling):**
-1. Add one weekly recurring schedule for Research (before weekly goals lock) so it scans active Ostrom goals and pulls 1–2 briefs directly from product managers.
-2. Add three lines to standing team policy: run a one-page S4 check before committing >2 weeks to a new product bet; run a short platform/namesake/fresh-install check before any public launch or directory PR; and keep live primary-URL re-verification mandatory before publishing external benchmarks.
+1. The weekly Research timer is meant to scan active Ostrom goals and pull one or two briefs from product managers before weekly goals lock. The weekly schedule was adopted on November 29. Its recurring trigger is pending the T3 release containing #39362.
+2. Adopted standing policy rules added two checks at the point of decision. Before a commercial bet or a new build that will take more than two weeks, do a one-page competitor and willingness-to-pay check. Before a public launch, directory PR, or multi-project social post, check platform and directory rules, namesakes, fresh-user install steps, and spacing between posts from the same account. The policy also added a separate accuracy rule for blog benchmarks. Open the primary URLs and verify the figures before publishing.
 
 ### Test (b): S5 Variety Overload—and the Reverse Filter Failure (`Fix Needed` — 4 Minimal Rule Changes)
 
@@ -199,10 +194,10 @@ The rest of the audit swept S1, S2, S3\*, and the algedonic channel. What made t
 - **Policy-lane standing-rule updates:** In policy and gate lanes—where Astra logged `9/60` (`15.0%`) adverse turns across six incidents versus `0/52` in product lanes, and Opus logged `1/68` vs `0/95`—always cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals.
 
 **What we explicitly marked `"not needed"`:**
-- **No S3/S4 organizational split.** Chief PM stays Chief PM; Research keeps its role. The proposed weekly schedule and three policy lines would address S4 dormancy without adding another reporting hierarchy.
+- **Keep the S3/S4 reporting structure.** Chief PM coordinates delivery and Research handles investigations. The weekly Research trigger and the two new pre-check rules give that work regular starting points. The policy also requires a separate live-source check for blog benchmarks.
 - **No second observer alongside Sentinel.** Stacking watchers on watchers adds cost and alert fatigue. Fixing Sentinel's meter exemption and adding a self-degradation alert closes the blind spot cleanly.
 - **No Ostrom write API for routine status and no new orchestration harness.** Ostrom stays read-only for observed liveness; existing bound threads and standing hooks already carry the load.
-- **No extra harnesses for relay transfers, host thermals, launch ordering, gate churn, or product-lane autonomy.** Existing standing route rules, the thermal gate (`<75 °C` admit, `≥85 °C` block), serialized Show HN sequencing (`Duhem → Tolmap → AWB`), exact-denial reporting, and current product-lane delegation (`0/52` and `0/95` adverse turns) are already doing their jobs.
+- **No extra harnesses for relay transfers, host thermals, launch ordering, gate churn, or product-lane autonomy.** Existing standing route rules, the thermal gate (`<75 °C` admit, `≥85 °C` block), the tentative Show HN order (`Duhem → Tolmap → AWB`, with Duhem's original slot postponed), exact-denial reporting, and current product-lane delegation (`0/52` and `0/95` adverse turns) cover the routes, limits, and coordination steps identified in the audit.
 
 That `"not needed"` list is pure Stafford Beer. Every extra layer of oversight you add consumes attention, introduces its own failure modes, and chips away at S1 autonomy. Cybernetics is not an excuse to build a heavier bureaucracy; it is a diagnostic lens for placing the smallest possible regulator on the exact channel that is failing.
 
