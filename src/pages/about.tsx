@@ -4,9 +4,10 @@ import Layout from '@theme/Layout';
 import Translate, {translate} from '@docusaurus/Translate';
 import { SiGithub, SiX, SiLinkedin, SiWechat } from 'react-icons/si';
 import { HiOutlineMail } from 'react-icons/hi';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import styles from './about.module.css';
 
-function About() {
+function ChineseAbout() {
   const [isWechatActive, setIsWechatActive] = useState(false);
   const wechatRef = useRef<HTMLDivElement>(null);
 
@@ -286,6 +287,79 @@ function About() {
             </div>
           </div>
         </div>
+      </main>
+    </Layout>
+  );
+}
+
+function About() {
+  const {i18n} = useDocusaurusContext();
+  const isZh = i18n.currentLocale === 'zh';
+  const [isWechatActive, setIsWechatActive] = useState(false);
+  const wechatRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (wechatRef.current && !wechatRef.current.contains(event.target as Node)) setIsWechatActive(false);
+    }
+    if (isWechatActive) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isWechatActive]);
+  if (isZh) return <ChineseAbout />;
+
+  return (
+    <Layout title="About Marvin Zhang" description="Engineering leader, AI agent infrastructure builder, and open-source author.">
+      <div className={clsx('hero hero--primary', styles.heroBanner)}>
+        <div className="container">
+          <h1 className="hero__title">About Marvin Zhang</h1>
+          <p className="hero__subtitle">Engineering Leader · AI Agent Infrastructure · Open Source Author</p>
+        </div>
+      </div>
+      <main className="container margin-vert--lg">
+        <section className={styles.englishSection}>
+          <h2>About</h2>
+          <p>I build AI agent infrastructure and developer tools, and work as a senior individual contributor or tech lead on systems that make software teams more effective. I also lead engineering teams, drawing on more than 10 years across full-stack engineering, data and analytics, and AI-enabled products.</p>
+          <p>As a founder and product builder, I created Crawlab and the Onsager AI open-source suite. I write about engineering and these projects at <a href="https://marvinzhang.dev">marvinzhang.dev</a>.</p>
+        </section>
+        <section className={styles.englishSection}>
+          <h2>Verified Track Record</h2>
+          <div className={styles.trackRecord}>
+            <article className={styles.trackCard}>
+              <h3>Crawlab</h3>
+              <p>Creator and maintainer of an open-source distributed web crawler platform built with Go, TypeScript, and Vue, supporting Python, Node.js, Go, and Java. The project has 12,200+ GitHub stars, 1,880+ forks, and 1M+ Docker Hub downloads, and is used by teams including Xiaomi, Siemens, and Garmin.</p>
+              <p><a href="https://github.com/crawlab-team/crawlab">GitHub</a> · <a href="https://www.crawlab.cn">Crawlab</a> · <a href="/blog/crawlab">Project story</a></p>
+            </article>
+            <article className={styles.trackCard}>
+              <h3>AI Developer &amp; Agent Infrastructure</h3>
+              <p>Author of open-source developer tools across Rust, TypeScript, and Go: <a href="https://github.com/onsager-ai/kirzner">Kirzner</a> (3,100+ stars, cross-platform publishing), <a href="https://github.com/codervisor/leanspec">LeanSpec</a> (300+ stars, spec-driven development), <a href="https://github.com/onsager-ai/agent-workbench">Agent Workbench</a> (Manager/Worker orchestration and policy hooks for Claude Code and Codex), <a href="https://github.com/onsager-ai/tolmap">Tolmap</a> (deterministic code map, listed in Awesome Tree-sitter), <a href="https://github.com/onsager-ai/duhem">Duhem</a> (deterministic release verification), <a href="https://github.com/onsager-ai/semon">Semon</a> (agent telemetry), and <a href="https://github.com/onsager-ai/ostrom">Ostrom</a> (workflow governance).</p>
+              <p><a href="/projects">Browse the projects</a></p>
+            </article>
+            <article className={styles.trackCard}>
+              <h3>Operating a Multi-Agent Engineering Organization</h3>
+              <p>Designed and operated a 12-manager AI engineering workflow across coding harnesses, documenting measured governance audits and operational lessons.</p>
+              <p><a href="/blog/from-five-ai-managers-to-twelve">From Five AI Managers to Twelve</a> · <a href="/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax">Managing Managers</a> · <a href="/blog/stop-babysitting-your-agent">How Do I Stop Babysitting My Agent?</a> · <a href="/blog/cheap-code-scarce-attention">Cheap Code, Scarce Attention</a></p>
+            </article>
+            <article className={styles.trackCard}>
+              <h3>Engineering Leadership &amp; Full-Stack Systems</h3>
+              <p>More than 10 years spanning full-stack engineering in Rust, Go, TypeScript, and Python, with earlier enterprise systems in C# and Java; Agile/Scrum team leadership; data governance; Power BI analytics platforms; ETL pipelines; and cloud and CI delivery with AWS, Azure, Docker, and GitHub Actions.</p>
+            </article>
+          </div>
+        </section>
+        <section className={styles.englishSection}>
+          <h2>Connect</h2>
+          <p><a href="mailto:tikazyq@163.com">Résumé available on request via email.</a></p>
+          <div className={styles.contactButtons}>
+            <a href="mailto:tikazyq@163.com" className={clsx('button', styles.contactButton)} title="Email" aria-label="Email"><HiOutlineMail className={styles.contactIcon} /></a>
+            <a href="https://github.com/tikazyq" className={clsx('button', styles.contactButton)} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><SiGithub className={styles.contactIcon} /></a>
+            <a href="https://x.com/marvinzhang89" className={clsx('button', styles.contactButton)} target="_blank" rel="noopener noreferrer" title="X" aria-label="X"><SiX className={styles.contactIcon} /></a>
+            <a href="https://www.linkedin.com/in/marvinzhang89/" className={clsx('button', styles.contactButton)} target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><SiLinkedin className={styles.contactIcon} /></a>
+            <div ref={wechatRef} className={clsx(styles.wechatButton, {[styles.wechatActive]: isWechatActive})} title="WeChat QR code" onClick={(e) => { e.stopPropagation(); setIsWechatActive(!isWechatActive); }}>
+              <SiWechat className={styles.wechatIcon} />
+              <div className={styles.wechatTooltip}><img src="/img/contacts/qr.jpg" alt="WeChat QR Code" className={styles.qrImage} /><p>Scan to add me on WeChat</p><p className={styles.wechatId}>WeChat ID: tikazyq1</p></div>
+            </div>
+          </div>
+        </section>
       </main>
     </Layout>
   );

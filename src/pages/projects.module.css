@@ -7,6 +7,62 @@
   background: var(--ifm-color-primary);
 }
 
+.englishProjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.englishProjectCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  background: var(--ifm-background-surface-color);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.englishProjectImage {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  object-position: center;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-color-emphasis-100);
+}
+
+.englishProjectIcon {
+  object-fit: contain;
+  padding: 2.5rem;
+}
+
+.englishProjectBody {
+  padding: 1.25rem;
+}
+
+.englishProjectBody h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.englishProjectBody > p:not(.englishProjectStack) {
+  color: var(--ifm-color-emphasis-800);
+}
+
+.englishProjectStack {
+  margin-bottom: 0.5rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+}
+
+.englishProjectLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.25rem;
+}
+
 .heroBanner h1 {
   font-size: 3rem;
   font-weight: 700;

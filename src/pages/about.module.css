@@ -5,6 +5,36 @@
   overflow: hidden;
 }
 
+.englishSection {
+  margin: 0 auto 3rem;
+  max-width: 900px;
+}
+
+.englishSection h2 {
+  margin-bottom: 1rem;
+}
+
+.trackRecord {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 1rem;
+}
+
+.trackCard {
+  padding: 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  background: var(--ifm-background-surface-color);
+}
+
+.trackCard h3 {
+  color: var(--ifm-color-primary);
+}
+
+.trackCard p:last-child {
+  margin-bottom: 0;
+}
+
 .heroBanner h1 {
   font-size: 3rem;
   font-weight: 700;
