@@ -38,6 +38,10 @@ Be clear about what this fixture is—and is not. It is a **teaching example**, 
 
 ![Comparison of the July 2026 Crawlab Pro first-party incident account and the pinned demo/self-masking HTTP teaching fixture: both show healthy internal probes passing while a separate user-facing check catches the broken front door](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.en.png)
 
+![Duhem v0.9.7 dashboard overview for the demo/self-masking teaching fixture, showing a 50% pass rate across two runs and the finished passing demo #2 and failing demo #1](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-overview.png)
+
+*Real Duhem v0.9.7 dashboard capture from the demo/self-masking teaching fixture, not the Crawlab incident; the loopback URL is shown as [local fixture].*
+
 Line up the two routes side by side and the point is obvious:
 
 | Surface | Broken mode | Fixed mode (`APP_FIXED=1`) | Duhem assertion |
@@ -52,7 +56,17 @@ In the repository's recorded output, the broken run prints `{"status":"healthy"}
 - **Assertion:** `$steps.front.outputs.body.title == "Acme Dashboard"`
 - **Observed:** actual `"Welcome to nginx!"`, expected `"Acme Dashboard"`
 
-With `APP_FIXED=1`, the second run returns `pass`. A provenance note matters here too: that recorded text comes from the SVG renderer ([`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30), committed on `2026-07-20` `+08:00` / `2026-07-19 UTC` in [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)), which notes that its text was captured from two actual runs with synthesized pacing and includes no execution timestamp, CLI version, raw log, report bundle, or CI run URL. No raw `v0.9.7` capture is archived—so the right thing to do is run it yourself against the pinned `v0.9.7` release.
+![Duhem v0.9.7 run detail for failing demo #1, with one of two criteria passing, AC-1 green, AC-2.1 red, and the expected Acme Dashboard title beside the observed Welcome to nginx! response and JSON body](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-failing-check.png)
+
+*Real Duhem v0.9.7 dashboard capture from the demo/self-masking teaching fixture, not the Crawlab incident; the loopback URL is shown as [local fixture].*
+
+With `APP_FIXED=1`, the second run returns `pass`.
+
+![Duhem v0.9.7 run detail for passing demo #2, with both criteria green and AC-1.1 selected to show the healthy JSON response body](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-passing-check.png)
+
+*Real Duhem v0.9.7 dashboard capture from the demo/self-masking teaching fixture, not the Crawlab incident; the loopback URL is shown as [local fixture].*
+
+A provenance note matters here too: the recorded text comes from the SVG renderer ([`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30), committed on `2026-07-20` `+08:00` / `2026-07-19 UTC` in [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)). Its comments say the text was captured from two actual runs, but the pacing is synthesized and it includes no execution timestamp, CLI version, raw log, report bundle, or CI run URL. The dashboard captures above are separate real screenshots from Duhem's PM; they show the `demo/self-masking` teaching fixture, not the SVG output or the Crawlab incident. For a fully reproducible run, follow the pinned `v0.9.7` steps below.
 
 ### Reproduce the pinned `v0.9.7` demo locally
 
