@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<title>72 小时 VSM 审计：该改什么，不该加什么</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?fami%6Cy=Inter:wght@400;500;600;700&fami%6Cy=Noto+Sans+SC:wght@400;500;600;700&fami%6Cy=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --canvas:#F5F7FA;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --muted:#475569;
+  --cobalt:#1D4ED8;
+  --cobalt-soft:#EFF6FF;
+  --ochre:#B45309;
+  --ochre-soft:#FFFBEB;
+  --crimson:#B91C1C;
+  --crimson-soft:#FEF2F2;
+  --pine:#047857;
+  --pine-soft:#ECFDF5;
+  --line:#CBD5E1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#FFFFFF}
+body{font-f\61 mily:Inter,'Noto Sans SC','WenQuanYi Zen Hei',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:28px 36px 24px;background:var(--canvas)}
+.figno{font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--cobalt)}
+h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:18px;line-height:1.4;color:var(--muted);margin-top:6px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ptitle{font-size:20px;font-weight:700;color:var(--ink)}
+.pmeta{font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;font-weight:600;color:var(--muted);white-space:nowrap}
+.nw{white-space:nowrap}
+.bars{display:flex;flex-direction:column;gap:8px}
+.brow{display:grid;grid-template-columns:238px minmax(0,1fr) 136px;gap:10px;align-items:center}
+.blabel{font-size:18px;font-weight:600;color:var(--ink)}
+.track{height:20px;background:#E2E8F0;border-radius:6px;overflow:hidden}
+.fill-cob{height:100%;background:var(--cobalt);border-radius:6px}
+.fill-och{height:100%;background:var(--ochre);border-radius:6px}
+.fill-sla{height:100%;background:#64748B;border-radius:6px}
+.fill-zero{height:100%;width:4px;background:var(--crimson);border-radius:4px}
+.bval{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
+.bval-red{color:var(--crimson)}
+.strip{margin-top:10px;padding:8px 12px;border-radius:7px;background:var(--crimson-soft);border-left:4px solid var(--crimson);font-size:18px;line-height:1.36;color:var(--ink)}
+.strip b{color:var(--crimson)}
+.stack-rows{display:flex;flex-direction:column;gap:10px}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.slabel{font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap}
+.strack{display:flex;height:28px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:#FFFFFF;white-space:nowrap}
+.seg-s5{background:var(--cobalt)}
+.seg-s3{background:var(--ochre)}
+.seg-bd{background:#64748B}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:18px;font-weight:600;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.d-cob{background:var(--cobalt)}
+.d-och{background:var(--ochre)}
+.d-sla{background:#64748B}
+.callouts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.stat{background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.stat-red{background:var(--crimson-soft);border-color:#FCA5A5}
+.stat-och{background:var(--ochre-soft);border-color:#FCD34D}
+.snum{font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap}
+.stat-red .snum{color:var(--crimson)}
+.stat-och .snum{color:var(--ochre)}
+.scap{font-size:18px;line-height:1.34;color:var(--muted);margin-top:3px}
+.verdicts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.vcard{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:13px 15px;border-top:5px solid var(--crimson)}
+.v-no{border-top-color:var(--pine)}
+.vhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vtitle{font-size:20px;font-weight:700}
+.vt-fix{color:var(--crimson)}
+.vt-no{color:var(--pine)}
+.vbadge{font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.vb-fix{background:var(--crimson-soft);color:var(--crimson)}
+.vb-no{background:var(--pine-soft);color:var(--pine)}
+.vlist{margin:0;padding-left:20px}
+.vlist li{font-size:18px;line-height:1.4;color:var(--ink);margin-bottom:6px}
+.vlist li:last-child{margin-bottom:0}
+.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="figno">图 02 · 72 小时 VSM 实证审计</div>
+  <h1>72 小时 VSM 审计：该改什么，不该加什么</h1>
+  <div class="subtitle">无遗漏核查 22 份调研产出（11 月 26 日至 29 日）与 4,285 条 Chief PM 活动记录。</div>
+
+  <section class="panel">
+    <div class="phead">
+      <div class="ptitle">测试（a）· 按发起人统计 S4 挤出效应</div>
+      <div class="pmeta">n = 22 份调研</div>
+    </div>
+    <div class="bars">
+      <div class="brow">
+        <div class="blabel">Chief PM / 老板经 S3 转派</div>
+        <div class="track"><div class="fill-cob" style="width:77.3%"></div></div>
+        <div class="bval">17/22 (77.3%)</div>
+      </div>
+      <div class="brow">
+        <div class="blabel">自选主题（S3 唤醒后）</div>
+        <div class="track"><div class="fill-och" style="width:13.6%"></div></div>
+        <div class="bval">3/22 (13.6%)</div>
+      </div>
+      <div class="brow">
+        <div class="blabel">S1 产品经理直接发起</div>
+        <div class="track"><div class="fill-sla" style="width:9.1%"></div></div>
+        <div class="bval">2/22 (9.1%)</div>
+      </div>
+      <div class="brow">
+        <div class="blabel">纯 S4 自主定时唤醒</div>
+        <div class="track"><div class="fill-zero"></div></div>
+        <div class="bval bval-red">0/22 (0.0%)</div>
+      </div>
+    </div>
+    <div class="strip"><b>后果：</b>S4 休眠导致 <b>6 次晚发现漏检</b>（市场同质化、重名、HN 限流、目录门禁）。</div>
+  </section>
+
+  <section class="panel">
+    <div class="phead">
+      <div class="ptitle">测试（b）· S5 多样性过载（Chief PM → 老板）</div>
+      <div class="pmeta">160 次提示 · 199 个问题</div>
+    </div>
+    <div class="stack-rows">
+      <div class="srow">
+        <div class="slabel">提示（160）</div>
+        <div class="strack">
+          <div class="seg seg-s5" style="width:65.0%">65.0%</div>
+          <div class="seg seg-s3" style="width:23.8%">23.8%</div>
+          <div class="seg seg-bd" style="width:11.2%">11.2%</div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="slabel">问题（199）</div>
+        <div class="strack">
+          <div class="seg seg-s5" style="width:63.3%">63.3%</div>
+          <div class="seg seg-s3" style="width:24.6%">24.6%</div>
+          <div class="seg seg-bd" style="width:12.1%">12.1%</div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="dot d-cob"></span>真 S5</span>
+      <span><span class="dot d-och"></span>可避免 S3（反驳率 24.5%）</span>
+      <span><span class="dot d-sla"></span>边界项</span>
+    </div>
+    <div class="callouts">
+      <div class="stat stat-och">
+        <div class="snum">106/156 (67.9%)</div>
+        <div class="scap">5 个碎片化主题占绝大多数卡片</div>
+      </div>
+      <div class="stat stat-red">
+        <div class="snum">9 次越权</div>
+        <div class="scap">S3 绕过 S5 单方面改规则</div>
+      </div>
+      <div class="stat">
+        <div class="snum">24 次打回</div>
+        <div class="scap">8 多问 / 8 越权 / 8 返工</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="verdicts">
+    <article class="vcard">
+      <div class="vhead">
+        <span class="vtitle vt-fix">必须修改</span>
+        <span class="vbadge vb-fix">最小改动</span>
+      </div>
+      <ul class="vlist">
+        <li>每周 S4 定时触发 + 3 条前置核查规则</li>
+        <li>打包 S5 提问 + 下放 5 类常规 S3 事项</li>
+        <li>痛乐告警绕开 S3 阻塞，走带外直达</li>
+        <li>用新鲜会话掐断 <span class="nw">16.93M / 天</span> 正反馈</li>
+      </ul>
+    </article>
+
+    <article class="vcard v-no">
+      <div class="vhead">
+        <span class="vtitle vt-no">明确不加</span>
+        <span class="vbadge vb-no">保持克制</span>
+      </div>
+      <ul class="vlist">
+        <li>不拆 S3 / S4 组织，保留 Chief PM 定位</li>
+        <li>不在 Sentinel 旁再叠第二个监控</li>
+        <li>不建 Ostrom 写接口或新编排框架</li>
+        <li>不加冗余中继、温控或发帖框架</li>
+      </ul>
+    </article>
+  </section>
+
+  <footer class="footer">
+    <span>72h 窗口：2026-11-26 16:48Z – 11-29 16:48Z · 拒绝臆测机制</span>
+    <span class="nw">图 2 / 2</span>
+  </footer>
+</main>
+</body>
+</html>
