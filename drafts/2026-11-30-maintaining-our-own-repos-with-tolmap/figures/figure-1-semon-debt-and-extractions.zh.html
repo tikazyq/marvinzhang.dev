@@ -226,7 +226,7 @@
       </div>
     </section>
     <div class="cycle-note">
-      <b>循环说明：</b>源码检查没有发现这些保留边上存在 Rust crate 循环。
+      <b>循环说明：</b>报告标出 1 条分区循环；源码检查没有在这些保留边上发现 Rust crate 循环。
     </div>
 
     <div class="sec-head">2 · 当天合并的四次拆模块（11:01–12:10 UTC）</div>
@@ -250,7 +250,7 @@
         <div class="pr-top"><span class="pr-id">#704</span><span class="pr-time">12:10 UTC</span></div>
         <div class="pr-move">lib.rs → native_homes.rs</div>
         <div class="pr-detail">跨 1 分区，只看数字会漏掉新文件盲区：</div>
-        <div class="pr-flag">检查摘要：native_homes.rs 列在 unplaced_files</div>
+        <div class="pr-flag">检查摘要报告 native_homes.rs 未归入分区；JSON 列表：unplaced_files</div>
       </article>
     </section>
 
