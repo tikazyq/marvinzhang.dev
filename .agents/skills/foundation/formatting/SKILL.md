@@ -22,7 +22,7 @@ title: "Article Title"
 authors: ["marvin"]
 tags: ["tag1", "tag2"]
 date: YYYY-MM-DD
-unlisted: true  # Remove when ready to publish
+unlisted: true  # Set false only on listing day after owner approval
 ---
 ```
 

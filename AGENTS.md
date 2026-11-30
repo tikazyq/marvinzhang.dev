@@ -68,9 +68,12 @@ marvinzhang.dev/
 
 ### Article Publishing Rule
 
-- Publish at most one listed article per calendar day. Never merge a listed post with a future `date:`; keep queued posts `unlisted: true` until listing day, then set `date:` and the matching `YYYY-MM-DD-` filename prefix to that day when setting `unlisted: false`.
+- Merge each readable draft with `unlisted: true` into `main` as soon as it is ready for live review; do not wait for owner approval to publish an unlisted draft. Push later edits to the live unlisted post through normal PRs to `main`.
+- When asking the owner to review a draft, share its live `https://www.marvinzhang.dev/...` unlisted URL, never a Vercel preview link.
+- Making a post listed (`unlisted: false`, visible in the blog index and RSS/Atom feeds) remains an owner decision. Before asking for listing approval, complete the full pre-listing checklist: figures, a Magpie cover (or owner-approved cover), English and Chinese versions, alt text, OG metadata, and green CI.
+- Publish at most one listed article per calendar day. Never merge a listed post with a future `date:`; on listing day set `date:` and the matching `YYYY-MM-DD-` filename prefix to that day when setting `unlisted: false`.
 - Keep an explicit frontmatter `slug:` so changing `date:` on listing day preserves `/blog/<slug>`, `/zh/blog/<slug>`, canonical links, and `static/img/blog/...` asset paths.
-- If a scheduled post's fixes are not ready on its target day, slide it and subsequent queued posts forward by a day rather than listing two posts on the same date.
+- If a listed post's fixes are not ready on its target day, slide it and subsequent queued posts forward by a day rather than listing two posts on the same date.
 
 ### Cover & OG Image Rule
 

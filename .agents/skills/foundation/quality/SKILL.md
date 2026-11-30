@@ -45,9 +45,14 @@ Validation gates and checklists for marvinzhang.dev articles.
 
 ### Pre-publish: Listing Date
 - [ ] At most one listed article has each calendar-day `date:`; listed posts use past or present dates, never future dates.
-- [ ] Keep queued posts `unlisted: true` until listing day; then set `date:` and the matching `YYYY-MM-DD-` filename prefix to that day when setting `unlisted: false`.
+- [ ] Apply this date and filename rule to listed posts: on listing day set `date:` and the matching `YYYY-MM-DD-` filename prefix to that day when setting `unlisted: false`.
 - [ ] Keep an explicit frontmatter `slug:` so the listing-day date change preserves `/blog/<slug>`, `/zh/blog/<slug>`, canonical links, and `static/img/blog/...` asset paths.
-- [ ] If a scheduled post's fixes are not ready on its target day, slide it and subsequent queued posts forward by a day rather than listing two posts on the same date.
+- [ ] If a listed post's fixes are not ready on its target day, slide it and subsequent queued posts forward by a day rather than listing two posts on the same date.
+
+### Unlisted Drafts & Live Review
+- Merge each readable `unlisted: true` draft into `main` for live review as soon as it is readable; do not wait for owner approval. Push revisions through normal PRs to `main`.
+- Share the live `https://www.marvinzhang.dev/...` unlisted URL for owner review, never a Vercel preview link.
+- Setting `unlisted: false` makes a post visible in the blog index and RSS/Atom feeds and remains an owner decision. Before asking for listing approval, complete the pre-listing checklist: figures, a Magpie cover (or owner-approved cover), EN and ZH versions, alt text, OG metadata, and green CI.
 
 ## Verification Discipline
 
