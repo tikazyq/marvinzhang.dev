@@ -11,29 +11,9 @@ unlisted: true
 
 In [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve), I wrote about what happened when a multi-manager agent setup grew past the point where I could follow every thread by hand. This post is the practical companion for engineers who already use Claude Code, Codex, or Antigravity and want to run their own Manager and Worker team without supervising every turn.
 
-The package behind that setup is [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench). Instead of adding a new server or dashboard, AWB installs a set of skills, shared instructions, and policy hooks directly into your existing coding harness. If you want the high-level launch overview first, read [the launch post](/blog/introducing-agent-workbench).
-
-The core split is simple: the session you talk to acts as the **Manager** and holds the plan, decisions, and acceptance criteria, while bounded implementation and review tasks go to **Workers** that return a diff, commit, or findings. T3 Code is optional for the basic native workflow and supplies cross-harness delegation and coordination when configured.
-
-![A real Claude Code Manager delegates an off-by-one fix to a Haiku Worker, then reviews the diff.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-session-demo.gif)
-
-*A real `v0.2.51` session: the Manager delegates a pagination fix and reviews the Worker’s diff.*
+For what [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench) is and why we built it, plus Manager-to-Worker session demos in Claude Code and T3 Code, see [the launch post](/blog/introducing-agent-workbench); T3 Code is optional for the basic native workflow.
 
 {/* truncate */}
-
-## Start with one small fix
-
-Before touching multi-manager topologies or cross-provider routing, test the loop on a single small change. Open a fresh Manager session in a Git repository and give it a bounded fix plus explicit acceptance checks—for example:
-
-> Fix the off-by-one pagination bug in `src/list.ts`, start on a task branch off `origin/main`, add a regression test, and verify the diff and checks before reporting back.
-
-Here is what changes once AWB is installed:
-
-1. **The Manager stops trying to do the whole job inline.** It writes a brief with scope and acceptance checks, then hands the edit to a lower-tier Worker (through your harness's native Worker route, or configured T3 delegation when crossing providers).
-2. **The branch rule is enforced mechanically.** Checking out, committing to, or pushing local `main` or `master` is blocked by hook; the work starts on a task branch with a command such as `git switch -c fix/widget origin/main`.
-3. **The Manager verifies the actual artifact before closing.** Instead of repeating the Worker's summary, the Manager checks the branch, diff, commit, and check status, then reports back with concrete evidence.
-
-That separation is the same principle behind [How Do I Stop Babysitting My Agent?](/blog/stop-babysitting-your-agent): stop relying on chat reminders to keep an agent within its lane, and put the sharpest boundaries in hooks.
 
 ## Set up AWB (`v0.2.51`)
 
@@ -140,13 +120,11 @@ The command prints the resolved `ladder` values, including the approval requirem
 
 *Verbatim excerpt from `workers --cwd "$PWD"` in a clean `v0.2.51` sandbox; other configuration fields are elided.*
 
-Setup also sets a default **300,000-token auto-summarization target**; it is a target for long conversations, not a hard request or spend cap.
-
-See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
+For why the ladder is split this way, see [the launch post](/blog/introducing-agent-workbench). See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
 
 ### 4. Start a Manager session
 
-Open a fresh Manager session and give it that first small fix with an acceptance check. Inside any Git repository, you can inspect your open PRs and local worktrees in one shot:
+Open a fresh Manager session and give it this bounded fix with an acceptance check: “Fix the off-by-one pagination bug in `src/list.ts`, start on a task branch off `origin/main`, add a regression test, and verify the diff and checks before reporting back.” Inside any Git repository, you can inspect your open PRs and local worktrees in one shot:
 
 ```sh
 ~/.local/bin/agent-workbench lanes
@@ -173,14 +151,9 @@ Running plain `~/.local/bin/agent-workbench install` refreshes unchanged, previo
 ~/.local/bin/agent-workbench uninstall --antigravity --workspace "$PWD"
 ```
 
-On Linux, the optional thermal helper checks temperature before heavy work and gates the command:
+### Uninstall
 
-```sh
-~/.local/bin/agent-workbench ops thermal now
-~/.local/bin/agent-workbench ops thermal gate -- <command>
-```
-
-To undo the full setup, first stop the optional thermal logger if you enabled it, then run:
+Before undoing the full setup, stop the optional thermal logger if you enabled it, then run:
 
 ```sh
 ~/.local/bin/agent-workbench uninstall
@@ -189,7 +162,7 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 
 ## What hooks catch
 
-Instructions alone fade over a long session. To see what the hooks block in real use, here is a UTC denial-log snapshot from one installation covering **2026-11-28** (**61** total rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** total rows).
+To see what the hooks block in real use, here is a UTC denial-log snapshot from one installation covering **2026-11-28** (**61** total rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** total rows).
 
 A few scoping notes matter when reading these numbers ([denial log format](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#hook-denial-log)): a single run can emit several denials; the logs omit command text, tool arguments, and message content; and [Stop-hook blocks](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs#L1667) follow a separate code path and are absent from the 61 and 87 row totals.
 
@@ -218,9 +191,9 @@ An unapproved Manager gets **5 counted work calls per turn**; the sixth and any 
 
 ### 2. Protect branches and route work
 
-- **Protected branches ([PR #56](https://github.com/onsager-ai/agent-workbench/pull/56)):** The two-day snapshot recorded **4** `protected-branch` denials, all from Codex `Bash`. The hook catches recognized attempts to switch to local `main` or `master`, push a protected source or destination ref, or mutate a protected current branch.
-- **Polling and sleep loops ([PR #46](https://github.com/onsager-ai/agent-workbench/pull/46), [PR #111](https://github.com/onsager-ai/agent-workbench/pull/111)):** The snapshot recorded **6** `github-polling` denials and **1** `sleep-loop` denial. Instead of letting an agent sit in `gh run watch`, `gh pr checks --watch`, or a `while` / `until` sleep loop burning session time, the hook forces one-shot status reads and hands waits to T3's `watch_pull_request` when available.
-- **Stop-hook question bounce ([PR #171](https://github.com/onsager-ai/agent-workbench/pull/171)):** On Claude and Codex, ending a turn with a prose question bounces the agent so it re-asks through the native question tool or routes the decision to its registered coordinator (the coordination pattern I covered in [Managing Managers](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax)). On **2026-11-28 UTC**, PR #171 refined this check after status reports describing decisions sent to a coordinator were mistaken for direct user questions; the [Stop tests](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571) now distinguish direct asks from reported requests, quotes, and code.
+The two-day snapshot recorded **4** protected-branch denials, **6** GitHub-polling denials, and **1** `sleep-loop` denial. The new `sleep-loop` gate ([PR #111](https://github.com/onsager-ai/agent-workbench/pull/111)) catches standalone wait loops; use one-shot reads and hand waits to T3’s [`watch_pull_request`](https://github.com/pingdotgg/t3code) when available. For the underlying branch and polling rules, see [the launch post](/blog/introducing-agent-workbench).
+
+On **2026-11-28 UTC**, [PR #171](https://github.com/onsager-ai/agent-workbench/pull/171) fixed a Stop-hook false positive that treated reports of coordinator-routed decisions as questions to the user, part of the coordination pattern in [Managing Managers](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax). The [updated tests](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571) distinguish direct asks from reported requests, quotes, and code.
 
 ### 3. Gate L3 and review edits
 
@@ -235,10 +208,6 @@ Every hook denial returns an explicit instruction back to the agent so it can re
 | --- | --- |
 | Work limit | `The sixth counted work call (Read) is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
 | Direct edit | `apply_patch to a file is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
-| Protected branch | `The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main.` |
-| Polling | `Blocking GitHub waits are disabled. Use watch_pull_request for waiting and single-call reads for status or logs (see orchestrate-harnesses' GitHub API budget section).` |
-| Claude Stop | `If this asks the user something, re-ask it with AskUserQuestion, putting the recommended option first and offering your best guesses as options for open-ended answers.` |
-| L3 approval | `L3 Opus Worker needs the user's approval for this task (orchestrate-harnesses Worker ladder).` |
 | Read-only Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | Schedule guard | `This schedule_task call does not meet the registered schedule rules.` |
 
@@ -276,6 +245,4 @@ When a guardrail blocks a real workflow, do not disable the gate—narrow the ex
 
 ## Try it on one repo
 
-Do not try to mirror a twelve-manager setup on day one. Run `npx @onsager/awb setup` on one active repository, check `~/.local/bin/agent-workbench status`, pick your ladder in `workers.yml` if you are Claude-only, and hand a fresh Manager session one real bug fix on a task branch.
-
-Watch how the Manager delegates, check the Worker's diff and CI result, and glance at the denial log after a few sessions. Once that single Manager-plus-Worker loop feels boring and predictable, you will know exactly whether you want to add read-only review tiers, T3 cross-harness delegation, or a broader [multi-manager setup](/blog/from-five-ai-managers-to-twelve).
+Choose a repository you work in every day, try one real fix with AWB, and use what you learn to decide whether read-only review or cross-harness coordination would help next. If the team grows, the [multi-manager guide](/blog/from-five-ai-managers-to-twelve) covers that step.

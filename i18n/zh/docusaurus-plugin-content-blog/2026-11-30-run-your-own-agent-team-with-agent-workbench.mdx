@@ -11,29 +11,9 @@ unlisted: true
 
 在[从 5 个 AI 经理到 12 个：哪些事还得我拍板？](/blog/from-five-ai-managers-to-twelve)那篇里，我聊了多经理架构扩编后的真实运行情况。这篇换个角度，写成一份动手指南，面向已经在用 Claude Code、Codex 或 Antigravity 的工程师：怎么把这套 Manager + Worker 协作机制装到自己机器上，跑起一支不用每轮都盯着看的 Agent 团队。
 
-支撑这套流程的开源工具叫[Agent Workbench（AWB）](https://github.com/onsager-ai/agent-workbench)。它不额外起后台服务，也不做新控制台，只是把一组技能文件、全局规则和策略钩子（Policy Hook）装进你现有的编程工具里。如果你想先看整体设计思路，可以先翻[发布介绍](/blog/introducing-agent-workbench)。
-
-核心分工很直白：直接跟你对话的那个会话是 **Manager**，负责拆解计划、拍板和验收；具体写代码、查日志、做评审的活拆成有明确边界的小任务，派给 **Worker** 执行，完成后交回 diff 或核查结论。T3 Code 在基础原生流程里属于可选项，只有需要跨工具派单和多线程协调时才用得上。
-
-![真实 Claude Code 会话：Manager 把分页越界修复交给 Haiku Worker，再检查 diff。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-session-demo.gif)
-
-*`v0.2.51` 的真实会话：Manager 派出修复任务，并检查 Worker 返回的 diff。*
+关于 [Agent Workbench（AWB）](https://github.com/onsager-ai/agent-workbench)是什么、我们为什么做它，以及 Manager→Worker 在 Claude Code 和 T3 Code 中的会话演示，可以看[发布介绍](/blog/introducing-agent-workbench)；基础原生工作流不依赖 T3 Code。
 
 {/* truncate */}
-
-## 先从一个小改动开始
-
-别一上来就照搬十几个经理的架构，先拿仓库里一个明确的小 bug 试一轮。开一个新的 Manager 会话，给它交代清楚任务范围和验收标准，比如：
-
-> 修复 `src/list.ts` 里的分页越界问题，从 `origin/main` 切一条任务分支，补上回归测试，合入前核对 diff 和检查结果再向我汇报。
-
-装上 AWB 之后，这一轮会明显多出三道变化：
-
-1. **Manager 不再什么活都自己干到底**。它会写好带验收条件的任务简报，把修改派给更低档位的 Worker（走当前工具自带的子 agent，或者配置好之后走 T3 跨工具派单）。
-2. **默认分支由钩子兜底保护**。想切回本地 `main` / `master` 提交或推送会被直接拦下，逼着流程老老实实走类似 `git switch -c fix/widget origin/main` 的任务分支。
-3. **Manager 汇报前必须亲自验收**。它不能把 Worker 的总结原样复读给你，而要看真实的分支、diff、提交记录和检查状态。
-
-这跟我在[怎么才能不给 agent 当保姆？](/blog/stop-babysitting-your-agent)里聊的道理一致：靠口头提醒管不住长会话的漂移，最容易出事的边界必须交给钩子硬拦。
 
 ## 安装和配置 AWB（`v0.2.51`）
 
@@ -140,13 +120,11 @@ profile: null
 
 *`v0.2.51` 干净沙盒中 `workers --cwd "$PWD"` 的真实输出节选；其余配置字段已省略。*
 
-安装还会设置默认 **300,000-token 自动摘要目标**，用于整理较长会话，并非单次请求或总花费上限。
-
-更多自定义档位和模型映射可以看[配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md)。
+关于梯队这样划分的原因，可以看[发布介绍](/blog/introducing-agent-workbench)。更多自定义档位和模型映射可以看[配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.51/skills/orchestrate-harnesses/references/configuration.md)。
 
 ### 4. 开启会话并查看进度
 
-重新开一个 Manager 会话，把刚才那个小修复任务交出去。在任意 Git 仓库目录下，跑一条命令就能拉出当前打开的 PR 和本地 worktree 列表：
+重新开一个 Manager 会话，把这个有明确验收标准的小修复交出去：“修复 `src/list.ts` 里的分页越界问题，从 `origin/main` 切一条任务分支，补上回归测试，核对 diff 和检查结果后再向我汇报。”在任意 Git 仓库目录下，跑一条命令就能拉出当前打开的 PR 和本地 worktree 列表：
 
 ```sh
 ~/.local/bin/agent-workbench lanes
@@ -154,7 +132,7 @@ profile: null
 
 ![`v0.2.51` 沙盒中的真实 `agent-workbench lanes` 输出，home 路径显示为 `~`。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-lanes-output.png)
 
-*`v0.2.51` 沙盒实录；home 路径已显示为 `~`。*
+*AWB `v0.2.51` 沙盒中的 `lanes` 实录；home 路径已显示为 `~`。*
 
 ### 5. 接入 Antigravity
 
@@ -173,12 +151,7 @@ Antigravity 接入默认关闭，需要时在目标工作区目录执行：
 ~/.local/bin/agent-workbench uninstall --antigravity --workspace "$PWD"
 ```
 
-Linux 上还可选用 thermal helper，在重负载前检查温度并通过门禁运行命令：
-
-```sh
-~/.local/bin/agent-workbench ops thermal now
-~/.local/bin/agent-workbench ops thermal gate -- <command>
-```
+### 卸载
 
 撤销完整安装前，若启用了可选 thermal logger，先停止它，再运行：
 
@@ -189,7 +162,7 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 
 ## 策略钩子拦截了什么
 
-只靠提示词约束，跑久了迟早松动。为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照：**2026-11-28** 总计 **61** 条，**2026-11-29** 截至 **16:29:26.843 UTC** 总计 **87** 条。
+为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照：**2026-11-28** 总计 **61** 条，**2026-11-29** 截至 **16:29:26.843 UTC** 总计 **87** 条。
 
 读这组数字前先对齐三个口径（详见[拦截日志格式](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#hook-denial-log)）：单次运行可能连续触发多条拦截；日志刻意不记命令原文、参数和消息内容；另外[Stop 钩子拦截](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs#L1667)走的是独立代码路径，不计入 61 条与 87 条总数。
 
@@ -218,9 +191,9 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 
 ### 2. 保护分支并规范调用
 
-- **分支保护（[PR #56](https://github.com/onsager-ai/agent-workbench/pull/56)）**：两天日志里出现 **4** 次 `protected-branch` 拦截，全部来自 Codex `Bash`。钩子会拦下切到本地 `main` / `master`、推送受保护分支或直接改动当前受保护分支的命令。
-- **禁止轮询与死等（[PR #46](https://github.com/onsager-ai/agent-workbench/pull/46)、[PR #111](https://github.com/onsager-ai/agent-workbench/pull/111)）**：日志记下 **6** 次 `github-polling` 和 **1** 次 `sleep-loop`。凡是 `gh run watch`、`gh pr checks --watch`、`gh` 搭配 `sleep` 轮询，或者独立写的 `while` / `until sleep` 循环，一律拦截，要求改成单次查询，需要等待时交给 T3 的 `watch_pull_request`。
-- **Stop 钩子纠偏（[PR #171](https://github.com/onsager-ai/agent-workbench/pull/171)）**：在 Claude 和 Codex 里，如果 agent 结束一轮时把问题埋在普通正文里，Stop 钩子会把它打回去，让它改用原生提问工具，或者把该走协调层的决定发给登记好的协调者（相关机制我在[管理经理的经理](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax)里也写过）。**2026-11-28 UTC** 的 PR #171 修了一次误报：之前 agent 汇报“已把某决定转交协调者”时，会被误判成向用户发问；现在[Stop 钩子测试](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571)会明确区分直接提问、转述请求、引用文本和代码块。
+两天日志里有 **4** 次分支保护拦截、**6** 次 GitHub 轮询拦截和 **1** 次 `sleep-loop` 拦截。新增的 `sleep-loop` 规则（[PR #111](https://github.com/onsager-ai/agent-workbench/pull/111)）会拦下独立等待循环；状态用单次查询，需要等待时交给 T3 的 [`watch_pull_request`](https://github.com/pingdotgg/t3code)。分支和轮询规则的基本说明见[发布介绍](/blog/introducing-agent-workbench)。
+
+**2026-11-28 UTC**，[PR #171](https://github.com/onsager-ai/agent-workbench/pull/171) 修复了 Stop 钩子的误报：agent 汇报已把决定交给协调者时，不应被判成直接向用户提问；相关协作方式也见[管理经理的经理](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax)。[更新后的测试](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571)会区分直接提问、转述请求、引用文本和代码块。
 
 ### 3. 审批 L3 并限制写入
 
@@ -235,14 +208,10 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 | --- | --- |
 | 工作调用上限 | `The sixth counted work call (Read) is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
 | 禁止直接编辑 | `apply_patch to a file is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
-| 分支保护 | `The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main.` |
-| 禁止轮询 | `Blocking GitHub waits are disabled. Use watch_pull_request for waiting and single-call reads for status or logs (see orchestrate-harnesses' GitHub API budget section).` |
-| Claude Stop 提问纠偏 | `If this asks the user something, re-ask it with AskUserQuestion, putting the recommended option first and offering your best guesses as options for open-ended answers.` |
-| L3 审批 | `L3 Opus Worker needs the user's approval for this task (orchestrate-harnesses Worker ladder).` |
 | 只读 Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | 定时任务守卫 | `This schedule_task call does not meet the registered schedule rules.` |
 
-下面是 `git push origin main` 的真实 `PreToolUse` 拦截输出：
+下面是 AWB `v0.2.51` 对 `git push origin main` 的试运行（dry-run）真实 `PreToolUse` 拦截输出：
 
 ```json
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main."}}
@@ -276,6 +245,4 @@ npx skills remove -g manage-lane orchestrate-harnesses prompt-for-decisions host
 
 ## 挑一个仓库试一轮
 
-别急着一口气搭出完整的多经理班子。选一个你每天都在动的仓库，跑一遍 `npx @onsager/awb setup` 和 `~/.local/bin/agent-workbench status`，只用 Claude 就顺手把 `workers.yml` 配成 `profile: null`，然后开一个新的 Manager 会话，交给它一个真实的任务分支小修复。
-
-跑完几轮之后，看看 Manager 是怎么派单和验收的，再翻一眼拦截日志。等这套单 Manager 配 Worker 的闭环跑得稳稳当当、不再需要你反复插手，再考虑要不要加只读评审档位、接 T3 跨工具派单，或者进一步扩成[多经理协作体系](/blog/from-five-ai-managers-to-twelve)。
+挑一个日常维护的仓库，用 AWB 跑完一个真实的小修复，再根据实际体验决定下一步是否需要只读评审或跨工具协作；团队扩大时，可以接着看[多经理协作指南](/blog/from-five-ai-managers-to-twelve)。
