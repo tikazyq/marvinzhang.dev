@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Figure 1 / 2 — Why Healthy Signals Still Ship Broken Front Doors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FBF9F6;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --ink-soft: #44403C;
+      --muted: #78716C;
+      --border: #E7E5E4;
+      --border-strong: #D6D3D1;
+      --crimson: #991B1B;
+      --crimson-bg: #FEF2F2;
+      --crimson-border: #FECACA;
+      --teal: #0F766E;
+      --teal-bg: #F0FDFA;
+      --teal-border: #99F6E4;
+      --amber: #92400E;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      width: 860px;
+      padding: 36px 38px 30px;
+      background: var(--bg);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--crimson);
+      background: var(--crimson-bg);
+      border: 1px solid var(--crimson-border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 31px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .tag-amber {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .tag-stone {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: #F5F5F4;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1.5px solid var(--border);
+    }
+
+    .card-pass {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+
+    .card-fail {
+      background: var(--crimson-bg);
+      border-color: var(--crimson-border);
+    }
+
+    .card-label {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-pass .card-label { color: var(--teal); }
+    .card-fail .card-label { color: var(--crimson); }
+    .card-fail .card-label span:last-child { white-space: nowrap; }
+
+    .card-body {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .mono-line {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .provenance-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      border-left: 4px solid var(--amber);
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .route-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #FAFAF9;
+    }
+
+    .route-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .route-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .route-note {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mode-box {
+      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+
+    .mode-box.is-fail {
+      background: var(--crimson-bg);
+      border-color: var(--crimson-border);
+    }
+
+    .mode-box.is-pass {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+
+    .mode-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .verdict-fail { color: var(--crimson); }
+    .verdict-pass { color: var(--teal); }
+
+    .payload {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      line-height: 1.38;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .footer {
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-strong);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="header">
+      <div class="eyebrow">FIGURE 1 / 2</div>
+      <h1>Why Healthy Signals Still Ship Broken Front Doors</h1>
+      <p class="subtitle">Status probes pass while the route users actually hit serves the wrong thing.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">A · Crawlab Pro Account (July 2026)</h2>
+        <span class="tag-amber">First-party write-up</span>
+      </div>
+      <div class="two-col">
+        <div class="card card-pass">
+          <div class="card-label">
+            <span>Container Health Probe</span>
+            <span>HEALTHY</span>
+          </div>
+          <p class="card-body">Backend kept writing its file-backed health status. Missing <strong>envsubst</strong> and a swallowed error left nginx config empty.</p>
+          <div class="mono-line">probe: green (blind to nginx)</div>
+        </div>
+        <div class="card card-fail">
+          <div class="card-label">
+            <span>Duhem Front Door</span>
+            <span>FAIL · HELD</span>
+          </div>
+          <p class="card-body">Separate acceptance assertion hit the front door directly and held <strong>:edge</strong> before <strong>:stable</strong>.</p>
+          <div class="mono-line">AC-1::AC-1.1: actual 404, exp 200</div>
+        </div>
+      </div>
+      <div class="provenance-bar">Account only (July 17 write-up &amp; README): no raw CI bundle, digest, or timestamp archived.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">B · Pinned HTTP Demo (demo/self-masking)</h2>
+        <span class="tag-stone">127.0.0.1:8477 · Node</span>
+      </div>
+
+      <div class="route-row">
+        <div class="route-top">
+          <span class="route-path">GET /health</span>
+          <span class="route-note">HTTP 200 in both modes (blind to defect)</span>
+        </div>
+        <div class="mode-grid">
+          <div class="mode-box is-pass">
+            <div class="mode-head">
+              <span>Broken mode</span>
+              <span class="verdict-pass">AC-1.1 PASS</span>
+            </div>
+            <div class="payload">200 {"status":"healthy"}</div>
+          </div>
+          <div class="mode-box is-pass">
+            <div class="mode-head">
+              <span>Fixed (APP_FIXED=1)</span>
+              <span class="verdict-pass">AC-1.1 PASS</span>
+            </div>
+            <div class="payload">200 {"status":"healthy"}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="route-row">
+        <div class="route-top">
+          <span class="route-path">GET /</span>
+          <span class="route-note">Both return HTTP 200 · Body assertion decides</span>
+        </div>
+        <div class="mode-grid">
+          <div class="mode-box is-fail">
+            <div class="mode-head">
+              <span>Broken mode</span>
+              <span class="verdict-fail">AC-2.1 FAIL</span>
+            </div>
+            <div class="payload">200 title:"Welcome to nginx!"</div>
+          </div>
+          <div class="mode-box is-pass">
+            <div class="mode-head">
+              <span>Fixed (APP_FIXED=1)</span>
+              <span class="verdict-pass">AC-2.1 PASS</span>
+            </div>
+            <div class="payload">200 title:"Acme Dashboard"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Separate fixtures: Crawlab Pro (July 17 account) vs Node JSON demo (pin v0.9.7, commit d9e8654).</div>
+  </div>
+</body>
+</html>

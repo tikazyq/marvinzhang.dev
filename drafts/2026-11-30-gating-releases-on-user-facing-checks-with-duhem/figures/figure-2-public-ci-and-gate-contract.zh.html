@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>图 2 / 2：v0.9.7 公开 CI 自验全景与发布关边界</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink-soft: #334155;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --cobalt: #1E40AF;
+      --cobalt-bg: #EFF6FF;
+      --cobalt-border: #BFDBFE;
+      --green: #047857;
+      --green-bg: #ECFDF5;
+      --green-border: #A7F3D0;
+      --red: #B91C1C;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --slate-bg: #F1F5F9;
+      --slate-border: #64748B;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      width: 860px;
+      padding: 36px 38px 30px;
+      background: var(--bg);
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cobalt);
+      background: var(--cobalt-bg);
+      border: 1px solid var(--cobalt-border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 19px;
+      line-height: 1.48;
+      color: var(--ink-soft);
+    }
+
+    .zone-duhem {
+      background: var(--cobalt-bg);
+      border: 2px solid var(--cobalt);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .zone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .zone-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+
+    .zone-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .ci-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .ci-card {
+      background: var(--surface);
+      border: 1.5px solid var(--cobalt-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .ci-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ci-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pill-pass {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .pill-fail {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--red);
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+
+    .ci-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .ci-list li {
+      margin-top: 4px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--ink);
+    }
+
+    .eval-strip {
+      background: var(--surface);
+      border: 1.5px solid var(--cobalt-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .eval-title {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .eval-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .eval-box {
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+    }
+
+    .eval-box.pass {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .eval-box.fail {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .eval-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .eval-detail {
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+
+    .no-wrap { white-space: nowrap; }
+
+    .zone-ordinary {
+      background: var(--slate-bg);
+      border: 2px dashed var(--slate-border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 18px;
+    }
+
+    .ordinary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ordinary-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .badge-not-duhem {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--slate-border);
+      border-radius: 6px;
+      padding: 3px 10px;
+    }
+
+    .ordinary-body {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    .gate-section {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+    }
+
+    .gate-title {
+      margin: 0 0 14px;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr 24px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      height: 100%;
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--cobalt);
+      margin-bottom: 4px;
+    }
+
+    .step-cmd {
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--ink-soft);
+    }
+
+    .arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="header">
+      <div class="eyebrow">图 2 / 2</div>
+      <h1>v0.9.7 公开 CI 自验全景与发布关边界</h1>
+      <p class="subtitle">2026-11-26 UTC 锁定提交自验、单独划出的普通发布脚本，以及三步 CI 门禁契约。</p>
+    </div>
+
+    <div class="zone-duhem">
+      <div class="zone-head">
+        <h2 class="zone-title">Duhem 公开 CI 自验</h2>
+        <span class="zone-meta">v0.9.7 · d9e8654</span>
+      </div>
+
+      <div class="ci-grid">
+        <div class="ci-card">
+          <div class="ci-card-head">
+            <span class="ci-name">self-verify（45747703234）</span>
+            <span class="pill-pass">PASS</span>
+          </div>
+          <ul class="ci-list">
+            <li><span class="mono">RunSummary v2</span> · <span class="mono">7P8D…DD3R</span></li>
+            <li>分片 1：<span class="mono">2/2</span> + 原生 <span class="mono">shell-smoke</span></li>
+            <li>分片 2：<span class="mono">1/1</span> · 分片覆盖校验通过</li>
+          </ul>
+        </div>
+
+        <div class="ci-card">
+          <div class="ci-card-head">
+            <span class="ci-name">主干 CI 分片 1（45747703230）</span>
+            <span class="pill-pass">PASS</span>
+          </div>
+          <ul class="ci-list">
+            <li>范围：选中 <span class="mono">6 / 7</span> 个叶子定义</li>
+            <li><span class="mono">16/16</span> 检查通过 · 启停 <span class="mono">1/1</span></li>
+            <li><span class="mono">cargo-test</span> 与 <span class="mono">fmt</span> 归于原生运行</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="eval-strip">
+        <div class="eval-title">同次运行中的受控正反样本（job 139667716815）</div>
+        <div class="eval-pair">
+          <div class="eval-box pass">
+            <div class="eval-top">
+              <span>reference/app.mjs</span>
+              <span class="pill-pass">PASS · 0</span>
+            </div>
+            <div class="eval-detail">输出 <span class="mono">ready</span> · AC-1 / AC-2 全过</div>
+          </div>
+          <div class="eval-box fail">
+            <div class="eval-top">
+              <span>wrong/app.mjs</span>
+              <span class="pill-fail">FAIL · 非零</span>
+            </div>
+            <div class="eval-detail">输出 <span class="mono">not ready</span> · AC-1 失败 / <span class="no-wrap">AC-2 通过</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone-ordinary">
+      <div class="ordinary-head">
+        <h2 class="ordinary-title">普通发布 CI（Run 45747843011 · #724 / #731 / #732）</h2>
+        <span class="badge-not-duhem">非 Duhem 执行</span>
+      </div>
+      <p class="ordinary-body"><strong>Bash cmp</strong>（release.yml）比对 5 份 GitHub 压缩包中的 LICENSE 与 NOTICE；<strong>Node publish.mjs</strong> 校验 5 个 npm 平台包与入口包。属于与 Duhem 并行的普通发布脚本。</p>
+    </div>
+
+    <div class="gate-section">
+      <h2 class="gate-title">你的第一道用户入口 CI 门禁（直接调 CLI）</h2>
+      <div class="steps">
+        <div class="step-box">
+          <div class="step-num">第 1 步</div>
+          <div class="step-cmd">duhem validate</div>
+          <div class="step-desc">先校验 .duhem/duhem.yml <span class="no-wrap">语法。</span></div>
+        </div>
+        <div class="arrow">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 10H16M16 10L11 5M16 10L11 15" stroke="#1E40AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step-box">
+          <div class="step-num">第 2 步</div>
+          <div class="step-cmd">duhem run</div>
+          <div class="step-desc">访问真实入口，断言状态码与响应体；使用 <span class="no-wrap">--reporter json</span>。</div>
+        </div>
+        <div class="arrow">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 10H16M16 10L11 5M16 10L11 15" stroke="#1E40AF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step-box">
+          <div class="step-num">第 3 步</div>
+          <div class="step-cmd">按退出码 0 放行</div>
+          <div class="step-desc">仅 Pass 放行晋级，失败时也留存 JSON 与 DB。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">退出码契约：0 = 有效 Pass；非零 = Fail、Inconclusive 或环境准备与报告写入错误。</div>
+  </div>
+</body>
+</html>

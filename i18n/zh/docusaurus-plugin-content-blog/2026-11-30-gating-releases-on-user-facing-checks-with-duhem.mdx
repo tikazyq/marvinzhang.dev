@@ -1,0 +1,142 @@
+---
+slug: gating-releases-on-user-facing-checks-with-duhem
+title: "用 Duhem 把发布关设在用户入口：从一次假绿灯事故到 CI 落地"
+description: "把一道确定性的验收关设在用户真正访问的入口上：回顾 7 月 Crawlab Pro 假绿灯事故，拆解锁定在 v0.9.7 的 HTTP 教学示例与公开 CI 自验结果，并给出直接可抄的 CI 接入配方与边界说明。"
+authors: ["marvin"]
+tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
+date: 2026-11-30
+image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.zh.png
+unlisted: true
+---
+
+健康检查全绿、CI 流水线全过，照样可能把坏掉的用户入口发到线上。团队常见的反应是继续堆单元测试，或者每次发版前找人手工点一遍预发环境。可现在[写代码越来越便宜，人的注意力越来越贵](/blog/cheap-code-scarce-attention)，这两种办法都扛不住节奏。更省心的做法其实很窄：把**一道**确定性的验收检查设在用户真正访问的入口上，直接跑在即将发布的真实构建产物上，原有的健康检查和 CI 测试照旧保留。
+
+这道验收关和单元测试各有分工：我在[早前关于单元测试的文章](/blog/unit-tests-love-hate)里写过，单元测试检查的是隔离运行的代码；更高层的检查则能验证用户实际看到的行为。
+
+这正是开源验收工具 [Duhem](https://github.com/onsager-ai/duhem) 想干的活。往下展开之前，先把现有证据的底牌亮清楚。本文依据的全部材料，来自一次自用产品的事故复盘（2026 年 7 月中旬的 Crawlab Pro）、一个你可以本地复现的录屏教学示例，以及 Duhem 自己在 [v0.9.7 版本](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7)（提交 `d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`）上的公开 CI 自验记录。目前经核实的外部团队采用案例仍是 0。所以这篇文章是一份自用实践拆解和上手指南，拿去在自己的构建上试跑最合适，先不谈什么行业背书。
+
+{/* truncate */}
+
+## 健康检查全绿，用户入口为什么还是挂了
+
+2026 年 7 月中旬，Crawlab Pro 的一个 `:edge` 镜像在晋级 `:stable` 前被拦了下来。根据我们在 [7 月 17 日公开文章中的记录](/blog/introducing-duhem)以及[锁定提交的 README](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/README.md#L16-L20)，当时镜像里缺了 `envsubst` 工具，启动脚本里的输出重定向又吞掉了错误，结果 nginx 拿到了一份空配置。
+
+容器自带的健康探针全程没有报警。后端进程照常把健康状态写进本地文件，容器也就一直对外汇报“健康”。问题之所以没溜出去，是因为当时单独跑了一套直击用户入口的验收检查，在 `AC-1::AC-1.1` 这一条上亮了红灯：
+
+- **断言条件**：`$steps.front.outputs.status == 200`
+- **实测结果**：实际返回 `404`，预期 `200`
+
+修复动作不大：补装 `envsubst`，并把脚本改成渲染成功后再替换 nginx 配置。重新执行 `duhem run .duhem/regression`，结果变成 `pass`。那篇文章也交代了后续：事故当天这道验收关还是手动触发的，之后改成了每次 `:edge` 构建自动执行，必须过绿灯才能晋级 `:stable`。
+
+证据边界这里必须说透。以上技术细节和晋级经过，都来自 7 月 17 日的公开复盘和锁定版本的 README。当时那次运行的原始 CI 链接、Duhem 原始证据包、候选镜像摘要、晋级日志以及精确的事故时间戳，都没有归档在可核查的记录里。因此我们没有依据去算“省了多少停机分钟”“救了多少用户”，唯一能站得住的事实是：一道直接测用户入口的断言，拦住了容器内部文件健康检查漏掉的故障。
+
+## 用一个极简 HTTP 教学示例看懂自掩盖故障
+
+想看清“健康探针全绿，入口内容已坏”是怎么发生的，不用拉起一整套 Crawlab 集群。Duhem 仓库里自带了一个很小的教学示例 `demo/self-masking`（[服务代码](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/app.js#L8-L25)，[验证定义](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L14-L41)）。
+
+先把定位划清：这是一个**教学示例**，跟 Crawlab Pro 事故是两码事。它的两个接口都跑在监听 `127.0.0.1:8477` 的小型 Node JSON 服务上。Duhem 通过 `api/call` 发真实 HTTP 请求，环境变量 `APP_FIXED=1` 用来切换返回内容，里面的 `"Welcome to nginx!"` 只是 Node 服务返回的一段 JSON 字符串。
+
+![2026 年 7 月 Crawlab Pro 自用复盘与锁定版 demo/self-masking HTTP 教学示例对比：两者的内部健康信号均为通过，但独立的用户入口断言分别抓出了 404 状态码与错误的 JSON 标题](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.zh.png)
+
+把两个接口并排摆出来，问题一眼就能看穿：
+
+| 入口路径 | 故障模式 | 修复模式（`APP_FIXED=1`） | Duhem 断言 |
+| --- | --- | --- | --- |
+| `GET /health` | `200`，`{"status":"healthy"}` | `200`，`{"status":"healthy"}` | `AC-1.1`：状态码 `200` 且 `body.status == "healthy"` |
+| `GET /` | `200`，`{"app":"acme","title":"Welcome to nginx!"}` | `200`，`{"app":"acme","title":"Acme Dashboard"}` | `AC-2.1`：状态码 `200` 且 `body.title == "Acme Dashboard"` |
+
+两种模式下，两个路径返回的 HTTP 状态码全都是 `200`。盯着 `/health` 的探针永远是绿的，就算对 `/` 只查状态码也照样过关。真正把坏包和好包区分开的，是对响应体里业务标识字段的那条断言。
+
+仓库里保存的演示输出中，故障模式先打印出 `{"status":"healthy"}`，随后在 `AC-2::AC-2.1` 上报 `fail`：
+
+- **断言条件**：`$steps.front.outputs.body.title == "Acme Dashboard"`
+- **实测结果**：实际返回 `"Welcome to nginx!"`，预期 `"Acme Dashboard"`
+
+加上 `APP_FIXED=1` 再跑，结果变为 `pass`。这段演示输出的来源同样要说清楚：文本取自仓库里的 SVG 渲染脚本（[`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30)，于 `2026-07-20` `+08:00` 即 `2026-07-19 UTC` 提交在 [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)）。脚本注释说明文本采自两次实际运行，但播放节奏是合成的，里面也没有记录运行时间戳、CLI 版本、原始日志、证据包或 CI 链接。仓库里同样没有归档 `v0.9.7` 下的原始录屏，所以最靠谱的验证方式就是按下面的锁定命令在本地亲手跑一遍。
+
+### 本地复现锁定在 `v0.9.7` 的演示
+
+**前置条件**：Node.js 18+ 与 npm、Git、Bash、`curl`，可联网安装和克隆，受支持的运行平台（Linux 需 glibc），以及空闲的本地回环端口 `8477`。因为这个示例只做 HTTP 检查，不需要安装 Chromium。不想走 npm 的话，也可以直接去 [Release `v0.9.7`](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7) 下载对应平台的预编译压缩包，并用同页的 `SHA256SUMS.txt` 校验（演示服务本身仍需 Node.js）。
+
+```sh
+npm install -g duhem@0.9.7
+duhem --version
+git clone --branch v0.9.7 --depth 1 https://github.com/onsager-ai/duhem.git duhem-0.9.7
+cd duhem-0.9.7
+git rev-parse HEAD
+duhem validate demo/self-masking
+PORT=8477 DUHEM=duhem bash demo/self-masking/run.sh
+```
+
+跑的时候留意脚本里的两个细节（见 [`run.sh`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/run.sh#L6-L24) 和 [`duhem.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L6-L12)）：
+
+1. **看两次 CLI 判定，别拿包装脚本的退出码当卡点**。`run.sh` 故意先跑故障模式，跳过第一次 CLI 报错，再跑修复模式，最后清理服务进程。脚本结束时的 shell 返回值只反映清理动作，不能拿来做发布门禁。
+2. **默认保留 `8477` 端口，改端口要同步改验证定义**。`PORT` 环境变量只控制 Node 服务和就绪探针，`demo/self-masking/duhem.yml` 里两条输入 URL 默认写死了 `8477`。
+
+## `v0.9.7` 的公开 CI 自验实际长什么样
+
+事故复盘和本地示例讲的是原理，公开 CI 里的原始产物才能说明工具在无人值守环境下吐出的到底是什么。**2026-11-26 03:15:08 UTC**，锁定在 `v0.9.7`（`d9e8654bb617b2e5557450a91e9274f9f6d8c9ec`）的 `self-verify` 推送工作流跑完了 [Run `45747703234`](https://github.com/onsager-ai/duhem/actions/runs/45747703234)。
+
+![v0.9.7 于 2026-11-26 UTC 的公开 CI 自验全景与发布关边界：上方为 Duhem 负责的分片 JSON 自验、Core CI 分片 1 与受控正反样本夹具，中部明确划出非 Duhem 执行的普通发布脚本校验，下方为读者可直接套用的三步 CI 接入契约](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-2-public-ci-and-gate-contract.zh.png)
+
+同一提交下，有三组直接可查的公开证据：
+
+1. **可直接下载核对的分片 JSON 摘要（`Criterion-sized distributed selection`）**。执行 [`verifications/sharding-example/duhem.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/sharding-example/duhem.yml#L1-L27) 生成了两份可直接读取的 `RunSummary` JSON 产物，头部字段一致（`verification: verifications/sharding-example/duhem.yml`、`schema_version: "2"`、`origin: shard`、`parent_run_id: 7P8D37RTYSTD5CBJ4H1C2TDD3R`、`verdict: pass`）：
+   - [分片 1 JSON 压缩包](https://github.com/onsager-ai/duhem/actions/runs/45747703234/artifacts/15084286418)：`GREETING: pass`，`2/2` 条 Duhem 检查通过（0 失败、0 未决、`failures: []`），同时单独记录了一条原生命令 `shell-smoke` 通过且 `exit_code: 0`。
+   - [分片 2 JSON 压缩包](https://github.com/onsager-ai/duhem/actions/runs/45747703234/artifacts/15084071943)：`SECOND: pass`，`1/1` 条 Duhem 检查通过（0 失败、0 未决、`failures: []`）。
+   - 随后的[分片覆盖校验任务](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139668166750)同样通过。
+2. **同一次运行里故意塞入坏样本并成功拦截**。在 [`eval task example and Harbor adapter`](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) 任务中（[工作流](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/self-verify.yml#L226-L247)，[验证定义](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/duhem.yml#L4-L33)），`duhem run` 带着 JSON 报告模式跑了 `Eval task example — readiness promise`，要求标准输出精确等于 `ready\n` 且退出码为 `0`：
+   - [`reference/app.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/candidates/reference/app.mjs#L1) 打印 `ready`，判定 `pass`（`AC-1 pass`、`AC-2 pass`，退出码 `0`）。
+   - [`wrong/app.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/verifications/eval-task-example/candidates/wrong/app.mjs#L1) 打印 `not ready`，判定 `fail`（`AC-1 fail`、`AC-2 pass`，非零退出）。
+
+   需要说明的是，这是一组受控测试夹具，不算线上突发回归；CI 日志和通过的断言步骤证实了这两个判定，但单候选人的 JSON 文件留在了 runner 本地，没有作为构建产物上传。
+3. **主干 CI 与工作流命名边界**。同一提交上的主干 [`CI` 分片 1](https://github.com/onsager-ai/duhem/actions/runs/45747703230/job/139667677345)（[`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L56-L85)）输出了 `pass`、`Scope: 6 of 7 leaves selected` 以及 `Total: 16 checks · 16 passed · 0 failed · 0 inconclusive · setup 1/1 · teardown 1/1`，并把 `cargo-test` 和 `cargo-fmt` 归类在 `Native runs` 下。看仓库工作流名字时别望文生义：`ui-smoke` 跑的是普通 Cargo 测试，`browser-autoprovision-smoke` 才是用 Duhem CLI 跑浏览器夹具（[`ci.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/ci.yml#L129-L231)），而 [`dogfood`](https://github.com/onsager-ai/duhem/actions/runs/45747703228/job/139667677180)（[`dogfood.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/dogfood.yml#L69-L117)）主要校验 action 接线、CLI 试跑以及 composite action 的路径拒绝逻辑。
+
+:::note 旁注：普通发布 CI 与 Duhem 各管一摊（别混为一谈）
+`2026-11-26 UTC` 当天，`v0.9.7` 发版还修掉了一个打包漏文件的问题（[`#724`](https://github.com/onsager-ai/duhem/issues/724) 报告 `v0.9.6` 的 Linux x64 压缩包少了 `NOTICE`，npm 入口包和平台包同时缺了 `LICENSE` 和 `NOTICE`）。经 [`#731`](https://github.com/onsager-ai/duhem/pull/731) 与 [`#732`](https://github.com/onsager-ai/duhem/pull/732) 修复后，合入前演练（[`45745944023`](https://github.com/onsager-ai/duhem/actions/runs/45745944023)，`02:58:57 UTC` 启动）与 `v0.9.7` 正式打标发布（[`45747843011`](https://github.com/onsager-ai/duhem/actions/runs/45747843011)，`03:16:23 UTC` 启动，`03:27:05 UTC` 发布）校验了全部 5 份 GitHub 压缩包（含 `SHA256SUMS.txt`）、5 个 npm 平台包以及 npm 入口包（日志记录 `verified LICENSE and NOTICE in duhem` 和 `+ duhem@0.9.7`）。
+
+**这些打包检查不是 Duhem 做的。** GitHub 压缩包靠的是 [`release.yml`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/workflows/release.yml#L92-L138) 里普通的 Bash 解压加 `cmp` 逐字节比对，npm tarball 靠的是 [`npm/scripts/publish.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/npm/scripts/publish.mjs#L55-L91) 里的 Node 校验脚本（另外 `#731` 里删掉 `NOTICE` 的反向验证也是作者本地跑的，并未进 CI）。打包约束归普通构建脚本管，用户入口行为归 Duhem 管，本来就该这样分工。
+:::
+
+## 在你自己的 CI 里先加第一条用户入口检查
+
+之前写[怎么不再一直盯着 agent 干活](/blog/stop-babysitting-your-agent)和[从 5 个 AI 经理扩到 12 个](/blog/from-five-ai-managers-to-twelve)时，反复踩出一个共识：自动门禁要想真起作用，必须足够小、判定确定，而且直接卡在放行路径上。落地到自己的项目里，先在 `.duhem/duhem.yml` 里只写**一条**可观测的产品标准：
+
+1. 在 CI 里启动真正要发布的候选构建或容器镜像，等它就绪并确保验证步骤能连上服务。
+2. 用 `api/call` 访问用户入口路由，同时断言 HTTP 状态码和响应体里的关键业务字段（如果直接套用[产品仓库模板](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/templates/product-repo/README.md#L48-L124)，记得把模板里的 `echo` 占位替换成真实检查；模板文档里给的还是旧的 `v0.9.6` 示例，下面的命令已锁定 `v0.9.7`，对应 [`v0.9.7` schema](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/docs/getting-started.md#L45-L70)）。
+3. 把校验和执行作为正常会失败的 CI 步骤跑起来：
+
+```sh
+npm install -g duhem@0.9.7
+duhem validate .duhem/duhem.yml
+duhem run .duhem/duhem.yml --no-live --reporter json --db .duhem/evidence.db > duhem-summary.json
+```
+
+如果想用 GitHub 复合 action，可以调用 `onsager-ai/duhem/.github/actions/run@v0.9.7`，传入 `verification-source: workspace` 和 `verification-path: .duhem/duhem.yml`（见 [Action 说明](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/.github/actions/run/README.md#L13-L69)）。注意取舍：复合 action 会构建锁定版本的 CLI 并安装浏览器工具链；如果只跑 HTTP 检查，直接调上面三行 CLI 命令更轻更快。
+
+### 退出码契约与门禁接线
+
+Duhem CLI 的退出码规则非常直接（见[单文件运行逻辑](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/crates/duhem-cli/src/run_cmd.rs#L989-L1004)与[套件运行逻辑](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/crates/duhem-cli/src/run_cmd.rs#L1048-L1060)）：
+
+- **退出码 `0`**：最终有效判定为 `Pass`。
+- **非零退出码**：判定为 `Fail`、有效判定为 `Inconclusive`，或者发生了环境准备与报告写入错误（策略配置和必跑清理步骤也会影响最终有效判定）。
+
+正因为配置出错同样会返回非零退出码，别只看红绿灯就下结论：务必检查输出的判定结果和失败详情，并在**失败时也照常保留** `duhem-summary.json` 与 `.duhem/evidence.db`（例如 GitHub Actions 里加 `if: always()`）。想卡合并，就把该任务加进分支保护的必过检查；想卡发版，就让镜像晋级或发布任务显式依赖它。使用复合 action 时，它会透传 CLI 退出码，并在摘要可用时输出 `verdict`、`store` 和 `run-id`。
+
+### 每次运行该留下哪些证据
+
+一道没有上下文的绿灯，过两周谁都说不清当时到底验了什么。建议每次 CI 执行至少留存三类信息：
+
+- **运行标识**：UTC 时间戳、`duhem --version`、锁定的验证定义提交哈希、候选构建哈希或镜像摘要、环境与入口地址标识、执行命令与退出码，以及 CI 任务链接。
+- **结构化判定**：JSON 摘要（单份叶子定义输出 `RunSummary` v2，清单套件输出 `RunSetSummary` v1 并在 `runs[]` 下汇总各叶子结果；注意看选中条数，它划定了“通过”实际覆盖的范围，见 [`docs/getting-started.md`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/docs/getting-started.md#L174-L189)）。
+- **排障现场**：脱敏后的健康接口与入口响应，以及失败的检查 ID 和实测/预期对比值。`run-id` 和 `.duhem/evidence.db`（或导出的证据包）留在内部归档，任何对外引用的片段都先清干净密钥和业务数据。
+
+## 边界说清楚，欢迎拿真实构建来试
+
+把话说在明处，目前能证明的东西边界非常清晰：
+
+- **证据范围有限**：现有公开记录只包含一次自用产品事故复盘（且未归档原始 CI 产物与镜像摘要）以及 Duhem 自己仓库里的公开 CI 自验。外部团队的已确认采用数目前是 0，我们不拿它吹什么普及度、省时比例或线上止损收益。
+- **不会自动发现没写的断言**：Duhem 只验证你明确写进文件并实际跑起来的条件。路由没覆盖、关键字段没写断言，绿灯照样说明不了什么。
+- **它是补位，不替代现有防线**：容器健康检查、单元与集成测试、普通发版打包脚本都该留着。Duhem 站在它们旁边，专门把关候选产物面向用户的那道门。
+
+如果你的服务也踩过“流水线全绿、用户入口已坏”的坑，不妨用 `duhem@0.9.7` 给自己的候选发布包加上**一条**用户入口检查，在真实构建上跑一遍。不管它是拦住了一次真回归，还是在你的 CI 流程里卡了壳，都欢迎去 [Duhem 仓库提 issue](https://github.com/onsager-ai/duhem/issues)，把实际跑出来的效果和不够顺手的地方直接甩过来。
