@@ -230,7 +230,7 @@ function ProjectCard({project}: {project: Project; key?: string}) {
   );
 }
 
-function Projects() {
+function ChineseProjects() {
   return (
     <Layout
       title={translate({
@@ -313,6 +313,50 @@ function Projects() {
       </main>
     </Layout>
   );
+}
+
+const englishProjects = [
+  {name: 'Crawlab', stack: 'Go / TypeScript', description: 'Distributed web crawler management platform with 12,200+ GitHub stars.', repo: 'https://github.com/crawlab-team/crawlab', live: 'https://www.crawlab.cn', blog: '/blog/crawlab', image: '/img/projects/crawlab.svg'},
+  {name: 'Agent Workbench (awb)', stack: 'JavaScript / Node', description: 'Skills and policy hooks for running Claude Code and Codex agents as one Manager + Worker team.', repo: 'https://github.com/onsager-ai/agent-workbench', blog: '/blog/introducing-agent-workbench', image: '/img/blog/2026-11-21-introducing-agent-workbench/how-it-works-light.svg'},
+  {name: 'Tolmap', stack: 'Rust / TypeScript', description: 'A deterministic code map that turns Git repositories into named districts, dependency routes, and CLI queries for humans and coding agents.', repo: 'https://github.com/onsager-ai/tolmap', image: '/img/blog/2026-11-30-introducing-tolmap/01-vite-overview.png'},
+  {name: 'Duhem', stack: 'Rust', description: 'Deterministic acceptance verification that gates releases on user-facing checks against real candidate builds.', repo: 'https://github.com/onsager-ai/duhem', blog: '/blog/introducing-duhem', image: '/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-overview.png'},
+  {name: 'Kirzner (formerly ArtiPub)', stack: 'Rust', description: 'Cross-platform technical article publishing and distribution, rewritten in Rust; 3,100+ GitHub stars.', repo: 'https://github.com/onsager-ai/kirzner', blog: '/blog/artipub', image: '/img/projects/artipub.png'},
+  {name: 'LeanSpec', stack: 'Rust', description: 'A lightweight Spec-Driven Development framework for AI-assisted engineering; 300+ GitHub stars.', repo: 'https://github.com/codervisor/leanspec'},
+  {name: 'Semon', stack: 'Rust', description: 'Local-first agent harness telemetry for offline analysis of Claude Code and Codex.', repo: 'https://github.com/onsager-ai/semon'},
+  {name: 'Ostrom', stack: 'TypeScript', description: 'Commons-style governance for agent workflow conventions, with provenance and falsifiable preconditions.', repo: 'https://github.com/onsager-ai/ostrom'},
+];
+
+function EnglishProjects() {
+  return (
+    <Layout title="Projects" description="Current open-source software projects by Marvin Zhang.">
+      <div className={clsx('hero hero--primary', styles.heroBanner)}><div className="container"><h1 className="hero__title">Projects</h1><p className="hero__subtitle">Open-source tools for data collection, software development, and AI agent workflows</p></div></div>
+      <main className="container margin-vert--lg">
+        <div className={styles.englishProjects}>
+          {englishProjects.map((project) => (
+            <article className={styles.englishProjectCard} key={project.name}>
+              {project.image && <img src={project.image} alt={`${project.name} ${project.name === 'Crawlab' ? 'icon' : 'screenshot'}`} className={clsx(styles.englishProjectImage, project.name === 'Crawlab' && styles.englishProjectIcon)} />}
+              <div className={styles.englishProjectBody}>
+                <p className={styles.englishProjectStack}>{project.stack}</p>
+                <h2>{project.name}</h2>
+                <p>{project.description}</p>
+                <div className={styles.englishProjectLinks}>
+                  <a href={project.repo} target="_blank" rel="noopener noreferrer">GitHub</a>
+                  {project.live && <a href={project.live} target="_blank" rel="noopener noreferrer">Website</a>}
+                  {project.blog && <Link to={project.blog}>Article</Link>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </main>
+    </Layout>
+  );
+}
+
+function Projects() {
+  const {i18n} = useDocusaurusContext();
+  const isZh = i18n.currentLocale === 'zh';
+  return isZh ? <ChineseProjects /> : <EnglishProjects />;
 }
 
 export default Projects;
