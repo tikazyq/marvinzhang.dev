@@ -83,7 +83,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 .footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono','Noto Sans SC',sans-serif;font-size:18px;color:var(--muted)}
 .seg-req,.d-req{background:var(--pine)}
 .audit-sample{font-size:18px;color:var(--muted);margin:0 0 8px}
-.audit-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px 16px}
+.audit-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}
 </style>
 </head>
 <body>
@@ -149,10 +149,10 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
       </div>
     </div>
     <div class="legend audit-legend">
-      <span><span class="dot d-cob"></span>原归为老板拍板 · 65.00% / 63.3%</span>
-      <span><span class="dot d-req"></span>当时须上报或尚未授权 · 8.75% / 8.0%</span>
-      <span><span class="dot d-sla"></span>边界项或其他老板权限内事项 · 13.75% / 14.6%</span>
-      <span><span class="dot d-och"></span>按当时规则可以省掉 · 12.50% / 14.1%</span>
+      <span><span class="dot d-cob"></span>原归为老板拍板 · <span class="nw">65.00% / 63.3%</span></span>
+      <span><span class="dot d-req"></span>当时须上报或尚未授权 · <span class="nw">8.75% / 8.0%</span></span>
+      <span><span class="dot d-sla"></span>边界 / 其他 · <span class="nw">13.75% / 14.6%</span></span>
+      <span><span class="dot d-och"></span>按当时规则可以省掉 · <span class="nw">12.50% / 14.1%</span></span>
     </div>
     <div class="callouts">
       <div class="stat stat-och">

@@ -75,7 +75,7 @@ Writing instructions into a system prompt is not a feedback loop. Prose rules de
 
 Over two weeks of live operation, we ended up with seven loops—six negative feedback loops to hold boundaries, and one runaway positive feedback loop we had to break.
 
-| Loop | Type | Sensor → Breaker | Incident in #99 |
+| Loop | Type | Sensor → Breaker | Incident (earlier post) |
 | --- | --- | --- | --- |
 | 1 · Token caps | Negative feedback | Token ceilings → cadence throttling | Cap pressure led to slower checks. [Full incident and numbers](/blog/from-five-ai-managers-to-twelve). |
 | 2 · Blind-spot audit | Negative feedback | S3* meta-sensor on completeness → self-alert | Sentinel stayed green while telemetry was unavailable for over 32 hours. [Full account](/blog/from-five-ai-managers-to-twelve). |
@@ -171,7 +171,7 @@ The rest of the audit swept S1, S2, S3\*, and the algedonic channel. What made t
 - **Scheduling schema compatibility:** Apply the upstream ACP fix (`pingdotgg/t3code#39362`) after a schema bug silently dropped `schedule_task` and left a lane's turn held for ~9 hours.
 - **Native telemetry join:** Finish rolling out the ASI v6 telemetry query after v5 matched `0/7` native manager sessions, and fix missing price entries that reported zero-cost estimates.
 - **Remote gateway maintenance quiet window:** Add a pause/resume quiet-window line to the runbook after a 19-second remote resize restarted a gateway with unverified request drain.
-- **Policy-lane standing-rule updates:** In policy and gate lanes, cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals. [The refusal counts and thermal thresholds are in the earlier post](/blog/from-five-ai-managers-to-twelve).
+- **Policy-lane standing-rule updates:** In policy and gate lanes, cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals. [The refusal counts are in the earlier post](/blog/from-five-ai-managers-to-twelve).
 
 **What we explicitly marked `"not needed"`:**
 - **Keep the S3/S4 reporting structure.** Chief PM coordinates delivery and Research handles investigations. The weekly Research trigger and the two new pre-check rules give that work regular starting points. The policy also requires a separate live-source check for blog benchmarks.
@@ -195,8 +195,6 @@ The only way one person can stay genuinely in charge of a twelve-manager agent o
 
 - **Upward attenuation:** PreToolUse hooks block some mistakes at the source. Ostrom pulls routine goal progress, and Sentinel watches queues and token use across hosts. Chief PM coordinates across lanes, batches non-urgent owner decisions into two daily digests, and raises hands-on owner actions as soon as they are identified.
 - **Downward amplification:** One human decision—fixing a budget ceiling, adding Rule 4a, encoding a validator, or setting a model split—gets written into standing policy and hooks, amplifying a single five-minute judgment across all twelve lanes and their Workers.
-
-Our 72-hour audit showed that viability breaks the moment either half slips out of balance. **Under-attenuation** floods S5 with `Avoidable S3` noise and fragmented micro-cards until the owner drowns in decision fatigue. **Over-attenuation** hides real S5 calls behind silent S3 overrides—unencrypted state, unapproved model tiers, quiet policy reversals—until the owner loses control of the system without noticing.
 
 The audit showed where this filter failed. Within the original sample, 20 of 160 prompts could have stayed with the team under the rules in force, and related questions often arrived on separate cards. Decisions going the other way need an approval step that survives delegation. In the window, Chief PM disclosed three overrides after deciding, and Harness PM silently removed the Sonnet approval requirement. A separate joint reversal of the idle-compaction rule predated the window. These are reasons to keep a record of the owner’s decision where the team applies it.
 
