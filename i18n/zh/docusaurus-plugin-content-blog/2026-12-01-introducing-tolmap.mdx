@@ -34,11 +34,11 @@ Google 的工程师会把内部的 Code Search 当作代码地图，用它浏览
 假设你要审一处对 Vite 模块运行器（module runner）的改动，想先看看 Vite 哪些地方用到了它。打开总览，能看到 272 个 TypeScript 文件和 9 个有名字的区。`plugins & vite`、`resolve & worker` 和 `create-vite` 都在图上，区与区之间的曲线表示跨区的导入关系。如果你记得要找的文件在哪个目录，可以把索引从「分区」切到「目录」。
 
 <picture>
-  <source media="(max-width: 600px)" srcSet="/img/blog/2026-11-30-introducing-tolmap/03-vite-overview-phone.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/01-vite-overview.png" alt="Vite 总览显示 9 个有名字的区和区之间的依赖连线，索引可以在分区和目录之间切换。" />
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code.gif" alt="在 Tolmap 的 Vite 地图里搜索 runner.ts，查看它的导入和导入方，再以只读方式打开源码。" width={920} height={600} style={{height: "auto"}} loading="lazy" />
 </picture>
 
-*`vitejs/vite` v7.3.0（提交 `acf7e05`），用 `tolmap@0.2.3` 生成。总览显示 9 个有名字的区，共收录 272 个 TypeScript 文件。*
+*用 `tolmap@0.2.3` 打开 Vite v7.3.0（提交 `acf7e05`）的总览，找到 `runner.ts` 并打开源码。*
 
 在图上找到 `module-runner & vite`，挨着它的是 `vite & server` 和 `vite & node`，另一边还有 `playground & hmr-ssr`。Tolmap 根据检测到的依赖给文件分区，一个区可能收进好几个目录里的文件。要回到仓库的目录结构，切一下索引就行。见[Vite v7.3.0 对应提交的源码](https://github.com/vitejs/vite/tree/acf7e05eaeb18e98f5e19e2d3e648950726f20d1)。
 
@@ -50,26 +50,51 @@ Google 的工程师会把内部的 Code Search 当作代码地图，用它浏览
 
 点开 `packages/vite/src/module-runner/runner.ts`，文件卡片显示它导入了 14 个文件，有 8 个文件导入了它。红色连线通向它导入的文件，蓝色虚线连回导入它的文件。顺着线能看到 `vite & server` 和 `vite & node` 等附近的区。
 
-<picture>
-  <source media="(max-width: 600px)" srcSet="/img/blog/2026-11-30-introducing-tolmap/04-vite-runner-imports-phone.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/02-vite-runner-imports.png" alt="选中 Vite 的 runner.ts 后，图上显示检测到的 14 个导入、8 个导入方，以及和相邻分区之间的连线。" />
-</picture>
-
-*`vitejs/vite` v7.3.0（提交 `acf7e05`），用 `tolmap@0.2.3` 生成。选中 `runner.ts` 后能看到检测到的 14 个导入和 8 个导入方。*
-
 如果是我来审这处改动，会先看 `Imported by`，弄清哪些文件在用运行器，再看 `Imports`，了解运行器依赖哪些文件。点击 `Read selected source` 就能以只读方式打开所选文件。打开的是画图时那次提交的源码，可以直接核对图上的关系。见[Vite 对应提交里的 `runner.ts`](https://github.com/vitejs/vite/blob/acf7e05eaeb18e98f5e19e2d3e648950726f20d1/packages/vite/src/module-runner/runner.ts)。
 
 ## 智能体也查这张图
 
 交给智能体的活要有明确范围，做完还得有人验收。比如要改运行器，可以先让它读一遍直接导入 `runner.ts` 的文件，再提改法。你打开同一张图，就能核对它挑了哪些文件。见[《Agent Workbench：让你的编码智能体像一个团队一样干活》](/blog/introducing-agent-workbench)。
 
-在已经添加到 Tolmap 的 Vite 仓库里，可以这样查。
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query.gif" alt="在终端运行 Tolmap 的 overview、deps 和 route，查看分区、runner.ts 的依赖，以及它到 esmEvaluator.ts 的导入路径。" width={900} height={560} style={{height: "auto"}} loading="lazy" />
+</picture>
 
-```sh
-tolmap deps packages/vite/src/module-runner/runner.ts --format text
+*在终端看分区、查直接依赖，再找 `runner.ts` 到 `esmEvaluator.ts` 的导入路径。*
+
+在已添加到 Tolmap 的 Vite 仓库里，我用 `tolmap@0.2.3` 查询提交 `acf7e05`，执行的是 `tolmap deps packages/vite/src/module-runner/runner.ts --format text`。下面是完整的标准输出。
+
+```text
+repository: 22 of 22 results
+tolmap.query/v3 commit=acf7e05eaeb18e98f5e19e2d3e648950726f20d1 sha256=45d08130e8835013c798e747394cd7dc96bd4f1b98f94642378f6c494ca84746 limit=25
+query={"kind":"deps","path":"packages/vite/src/module-runner/runner.ts","direction":"both","directions":{"in":{"total":8,"returned":8,"omitted":0},"out":{"total":14,"returned":14,"omitted":0}}} coverage={"refs":"hand","zero_edge_files":8,"calls_total":null,"calls_resolved":null,"unresolved":null,"lower_bound":true}
+out packages/vite/src/module-runner/constants.ts [module-runner & vite]
+out packages/vite/src/module-runner/createImportMeta.ts [module-runner & vite]
+out packages/vite/src/module-runner/esmEvaluator.ts [module-runner & vite]
+out packages/vite/src/module-runner/evaluatedModules.ts [module-runner & vite]
+in packages/vite/src/module-runner/hmrHandler.ts [module-runner & vite]
+out packages/vite/src/module-runner/hmrHandler.ts [module-runner & vite]
+out packages/vite/src/module-runner/hmrLogger.ts [module-runner & vite]
+in packages/vite/src/module-runner/index.ts [module-runner & vite]
+in packages/vite/src/module-runner/sourcemap/index.ts [module-runner & vite]
+out packages/vite/src/module-runner/sourcemap/index.ts [module-runner & vite]
+in packages/vite/src/module-runner/sourcemap/interceptor.ts [module-runner & vite]
+out packages/vite/src/module-runner/types.ts [module-runner & vite]
+out packages/vite/src/module-runner/utils.ts [module-runner & vite]
+in packages/vite/src/node/server/environments/runnableEnvironment.ts [module-runner & vite]
+in packages/vite/src/node/server/index.ts [vite & node]
+in packages/vite/src/node/ssr/runtime/serverModuleRunner.ts [module-runner & vite]
+in packages/vite/src/node/ssr/ssrModuleLoader.ts [vite & node]
+out packages/vite/src/shared/builtin.ts [module-runner & vite]
+out packages/vite/src/shared/hmr.ts [module-runner & vite]
+out packages/vite/src/shared/moduleRunnerTransport.ts [module-runner & vite]
+out packages/vite/src/shared/ssrTransform.ts [module-runner & vite]
+out packages/vite/src/shared/utils.ts [vite & server]
+Lower bound over extracted imports; unresolved counts are unknown unless symbols were loaded.
 ```
 
-在截图用的那张图上查，`deps` 返回了 14 个导入和 8 个导入方，两边都没有省略结果，跟浏览器里看到的一样。命令默认查最新保存的那张图。要指定某一张，可以用 `--snapshot` 加上快照 ID。
+查到的 14 个导入和 8 个导入方，跟浏览器里看到的连线一样。命令默认查最新保存的那张图。要指定某一张，可以用 `--snapshot` 加上快照 ID。
 
 `overview` 看分区，`where` 找文件或符号，`deps` 查直接导入关系，`route` 沿检测到的文件导入关系找路径。这四个命令查的都是已经生成的图，可以输出文本或带版本号的 JSON。JSON 里有地图的哈希、可用时的提交号，以及省略了多少条结果。具体字段见[Tolmap v0.2.3 查询文档](https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/QUERY.md)。
 
@@ -83,7 +108,14 @@ tolmap add .
 tolmap web
 ```
 
-浏览器打开 `http://127.0.0.1:8787/`。查看器只监听本机回环地址（loopback），没有身份验证。索引只收录已经提交的文件。想省掉全局安装，也可以用 `npx tolmap` 执行命令。想用截图里的版本就写 `npx tolmap@0.2.3`。命令行支持 Python、Go、TypeScript 和 Rust，可以用 `--lang py|go|ts|rs` 指定语言。
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-build-map-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-build-map.gif" alt="在终端用 Tolmap 给 Vite 仓库画图，再列出生成的 vite.json 文件。" width={900} height={520} style={{height: "auto"}} loading="lazy" />
+</picture>
+
+*要把地图单独导出成文件，可以用 `tolmap build`。这里用 `tolmap@0.2.3` 为 Vite 的 `acf7e05` 提交生成了 `vite.json`。*
+
+浏览器打开 `http://127.0.0.1:8787/`。查看器只监听本机回环地址（loopback），没有身份验证。索引只收录已经提交的文件。想省掉全局安装，也可以用 `npx tolmap` 执行命令。想用演示里的版本就写 `npx tolmap@0.2.3`。命令行支持 Python、Go、TypeScript 和 Rust，可以用 `--lang py|go|ts|rs` 指定语言。
 
 npm 上的 `0.2.3` 支持 Linux x64，要求 glibc 至少 2.35、Node.js 至少 22.14.0，并且能从 `PATH` 找到 `git`。用精简镜像还得装 `libstdc++6` 和 `libgcc-s1`。使用者不用装 Rust 或 C++ 工具链。macOS、Windows、Linux arm64 和 Alpine/musl 暂不在这个 npm 包的支持范围内。也可以按仓库里的说明试 Docker，或者从源码运行 Python 流程。见[Tolmap README](https://github.com/onsager-ai/tolmap/blob/v0.2.3/README.md) 和 [npm 分发文档](https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/NPM.md)。
 

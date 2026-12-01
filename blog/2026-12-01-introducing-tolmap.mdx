@@ -34,11 +34,11 @@ When producing a change takes less time, the people reviewing it still have to l
 Suppose you’re reviewing a change to Vite’s module runner and want to find the parts of Vite that use it. Open the overview first. It shows nine named districts across 272 mapped TypeScript files. `plugins & vite`, `resolve & worker`, and `create-vite` are visible at a glance. Curved roads show where imports cross district boundaries. If you already know a directory, switch the index from **Districts** to **Folders** and start there.
 
 <picture>
-  <source media="(max-width: 600px)" srcSet="/img/blog/2026-11-30-introducing-tolmap/03-vite-overview-phone.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/01-vite-overview.png" alt="Vite overview with nine named districts, curved dependency roads, and an index that switches between districts and folders." />
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code.gif" alt="Tolmap’s Vite map, with a search for runner.ts, its imports and importers highlighted, and its source opened read-only." width={920} height={600} style={{height: "auto"}} loading="lazy" />
 </picture>
 
-*The `vitejs/vite` v7.3.0 overview at `acf7e05`, mapped with `tolmap@0.2.3`, shows nine named districts across 272 TypeScript files.*
+*From the Vite overview to the source of `runner.ts` in `tolmap@0.2.3`, using Vite v7.3.0 at `acf7e05`.*
 
 Find `module-runner & vite` near `vite & server` and `vite & node`. Elsewhere on the map, `playground & hmr-ssr` has its own district. Tolmap groups files by detected dependencies, so a district can contain files from several directories. The folder index gives you a way back to the layout on disk. [Vite v7.3.0 source at `acf7e05`](https://github.com/vitejs/vite/tree/acf7e05eaeb18e98f5e19e2d3e648950726f20d1)
 
@@ -50,26 +50,51 @@ The overview reports eight files without detected links. Static analysis gives y
 
 Select `packages/vite/src/module-runner/runner.ts`. The file card shows 14 detected imports and eight importers. Red lines trace what the runner imports. Dashed blue lines lead back to files that import it. You can see links reaching into nearby districts, including `vite & server` and `vite & node`.
 
-<picture>
-  <source media="(max-width: 600px)" srcSet="/img/blog/2026-11-30-introducing-tolmap/04-vite-runner-imports-phone.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/02-vite-runner-imports.png" alt="Vite’s runner.ts selected, with 14 detected imports, eight importers, and highlighted links across nearby districts." />
-</picture>
-
-*In `vitejs/vite` v7.3.0 at `acf7e05`, mapped with `tolmap@0.2.3`, the viewer shows the 14 detected imports and eight importers of `runner.ts`.*
-
 For this review I’d start with **Imported by** to see which files import the runner, then open **Imports** to see what the runner itself relies on. Click **Read selected source** to open the selected file read-only at the exact mapped commit. That gives you the source behind the relationship you’re looking at. [Vite’s `runner.ts` at `acf7e05`](https://github.com/vitejs/vite/blob/acf7e05eaeb18e98f5e19e2d3e648950726f20d1/packages/vite/src/module-runner/runner.ts)
 
-## Give the agent the same starting point
+## Agents query the same map
 
 When you give an agent a bounded task, you still have to check its result. Starting from the same map gives you something concrete to compare with the files the agent picked. For a change to the module runner, for example, I’d ask it to look at the direct importers before it proposes a patch. [Introducing Agent Workbench](/blog/introducing-agent-workbench)
 
-Run the dependency query from the registered Vite checkout.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query.gif" alt="Tolmap terminal session running overview, deps for runner.ts, and route from runner.ts to esmEvaluator.ts." width={900} height={560} style={{height: "auto"}} loading="lazy" />
+</picture>
 
-```sh
-tolmap deps packages/vite/src/module-runner/runner.ts --format text
+*The terminal session shows the district overview, direct dependencies, and the import path to `esmEvaluator.ts`.*
+
+From the registered Vite checkout at `acf7e05`, I ran `tolmap deps packages/vite/src/module-runner/runner.ts --format text` with `tolmap@0.2.3`. Here is the full standard output.
+
+```text
+repository: 22 of 22 results
+tolmap.query/v3 commit=acf7e05eaeb18e98f5e19e2d3e648950726f20d1 sha256=45d08130e8835013c798e747394cd7dc96bd4f1b98f94642378f6c494ca84746 limit=25
+query={"kind":"deps","path":"packages/vite/src/module-runner/runner.ts","direction":"both","directions":{"in":{"total":8,"returned":8,"omitted":0},"out":{"total":14,"returned":14,"omitted":0}}} coverage={"refs":"hand","zero_edge_files":8,"calls_total":null,"calls_resolved":null,"unresolved":null,"lower_bound":true}
+out packages/vite/src/module-runner/constants.ts [module-runner & vite]
+out packages/vite/src/module-runner/createImportMeta.ts [module-runner & vite]
+out packages/vite/src/module-runner/esmEvaluator.ts [module-runner & vite]
+out packages/vite/src/module-runner/evaluatedModules.ts [module-runner & vite]
+in packages/vite/src/module-runner/hmrHandler.ts [module-runner & vite]
+out packages/vite/src/module-runner/hmrHandler.ts [module-runner & vite]
+out packages/vite/src/module-runner/hmrLogger.ts [module-runner & vite]
+in packages/vite/src/module-runner/index.ts [module-runner & vite]
+in packages/vite/src/module-runner/sourcemap/index.ts [module-runner & vite]
+out packages/vite/src/module-runner/sourcemap/index.ts [module-runner & vite]
+in packages/vite/src/module-runner/sourcemap/interceptor.ts [module-runner & vite]
+out packages/vite/src/module-runner/types.ts [module-runner & vite]
+out packages/vite/src/module-runner/utils.ts [module-runner & vite]
+in packages/vite/src/node/server/environments/runnableEnvironment.ts [module-runner & vite]
+in packages/vite/src/node/server/index.ts [vite & node]
+in packages/vite/src/node/ssr/runtime/serverModuleRunner.ts [module-runner & vite]
+in packages/vite/src/node/ssr/ssrModuleLoader.ts [vite & node]
+out packages/vite/src/shared/builtin.ts [module-runner & vite]
+out packages/vite/src/shared/hmr.ts [module-runner & vite]
+out packages/vite/src/shared/moduleRunnerTransport.ts [module-runner & vite]
+out packages/vite/src/shared/ssrTransform.ts [module-runner & vite]
+out packages/vite/src/shared/utils.ts [vite & server]
+Lower bound over extracted imports; unresolved counts are unknown unless symbols were loaded.
 ```
 
-On the exact map used for the screenshots, `deps` returned 14 outbound imports and eight inbound importers, with zero omitted in either direction. Those are the same links the viewer shows. The command uses the latest saved map by default. Pass its snapshot ID with `--snapshot` to query a specific map.
+The 14 outbound imports and eight inbound importers match the links in the viewer. The command uses the latest saved map by default. Pass its snapshot ID with `--snapshot` to query a specific map.
 
 `overview` lists districts, `where` locates a file or symbol, `deps` lists direct imports and importers, and `route` finds a path along detected file imports. These commands read a saved map and return text or versioned JSON. The JSON includes the map hash, the commit when available, and the number of rows omitted. [Tolmap v0.2.3 query reference](https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/QUERY.md)
 
@@ -82,6 +107,13 @@ npm install -g tolmap@0.2.3
 tolmap add .
 tolmap web
 ```
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-build-map-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-build-map.gif" alt="Tolmap building a map from the Vite checkout and listing the generated vite.json file." width={900} height={520} style={{height: "auto"}} loading="lazy" />
+</picture>
+
+*To export a standalone map, use `tolmap build`. Here `tolmap@0.2.3` writes `vite.json` for Vite at `acf7e05`.*
 
 Open `http://127.0.0.1:8787/`. The viewer listens on loopback only and has no authentication. The local library indexes committed files. You can also run commands through `npx tolmap` without installing globally. Use `npx tolmap@0.2.3` to pin this release. The CLI supports Python, Go, TypeScript, and Rust via `--lang py|go|ts|rs`.
 
