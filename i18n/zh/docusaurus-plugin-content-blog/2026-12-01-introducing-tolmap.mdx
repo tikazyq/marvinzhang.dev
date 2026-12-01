@@ -19,6 +19,12 @@ Tolmap 是一张能在浏览器里看的代码地图。它按依赖关系给文�
 
 Tolmap 的名字来自心理学家爱德华·托尔曼（Edward Tolman）。他在 1948 年区分了两种认路的方式。记住怎么从熟悉的起点走到目的地，靠的是条带地图（strip map）。起点换了，或者半路要去别的地方，还能自己找路，靠的是更完整的认知地图（comprehensive cognitive map）。只熟悉经手的两三个文件，就像只记得上次走过的那条路。仓库里由智能体写的代码越多，你自己顺着代码一路读下去、弄清各块怎么连起来的机会就越少。见[托尔曼的论文](https://psychclassics.yorku.ca/Tolman/Maps/maps.htm)。
 
+熟悉的路被堵住后，老鼠最常选的那条岔路正对着原先放食物的位置，说明它们可能记住了迷宫的布局。Tolmap 把仓库的布局画出来，你和编码智能体都能看出最近改过的文件在整张图上的位置。
+
+![托尔曼迷宫实验的训练和测试示意图。训练时，老鼠经过圆形平台，沿着弯路到达食物盒。测试时，原路被堵住了，18 条放射状岔路中，老鼠最常选的是朝向原食物盒的那条。](/img/blog/2026-11-30-introducing-tolmap/tolman-sunburst-maze.zh.png)
+
+_根据爱德华·托尔曼（Edward C. Tolman）发表于《Psychological Review》的论文《Cognitive Maps in Rats and Men》（1948 年）绘制。论文介绍了 [Tolman、Ritchie 和 Kalish 在 1946 年做的实验](https://doi.org/10.1037/h0053944)。_
+
 Google 的工程师会把内部的 Code Search 当作代码地图，用它浏览代码、顺着交叉引用往下找，或者直接跳到定义。Tolmap 先把各个区和它们之间的依赖画出来。你从一个文件跳到另一个文件时，脑子里还能留着整张图。Google 工程师的做法见[《Software Engineering at Google》第 17 章「Code Search」](https://abseil.io/resources/swe-book/html/ch17.html)。我以前也写过[怎么读源码，弄清一个陌生项目](/blog/source-code-reading)。
 
 写代码快了，审代码的人还是得花时间把周围的代码读懂。这个问题我在七月写过一篇[《便宜的是代码，贵的是注意力》](/blog/cheap-code-scarce-attention)。

@@ -19,6 +19,12 @@ A coding agent can take a task from issue to pull request while you have two or 
 
 The name comes from Edward Tolman’s 1948 paper on cognitive maps. He distinguished a *strip map*, which gets you from a familiar starting point to a familiar goal, from a *comprehensive cognitive map*, which lets you find another route when your starting point or destination changes. The two or three files you touched give you a strip map of your last task. As agents write more of the repository, you spend less time building up the broader map by working through it yourself. [Cognitive Maps in Rats and Men](https://psychclassics.yorku.ca/Tolman/Maps/maps.htm)
 
+When the familiar route was blocked, the rats most often chose the arm that pointed toward where the food had been, suggesting they had learned the layout. Tolmap gives you and your coding agents a map of the repository so you can see where the files you last touched fit.
+
+![Tolman’s sunburst maze during training and testing. The trained route winds from the start past a circular arena to the food box. With that route blocked, the most-chosen of 18 radiating arms points toward the former food box.](/img/blog/2026-11-30-introducing-tolmap/tolman-sunburst-maze.en.png)
+
+_Original schematic based on Edward C. Tolman’s “Cognitive Maps in Rats and Men,” *Psychological Review* (1948), which reports the experiment by [Tolman, Ritchie & Kalish (1946)](https://doi.org/10.1037/h0053944)._
+
 Google engineers use their internal Code Search tool as a code map. They browse code, follow cross-references, and jump to definitions. Tolmap gives you a spatial overview you can hold in your head as you move between files. [“Code Search,” Software Engineering at Google, Chapter 17](https://abseil.io/resources/swe-book/html/ch17.html). I wrote earlier about [reading source code to understand an unfamiliar project](/blog/source-code-reading).
 
 When producing a change takes less time, the people reviewing it still have to learn the code around it. That’s the cost I wrote about in July. [Cheap Code, Scarce Attention](/blog/cheap-code-scarce-attention)
