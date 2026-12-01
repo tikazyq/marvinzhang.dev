@@ -31,26 +31,74 @@ Google 的工程师会把内部的 Code Search 当作代码地图，用它浏览
 
 ## 拿 Vite 仓库走一遍
 
-假设你要审一处对 Vite 模块运行器（module runner）的改动，想先看看 Vite 哪些地方用到了它。打开总览，能看到 272 个 TypeScript 文件和 9 个有名字的区。`plugins & vite`、`resolve & worker` 和 `create-vite` 都在图上，区与区之间的曲线表示跨区的导入关系。如果你记得要找的文件在哪个目录，可以把索引从「分区」切到「目录」。
-
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code-poster.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code.gif" alt="在 Tolmap 的 Vite 地图里搜索 runner.ts，查看它的导入和导入方，再以只读方式打开源码。" width={920} height={600} style={{height: "auto"}} loading="lazy" />
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-zoom-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-zoom.gif" alt="Vite 的 9 个分区和 6 条连线。选中 module-runner & vite 后，卡片列出 25 个文件。放大后，图上能看到 runner.ts 和 moduleRunnerTransport.ts 各占的一块区域。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
 </picture>
 
-*用 `tolmap@0.2.3` 打开 Vite v7.3.0（提交 `acf7e05`）的总览，找到 `runner.ts` 并打开源码。*
+*VS Code 的目录树能告诉你文件放在哪儿。Tolmap 把分布在 4 个目录里、依赖关系紧密的 25 个文件归到同一个区，还能从整个仓库直接放大到单个文件。*
 
-在图上找到 `module-runner & vite`，挨着它的是 `vite & server` 和 `vite & node`，另一边还有 `playground & hmr-ssr`。Tolmap 根据检测到的依赖给文件分区，一个区可能收进好几个目录里的文件。要回到仓库的目录结构，切一下索引就行。见[Vite v7.3.0 对应提交的源码](https://github.com/vitejs/vite/tree/acf7e05eaeb18e98f5e19e2d3e648950726f20d1)。
+假设你要审一处 Vite 模块运行器（module runner）的改动。先在分区索引里点开 `module-runner & vite`，看看它挨着哪些区。点「Zoom to district」放大，就能看到 `runner.ts`、`moduleRunnerTransport.ts` 和同区的其他文件。Tolmap 用加权 Voronoi 图（weighted Voronoi diagram）给文件划出各自的区域，放大时再显示文件名。下面用的是 `tolmap@0.2.3` 和 Vite v7.3.0 的浅克隆，提交是 `acf7e05`。见[Vite 对应提交的源码](https://github.com/vitejs/vite/tree/acf7e05eaeb18e98f5e19e2d3e648950726f20d1)。
 
-每个文件在地图上都占了一小块，用的是加权 Voronoi 图（weighted Voronoi diagram）。就像 Google 地图，放大到一定程度才显示建筑物的轮廓。Tolmap 先让你看清分区和连线，再随着放大逐步显示文件名和文件里的符号。
+### 顺着连线找跨区循环依赖
 
-总览还标了 8 个没有检测到连线的文件。静态分析只能找出一部分依赖，查到关系之后还得结合源码判断。这张图来自一次只包含一个提交的浅克隆。
+打开「Lenses → Saved lens → Debt」，在第一条循环依赖旁点「Show on map」，就能顺着高亮的线看到 `plugins & vite` 和 `create-vite & playground` 之间的循环。只有「Computed · imports」标出了实际检测到的导入关系。「Declared — no edge claimed」表示追踪到此为止，红色标出的断开建议来自启发式规则，得回到源码核对。
 
-### 顺着 `runner.ts` 查导入关系
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-cycle-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-cycle.gif" alt="Debt 视图高亮 plugins & vite 和 create-vite & playground 之间的循环，旁边标有检测到的导入、追踪的终点和红色断开建议。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+</picture>
 
-点开 `packages/vite/src/module-runner/runner.ts`，文件卡片显示它导入了 14 个文件，有 8 个文件导入了它。红色连线通向它导入的文件，蓝色虚线连回导入它的文件。顺着线能看到 `vite & server` 和 `vite & node` 等附近的区。
+*在编辑器里可以逐个看文件引用。在 Tolmap 里，围成循环的几条跨区连线可以放在一张图上看。*
 
-如果是我来审这处改动，会先看 `Imported by`，弄清哪些文件在用运行器，再看 `Imports`，了解运行器依赖哪些文件。点击 `Read selected source` 就能以只读方式打开所选文件。打开的是画图时那次提交的源码，可以直接核对图上的关系。见[Vite 对应提交里的 `runner.ts`](https://github.com/vitejs/vite/blob/acf7e05eaeb18e98f5e19e2d3e648950726f20d1/packages/vite/src/module-runner/runner.ts)。
+### 对照目录、包和依赖分区
+
+把索引切到「Folders」，`packages/` 和 `playground/` 分别有 151 和 116 个文件，地图上的依赖分区保持原样。再切到「Package」图层，图上会按包给这 272 个文件上色，分成 4 组。侧栏还会标出有 5 个依赖分区包含不同包里的文件。
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-folders-vs-packages-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-folders-vs-packages.gif" alt="切换到目录索引后，分区图旁边列出了 packages/ 和 playground/。切换包图层后，地图按包分成 4 种颜色，并显示有 5 个区跨包。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+</picture>
+
+*编辑器里能看目录树。用 Tolmap 把目录和包的边界跟依赖分区对照，就能看出哪些文件分散在不同目录，却因导入关系被归在一起。*
+
+## 在 Tolmap 网页端能做什么
+
+### 看分区和跨区连线
+
+编辑器的目录树按路径排文件。在地图上，Vite 的 272 个文件分成 9 个区，区之间有 6 条表示依赖关系的连线。
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-web-overview.png" alt="Vite 的地图有 9 个命名分区和 6 条跨区连线，侧栏显示总共 272 个文件，其中 8 个没有检测到连线。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### 从分区放大到文件
+
+点开一个区，可以先看它覆盖哪些目录、挨着哪些区，再放大看单个文件在图上占的位置。
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-zoom-poster.png" alt="module-runner & vite 放大后显示单个文件，旁边是分区详情。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### 用 Debt 视图查跨区循环
+
+沿连线看循环怎么合上。这里还列出了职责集中的大文件（god file）、热点文件（hotspot），以及没有检测到入边的文件。
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-cycle-poster.png" alt="跨区循环的连线被高亮，Debt 视图旁列出证据标签，以及启发式规则给出的红色断开建议。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### 看复杂度图层
+
+在复杂度（Complexity）图层里，`vite & server` 以 39.5 的中位数排在各区第一，单个文件的复杂度分数则是 `css.ts` 以 503 排第一。
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-web-complexity.png" alt="复杂度图层的分区榜首是 vite & server，中位数为 39.5。文件榜首是 css.ts，分数为 503。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### 对照目录索引和包图层
+
+用目录树和地图上的 4 个包分组来对照依赖分区，其中有 5 个区包含跨包的文件。
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-folders-vs-packages-poster.png" alt="包图层显示 272 个文件分为 4 组，还有 5 个分区包含来自不同包的文件。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### 看文件连线和覆盖范围
+
+图上标出源码里检测到的 14 条直接导入和 8 条直接被导入关系，也能看出它们通往哪些区。总览里还列出了 8 个没有检测到连线的文件。
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query-poster.png" alt="选中 runner.ts 后，红色实线表示它导入的文件，蓝色虚线表示导入它的文件，卡片上的数量分别为 14 和 8。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
 
 ## 智能体也查这张图
 
@@ -58,10 +106,10 @@ Google 的工程师会把内部的 Code Search 当作代码地图，用它浏览
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query-poster.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query.gif" alt="在终端运行 Tolmap 的 overview、deps 和 route，查看分区、runner.ts 的依赖，以及它到 esmEvaluator.ts 的导入路径。" width={900} height={560} style={{height: "auto"}} loading="lazy" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query.gif" alt="在放大的 Vite 地图上点选 runner.ts。14 条红色实线表示它直接导入的文件，8 条蓝色虚线表示直接导入它的文件，连线通往 vite & server 和 vite & node 等区。" width={920} height={541} style={{height: "auto"}} loading="lazy" />
 </picture>
 
-*在终端看分区、查直接依赖，再找 `runner.ts` 到 `esmEvaluator.ts` 的导入路径。*
+*VS Code 能列出引用。下面命令输出的 22 条直接静态导入关系，在 Tolmap 里还能看出各自连到了哪个区。*
 
 在已添加到 Tolmap 的 Vite 仓库里，我用 `tolmap@0.2.3` 查询提交 `acf7e05`，执行的是 `tolmap deps packages/vite/src/module-runner/runner.ts --format text`。下面是完整的标准输出。
 

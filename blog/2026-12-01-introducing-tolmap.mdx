@@ -31,26 +31,74 @@ When producing a change takes less time, the people reviewing it still have to l
 
 ## Walk through Vite
 
-Suppose you’re reviewing a change to Vite’s module runner and want to find the parts of Vite that use it. Open the overview first. It shows nine named districts across 272 mapped TypeScript files. `plugins & vite`, `resolve & worker`, and `create-vite` are visible at a glance. Curved roads show where imports cross district boundaries. If you already know a directory, switch the index from **Districts** to **Folders** and start there.
-
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code-poster.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-navigate-to-code.gif" alt="Tolmap’s Vite map, with a search for runner.ts, its imports and importers highlighted, and its source opened read-only." width={920} height={600} style={{height: "auto"}} loading="lazy" />
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-zoom-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-zoom.gif" alt="Vite’s nine districts and six roads. Selecting module-runner & vite opens its 25-file card, then Zoom to district reveals file parcels including runner.ts and moduleRunnerTransport.ts." width={920} height={541} style={{height: "auto"}} loading="lazy" />
 </picture>
 
-*From the Vite overview to the source of `runner.ts` in `tolmap@0.2.3`, using Vite v7.3.0 at `acf7e05`.*
+*VS Code’s folder tree shows where files live. Tolmap groups 25 connected files from four folders into one district and zooms straight from the whole repository to individual file parcels.*
 
-Find `module-runner & vite` near `vite & server` and `vite & node`. Elsewhere on the map, `playground & hmr-ssr` has its own district. Tolmap groups files by detected dependencies, so a district can contain files from several directories. The folder index gives you a way back to the layout on disk. [Vite v7.3.0 source at `acf7e05`](https://github.com/vitejs/vite/tree/acf7e05eaeb18e98f5e19e2d3e648950726f20d1)
+Suppose you’re reviewing a change to Vite’s module runner. Open `module-runner & vite` in the district index and check its neighbors. Click **Zoom to district** to see `runner.ts`, `moduleRunnerTransport.ts`, and the other files in that group. The map uses weighted Voronoi polygons for file parcels and labels them as you zoom in. These examples use `tolmap@0.2.3` and a shallow checkout of Vite v7.3.0 at `acf7e05`. [Vite source at that commit](https://github.com/vitejs/vite/tree/acf7e05eaeb18e98f5e19e2d3e648950726f20d1)
 
-Tolmap uses a weighted Voronoi diagram to give each file a parcel on the map. It works like Google Maps drawing building footprints as you zoom in. At the overview scale the districts and their roads are easy to pick out. Zoom closer and the viewer labels individual files, then reveals the symbols inside them as space allows.
+### Trace a dependency cycle between districts
 
-The overview reports eight files without detected links. Static analysis gives you a lower bound on dependencies, so follow the links as leads and verify what the code does. This map comes from a shallow checkout containing one commit.
+In **Lenses → Saved lens → Debt**, click **Show on map** for the first finding to follow the roads between `plugins & vite` and `create-vite & playground`. Only `Computed · imports` establishes an import link, and `Declared — no edge claimed` marks where that chain stops. Treat the red suggested cut as a heuristic to investigate in the source.
 
-### Follow the imports from `runner.ts`
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-cycle-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-cycle.gif" alt="The Debt lens highlights the cycle between plugins & vite and create-vite & playground, with computed imports, declared stops, and a red suggested cut." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+</picture>
 
-Select `packages/vite/src/module-runner/runner.ts`. The file card shows 14 detected imports and eight importers. Red lines trace what the runner imports. Dashed blue lines lead back to files that import it. You can see links reaching into nearby districts, including `vite & server` and `vite & node`.
+*An editor’s file references show individual links. The Debt lens puts the roads that close a district cycle on one map.*
 
-For this review I’d start with **Imported by** to see which files import the runner, then open **Imports** to see what the runner itself relies on. Click **Read selected source** to open the selected file read-only at the exact mapped commit. That gives you the source behind the relationship you’re looking at. [Vite’s `runner.ts` at `acf7e05`](https://github.com/vitejs/vite/blob/acf7e05eaeb18e98f5e19e2d3e648950726f20d1/packages/vite/src/module-runner/runner.ts)
+### Compare folders and packages against dependency districts
+
+Switch the index to **Folders**. It lists 151 files in `packages/` and 116 in `playground/`, while the map keeps its dependency districts. Switch to the **Package** layer to color the same 272 files by package group. The layer shows four groups and reports five dependency districts that span packages.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-folders-vs-packages-poster.png" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-folders-vs-packages.gif" alt="The Folders index lists packages/ and playground/ beside the district map, then the Package layer colors the map by package and reports four groups and five mixed districts." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+</picture>
+
+*An editor shows the folder tree. Tolmap lets you compare that tree and package boundaries with groups formed by imports.*
+
+## What you can do in Tolmap web
+
+### District overview and dependency roads
+
+See Vite’s nine districts and the six roads connecting them across 272 mapped files, a repository-wide view beyond an editor’s file tree.
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-web-overview.png" alt="Vite’s district map with nine named districts, six dependency roads, and a sidebar showing 272 files and eight files without detected links." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### District details and semantic zoom
+
+Open a district to see its folders and nearby districts, then zoom in to see the individual file parcels.
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-zoom-poster.png" alt="Zoomed-in parcels in module-runner & vite beside its district detail card." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### Debt lens for district cycles
+
+Trace the roads that close a cycle, or inspect the lens’s god-file, hotspot, and no-inbound-edge findings from the mapped data.
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-district-cycle-poster.png" alt="Highlighted district-cycle roads beside the Debt lens evidence labels and the red heuristic suggested cut." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### Complexity layer
+
+Compare the complexity scores across the map. `vite & server` ranks first by district median at 39.5, and `css.ts` leads the file ranking at 503.
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-web-complexity.png" alt="Complexity layer showing vite & server first by district median at 39.5 and css.ts first among files at 503." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### Folders index and Package layer
+
+Compare the folder tree and four package groups with the dependency districts, five of which span packages.
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-folders-vs-packages-poster.png" alt="Package map showing four package groups across 272 files and five districts that mix packages." width={920} height={541} style={{height: "auto"}} loading="lazy" />
+
+### Selected-file links and coverage
+
+See the 14 outgoing imports and eight incoming importers detected directly from source for `runner.ts`, plus eight files without detected links in the overview.
+
+<img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query-poster.png" alt="The selected runner.ts parcel with solid red import arcs, dashed blue importer arcs, and card counts of 14 and eight." width={920} height={541} style={{height: "auto"}} loading="lazy" />
 
 ## Agents query the same map
 
@@ -58,10 +106,10 @@ When you give an agent a bounded task, you still have to check its result. Start
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcSet="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query-poster.png" />
-  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query.gif" alt="Tolmap terminal session running overview, deps for runner.ts, and route from runner.ts to esmEvaluator.ts." width={900} height={560} style={{height: "auto"}} loading="lazy" />
+  <img src="/img/blog/2026-11-30-introducing-tolmap/tolmap-agent-query.gif" alt="Selecting runner.ts on the zoomed Vite map highlights its 14 direct imports in solid red and its eight direct importers in dashed blue, reaching into vite & server and vite & node." width={920} height={541} style={{height: "auto"}} loading="lazy" />
 </picture>
 
-*The terminal session shows the district overview, direct dependencies, and the import path to `esmEvaluator.ts`.*
+*VS Code can list references to a file. The map puts all 22 direct static links from the command output below in district context.*
 
 From the registered Vite checkout at `acf7e05`, I ran `tolmap deps packages/vite/src/module-runner/runner.ts --format text` with `tolmap@0.2.3`. Here is the full standard output.
 
