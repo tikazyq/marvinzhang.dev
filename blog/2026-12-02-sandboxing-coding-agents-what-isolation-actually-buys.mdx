@@ -1,0 +1,61 @@
+---
+slug: sandboxing-coding-agents-what-isolation-actually-buys
+title: "Sandboxing Coding Agents: What Does Each Layer Actually Isolate?"
+description: "Compare OS policies, containers, gVisor, microVMs, and hosted sandboxes by what they expose to a coding agent."
+authors: [marvin]
+tags: ["software-engineering", "architecture", "ai-agents"]
+date: 2026-12-02
+unlisted: true
+---
+
+Imagine giving a coding agent permission to edit one checkout. It runs a test, and the test can read the credentials in `~/.aws/credentials`. If outbound access is open, that test can send what it reads off the machine. The sandbox may have enforced the write restriction exactly as configured. The exposure came from two permissions the process already had. [Claude Code sandbox documentation](https://code.claude.com/docs/en/sandboxing)
+
+Before choosing a runtime, check what the agent's processes can read, which services they can reach, and whose credentials those services will accept. A separate guest kernel can reduce exposure to the host. A readable credential or a mounted control socket can still give a process authority outside the guest. [Firecracker design](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md) · [Docker daemon security](https://docs.docker.com/engine/security/)
+
+{/* truncate */}
+
+## OS policies leave the workload on the host kernel
+
+An approval policy decides when the agent asks before it acts. The sandbox enforces what the process can do once it runs. A test runner and the processes it launches need to be inside that boundary. Codex documents this separation and uses Bubblewrap on Linux and Seatbelt on macOS. Claude Code's opt-in shell sandbox also uses those OS primitives. Its built-in file and web tools, hooks, and local Model Context Protocol (MCP) servers are governed separately by permission rules. A review of shell access covers only the shell path. [Codex sandboxing](https://learn.chatgpt.com/docs/sandboxing) · [Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing) · [How do I stop babysitting my agent?](/blog/stop-babysitting-your-agent)
+
+On Linux, **Landlock** lets processes restrict their own access and pass those restrictions to their children. **Seccomp** filters system calls and their arguments. Its filters cannot dereference pointers to path strings, so filesystem path rules need a separate mechanism. **Bubblewrap** starts with an empty mount namespace and exposes the paths the caller chooses to bind-mount. It can also put the process in a separate network namespace. On macOS, **Seatbelt** profiles can enforce access restrictions for commands. With either OS, inspect the actual profile or mount list before assuming a restricted write policy also blocks reads. [Landlock](https://docs.kernel.org/userspace-api/landlock.html) · [Seccomp BPF](https://docs.kernel.org/userspace-api/seccomp_filter.html) · [Bubblewrap](https://github.com/containers/bubblewrap) · [Sandbox Runtime](https://github.com/anthropics/sandbox-runtime)
+
+Claude Code illustrates the difference. When the shell sandbox is enabled, it restricts writes, but its default read policy can leave `~/.ssh` and `~/.aws/credentials` visible. Shell commands can also inherit secrets from the environment. Even with shell egress restricted, review which files the agent can read and what its other tools can send to the model or a service. [Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing)
+
+## OCI containers add a separate filesystem view
+
+A standard Docker container gives the agent an image with its own dependencies and a separate view of processes, mounts, and networking. Control groups account for and limit resources. The workload still makes system calls to the host Linux kernel through the runtime's configured restrictions. Those restrictions also depend on the runtime setting up the boundary correctly. In **CVE-2024-21626**, `runc` leaked an internal file descriptor that could expose the host filesystem from a container. The advisory identifies `1.1.12` as the fixed release. [Docker security](https://docs.docker.com/engine/security/) · [Official runc advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv)
+
+A mounted Docker socket can hand out comparable authority by configuration. Giving an agent control of a rootful daemon through `/var/run/docker.sock` lets it ask that daemon to mount host paths. Rootless mode reduces the privileges of the daemon and its containers. Socket access still delegates the daemon's authority, so account for it alongside the filesystem mounts. [Protect the Docker daemon socket](https://docs.docker.com/engine/security/protect-access/) · [Docker Rootless mode](https://docs.docker.com/engine/security/rootless/) · [Sandbox Runtime](https://github.com/anthropics/sandbox-runtime)
+
+## gVisor puts a user-space kernel between the workload and the host
+
+In gVisor, application system calls go to the **Sentry**, which implements the Linux interface in user space and runs with a limited set of host system calls. A separate process, the **Gofer**, mediates access to host-backed files. The **netstack** implements networking in user space. Egress restrictions still need their own policy. A readable workspace file stays readable through the Gofer, and a token in the workload's environment is still available to the workload. [gVisor security model](https://gvisor.dev/docs/architecture_guide/security/)
+
+This changes which code handles an untrusted process's system calls. It also changes what the process can rely on. The Sentry has to implement the Linux features a tool needs, so specialized filesystems and device operations can be incompatible, and I/O can have a different cost. Check the actual toolchain before choosing it for unattended jobs. [gVisor security model](https://gvisor.dev/docs/architecture_guide/security/)
+
+## MicroVMs give the workload a guest kernel
+
+**Firecracker** runs a guest Linux kernel in a KVM-based microVM with a small set of virtual devices. The host runs the virtual machine monitor. Firecracker's design calls for running it under the Jailer in production and filtering guest traffic on the host. A virtual network adapter gives the guest a way to communicate. What the guest can reach depends on what the host allows. [Firecracker design](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md) · [Firecracker Jailer](https://github.com/firecracker-microvm/firecracker/blob/main/docs/jailer.md)
+
+**Kata Containers** provides a way to keep OCI images and Kubernetes workflows while running containers inside a hardware-virtualized guest. Its architecture uses `virtio-fs` to expose container filesystems and mounts to the guest, and containers in a Kubernetes pod share the pod's guest kernel. Review guest mounts and pod placement as part of the boundary. [Kata Containers architecture](https://github.com/kata-containers/kata-containers/blob/main/docs/design/architecture/README.md)
+
+## Hosted sandboxes can keep raw credentials outside the workload
+
+E2B provides Firecracker-based sandboxes and a managed egress proxy. Modal describes its isolation primitives as gVisor or microVMs and offers outbound policies for its sandboxes. Public internet egress is available by default in both products. E2B can narrow or disable it, and Modal can block all networking or apply a default-deny outbound policy with explicit routes. [E2B sandbox lifecycle](https://docs.e2b.dev/sandbox) · [E2B internet access](https://docs.e2b.dev/network/internet-access) · [Modal security](https://modal.com/docs/guide/security) · [Modal sandbox networking](https://modal.com/docs/guide/sandbox-networking)
+
+Both platforms can inject a credential into a matching outbound HTTPS request at the proxy. For an agent that needs to call a service, that lets the request carry the credential while keeping the raw value out of the sandbox environment and image. The destination still receives the credential and can expose it in a response, so limit injection to trusted destinations and narrow what the credential authorizes. An allowed hostname alone says little about who controls the resource behind it. A broad allowlist entry such as `github.com` can still permit transfers to destinations you never meant to authorize. [E2B secrets](https://docs.e2b.dev/secrets) · [Modal sandbox networking](https://modal.com/docs/guide/sandbox-networking) · [Sandbox Runtime](https://github.com/anthropics/sandbox-runtime)
+
+## Compare the boundaries before granting access
+
+| Layer | Kernel | Filesystem | Network egress | Credential exposure | Day-to-day use |
+| --- | --- | --- | --- | --- | --- |
+| OS policy | Shared host kernel | Path rules or selected mounts | OS rules or a proxy | Readable dotfiles and inherited secrets | Reuse local tools and checkout |
+| Standard OCI | Shared host kernel | Image plus mounts | Container networking and external policy | Mounted files, environment, daemon socket | Portable images and a container runtime |
+| gVisor | Sentry handles application calls | Gofer mediates host-backed files | User-space stack and external policy | Secrets supplied to the workload | OCI workflow with compatibility checks |
+| MicroVM | Separate guest kernel | Guest disk and configured shares | Host or platform policy | Secrets supplied to the guest | Guest images and virtualization |
+| Hosted | Managed gVisor or microVM isolation | Remote filesystem and explicit inputs | Public egress by default in E2B and Modal | Proxy injection can keep raw keys outside | Managed runtime, remote file transfer |
+
+For interactive work in a trusted checkout, start by checking that the local policy exposes the paths the agent needs and covers its subprocesses. For unattended work, make the inputs and outbound destinations explicit before granting access to credentials. When running untrusted repositories or tools, consider a separate kernel or a user-space kernel and account for every tool that executes outside it. In a multi-tenant service, decide what gets its own boundary and enforce egress and credential rules for each workload. [Codex approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security) · [gVisor security model](https://gvisor.dev/docs/architecture_guide/security/) · [Modal security](https://modal.com/docs/guide/security)
+
+The first review can start with an inventory of readable files, outbound destinations, mounted sockets, and credentials. If a test can read a key and send it to an unintended recipient, close that route before comparing kernel boundaries. The same inventory tells you what access you are giving away each time you delegate a job. [The last mile of AI is infrastructure](/blog/ai-last-mile-infrastructure) · [Introducing Agent Workbench](/blog/introducing-agent-workbench)

@@ -1,0 +1,61 @@
+---
+slug: sandboxing-coding-agents-what-isolation-actually-buys
+title: "给编程 Agent 加沙箱，每一层到底隔离了什么？"
+description: "从内核、文件、出网和凭据看操作系统沙箱、容器、gVisor、微型虚拟机与托管沙箱各自的边界。"
+authors: [marvin]
+tags: ["software-engineering", "architecture", "ai-agents"]
+date: 2026-12-02
+unlisted: true
+---
+
+假设你让编程 Agent 改代码，写权限只给当前工作区。它跑了一次测试，测试进程却能读到 `~/.aws/credentials`。如果还能直接出网，进程就有办法把读到的内容发出去。写权限一直按配置生效，问题出在两个原本就放开的权限上。［[Claude Code 沙箱文档](https://code.claude.com/docs/en/sandboxing)］
+
+选运行环境前，先查清楚 Agent 能读什么、能连到哪儿、能借谁的身份发请求。换成独立的客户机内核，可以减少宿主机暴露的接口。要是还把凭据文件或能控制宿主服务的套接字交给它，进程照样能在虚拟机之外产生影响。［[Firecracker 设计文档](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md)］［[Docker 守护进程的安全边界](https://docs.docker.com/engine/security/)］
+
+{/* truncate */}
+
+## 操作系统沙箱仍然用宿主内核
+
+审批策略管的是哪一步要停下来问人。命令开始执行后，沙箱负责拦住越界的操作。跑测试时，测试进程和它启动的子进程都得在限制范围内。Codex 在 Linux 上用 Bubblewrap，在 macOS 上用 Seatbelt。Claude Code 的 Shell 沙箱也用这两套机制，需要显式开启。它内置的文件和网页工具、钩子、本地 MCP（模型上下文协议）服务各有自己的权限规则。检查过 Shell 的权限，还要逐一确认这些入口。［[Codex 沙箱文档](https://learn.chatgpt.com/docs/sandboxing)］［[Claude Code 沙箱文档](https://code.claude.com/docs/en/sandboxing)］［[我怎么才能不一直盯着 Agent？](/blog/stop-babysitting-your-agent)］
+
+在 Linux 上，**Landlock** 允许进程收紧自己的访问权限，子进程也会继承这些限制。**Seccomp** 按系统调用和参数做过滤，过滤器读不到指针所指向的路径字符串，所以还得用其他机制来限制路径。**Bubblewrap** 先建立一个空的挂载命名空间，再把调用方选中的路径挂进去，也可以单独隔离网络。在 macOS 上，**Seatbelt** 可以按配置限制命令访问系统资源。判断一个文件能不能读，要看具体规则和挂载清单。［[Landlock](https://docs.kernel.org/userspace-api/landlock.html)］［[Seccomp BPF](https://docs.kernel.org/userspace-api/seccomp_filter.html)］［[Bubblewrap](https://github.com/containers/bubblewrap)］［[Sandbox Runtime](https://github.com/anthropics/sandbox-runtime)］
+
+Claude Code 的默认规则就体现了读写的区别。开启 Shell 沙箱后，写入范围收窄，`~/.ssh` 和 `~/.aws/credentials` 却可能照样读得到。命令还可能继承带凭据的环境变量。即便 Shell 出网受限，也要看 Agent 能读哪些文件、其他工具能把什么内容送给模型或外部服务。［[Claude Code 沙箱文档](https://code.claude.com/docs/en/sandboxing)］
+
+## OCI 容器有自己的文件系统视图
+
+普通 Docker 容器通过镜像带上自己的依赖，并隔开进程、挂载和网络视图。控制组负责统计和限制资源用量。容器里的进程依然向宿主 Linux 内核发系统调用，隔离也依赖运行时正确设好边界。**CVE-2024-21626** 就出在这一步。容器运行时 `runc` 泄漏了一个内部文件描述符，容器里的进程可能因此访问宿主文件系统。官方公告列出的修复版本是 `1.1.12`。［[Docker 安全文档](https://docs.docker.com/engine/security/)］［[runc 官方漏洞公告](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv)］
+
+配置本身也能把类似的权限交出去。如果把 `/var/run/docker.sock` 挂进容器，且 Docker 守护进程以 root 身份运行，Agent 就能让守护进程替它挂载宿主路径。Rootless 模式可以降低守护进程及容器的权限。只要 Agent 能操作这个套接字，它就能动用守护进程已有的权限，所以审查挂载时要把套接字一起算进去。［[保护 Docker 守护进程套接字](https://docs.docker.com/engine/security/protect-access/)］［[Docker Rootless 模式](https://docs.docker.com/engine/security/rootless/)］［[Sandbox Runtime](https://github.com/anthropics/sandbox-runtime)］
+
+## gVisor 把系统调用交给用户态内核
+
+gVisor 由 **Sentry** 在用户态实现 Linux 系统调用接口。应用的系统调用先交给 Sentry，它自己能向宿主内核发起的调用则受到限制。访问宿主文件时，另一个进程 **Gofer** 负责转接。网络由用户态协议栈 **netstack** 处理，出网范围还要单独配置。Gofer 放行的工作区文件依然可读，放进环境变量的令牌也依然能被进程拿到。［[gVisor 安全模型](https://gvisor.dev/docs/architecture_guide/security/)］
+
+这样一来，不受信任的程序会先碰到另一套系统调用实现。代价是工具用到的 Linux 功能得由 Sentry 支持，某些专用文件系统或设备操作可能跑不了，读写开销也可能不同。要拿它跑无人值守任务，先用实际的工具链确认兼容性。［[gVisor 安全模型](https://gvisor.dev/docs/architecture_guide/security/)］
+
+## 微型虚拟机有独立的客户机内核
+
+**Firecracker** 用 KVM 运行微型虚拟机，里面有自己的 Linux 内核，虚拟设备数量也少。宿主机负责运行虚拟机监控器。Firecracker 的设计文档要求生产环境用 Jailer 启动监控器，并在宿主机侧过滤客户机流量。客户机装上虚拟网卡后，能访问哪里取决于宿主机上的规则。［[Firecracker 设计文档](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md)］［[Firecracker Jailer](https://github.com/firecracker-microvm/firecracker/blob/main/docs/jailer.md)］
+
+**Kata Containers** 能沿用 OCI 镜像和 Kubernetes 的使用方式，把容器放进有硬件虚拟化隔离的客户机。它用 `virtio-fs` 把容器文件系统和挂载内容提供给客户机，同一个 Kubernetes Pod 里的容器共享一个客户机内核。审查隔离边界时，既要看共享了哪些文件，也要看哪些容器被放在一起。［[Kata Containers 架构文档](https://github.com/kata-containers/kata-containers/blob/main/docs/design/architecture/README.md)］
+
+## 托管沙箱可以把原始凭据留在外面
+
+E2B 提供基于 Firecracker 的沙箱和托管出网代理。Modal 的文档列举了 gVisor 和微型虚拟机等隔离机制，它的沙箱也支持配置出网规则。两家默认都允许访问公网。E2B 可以限制或关闭出网，Modal 可以关掉网络，也可以用默认拦截的规则，只放行明确指定的流量。［[E2B 沙箱生命周期](https://docs.e2b.dev/sandbox)］［[E2B 公网访问](https://docs.e2b.dev/network/internet-access)］［[Modal 安全文档](https://modal.com/docs/guide/security)］［[Modal 沙箱网络文档](https://modal.com/docs/guide/sandbox-networking)］
+
+两家都支持由代理在符合规则的出站 HTTPS 请求上加凭据。Agent 可以调用服务，原始密钥留在沙箱的环境变量和镜像之外。目标服务仍能拿到密钥，也可能把它带回响应，所以要给可信的目标注入凭据，并收窄凭据自身的权限。域名也只能说明请求发往哪家服务。允许整个 `github.com`，可能连原本没打算放行的接收方也一起放开了。［[E2B 凭据文档](https://docs.e2b.dev/secrets)］［[Modal 沙箱网络文档](https://modal.com/docs/guide/sandbox-networking)］［[Sandbox Runtime](https://github.com/anthropics/sandbox-runtime)］
+
+## 选沙箱时，把权限摊开看
+
+| 层级 | 内核 | 文件系统 | 出网 | 凭据暴露面 | 日常使用 |
+| --- | --- | --- | --- | --- | --- |
+| 操作系统策略 | 共享宿主内核 | 路径规则或指定挂载 | 系统规则或代理 | 可读隐藏文件、继承的凭据 | 沿用本地工具和工作区 |
+| 普通 OCI 容器 | 共享宿主内核 | 镜像加挂载 | 容器网络和外部规则 | 文件、环境变量、守护进程套接字 | 可移植镜像和容器运行时 |
+| gVisor | Sentry 处理应用的系统调用 | Gofer 转接宿主文件访问 | 用户态协议栈和外部规则 | 显式交给进程的凭据 | 沿用 OCI，需检查兼容性 |
+| 微型虚拟机 | 独立客户机内核 | 客户机磁盘和指定共享 | 宿主机或平台规则 | 显式交给客户机的凭据 | 要准备客户机镜像和虚拟化环境 |
+| 托管沙箱 | 平台管理 gVisor 或微型虚拟机 | 远端文件系统和显式输入 | E2B 和 Modal 默认可访问公网 | 代理可把原始密钥留在外面 | 平台管运行环境，另传文件 |
+
+在自己熟悉的仓库里交互式改代码，先查本地规则放开了哪些路径、有没有覆盖子进程。任务要在没人看着的时候跑，先列明它的输入和出网目的地，再给凭据。遇到来路不明的仓库或工具，可以考虑独立内核或用户态内核，同时把那些在边界外运行的工具也纳入检查。做多租户服务时，还要划清哪些任务各用一个沙箱，再分别管出网和凭据。［[Codex 审批与安全文档](https://learn.chatgpt.com/docs/agent-approvals-security)］［[gVisor 安全模型](https://gvisor.dev/docs/architecture_guide/security/)］［[Modal 安全文档](https://modal.com/docs/guide/security)］
+
+第一次审查可以从四样东西查起：可读文件、出网目的地、挂载的套接字和凭据。如果测试能读到密钥，又能把它送到本不该接收的地方，先把这条路关掉，再比较内核边界。以后把任务交给 Agent 时，这份清单也能让你知道自己交出了哪些权限。［[AI 的最后一公里是基础设施](/blog/ai-last-mile-infrastructure)］［[Agent Workbench 介绍](/blog/introducing-agent-workbench)］
