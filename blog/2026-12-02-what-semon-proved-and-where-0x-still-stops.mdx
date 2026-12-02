@@ -1,0 +1,31 @@
+---
+slug: what-semon-proved-and-where-0x-still-stops
+title: "79 Pull Requests in 14 Days. What Changed in Semon?"
+description: "Semon merged 79 pull requests in 14 days. Its analytics kept raw session text at the source and tracked how usage costs were derived."
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+---
+
+A model call can report how many input tokens it used while leaving the cache breakdown unknown. If cached and uncached input have different rates, that missing detail is enough to leave the list-price calculation blank. We made that decision explicit in Semon during a 14-day period in which the public repository merged 79 pull requests. [Pricing logic after pull request #805](https://github.com/onsager-ai/semon/blob/000296b6d4649132b35e01d768f91470bc091601/crates/semon-sessions/src/pricing.rs)
+
+{/* truncate */}
+
+## What shipped in those 14 days
+
+We checked each pull request (PR) in the range #705–#808 in the public `onsager-ai/semon` repository and counted merges from November 19 through December 2, 2026 (UTC). The median elapsed time from opening a PR to merging it was 63 minutes. Adding local runtime metadata to analytics (#807) took 30 minutes. Backfilling historical rates (#806) took 67, and handling incomplete cache data (#805) took 54. The clock starts when a PR opens, so it leaves out the work that came before. [Public PR history](https://github.com/onsager-ai/semon/pulls?q=is%3Apr+is%3Amerged) · [Earlier work on Semon’s warehouse code](/blog/maintaining-our-own-repos-with-tolmap)
+
+## Session text stays where it was recorded
+
+Semon indexes agent activity and lets us query it. SQLite’s full-text search extension (FTS5) indexes session text on the machine that recorded it. For analytics, Semon writes structured records to Parquet files that DuckDB can query. Version 8 of the Agent System Intelligence (ASI) schema has 20 tables, including four new ones for source coverage, hourly interaction counts, runtime waits, and historical runs. The analytics tables carry structured fields. Raw transcripts and the full-text index stay on the source machine. [Storage design](https://github.com/onsager-ai/semon/blob/9b7121f2072b573f37c03def2996c1a837974f2d/docs/design/asi-store.md) · [Version 8 schema](https://github.com/onsager-ai/semon/blob/9b7121f2072b573f37c03def2996c1a837974f2d/docs/reference/asi-schema.md)
+
+## A usage record can have a blank price
+
+Semon keeps provider-reported amounts separate from list-price calculations. Observed usage and an applicable rate can support a direct calculation. Estimates based on a route requested by the client appear separately (#800). A record missing billing inputs stays unpriced even when its usage counts are available (#805). [Requested-route report](https://github.com/onsager-ai/semon/blob/d23662bc8d69d19e3e311d5b928e0b303b66be9d/scripts/pricing/requested-route-pilot.sql) · [Version 8 pricing fields](https://github.com/onsager-ai/semon/blob/9b7121f2072b573f37c03def2996c1a837974f2d/docs/reference/asi-schema.md#fact_step)
+
+If an earlier export contains an estimate, Semon can restore it when the original billing inputs match and retain its provenance (#795). If a dated rate is available from the model catalog, the backfill pins it to the original catalog commit (#806). We can then check which evidence the calculation used. [Historical estimate handling](https://github.com/onsager-ai/semon/blob/445225b64ee5a8f96804d4e465b6e921a5bf265f/crates/semon-asi/src/historical_prices.rs) · [Rate backfill code](https://github.com/onsager-ai/semon/blob/a4d5a8b783c5822fdd5931f782d3317a004063a4/scripts/pricing/backfill_models_dev_history.py)
+
+## What we still need to measure
+
+Semon is still at `0.x`. We haven’t measured adoption outside our team or whether using Semon to make decisions reduces costs over time. We’ve faced the same distinction before. With Tolmap we counted the bytes a review query returned. With Duhem we checked whether a release gate rejected a known-broken program. In both cases, estimating time saved would require tracking comparable work over time. [Tolmap’s review replay](/blog/what-tolmap-proved-and-where-it-missed) · [Duhem’s acceptance checks](/blog/what-duhem-proved-and-where-the-evidence-stops)

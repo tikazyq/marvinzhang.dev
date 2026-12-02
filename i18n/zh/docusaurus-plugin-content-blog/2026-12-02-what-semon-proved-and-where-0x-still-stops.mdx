@@ -1,0 +1,31 @@
+---
+slug: what-semon-proved-and-where-0x-still-stops
+title: "14 天合并 79 个 PR，Semon 做了什么？"
+description: "Semon 在 14 天里合并了 79 个拉取请求。会话原文留在本机，每笔用量能不能算出价格、怎么算，也有记录可查。"
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+---
+
+一次模型调用用掉了多少输入 token，日志里可能有总数，却没记清其中多少走了缓存。缓存命中和未命中的费率不同，缺了这项数据，按公开费率算出来的价格就该留空。我们在 Semon 里把这条规则写进了代码。这是公开仓库在 14 天内合并的 79 个拉取请求（pull request，PR）之一。［[#805 合并后的计价代码](https://github.com/onsager-ai/semon/blob/000296b6d4649132b35e01d768f91470bc091601/crates/semon-sessions/src/pricing.rs)］
+
+{/* truncate */}
+
+## 这 14 天合并了什么？
+
+我们逐个查了公开仓库 `onsager-ai/semon` 中编号 #705 到 #808 的 PR，只统计 2026 年 11 月 19 日至 12 月 2 日（UTC）合并的记录。从打开到合并，耗时中位数是 63 分钟。把本机运行数据接进分析库的 #807 用了 30 分钟，补录历史费率的 #806 用了 67 分钟，处理缓存数据缺失的 #805 用了 54 分钟。打开 PR 之前花的时间没算进去。［[公开仓库的合并记录](https://github.com/onsager-ai/semon/pulls?q=is%3Apr+is%3Amerged)］［[此前怎么整理 Semon 的数据仓库代码](/blog/maintaining-our-own-repos-with-tolmap)］
+
+## 原始会话留在记录它的机器上
+
+Semon 用来查智能体的运行记录。要搜会话里的原文，就用 SQLite 的全文检索扩展（FTS5），索引建在记录会话的那台机器上。做分析时，Semon 把结构化数据写成 Parquet 文件，用 DuckDB 查询。第 8 版的分析库（Agent System Intelligence，ASI）一共有 20 张表，其中 4 张是这一版加的，分别记录数据来源的覆盖情况、按小时统计的交互次数、运行中的等待，以及历史运行记录。分析表里存的是结构化字段。会话原文和全文索引都留在本机。［[存储设计](https://github.com/onsager-ai/semon/blob/9b7121f2072b573f37c03def2996c1a837974f2d/docs/design/asi-store.md)］［[第 8 版表结构](https://github.com/onsager-ai/semon/blob/9b7121f2072b573f37c03def2996c1a837974f2d/docs/reference/asi-schema.md)］
+
+## 有用量，价格也可以留空
+
+供应商直接给出的金额会单独记录。用量和适用费率都能核对时，可以按公开费率算一笔。根据客户端请求的模型路由算出的价格会单列为估算（#800）。遇到缺计费数据的记录，已有的用量照样保留，价格留空（#805）。［[按请求路由估价的报表](https://github.com/onsager-ai/semon/blob/d23662bc8d69d19e3e311d5b928e0b303b66be9d/scripts/pricing/requested-route-pilot.sql)］［[第 8 版的计价字段](https://github.com/onsager-ai/semon/blob/9b7121f2072b573f37c03def2996c1a837974f2d/docs/reference/asi-schema.md#fact_step)］
+
+以前导出的数据里有估价，原来的计费输入能对上，就可以恢复那笔估价，并保留来源（#795）。如果能从模型目录查到带日期的历史费率，补录时会记下这条费率来自哪次提交（#806）。以后回头查账，还能找到当时用的依据。［[恢复历史估价的代码](https://github.com/onsager-ai/semon/blob/445225b64ee5a8f96804d4e465b6e921a5bf265f/crates/semon-asi/src/historical_prices.rs)］［[补录历史费率的代码](https://github.com/onsager-ai/semon/blob/a4d5a8b783c5822fdd5931f782d3317a004063a4/scripts/pricing/backfill_models_dev_history.py)］
+
+## 还有哪些数据没测？
+
+Semon 还在 `0.x`。团队之外有多少人在自己的环境里用，我们还没测。长期用它来做决策，能不能省钱、能省多少，也还没有数据。前两篇谈到过类似的问题。Tolmap 那次数的是查询返回的字节，Duhem 那次查的是验收能不能拦住一个已知有问题的程序。想知道这两款工具能省多少时间，还得跟踪一段时间，拿同类工作来比较。［[Tolmap 的评审查询复盘](/blog/what-tolmap-proved-and-where-it-missed)］［[Duhem 的验收检查](/blog/what-duhem-proved-and-where-the-evidence-stops)］
