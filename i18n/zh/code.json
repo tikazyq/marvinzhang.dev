@@ -364,7 +364,7 @@
     "message": "有兴趣合作吗？"
   },
   "projects.cta.description": {
-    "message": "我总是乐于讨论新项目、机会和创新想法。"
+    "message": "欢迎交流技术实践与创新项目。"
   },
   "projects.cta.github": {
     "message": "查看所有代码库"
@@ -501,7 +501,7 @@
     "message": "让我们联系"
   },
   "about.section.connect.description": {
-    "message": "我总是有兴趣讨论新的机会、技术挑战和创新项目。如果您想合作或了解更多关于我的工作，请随时联系。"
+    "message": "欢迎交流技术挑战、创新项目，也欢迎了解我的工程实践。"
   },
   "about.connect.github": {
     "message": "GitHub"
