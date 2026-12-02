@@ -19,7 +19,8 @@ const { Prism, themes } = require('prism-react-renderer');
 const WECHAT_DIR = '.temp/wechat';
 const DRAFTS_DIR = 'drafts';
 const OUTPUT_DIR = 'static/wechat';
-const BLOG_DIRS = ['blog', 'i18n/zh/docusaurus-plugin-content-blog'];
+const BLOG_DIRS = { en: 'blog', zh: 'i18n/zh/docusaurus-plugin-content-blog' };
+const BASE_URL = 'https://www.marvinzhang.dev';
 
 // WeChat inline styles — mdnice 风格，匹配已发布微信公众号文章样式
 // Primary accent: rgb(53, 148, 247) / #3594F7
@@ -112,6 +113,10 @@ function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function escapeAttribute(s) {
+  return escapeHtml(s).replace(/"/g, '&quot;');
+}
+
 function renderPrismTokens(tokens) {
   let out = '';
   for (const tok of tokens) {
@@ -197,7 +202,7 @@ function createRenderer() {
       // ASCII " in the alt (common in ZH figure captions like "在场") would
       // terminate the attribute and break WeChat/browser parsing. escapeHtml
       // covers &<>; add " → &quot; for the attribute context.
-      const alt = escapeHtml(text || '').replace(/"/g, '&quot;');
+      const alt = escapeAttribute(text || '');
       return `<img style="${S.img}" src="${href}" alt="${alt}" />\n`;
     },
     blockquote({ tokens }) {
@@ -354,6 +359,267 @@ function assertWellFormedTags(html, label) {
   }
 }
 
+function readPostFrontmatter({ slug, locale }) {
+  const files = glob.sync(`${BLOG_DIRS[locale]}/**/*.{md,mdx}`);
+  const byFilename = files.find((file) => {
+    const name = path.parse(file).name;
+    return name === slug || name.endsWith(`-${slug}`);
+  });
+  if (byFilename) return matter.read(byFilename).data;
+
+  for (const file of files) {
+    const { data } = matter.read(file);
+    if (data.slug === slug || data.slug === `/${slug}`) return data;
+  }
+  return {};
+}
+
+function readMetadata(wechatFile) {
+  const { slug, locale } = wechatFile;
+  const frontmatter = readPostFrontmatter(wechatFile);
+  const authorsPath = path.join(BLOG_DIRS.en, 'authors.yml');
+  const authors = fs.existsSync(authorsPath)
+    ? matter.engines.yaml.parse(fs.readFileSync(authorsPath, 'utf-8')) || {}
+    : {};
+  const authorNames = [].concat(frontmatter.authors || []).map((author) =>
+    typeof author === 'string' ? authors[author]?.name : author.name || authors[author.key]?.name
+  ).filter(Boolean);
+
+  const configuredCover = frontmatter.wechat_cover
+    ? new URL(frontmatter.wechat_cover.replace(/^static\//, '/'), BASE_URL)
+    : null;
+  const coverFile = glob.sync(`static/img/blog/*-${glob.escape(slug)}/cover-wechat*.png`).sort()[0];
+  const cover = configuredCover?.origin === BASE_URL && configuredCover.pathname.startsWith('/img/')
+    ? configuredCover.href
+    : coverFile && new URL(coverFile.slice('static'.length), BASE_URL).href;
+
+  return {
+    title: frontmatter.title || slug,
+    author: authorNames.join(', ') || 'Marvin Zhang',
+    summary: frontmatter.wechat_digest || frontmatter.description || '',
+    original: `${BASE_URL}${locale === 'zh' ? '/zh' : ''}/blog/${slug}`,
+    cover,
+  };
+}
+
+function renderMetadata({ title, author, summary, original, cover }) {
+  const fields = [
+    { label: '标题', value: title },
+    { label: '作者', value: author },
+    { label: '摘要', value: summary, count: Array.from(summary).length },
+    { label: '阅读原文', value: original },
+  ];
+  if (cover) fields.push({ label: '封面图', value: cover, cover: true });
+
+  return `<dl class="wx-metadata">
+${fields.map(({ label, value, count, cover: isCover }, index) => `  <div class="wx-field">
+    <dt id="wx-label-${index}">${label}${count === undefined ? '' : ` <span class="wx-count${count > 120 ? ' wx-count-over' : ''}">${count}/120</span>`}</dt>
+    <dd>
+      <span class="wx-value">${value ? escapeHtml(value) : '—'}</span>
+      <span class="wx-field-actions">
+        ${value ? `<button type="button" class="wx-copy-field" aria-describedby="wx-label-${index}">${isCover ? 'Copy URL' : 'Copy'}</button>` : ''}${isCover ? `
+        <a href="${escapeAttribute(value)}" target="_blank" rel="noopener">Open</a>` : ''}
+      </span>
+    </dd>
+  </div>`).join('\n')}
+</dl>`;
+}
+
+const PREVIEW_STYLES = `
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-metadata {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-metadata {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+#wx-article { scroll-margin-top: 120px; }
+`;
+
+const PREVIEW_SCRIPT = String.raw`
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showCopied(button, label) {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = 'Copied ✓';
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showCopied(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showCopied(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showCopied(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showCopied(button, label);
+    } else {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    }
+  });
+}
+`;
+
 function generateHTMLFile(wechatFile) {
   const content = fs.readFileSync(wechatFile.path, 'utf-8');
   // Strip frontmatter if present
@@ -365,24 +631,33 @@ function generateHTMLFile(wechatFile) {
     : `${wechatFile.slug}-${wechatFile.locale}.html`;
   const outputPath = path.join(OUTPUT_DIR, outputName);
 
-  // Wrap the inline-styled body in a minimal UTF-8 document so the file
-  // renders correctly when opened directly (e.g. on mobile). Selecting-all and
-  // copying still yields just the rendered <section> for pasting into 公众号.
+  assertWellFormedTags(htmlBody, outputName);
+
+  // Keep the preview controls outside the inline-styled section copied to WeChat.
+  const metadata = readMetadata(wechatFile);
   const lang = wechatFile.locale === 'zh' ? 'zh-CN' : 'en';
   const fullDoc = `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${wechatFile.slug}</title>
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>${escapeHtml(metadata.title)}</title>
+<style>${PREVIEW_STYLES}</style>
 </head>
 <body>
-${htmlBody}
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  ${renderMetadata(metadata)}
+  <div id="wx-article">${htmlBody}</div>
+</main>
+<script>${PREVIEW_SCRIPT}</script>
 </body>
 </html>
 `;
-
-  assertWellFormedTags(fullDoc, outputName);
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   fs.writeFileSync(outputPath, fullDoc, 'utf-8');
