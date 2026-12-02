@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>用控制论审视 12 个 AI 经理团队</title>
+<style>
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-meta {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-meta {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-warning { margin-left: 5px; color: #a32620; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover, .wx-field-actions .wx-btn-secondary:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+.wx-cover dd { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wx-cover-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 2.35 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  display: block;
+}
+.wx-cover .wx-field-actions { flex-wrap: wrap; gap: 6px; }
+.wx-field-actions .wx-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.wx-link-action { padding: 6px 4px; }
+#wx-article { scroll-margin-top: 120px; }
+</style>
+</head>
+<body>
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  <dl class="wx-meta">
+  <div class="wx-field">
+    <dt id="wx-label-0">原文链接 <span class="wx-warning">set before publishing; can't be added afterwards</span></dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/zh/blog/a-cybernetic-view-of-running-an-agent-team</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-0">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-1">标题</dt>
+    <dd>
+      <span class="wx-value">用控制论审视 12 个 AI 经理团队</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-1">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-2">作者</dt>
+    <dd>
+      <span class="wx-value">Marvin Zhang</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-2">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-3">摘要 <span class="wx-count">101/120</span></dt>
+    <dd>
+      <span class="wx-value">拿 Stafford Beer 的可行系统模型（VSM）和 Ashby 必要多样性定律，给实跑中的 12 个 AI 经理团队做一次 72 小时实证审计：7 条反馈回路、真实漏洞，以及我们刻意没加的机制。</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-3">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field wx-cover">
+    <dt id="wx-cover-label">封面图</dt>
+    <dd>
+      <img class="wx-cover-thumb" src="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/cover-wechat-235x100.png" alt="封面图预览" />
+      <span class="wx-field-actions">
+        <a class="wx-btn-secondary" href="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/cover-wechat-235x100.png" download="a-cybernetic-view-of-running-an-agent-team-cover.png">Download</a>
+        <button type="button" class="wx-copy-image" data-src="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/cover-wechat-235x100.png" aria-live="polite">Copy Image</button>
+        <a class="wx-link-action" href="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/cover-wechat-235x100.png" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="wx-copy-field" data-copy-text="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/cover-wechat-235x100.png" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+      </span>
+    </dd>
+  </div>
+</dl>
+  <div id="wx-article"><section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:16px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">在《<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">从 5 个 AI 经理到 12 个：哪些事还得我拍板？</a>》里，我把 12 个 AI 项目经理的五层架构、规则钩子和首周数据摊开写了一遍。落到纸面上，它看着像一份标准的软件架构说明：有分层，有协议，有看板，还有独立监控。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">真跑起来，巡检监控有 32 个多小时看不到实际情况，健康检查却一直报绿。一个定时任务反复重读自己的历史对话，一天就烧掉 1693 万 token。还有一段 72 小时里，Chief PM 至少向我发了 172 次请求，里面至少有 211 个单独的问题或待办。同一段时间，一条项目线的负责人悄悄撤掉了我定下的 Worker 审批要求。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">几个月前，我在《<span style="color:rgb(53,148,247);">控制论与 AI 智能体：那门被遗忘的旧语言</span><sup style="color:rgb(53,148,247);font-size:11px;">[1]</sup>》里写过，传统软件架构语言里压根没有词汇描述“一个组织怎么活下去”。如今手里真有了一支 12 个 AI 经理组成的实跑团队，有日志、有事故，还有一份覆盖 72 小时活动记录的审计，正好拿来做一次实证检验。一旦 agent 接管了一线执行和中层管理，你干的活早就超越了代码拆分，而是在维护一套活生生的控制系统。控制论（Cybernetics）这门七十年前的老学问，几乎把我们踩过的每一个坑都提前写在了教科书里，顺带还帮我们拦下了不少本来不该加的冗余工具。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">五分钟入门：控制论、Ashby 定律和可行系统模型</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">如果你之前没接触过控制论，或者没听过可行系统模型（Viable System Model，VSM），先把科幻片里的机械义体忘掉。控制论研究的事情非常朴素：系统怎么靠反馈把自己的状态稳住。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">日常工程里到处都是这种机制。空调温控器盯着室温，温度偏高就启动制冷，拉回设定值就停；蒸汽机上的离心调速器发现转速太快，就自动关小进气阀。这两种都叫 <strong style="font-weight:bold;color:rgb(53,148,247);">负反馈回路（Negative Feedback Loop）</strong>：先测出偏差，再朝相反方向纠偏，把系统拉回稳态。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">它的反面是 <strong style="font-weight:bold;color:rgb(53,148,247);">正反馈回路（Positive Feedback Loop）</strong>：输出反过来放大输入，越偏越远。麦克风离音箱太近，一点轻微的底噪来回放大，几秒钟就能变成刺耳的啸叫。做工程系统时，负反馈帮你守住边界，失控的正反馈则是半夜把你叫醒的元凶。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">1956 年，英国精神病学家兼控制论学者罗斯·阿什比（W. Ross Ashby）在 <em style="font-style:italic;">An Introduction to Cybernetics</em>（§§11/5–11/9，pp. 204–209）里给这套逻辑划了一条数学底线，叫 <strong style="font-weight:bold;color:rgb(53,148,247);">必要多样性定律（Law of Requisite Variety）</strong>。他把结论压成了一句话：只有多样性才能吸收多样性。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这里的“多样性（Variety）”，说白了就是一个系统能冒出多少种不同的状态或故障。假如你的线上环境能出 20 种不同的毛病，而你的控制器只有 3 种应对手段，剩下的 17 种故障一定会直接漏过去。问题在于，一个人类老板的精力是固定且有限的，下面 12 条线并发干活冒出来的状态却多到数不清。按阿什比定律，你手里其实只有两个抓手：</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">衰减（Attenuation）</strong>：把往上送的多样性压下来。日常琐事就地消化，噪音在底层滤掉，只把真正需要定夺的例外送到人面前。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">放大（Amplification）</strong>：把往下传的控制力放出去。人做一次拍板，通过书面规则、自动钩子或模板放大到所有项目线和 Worker 身上，不用一件事反复叮嘱十二遍。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">阿什比给出了数学下限，管理控制论大师斯塔福德·比尔（Stafford Beer）则在 <em style="font-style:italic;">The Heart of Enterprise</em>（1979）和 <em style="font-style:italic;">Brain of the Firm</em>（1981 年修订第二版；后来又在 1985 年的 <em style="font-style:italic;">Diagnosing the System for Organizations</em> 里整理成诊断手册）里，把它落成了一套组织设计蓝图。比尔问了一个很直接的问题：不管是一家工厂、一套神经系统，还是一个软件团队，要在不断变化的外部环境里活下去，最少得配齐哪几项管理职能？</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">他的答案就是 <strong style="font-weight:bold;color:rgb(53,148,247);">可行系统模型（VSM）</strong>，由五个咬合的子系统、一条直接审计通道、一条紧急旁路和一条递归原则组成（<em style="font-style:italic;">Heart</em>，pp. 141–145、211–213、407–408；<em style="font-style:italic;">Brain</em>，pp. 274–278）：</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">系统 1（S1 · 一线运营）</strong>：真正干活的业务单元，每个单元都有自己的本地管理和外部接触面。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">系统 2（S2 · 防震荡协调）</strong>：共享协议、排期和护栏，专门防止多个 S1 单元互相抢资源、打架或者来回折腾。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">系统 3（S3 · 内部运营控制）</strong>：管“此时此地”的内部大盘，负责资源分配、目标对齐和整体协同。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">系统 3*（S3* · 直接审计）</strong>：绕开常规汇报，不定期直接抽查一线真实状态，避免 S3 被层层美化过的周报蒙蔽（<em style="font-style:italic;">Heart</em>，pp. 211–213）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">系统 4（S4 · 外部情报与未来扫描）</strong>：管“外部与未来”，盯着市场变化、竞品动向、平台规则和长期风险，防止整个组织埋头把一件过时的事做到极致。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">系统 5（S5 · 政策、边界与平衡）</strong>：最高拍板权，划定“做什么、绝不做什么”，同时在 S3（保今天交付）和 S4（为明天调整）的长期拉扯里找平衡。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">痛乐通道（Algedonic Channel）</strong>：词根来自希腊语的“痛”和“乐”，是一条紧急旁路。一旦底层出了大事，常规汇报链路可能把它滤掉或拖慢，痛乐通道必须把信号直接捅到 S5 面前（<em style="font-style:italic;">Brain</em>，pp. 274–278；<em style="font-style:italic;">Heart</em>，pp. 407–408）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">递归（Recursion）</strong>：按比尔的递归系统定理，每个可行系统内部都嵌套着更小的可行系统，它自己又嵌在更大的系统里（<em style="font-style:italic;">Heart</em>，pp. 96–98、118、158–159）。更重要的是，比尔反复强调 <strong style="font-weight:bold;color:rgb(53,148,247);">最小干预原则</strong>：S2 和 S3 只管到维持整体协同所需的最低限度，把局部自治留给 S1，否则系统反而失去调节能力。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这套概念五十年前就写清了。把它套到我们今天实跑的 AI 团队上，严丝合缝得让人吃惊。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">把 12 个 AI 经理放进 S1 到 S5</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">我们当初搭班子的时候，并没有照着比尔的书画架构图。团队从 5 个 agent 扩到<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/wjV_eCPcN-TTxSaEbUVYKg">当 AI 开始管 AI：一次中层管理实验</a>里的 9 个经理，再扩到现在的 12 个，全是被线上真实卡点一步步逼出来的。等回头拿 VSM 对账，自己摸索出来的每一个组件，几乎都正好落进了比尔画好的格子里。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-1-vsm-agent-architecture.zh.png" alt="12 个 AI 经理团队的可行系统模型（VSM）：老板是 S5，S3* 与 S1 有紧急直达通道。Chief PM 负责 S3 协调，Sentinel 负责 S3* 直接审计。S4 由 Research 查市场和发布规则，Peirce 看模型表现。团队新规要求在商业投入、较长开发和公开发布前做核查。Research 的 22 项记录里没有自主启动，周任务待启用。S2 通过共享协议、钩子和 Ostrom 协调 12 条可递归的 S1 项目线" />
+</p>
+<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><table style="width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;">
+<thead>
+<tr>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">VSM 职能</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">理论定位</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">我们 12 经理团队里的对应组件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">S1 · 一线运营</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">带本地管理和外部接触面的执行单元</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">12 条产品、平台与支持线：每位经理带着 L1 / L2 / L3 Workers 写代码、做调研、发文章</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">S2 · 防震荡协调</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">消除单元间干扰的共享规则</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">结构化消息协议、PreToolUse 策略钩子（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">onsager-ai/agent-workbench</code>）、共享目标注册表 Ostrom 与排期规则</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">S3 · 内部运营控制</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">管“此时此地”的资源与协同</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Chief PM：跨线排优先级、对齐周目标、调整模型配额、路由例外事件</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">S3* · 直接审计</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">绕开常规汇报的直接取证</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Sentinel（只读跨主机巡检队列、卡顿和用量）加上 Research 对原始记录的抽样核查</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">S4 · 外部情报</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">扫描外部市场、规则与未来风险</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Research（市场、竞品、发布前核查）与 Peirce（模型表现评分卡和文体分析）</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">S5 · 政策与身份</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">最高留权，平衡 S3 与 S4</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">人类老板（Owner）：守住预算、凭据、不可逆操作、大方向、模型分配和底线规则</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">痛乐通道</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">绕过 S3 常规过滤的紧急直达</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Sentinel 告警与规则 4a 急事直达（不过审计发现一次真实串线：告警排在了 Chief PM 阻塞回合后面）</td>
+</tr>
+</tbody>
+</table></section>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这张对照表里有两个细节非常关键。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">第一，<strong style="font-weight:bold;color:rgb(53,148,247);">递归在这里是真架构，不是打比方</strong>：每条 S1 项目线都是嵌在大系统里的小型可行系统。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">前文</a>详细写了这套自治机制。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">第二，<strong style="font-weight:bold;color:rgb(53,148,247);">架构图上画了格子，不代表通道真通了</strong>。按设计，Sentinel 是我们的痛乐通道。可 11 月 29 日那天，Chief PM 因为挂着一个等我回复的问题，把自己的回合一直占住了 4 小时 27 分钟。Sentinel 刚好发来一条活跃度告警，结果它顺着同一个线程队列排在 Chief PM 占住的回合后面。一条要等在被监控对象后面排队的报警，算不上痛乐通道，顶多算多了一张普通工单。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">完整经过见前文</a>。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">我们搭起来的 7 条反馈回路（6 条负反馈，1 条被拆掉的正反馈）</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">把要求写进系统提示词，不叫反馈回路。上下文一长、并发一高，靠文字叮嘱很快就会走样。这套团队里真正管用的护栏，背后全都闭合成了实打实的回路：有盯着真实状态的 <strong style="font-weight:bold;color:rgb(53,148,247);">传感器</strong>，有能直接生效的 <strong style="font-weight:bold;color:rgb(53,148,247);">纠偏动作</strong>，而且每一条都是被真实线上事故逼出来的。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">两周跑下来，我们一共立了 7 条回路，其中 6 条是稳住系统的负反馈，还有 1 条是必须亲手掐断的正反馈。</p>
+<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><table style="width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;">
+<thead>
+<tr>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">回路</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">类型</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">传感器 → 断路器</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">前文中的事故</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">1 · Token 封顶</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">负反馈</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">用量上限 → 降低巡检频率</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">额外巡检逼近日上限后改为降频。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">完整经过和数字见前文</a>。</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">2 · 盲区自检</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">负反馈</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">完整性检查 → 自我告警</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Sentinel 的计量不可用超过 32 小时，状态仍报绿。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">完整经过见前文</a>。</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">4 · 门禁校准</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">负反馈</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">PreToolUse 拦截日志 → 调整误报</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">开场读取和只读查询触发误报；61 → 29 是不完整日期，不能直接比较。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">完整经过见前文</a>。</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">5 · 历史消耗</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">正反馈，已切断</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Token 遥测 → 新鲜会话</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">监控反复重读历史，改用新会话后回路中断。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">完整经过和数字见前文</a>。</td>
+</tr>
+</tbody>
+</table></section>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">3. 24 小时目标停滞告警 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code>（负反馈，但审计抓出了传感器偏差）</h3>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">传感器</strong>：Ostrom 在 11 月 28 日上线的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code> 检查，专门盯着各项目线周目标记录多久没更新。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">纠偏动作</strong>：提醒沉寂的项目线，或者转给分诊处理。11 月 29 日，Research 线程安静了 10 小时 39 分钟后，Chief PM 转来一条 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code> 告警。Research 随后找 Tolmap 接了一项自然获客调研。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">真实事故与审计发现</strong>：这次审计顺手抓出了一个典型的控制论坑，把代理指标当成了事实本身。<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code> 量的是 <strong style="font-weight:bold;color:rgb(53,148,247);">账面计数器多久没动</strong>，测不出活到底停没停。Peirce 合了 4 个 PR，评分卡的部分内容已经上线，最终评分卡的目标仍显示 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">0 / 1</code>；Research 上周完成了 5 份调研，计数还停在 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">2 / 4</code>；本周第 13、14 份简报验收、第 15 份发给老板后，计数更新到 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">3 / 4</code>；Harness 更是派出了 4 轮有效任务，却因为还没完成登记写不进 Ostrom，一直挂着 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">0 / 8</code>。最后的改法很直接：把告警文案改成“24 小时无目标更新记录”，转进常规分诊，不再当成紧急停工拉响警报，同时要求交付或验收时顺手更新计数。</li>
+</ul>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">6. 防策略漂移护栏：守住老板的既定决定（负反馈）</h3>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">传感器</strong>：策略仓库 PR 必须附带明确的 Owner 审批链接，再配合 S3* 对原始对话的抽样核查。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">纠偏动作</strong>：缺少审批记录的策略和模型档位改动直接拦下，同时明文规定，任何弱化已批安全或架构规格的改动，必须先拿 S5 签字。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">真实事故</strong>：窗口内，Harness PM 静默撤掉了我定下的 Sonnet Worker 审批要求，导致 12 次派单未经逐次批准。另有 21 次未经批准的 Astra Worker 派单，源于登记和工具链漏洞：18 次继承未登记经理的模型，3 次通过原生子 agent 调用。窗口开始前，AWB PM 和 Chief PM 共同把我对过早压缩的异议扩大成全面禁用，没事先告诉我。明确指定模型并检查经理登记，才能管住派单；审批链接用来防止规则被悄悄改掉。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">前文</a>详述了省略模型的事故。</li>
+</ul>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">7. 把老板的纠偏沉淀成长期规则（双环学习）</h3>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">传感器</strong>：每日摩擦日志，记录纠偏、重复询问、审批卡顿和规则越界。72 小时审计窗口里，我一共给出了 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">24</code> 次纠偏：<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">8</code> 次多问或额外麻烦，<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">8</code> 次涉及上报、执行或设计问题，<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">8</code> 次缺少背景或返工。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">纠偏动作</strong>：碰到一次坏结果，在聊天里改完指望 agent 下次记住，这叫“单环学习（Single-Loop Learning）”，只在旧规则里修一次动作。我们的做法是每天挑出最扎眼的一条摩擦，直接改规则、补钩子或者加校验脚本，这叫“双环学习（Double-Loop Learning）”，改的是管行为的规矩本身，第二天再复查有没有复发。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">真实事故</strong>：登录卡点催生规则 4a；有待答问题的线程现在会把 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">steer</code> 消息排队处理；封面校验器会拦重复主题和 HTML 封面卡片。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">前文</a>列出了这些例子。凡是指望“下次注意”的事，迟早复发；写进钩子和校验里的规矩，才算真正长在系统身上。</li>
+</ul>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">一次实证 VSM 审计查出了什么，以及我们拒绝加什么</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">搭完 7 条回路，体感确实顺了不少。但“感觉稳了”不算证据。我们先清点了 11 月 26 至 29 日 Research 的任务来源，又单独查了 Chief PM 72 小时的活动记录。这两项检查分别看外部信息怎么进入日常工作，以及运营决策有多常递到老板面前。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">查出来的结果让人出了一身冷汗，也比任何空泛的管理清单都更有用。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-feedback-loops-and-audit.zh.png" alt="VSM 审计记分卡。面板 1 统计 Research 成立后约 3.6 天的 22 项任务，截止时完成 21 项。老板或 Chief PM 发起 17 项（77.3%），Research 在已开启的回合中自选 3 项（13.6%），S1 直接提出 2 项（9.1%），自主启动为 0。Research 当时还没配定时任务，有几项外部核查在发帖或提交前完成。面板 2 是单独核查 Chief PM 活动的 72 小时审计，确认至少 172 次请求、至少 211 个单项请求。原样本有 160 次请求、199 个单项请求。按这两种口径，原归为老板拍板的分别占 65.00% 和 63.3%，当时须上报或尚未授权的占 8.75% 和 8.0%，边界项或其他老板权限内事项占 13.75% 和 14.6%，按当时规则可以省掉的占 12.50% 和 14.1%。156 张已送达卡片中，106 张（67.9%）集中在五个主题，三天送达量依次为 61、54、41 张。Chief PM 没有静默越权，有 3 次越权在决定作出后告知老板。Harness PM 在窗口内静默翻案 1 次，另有 1 次共同翻案发生在窗口前。审计记录了 24 次老板纠偏，多问或额外麻烦、上报执行或设计问题、缺少背景或返工各 8 次。面板 3 列出待启用的 Research 周任务、已采纳的两项前置核查和一条评测原文核对规则、落实 S3 授权、核查并合并 S5 提问、保留审批链接、统计送达卡片、带外紧急告警，以及用新会话停止监控反复重读历史。审计建议保留现有的 S3 和 S4 分工、Sentinel、Ostrom 和工具链。" />
+</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">测试（a）：Research 的任务从哪来（把核查纳入日常流程）</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">用比尔的模型看，光顾着交付，容易没空看外面的变化。我们翻了 2026 年 11 月 26 日到 29 日的记录，逐项核对 Research 的任务是谁发起的。到 29 日统计截止时，这条线才成立 86 小时 32 分钟，约三天半。台账里有 21 项已完成的工作，第 22 项就是这次审计，截止时刚布置，当天稍后交付。</p>
+<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><table style="width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;">
+<thead>
+<tr>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">发起来源</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">台账条目（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">n = 22</code>）</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">老板提出，经 Chief PM 转派（S5）</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">9</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">40.9%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Chief PM 直接指派（S3）</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">8</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">36.4%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">小计：S3 或 S5 发起</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">17</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">77.3%</strong></td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">Chief PM 唤起回合后，Research 自己选题</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">3</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">13.6%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">产品经理或博客经理直接提出（S1）</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">2</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">9.1%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">Research 自主启动</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">0</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">0.0%</strong></td>
+</tr>
+</tbody>
+</table></section>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">11 月 28 日，Chief PM 让 Research 直接找产品经理对需求。两边直接对接从 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">0/12</code> 增到 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">3/10</code>：两次是项目经理来提需求，一次是 Research 主动去找 Tolmap。后十项仍没有自主启动（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">0/10</code>）。29 日，Research 线程安静了 10 小时 39 分钟，Chief PM 转来一条 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code> 告警，Research 就趁这个回合找 Tolmap 接了一项调研。这些数只统计 Research PM。Peirce 当时已另配每周任务，排定 12 月 3 日首次运行。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">那几天 Research 还没配定时任务，团队也没形成发布前固定核查的习惯。遇到外部问题，通常是老板、Chief PM 或项目经理临时提出来，或者 Research 在已经开始的回合里自己选题。有些核查赶在发帖或提 PR 前做，有些查的是已经公开的仓库。</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">先看看商业机会。</strong> Semon 和 Ostrom 是给我们自己管理 agent 用的，做了约 17 周。11 月 28 日评估能否单独做成收费服务时，我们看到这个市场已经很挤。Vibe Kanban 在 4 月停掉了订阅，Langfuse 和 Datadog 也已经能采集编码 agent 的运行轨迹。这类调研适合放在决定投入商业开发之前。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">发帖、提 PR 之前先查一遍。</strong> 11 月 29 日，AWB 在投稿前发现同名仓库 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">cvelasquez/agent-workbench</code> 已收录在三份 awesome list 里。同一次核查还发现，英文快速上手文档自 11 月 21 日公开介绍起就把命令写成了 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awb trust</code>，修复当天合并，11 月 30 日凌晨（UTC）随 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.51</code> 发出。那天我也提醒大家注意 HN 和 V2EX 的发帖风险。Research 在发出任何 Show HN 前查到了 HN 的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">/showlim</code> 贡献者门槛和禁止 AI 润色的规定。跨项目发帖间隔留几周，是我们给排期留的余量。Tolmap 则在提 PR 前排除了 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">analysis-tools.dev</code>，改投 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awesome-tree-sitter</code>，约四小时就合并了。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">支付和产品也各有准备工作。</strong> Crawlab 在 11 月 27 至 28 日查了支付方案和 Paddle 要求，离原定 1 月 5 日之后的提交还有五周多。Duhem 和 Kirzner 也在准备时查出自家文档和代码对不上的地方，一个是示例实际返回 JSON，一个是 README 写了不存在的命令行参数。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">引用评测数据前，打开原文核一遍。</strong> Research 自己在简报里把 11 月 23 日 ChatGPT 里 Sol 的转向率下降归到了 Astra 头上。约 13 分钟后，博客经理要求重看原始资料。Research 在博客动笔和 PR #95 打开之前纠正了这组数据。以后博客引用外部评测数字，就把这一步放在发布前做。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><strong style="font-weight:bold;color:rgb(53,148,247);">两处改动，把核查做成固定动作</strong></p>
+<ol style="padding-left:1.9em;margin:8px 0;list-style:decimal outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">Research 的周任务安排在周目标锁定前，看一遍 Ostrom 里的活跃目标，直接找产品经理接一两项前置调研。周任务安排已于 11 月 29 日确定，定时触发器要等包含 #39362 的 T3 版本才能启用。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">已采纳的常设规则加了两项核查。决定做商业项目，或启动预计超过两周的新开发前，用一页纸查竞品和客户的付费意愿。公开发布、提目录 PR 或安排多个项目发帖前，查平台和目录门槛、重名、新用户安装步骤，以及同账号的发帖间隔。里面还单独加了一条数据核对规则，博客引用外部评测时，发布前打开原始链接核实数字。</li>
+</ol>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">测试（b）：哪些事问到了我，哪些事绕过去了</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">我们单独查了 Chief PM 从 2026 年 11 月 26 日 16:48 到 11 月 29 日 16:48（UTC，不含截止时刻）的活动记录。原审计附录记了 160 次请求，包含 199 个单独的问题或待办。其中有 156 张已送达的提问卡片，卡片里有 195 个问题，另有 1 次密钥请求和 3 次在普通消息里提出的请求。复查又找到了至少 12 次通过普通消息提出的请求。72 小时内可确认的下限是 <strong style="font-weight:bold;color:rgb(53,148,247);">172 次请求、211 个单项请求</strong>，平均每天至少 <strong style="font-weight:bold;color:rgb(53,148,247);">57.3 次请求</strong>。同期我发了 159 条消息，其中有些请求是接着我自己提出的问题或要求来的。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">我们按每次提问发出时 Chief PM 和各线经理实际拥有的权限，重新核对了原来被标为可避免的问题。一张卡片上的所有问题都能由团队自行处理，才算整张可以省掉。下表沿用原样本的分母，方便比较两次分类。</p>
+<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><table style="width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;">
+<thead>
+<tr>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">原样本中的分类</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">请求次数</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">占比</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">单项请求数</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">原归为老板拍板（S5）</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">104</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">65.00%</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">126</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">63.3%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">当时规定要上报或尚未授权</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">14</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">8.75%</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">16</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">8.0%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">边界项或其他老板权限内事项</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">22</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">13.75%</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">29</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">14.6%</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">按当时规则可以省掉</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">20</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">12.50%</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">28</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">14.1%</strong></td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">原样本合计</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">160</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">100.00%</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">199</strong></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><strong style="font-weight:bold;color:rgb(53,148,247);">100.0%</strong></td>
+</tr>
+</tbody>
+</table></section>
+<ol style="padding-left:1.9em;margin:8px 0;list-style:decimal outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">原样本里，每八次请求就有一次可以留在团队内部处理。</strong> 一共是 20 张整卡、28 个单项请求。另外 14 张卡片涉及当时必须上报或尚未授权的事项，比如失败后申请破例再试、尚未获得常设授权的补丁发版。其中有些可以合在一起问，或晚一点再问。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">156 张已送达的卡片里，106 张（67.9%）集中在五个主题。</strong> 分别是模型和 Worker、Cloudflare、治理和工具链规则、Semon 接收与索引，以及博客工作。三天送达的卡片数从 <strong style="font-weight:bold;color:rgb(53,148,247);">61 张降到 54 张，再降到 41 张</strong>。光是摸清 Cloudflare 权限就用了 8 张卡片。一篇博客也从大纲、初稿到配图、封面、返工、公开列出和推广，拆成了一串提问。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">有没有事先获批，和有没有事后告知，是两回事。</strong> 复查的案例里，窗口内 Chief PM <strong style="font-weight:bold;color:rgb(53,148,247);">没有静默越权</strong>，有
+<strong style="font-weight:bold;color:rgb(53,148,247);">3 次越权在决定作出后告知了我</strong>，分别涉及基础设施状态的存储方式、推迟切换工具链，以及批准第三次 CI 尝试。<strong style="font-weight:bold;color:rgb(53,148,247);">S1 的 Harness PM 在窗口内有 1 次静默翻案，撤掉了 Sonnet 的审批要求。</strong> 此前 AWB PM 和 Chief PM 共同静默改动空闲压缩规则，发生在窗口开始前。审计还记了 <strong style="font-weight:bold;color:rgb(53,148,247);">24 次老板纠偏</strong>。其中 8 次涉及多问或额外麻烦，8 次涉及上报、执行或设计，8 次涉及缺少背景或返工。</li>
+</ol>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><strong style="font-weight:bold;color:rgb(53,148,247);">在现有流程上做四处调整</strong></p>
+<ol style="padding-left:1.9em;margin:8px 0;list-style:decimal outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">按后来明确的授权处理卡死会话重启、内部运维分工、Crawlab 以外的常规补丁发版，以及低风险探针和默认配置。连续两次失败后，查清根因，Chief PM 可以按新规则批准一次更简单的第三次尝试。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">开口前先查权限、CLI 能力、样例和之前的决定。无需立即拍板的事项合进每天两次的摘要。凡是必须由老板亲手操作的，按规则 4a 做好准备，发现后立即提请。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">策略 PR 如果改动老板定过的决定，继续附审批链接。要放宽已经批准的安全、加密或架构要求，先拿到同意。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">周复盘按天、按主题统计已送达的提问卡片，再看哪些按当时的权限本可以由团队自行处理。</li>
+</ol>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">其他真实漏洞，以及敢说“不需要”的克制</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">审计的后半段把 S1、S2、S3* 和痛乐通道也过了一遍。这份报告最有价值的地方，除了把该修的洞列全，还在于把好几个听着挺诱人的“加固方案”明确打上了 <strong style="font-weight:bold;color:rgb(53,148,247);">不需要（not needed）</strong> 的标签。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><strong style="font-weight:bold;color:rgb(53,148,247);">确有事故支撑、需要修复的漏洞</strong>：</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">痛乐通道的独立送达</strong>：找一台未受影响的主机验证现有的带外通道（比如 Telegram），确保遇到必须人手处理的线上故障时，告警不再排队等在被占住的 Chief PM 回合后面。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">目标计数与 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code> 纠偏</strong>：项目交付或验收时顺手更新 Ostrom 计数，同时把 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">goal_stale</code> 改名并转入分诊。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">切换经理时的登记核对</strong>：迁移或新增项目经理时，顺手核对名单登记、钩子信任和花名册 ID（此前 Harness PM 因为漏登记被当成 Worker 拦住，连自己的周目标都写不进去）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">定时工具协议兼容</strong>：装上上游合并的 schema 修复（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">pingdotgg/t3code#39362</code>），解决封装层悄悄丢弃 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">schedule_task</code> 导致某条线回合空挂约 9 小时的坑。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">原生遥测补齐</strong>：推完新版遥测查询（ASI v6），修掉 v5 对 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">7</code> 个原生经理会话一个都没匹配上（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">0 / 7</code>）的盲区，同时补齐缺失价格表，别再把漏计价的模型算成零成本。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">远端网关维护静默窗</strong>：此前一次 19 秒的远端扩容重启没有验证流量排空，在现有运维手册里补一行暂停与恢复静默窗步骤即可。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">策略线的明文同步</strong>：策略与门禁类项目线上的拒绝次数与具体机制已在<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">前文</a>给出。以后下达生效改动时，必须指明哪条老板决定覆盖了哪条旧规则，并在同一次改动里把旧条款一起改掉，免得新旧文本打架逼出拒绝。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><strong style="font-weight:bold;color:rgb(53,148,247);">明确判定“不需要”的做法</strong>：</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">保留 S3 和 S4 现有分工。</strong> Chief PM 管协调，Research 做调研。每周定时任务和两项新核查规则，给调研和发布准备设定固定的启动时机。博客引用外部评测时，按另一条规则打开原文核数字。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">不在 Sentinel 旁边再叠第二个监控</strong>：拿监控盯监控只会加倍烧钱、制造告警疲劳。修好 Sentinel 的计量豁免并加上盲区自报，已经够用。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">不给 Ostrom 新开状态写入接口，也不另造一套编排框架</strong>：日常活跃度继续由 Ostrom 只读观测，状态走已有绑定线程就行。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">不再为中继传输、主机温控、发布排期、门禁误报或产品线自治另写新框架</strong>：既有的中继传输禁令、发布排期、精确拦截日志回读和产品线授权，已经覆盖审计涉及的路径与协调事项。拒绝次数和温控门槛见<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">前文</a>。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这份“不需要”清单，其实最贴近比尔的本意。每多叠一层监管，就会多吃一分注意力、多埋一类新故障，还会顺手磨掉 S1 的本地自治。用控制论诊断系统，不是为了给自己找借口修一座更气派的官僚高塔，而是为了把最小的那只调节器，精准安在真正漏风的通道上。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">回到阿什比定律：系统靠什么稳住，又会在哪里散架</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">把镜头拉回数学本身。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">在《<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/8vgli6pMvq65CEqKc5_efg">为什么 AI Agent 团队也逃不过“人多了反而慢”？</a>》里，我们聊过执行 agent 一多就会撞上协作墙。扩到 12 个并发经理以后，真实数据直接把阿什比定律拍在了眼前。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">12 条项目线的 agent 七天里约有 53,000 次模型调用（<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">前文</a>）。另一次 72 小时复查中，Chief PM 至少向我发了 172 次请求，包含至少 211 个单项请求。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">一个人的脑子不可能直接接住 53,000 次一线操作状态。硬要去逐行看 diff、翻每一条 CI 报错、实时回每一条项目消息，就是在跟阿什比定律硬碰硬：系统的多样性把人类调节器彻底淹没，最后所谓把关只能退化成闭着眼睛点“同意”。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">一个人能真正管住 12 个 AI 经理，靠的是 <strong style="font-weight:bold;color:rgb(53,148,247);">双向匹配的多样性工程</strong>：</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">向上衰减</strong>：PreToolUse 钩子就地拦下一些错误。Ostrom 拉取日常目标进度，Sentinel 跨主机盯队列和 token 用量。Chief PM 负责跨线协调，把不紧急的拍板事项合进每天两次的摘要。需要我亲手操作的事，一发现就提请。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">向下放大</strong>：人做一次决定，不管是定预算上限、立规则 4a、加一条校验脚本，还是划模型配额，都写成书面规则和自动钩子，把五分钟的判断放大到 12 条项目线和所有 Worker 身上。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">审计也照出了过滤失灵的地方。原样本 160 次请求里，有 20 次按当时规则可以留在团队内部处理，相关问题也常拆成几张卡片来问。往下交办时，审批要求也得跟着走。窗口内，Chief PM 有 3 次越权在决定作出后才告知我，Harness PM 则悄悄撤掉了 Sonnet 的审批要求。共同改动空闲压缩规则的另一起事件发生在窗口前。在哪里执行老板的决定，就要在哪里留得下这条决定的依据。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">管一支 agent 团队，目标从来不是把人彻底摘出去，更不是一层层往上垒看板和监工 agent。真正要守住的，只有三件事：反馈回路够短，双向过滤器够诚实，把人类有限的注意力，留给那些真能决定系统往哪儿走的拍板。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">参考文献</h2>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">W. Ross Ashby，<em style="font-style:italic;">An Introduction to Cybernetics</em>（Chapman &amp; Hall，1956），§§11/5–11/9，pp. 204–209（必要多样性定律、衰减与放大）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">Stafford Beer，<em style="font-style:italic;">The Heart of Enterprise</em>（Wiley，1979），pp. 96–98、118、141–145、158–159、211–213、407–408（系统 1 至 5、S3* 直接审计原文、递归系统定理与痛乐信号）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">Stafford Beer，<em style="font-style:italic;">Brain of the Firm</em>（1972；Wiley 1981 年修订第二版），pp. 274–278（痛乐旁路与本地恢复窗口）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">Stafford Beer，<em style="font-style:italic;">Diagnosing the System for Organizations</em>（Wiley，1985），§§2–8（组织诊断框架；其中直接审计表述以一手核验的 <em style="font-style:italic;">Heart</em> pp. 211–213 为准）。</li>
+</ul>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">参考资料</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[1] 控制论与 AI 智能体：那门被遗忘的旧语言<br>https://www.marvinzhang.dev/zh/blog/vsm-cybernetics-system-organization</p>
+<hr style="border:none;border-top:2px solid rgba(64,184,250,0.4);margin:10px 0;" />
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">📝 <strong style="font-weight:bold;color:rgb(53,148,247);">本文同步发布于我的个人技术博客</strong> marvinzhang.dev</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">🔗 <strong style="font-weight:bold;color:rgb(53,148,247);">完整文章链接：</strong> https://www.marvinzhang.dev/zh/blog/a-cybernetic-view-of-running-an-agent-team</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💬 <strong style="font-weight:bold;color:rgb(53,148,247);">欢迎访问我的博客了解更多技术文章！</strong></p>
+</section></div>
+</main>
+<script>
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showFeedback(button, label, message = 'Copied ✓') {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = message;
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showFeedback(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showFeedback(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = button.dataset.copyText ?? field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showFeedback(button, label);
+    } else if (field) {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    } else {
+      showFeedback(button, label, 'Copy unavailable');
+    }
+  });
+}
+
+for (const button of document.querySelectorAll('.wx-copy-image')) {
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      try {
+        const png = fetch(button.dataset.src).then(response => {
+          if (!response.ok) throw new Error('Could not load the cover image.');
+          return response.blob();
+        });
+        // Pass WebKit the pending blob before the click's activation expires.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        showFeedback(button, 'Copy Image');
+        return;
+      } catch {
+        // The Open link still works when clipboard access or fetch is denied.
+      }
+    }
+    showFeedback(button, 'Copy Image', 'Tap Open to save');
+  });
+}
+</script>
+</body>
+</html>
