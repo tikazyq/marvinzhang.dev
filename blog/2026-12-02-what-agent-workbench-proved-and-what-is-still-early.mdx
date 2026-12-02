@@ -1,0 +1,29 @@
+---
+slug: what-agent-workbench-proved-and-what-is-still-early
+title: "Six Agent Workbench Releases in 29.5 Hours. What Did We Verify?"
+description: "Agent Workbench shipped six patches in about 29.5 hours, added native Windows and macOS support, and ran CI on three operating systems."
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+---
+
+At 05:35 UTC on December 1, we published Agent Workbench `v0.2.57` with native support for Windows and macOS. By 11:03 UTC the next day, `v0.2.62` was out. That's six public patch releases in about 29.5 hours. [GitHub releases](https://github.com/onsager-ai/agent-workbench/releases)
+
+{/* truncate */}
+
+## What ran on three operating systems
+
+Agent Workbench installs and configures hooks for coding agents. A hook runs when the agent takes a supported action and can check that action against local policy. Native Windows support added Windows launchers and hooks for Claude Code and Codex. The same release added native macOS support and moved CI to a portable Node runner. [Agent Workbench overview](/blog/introducing-agent-workbench) · [Windows PR #243](https://github.com/onsager-ai/agent-workbench/pull/243) · [macOS PR #241](https://github.com/onsager-ai/agent-workbench/pull/241)
+
+In the passing `v0.2.62` CI run, Ubuntu, macOS, and Windows each had their own job. Each job checked package contents, skill discovery, project-local installation, and whether the installed Claude Code and Codex hooks ran. The deferred PowerShell-to-Ostrom shim was outside that release's scope. [Tagged CI workflow](https://github.com/onsager-ai/agent-workbench/blob/v0.2.62/.github/workflows/ci.yml) · [Passing CI run](https://github.com/onsager-ai/agent-workbench/actions/runs/46867429483) · [Related PR #260](https://github.com/onsager-ai/agent-workbench/pull/260)
+
+## What changed by the sixth release
+
+By `v0.2.62`, `awb status` showed a shorter setup summary and could flag an available update when it reached the registry. It also summarized recent local policy denials, so users could see whether a rule had blocked an action. [v0.2.62 release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.62) · [PR #265](https://github.com/onsager-ai/agent-workbench/pull/265) · [PR #266](https://github.com/onsager-ai/agent-workbench/pull/266) · [PR #267](https://github.com/onsager-ai/agent-workbench/pull/267)
+
+## What remains open
+
+The public `v0.3` policy contract describes how machine-enforced rules should work. It proposes a shared evaluator for agent integrations and the policy test command so both come to the same decision given the same inputs. The design calls for keeping each existing check in place until tests show that its replacement makes the same decisions. The contract is still in development and was outside the scope of `v0.2.62`. [v0.3 policy contract](https://github.com/onsager-ai/agent-workbench/blob/main/docs/v0.3-policy-contract.md)
+
+We still need to measure how many people outside our team use AWB on their own systems. To estimate a productivity gain across our agent fleet, we'd need to compare how long comparable work takes with and without AWB. The same distinction came up in our other projects. Duhem verified that a known-broken program failed a specific acceptance check, and Tolmap counted the bytes a review query returned. Each result answered a concrete question about a tool. How much engineering time it saves takes a separate measurement. [Duhem’s CI evidence](/blog/what-duhem-proved-and-where-the-evidence-stops) · [Tolmap’s review replay](/blog/what-tolmap-proved-and-where-it-missed)

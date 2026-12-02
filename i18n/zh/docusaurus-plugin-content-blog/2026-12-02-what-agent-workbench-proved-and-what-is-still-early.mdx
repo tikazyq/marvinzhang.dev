@@ -1,0 +1,29 @@
+---
+slug: what-agent-workbench-proved-and-what-is-still-early
+title: "29.5 小时发了 6 个版本，Agent Workbench 验证了什么？"
+description: "Agent Workbench 在约 29.5 小时内公开发布了 6 个补丁版本，加入 Windows 和 macOS 原生支持，并在三个操作系统上跑了持续集成检查。"
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+---
+
+从 12 月 1 日 05:35 到次日 11:03（UTC），我们给 Agent Workbench（AWB）发了 6 个公开补丁版本，前后约 29.5 小时。第一个是 `v0.2.57`，把 Windows 和 macOS 纳入原生支持。最后一个是 `v0.2.62`，在 Ubuntu、macOS 和 Windows 上各有一份通过的持续集成（CI）记录。［[GitHub 发布记录](https://github.com/onsager-ai/agent-workbench/releases)］
+
+{/* truncate */}
+
+## 三个平台具体测了什么？
+
+AWB 给编程智能体安装和配置钩子（hook）。智能体发起某些操作时，钩子会按本地规则检查这次操作。Windows 这次加上了原生启动脚本，以及供 Claude Code 和 Codex 使用的钩子。macOS 的原生支持也在同一个版本落地，CI 换成了可以跨平台运行的 Node 脚本。［[AWB 项目介绍](/blog/introducing-agent-workbench)］［[Windows PR #243](https://github.com/onsager-ai/agent-workbench/pull/243)］［[macOS PR #241](https://github.com/onsager-ai/agent-workbench/pull/241)］
+
+看 `v0.2.62` 通过的那次 CI，三个系统各跑了一个任务。每个任务都核对了发布包的内容，验证了技能发现和项目内安装，还实际运行了已安装的 Claude Code 和 Codex 钩子，检查它们能不能正常工作。供 PowerShell 调用 Ostrom 的兼容层仍然搁置，没有随这批版本交付。［[该版本的 CI 配置](https://github.com/onsager-ai/agent-workbench/blob/v0.2.62/.github/workflows/ci.yml)］［[通过的 CI 记录](https://github.com/onsager-ai/agent-workbench/actions/runs/46867429483)］［[相关 PR #260](https://github.com/onsager-ai/agent-workbench/pull/260)］
+
+## 到第 6 个版本，状态命令能看到什么？
+
+`v0.2.62` 把 `awb status` 的默认输出缩短了。连得上软件包仓库时，有新版本就会提示。状态里也汇总了近期在本机被规则拒绝的操作，方便查看有没有操作被拦。［[`v0.2.62` 发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.62)］［[PR #265](https://github.com/onsager-ai/agent-workbench/pull/265)］［[PR #266](https://github.com/onsager-ai/agent-workbench/pull/266)］［[PR #267](https://github.com/onsager-ai/agent-workbench/pull/267)］
+
+## 规则怎么执行，还在做
+
+公开的 `v0.3` 策略契约写的是接下来要实现的行为。按这个设计，智能体的接入层和规则测试命令会共用同一套判断逻辑。给两边同样的输入，应该得到同样的判定。要替换一项现有检查，得先用测试证明新的检查能给出同样的判定，再撤掉旧检查。这套设计还在推进，`v0.2.62` 没有交付这项功能。［[`v0.3` 策略契约](https://github.com/onsager-ai/agent-workbench/blob/main/docs/v0.3-policy-contract.md)］
+
+团队之外有多少人在自己的环境里用 AWB，我们还没有测过。整套智能体工作流程到底省了多少时间，也得拿同类工作在使用 AWB 前后的耗时来比。前两篇也遇到过类似的问题。Duhem 验证了有问题的程序能被一项具体的验收检查拦下来，Tolmap 数了重跑评审查询时返回的字节数。团队做完同样的工作能省多少时间，还得另测。［[Duhem 的 CI 记录](/blog/what-duhem-proved-and-where-the-evidence-stops)］［[Tolmap 的评审查询复盘](/blog/what-tolmap-proved-and-where-it-missed)］
