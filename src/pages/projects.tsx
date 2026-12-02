@@ -20,7 +20,7 @@ function Projects() {
   const {i18n} = useDocusaurusContext();
   const isZh = i18n.currentLocale === 'zh';
   return (
-    <Layout title={isZh ? '项目' : 'Projects'} description={isZh ? '张 Marvin 的开源软件项目。' : 'Current open-source software projects by Marvin Zhang.'}>
+    <Layout title={isZh ? '项目' : 'Projects'} description={isZh ? 'Marvin Zhang 的开源软件项目。' : 'Current open-source software projects by Marvin Zhang.'}>
       <div className={clsx('hero hero--primary', styles.heroBanner)}>
         <div className="container">
           <h1 className="hero__title">{isZh ? '项目' : 'Projects'}</h1>

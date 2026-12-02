@@ -40,7 +40,7 @@ function ChineseAbout() {
             <article className={styles.trackCard}>
               <h3>Crawlab</h3>
               <p>开源分布式网络爬虫平台，基于 Go、TypeScript 和 Vue 构建，支持 Python、Node.js、Go 和 Java。项目获得超过 12,200 个 GitHub 星标、1,880 次分叉和 100 万次以上 Docker Hub 下载，并被小米、西门子和 Garmin 等团队采用。</p>
-              <p><a href="https://github.com/crawlab-team/crawlab">GitHub</a> · <a href="https://www.crawlab.cn">Crawlab</a> · <a href="/blog/crawlab">项目故事</a></p>
+              <p><a href="https://github.com/crawlab-team/crawlab">GitHub</a> · <a href="https://www.crawlab.cn">Crawlab</a> · <a href="/zh/blog/crawlab">项目故事</a></p>
             </article>
             <article className={styles.trackCard}>
               <h3>AI 开发者工具与智能体基础设施</h3>
