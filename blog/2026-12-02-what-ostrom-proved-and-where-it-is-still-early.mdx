@@ -1,0 +1,27 @@
+---
+slug: what-ostrom-proved-and-where-it-is-still-early
+title: "Ostrom Merged 20 PRs in a Day. What Did We Verify?"
+description: "Twenty Ostrom pull requests merged in the December 2 batch through PR #887, covering a connector, iOS navigation, adoption and goal tracking, and a local inbox trial."
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+---
+
+By the time PR #887 merged on December 2, we had merged 20 pull requests that day into Ostrom's public repository, starting with #867. By the end of that batch, the `main` branch had more than 1,175 commits. The continuous integration (CI) run for #887 passed all 781 tests at commit `521abb3c`. The test runner reported 21.8 seconds for the suite. [December 2 merge history](https://github.com/onsager-ai/ostrom/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-12-02+sort%3Acreated-asc) · [Commit history](https://github.com/onsager-ai/ostrom/commits/759ef01c5fd62088893d95bfe432a6505a2eb6b8/) · [CI job](https://github.com/onsager-ai/ostrom/actions/runs/46877896816/job/143448825293)
+
+{/* truncate */}
+
+## Connecting a machine and checking in from a phone
+
+The outbound connector gives a machine a way to initiate its connection to Ostrom. We added pairing, signed instructions and results, and controls for expiring or revoking a connector's credentials. Once a connector is paired, its heartbeat gives Ostrom a signal that the connection is still active. [Connector implementation](https://github.com/onsager-ai/ostrom/pull/868) · [Credential and pairing controls](https://github.com/onsager-ai/ostrom/pull/874) · [Connector authentication](https://github.com/onsager-ai/ostrom/pull/881)
+
+On iOS, Ostrom can open from the home screen as a standalone Progressive Web App (PWA). That view has no browser toolbar, so we gave nested screens their own back buttons. A workstream opened from Home takes you back to Home, and an open inbox item takes you back to the inbox list. The workstream detail screen also shows when the goal is due. For adoption tracking, Ostrom began importing Bluesky and Vercel snapshots from Kirzner while continuing to collect GitHub data separately. [Standalone iOS navigation and goal details](https://github.com/onsager-ai/ostrom/pull/884) · [Adoption tracking](https://github.com/onsager-ai/ostrom/pull/878)
+
+## One local inbox trial
+
+We specified and implemented an inbox using version 1.0 of the Agent2Agent (A2A) protocol. The trial keeps submissions in quarantine and requires a person to approve the exact proposed action before it runs. The action in this trial reads the status of a single synthetic fixture. The inbox deliberately listens only on the loopback interface, which limits access to the same machine. [Trial specification](https://github.com/onsager-ai/ostrom/pull/885) · [Implementation and tests](https://github.com/onsager-ai/ostrom/pull/887)
+
+## What we still need to measure
+
+We have yet to measure adoption outside our team, how governance holds up across multiple organizations at scale, or how much human time Ostrom saves across an entire workflow. The earlier Agent Workbench, Duhem, and Tolmap posts each reported a specific measurement. We checked installation and hooks on three operating systems, checked whether a known-broken program passed an acceptance gate, and counted the bytes a review query returned. Measuring human time in Ostrom would mean following comparable work from the initial request through review and recording the time people spend along the way. [Agent Workbench’s CI evidence](/blog/what-agent-workbench-proved-and-what-is-still-early) · [Duhem’s acceptance check](/blog/what-duhem-proved-and-where-the-evidence-stops) · [Tolmap’s review replay](/blog/what-tolmap-proved-and-where-it-missed)

@@ -1,0 +1,27 @@
+---
+slug: what-ostrom-proved-and-where-it-is-still-early
+title: "Ostrom 一天合了 20 个 PR，验证了什么？"
+description: "12 月 2 日，Ostrom 合到 #887 时，当天已合并 20 个 PR，涉及出站连接器、iOS 导航、使用情况和目标跟踪，以及一次本机收件箱试验。"
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+---
+
+12 月 2 日，Ostrom 的公开仓库从 #867 合到 #887，一共合进了 20 个拉取请求（PR）。这批改动合完时，`main` 分支已经有 1,175 次以上的提交。#887 在提交 `521abb3c` 上的持续集成（CI）记录显示，781 项测试全部通过，测试套件用时 21.8 秒。［[当天合并记录](https://github.com/onsager-ai/ostrom/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-12-02+sort%3Acreated-asc)］［[提交历史](https://github.com/onsager-ai/ostrom/commits/759ef01c5fd62088893d95bfe432a6505a2eb6b8/)］［[CI 记录](https://github.com/onsager-ai/ostrom/actions/runs/46877896816/job/143448825293)］
+
+{/* truncate */}
+
+## 让机器连上来，在手机上看进度
+
+这批改动加了出站连接器，机器可以主动连到 Ostrom。配对之后，指令和结果都带签名。连接凭据可以设过期时间，也能撤销。连接器会定期发心跳，Ostrom 据此判断连接是否还在线。［[连接器实现](https://github.com/onsager-ai/ostrom/pull/868)］［[配对和凭据管理](https://github.com/onsager-ai/ostrom/pull/874)］［[连接器认证](https://github.com/onsager-ai/ostrom/pull/881)］
+
+把 Ostrom 加到 iOS 主屏幕后，可以用独立模式打开这个渐进式网页应用（Progressive Web App，PWA）。这时看不到浏览器工具栏，所以我们给内页加上了各自的返回按钮。从首页点进项目详情，按返回就回到首页。从收件箱点开一条事项，按返回就回到列表。项目详情里也能看到目标的截止日期。使用情况这边，Ostrom 开始从 Kirzner 读取 Bluesky 和 Vercel 的数据快照，GitHub 数据继续单独采集。［[iOS 导航与目标详情](https://github.com/onsager-ai/ostrom/pull/884)］［[使用情况跟踪](https://github.com/onsager-ai/ostrom/pull/878)］
+
+## 收件箱先在本机试跑
+
+我们做了一个基于智能体间通信协议（Agent2Agent，A2A）1.0 版的收件箱。收到请求后先隔离，等人确认了具体要做的那一步，才会执行。这次只试了一项操作，读取一份合成测试数据的状态。收件箱特意只监听回环接口，只能从同一台机器访问。［[试验设计](https://github.com/onsager-ai/ostrom/pull/885)］［[实现和测试](https://github.com/onsager-ai/ostrom/pull/887)］
+
+## 还有哪些事没测过？
+
+团队之外有多少人在用 Ostrom，多个组织同时使用时，权限和审批能不能在大规模使用下正常运转，这些都还没测过。整套流程能省多少人工时间也没有数据。前几篇各测了一件具体的事。Agent Workbench 在三个系统上跑了安装和钩子检查，Duhem 拿有问题的程序验证验收能不能拦下来，Tolmap 数了评审查询返回的字节数。要算 Ostrom 省下多少人工时间，得找几件做法相近的工作，从提出需求跟到评审结束，把人花在各个环节上的时间记下来再比较。［[Agent Workbench 的 CI 记录](/blog/what-agent-workbench-proved-and-what-is-still-early)］［[Duhem 的验收检查](/blog/what-duhem-proved-and-where-the-evidence-stops)］［[Tolmap 的评审查询复盘](/blog/what-tolmap-proved-and-where-it-missed)］
