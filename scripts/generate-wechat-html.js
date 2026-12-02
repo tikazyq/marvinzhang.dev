@@ -402,33 +402,45 @@ function readMetadata(wechatFile) {
   };
 }
 
-function renderMetadata({ title, author, summary, original, cover }) {
+function renderMetadata({ title, author, summary, original, cover }, slug) {
   const fields = [
     { label: '标题', value: title },
     { label: '作者', value: author },
     { label: '摘要', value: summary, count: Array.from(summary).length },
     { label: '阅读原文', value: original },
   ];
-  if (cover) fields.push({ label: '封面图', value: cover, cover: true });
+  const coverUrl = cover && escapeAttribute(cover);
+  const coverRow = coverUrl ? `
+  <div class="wx-field wx-cover">
+    <dt id="wx-cover-label">封面图</dt>
+    <dd>
+      <img class="wx-cover-thumb" src="${coverUrl}" alt="封面图预览" />
+      <span class="wx-field-actions">
+        <a class="wx-btn-secondary" href="${coverUrl}" download="${escapeAttribute(slug)}-cover.png">Download</a>
+        <button type="button" class="wx-copy-image" data-src="${coverUrl}" aria-live="polite">Copy Image</button>
+        <a class="wx-link-action" href="${coverUrl}" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="wx-copy-field" data-copy-text="${coverUrl}" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+      </span>
+    </dd>
+  </div>` : '';
 
-  return `<dl class="wx-metadata">
-${fields.map(({ label, value, count, cover: isCover }, index) => `  <div class="wx-field">
+  return `<dl class="wx-meta">
+${fields.map(({ label, value, count }, index) => `  <div class="wx-field">
     <dt id="wx-label-${index}">${label}${count === undefined ? '' : ` <span class="wx-count${count > 120 ? ' wx-count-over' : ''}">${count}/120</span>`}</dt>
     <dd>
       <span class="wx-value">${value ? escapeHtml(value) : '—'}</span>
       <span class="wx-field-actions">
-        ${value ? `<button type="button" class="wx-copy-field" aria-describedby="wx-label-${index}">${isCover ? 'Copy URL' : 'Copy'}</button>` : ''}${isCover ? `
-        <a href="${escapeAttribute(value)}" target="_blank" rel="noopener">Open</a>` : ''}
+        ${value ? `<button type="button" class="wx-copy-field" aria-describedby="wx-label-${index}">Copy</button>` : ''}
       </span>
     </dd>
-  </div>`).join('\n')}
+  </div>`).join('\n')}${coverRow}
 </dl>`;
 }
 
 const PREVIEW_STYLES = `
 body { margin: 0; }
 .wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
-.wx-toolbar, .wx-metadata {
+.wx-toolbar, .wx-meta {
   font: 15px/1.45 system-ui, -apple-system, sans-serif;
   color: #20314a;
 }
@@ -450,7 +462,7 @@ body { margin: 0; }
 }
 .wx-status { margin: 0; }
 .wx-status:empty { display: none; }
-.wx-toolbar button, .wx-field-actions button {
+.wx-toolbar button, .wx-field-actions button, .wx-field-actions .wx-btn-secondary {
   font: inherit;
   font-weight: 600;
   border: 1px solid transparent;
@@ -464,7 +476,7 @@ body { margin: 0; }
   background: #1355c3;
 }
 .wx-toolbar button:hover { background: #1046a1; }
-.wx-metadata {
+.wx-meta {
   margin: 16px 0 24px;
   padding: 0 14px;
   border: 1px solid #dce4ef;
@@ -489,15 +501,34 @@ body { margin: 0; }
   align-items: center;
   gap: 8px;
 }
-.wx-field-actions button {
+.wx-field-actions button, .wx-field-actions .wx-btn-secondary {
   min-height: 34px;
   padding: 4px 9px;
   color: #1046a1;
   background: #fff;
   border-color: #cbd9ed;
 }
-.wx-field-actions button:hover { background: #eaf0fa; }
+.wx-field-actions button:hover, .wx-field-actions .wx-btn-secondary:hover { background: #eaf0fa; }
 .wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+.wx-cover dd { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wx-cover-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 2.35 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  display: block;
+}
+.wx-cover .wx-field-actions { flex-wrap: wrap; gap: 6px; }
+.wx-field-actions .wx-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.wx-link-action { padding: 6px 4px; }
 #wx-article { scroll-margin-top: 120px; }
 `;
 
@@ -507,9 +538,9 @@ const articleButton = document.querySelector('#wx-copy-article');
 const status = document.querySelector('.wx-status');
 const resetTimers = new WeakMap();
 
-function showCopied(button, label) {
+function showFeedback(button, label, message = 'Copied ✓') {
   clearTimeout(resetTimers.get(button));
-  button.textContent = 'Copied ✓';
+  button.textContent = message;
   resetTimers.set(button, setTimeout(() => {
     button.textContent = label;
   }, 2500));
@@ -579,14 +610,14 @@ articleButton.addEventListener('click', async () => {
       });
       // Call write within the click's activation window in Safari.
       await navigator.clipboard.write([item]);
-      showCopied(articleButton, 'Copy for WeChat');
+      showFeedback(articleButton, 'Copy for WeChat');
       return;
     } catch {
       // Clipboard access can be denied even when the API exists.
     }
   }
   if (copyRichText(html, text)) {
-    showCopied(articleButton, 'Copy for WeChat');
+    showFeedback(articleButton, 'Copy for WeChat');
   } else {
     clearTimeout(resetTimers.get(articleButton));
     articleButton.textContent = 'Copy for WeChat';
@@ -599,23 +630,46 @@ for (const button of document.querySelectorAll('.wx-copy-field')) {
   const field = button.closest('dd').querySelector('.wx-value');
   button.addEventListener('click', async () => {
     status.textContent = '';
-    const text = field.textContent;
+    const text = button.dataset.copyText ?? field.textContent;
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(text);
-        showCopied(button, label);
+        showFeedback(button, label);
         return;
       } catch {
         // The text selection below can still work in a restricted context.
       }
     }
     if (copyPlainText(text, button)) {
-      showCopied(button, label);
-    } else {
+      showFeedback(button, label);
+    } else if (field) {
       clearTimeout(resetTimers.get(button));
       button.textContent = label;
       selectContents(field, 'Selected — copy the highlighted field.');
+    } else {
+      showFeedback(button, label, 'Copy unavailable');
     }
+  });
+}
+
+for (const button of document.querySelectorAll('.wx-copy-image')) {
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      try {
+        const png = fetch(button.dataset.src).then(response => {
+          if (!response.ok) throw new Error('Could not load the cover image.');
+          return response.blob();
+        });
+        // Pass WebKit the pending blob before the click's activation expires.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        showFeedback(button, 'Copy Image');
+        return;
+      } catch {
+        // The Open link still works when clipboard access or fetch is denied.
+      }
+    }
+    showFeedback(button, 'Copy Image', 'Tap Open to save');
   });
 }
 `;
@@ -651,7 +705,7 @@ function generateHTMLFile(wechatFile) {
     <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
     <p class="wx-status" role="status"></p>
   </header>
-  ${renderMetadata(metadata)}
+  ${renderMetadata(metadata, wechatFile.slug)}
   <div id="wx-article">${htmlBody}</div>
 </main>
 <script>${PREVIEW_SCRIPT}</script>
