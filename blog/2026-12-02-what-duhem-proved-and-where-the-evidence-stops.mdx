@@ -1,0 +1,33 @@
+---
+slug: what-duhem-proved-and-where-the-evidence-stops
+title: "What Duhem Proved Before Release and in CI"
+description: "One Crawlab Pro release candidate returned a 404. In Duhem v0.9.7 CI, three checks passed across two shards, and a separate test rejected a deliberately broken candidate."
+authors: ["marvin"]
+tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
+date: 2026-12-02
+unlisted: true
+---
+
+Before a Crawlab Pro build went to stable, Duhem tried the web entry point and got HTTP 404. The container still reported healthy. Months later, Duhem's own CI ran three acceptance checks across two shards and used a separate controlled test to check whether it would reject a deliberately broken candidate.
+
+{/* truncate */}
+
+## One release candidate returned HTTP 404
+
+In July 2026, the Crawlab Pro container's health check read a status file that the backend was still updating. Duhem made a request to the web entry point a user would open. It expected HTTP 200 and got 404. The team held the candidate before it reached stable, fixed the configuration, and reran the suite successfully. The public first-party account documents one release catch, down to the expected and observed status codes. [July incident write-up](/blog/introducing-duhem#the-first-real-bug-it-caught)
+
+## Three checks ran across two CI jobs
+
+In Duhem's public `v0.9.7` CI run, one shard ran two acceptance checks and the other ran one. Both passed, and a follow-up job verified that the two shards covered the intended selection. The count includes a CLI output check and two placeholder assertions used to exercise distribution. It tells us that this example split and ran as intended. [CI run 45747703234](https://github.com/onsager-ai/duhem/actions/runs/45747703234) · [Pinned example](https://github.com/onsager-ai/duhem/blob/v0.9.7/verifications/sharding-example/duhem.yml)
+
+## The known-broken candidate failed for the expected reason
+
+A separate job in the same run gave Duhem two small programs under the same acceptance criteria. The reference printed the expected readiness message and passed. The deliberately wrong program exited successfully but printed the wrong message, so Duhem returned a failing verdict. The job went green because it checked both verdicts and confirmed which criterion failed. That gives us a controlled example of a deterministic check distinguishing the two outputs. [CI job 139667716815](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) · [Pinned workflow](https://github.com/onsager-ai/duhem/blob/v0.9.7/.github/workflows/self-verify.yml#L226-L247)
+
+## What we still need to measure
+
+The fleet-wide pass rate, total engineering time saved, and adoption outside our team are all unknown. A pass rate needs records across many runs. An estimate of time saved needs a comparison with how the same work would have been done before. Adoption needs evidence from people using Duhem on their own systems.
+
+Tolmap's review replay faced a similar measurement limit. It counted returned bytes and calls, leaving elapsed review time an open question. [Tolmap’s results](/blog/what-tolmap-proved-and-where-it-missed)
+
+For the practical question of how to put a check on a release candidate, see the [release-gate walkthrough](/blog/gating-releases-on-user-facing-checks-with-duhem).
