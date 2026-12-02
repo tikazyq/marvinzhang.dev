@@ -1,0 +1,39 @@
+---
+slug: what-ai-agent-teams-should-consolidate-and-keep-modular
+title: "AI Agent 团队，哪些该统一，哪些该拆开？"
+description: "把权限、审批和审计放到统一的控制面，让模型、编程 Agent 和工具连接器都能单独换。"
+authors: ["marvin"]
+tags: ["software-engineering", "architecture"]
+date: 2026-12-02
+unlisted: true
+---
+
+网景上市前去欧洲路演。在伦敦，有人问吉姆·巴克斯代尔（Jim Barksdale），如果微软捆绑自家浏览器，网景怎么办？2014 年，贾斯廷·福克斯（Justin Fox）采访他和马克·安德里森（Marc Andreessen）时，他想起自己当时的回答。赚钱的办法，他只知道两种，一种是打包卖，一种是拆开卖。［[《哈佛商业评论》访谈](https://hbr.org/2014/06/how-to-succeed-in-business-by-bundling-and-unbundling)］
+
+给一组 AI Agent 搭系统，也可以先算两笔账。几个 Agent 共用一套审批，人就不用到处找谁点过确认。但如果审批记录只认某款编程 Agent，哪天换掉它，记录也得跟着迁。所以我会先问，合起来能省掉哪些沟通，以后单独换掉其中一块又要花多少功夫？［[Agent 多了以后，协调要花多少功夫](/blog/multi-agent-teams-and-the-measurable-coordination-tax)］
+
+{/* truncate */}
+
+## Kubernetes 给容器运行时留了一个小接口
+
+2015 年 7 月，Google 发布 Kubernetes 1.0，并与 Linux 基金会及业界伙伴成立云原生计算基金会（Cloud Native Computing Foundation，CNCF），以 Kubernetes 作为起点。在 Kubernetes 里，控制面负责决定哪些工作负载应该在哪儿跑，实际启动容器则交给运行时。［[Kubernetes 1.0 发布公告](https://cloudplatform.googleblog.com/2015/07/Kubernetes-V1-Released.html)］
+
+2020 年 12 月，Kubernetes 宣布从 v1.20 之后逐步弃用 Docker 作为容器运行时，转向支持容器运行时接口（Container Runtime Interface，CRI）的实现。后来 dockershim 被移除了，大家原来用 Docker 构建的镜像照样能跑。换了负责跑容器的那一层，构建镜像的流程还可以照旧。放到 Agent 团队里，想知道接口有没有划好，可以换一个 Agent，看看它能不能接下同一份任务，交回现有流程能验的结果。［[Kubernetes 对运行时变更的说明](https://kubernetes.io/blog/2020/12/02/dont-panic-kubernetes-and-docker/)］［[选技术栈为什么要看反馈能不能验证](/blog/stack-selection-in-the-agent-era)］
+
+## Twilio 买下 Segment 之后，还得决定怎么合
+
+2020 年 11 月，Twilio 以约 32 亿美元完成对 Segment 的收购，Segment 成了 Twilio 的一个部门。到了 2024 年 3 月，Twilio 在历时八周的运营审查后宣布保留 Segment，并把它整合进 Communications 业务。当时还定了个目标，希望 Segment 到 2025 年第二季度按非美国通用会计准则（non-GAAP）计算的营业利润达到盈亏平衡。2020 年已经定下归谁管，2024 年还在决定业务上怎么合。［[收购完成公告](https://www.twilio.com/en-us/press/releases/twilio-completes-acquisition-segment-market-leading-customer-data-platform)］［[运营审查结果](https://www.twilio.com/en-us/press/releases/twilio-concludes-operational-review-of-segment)］
+
+两个 Agent 都出现在同一个后台时，也容易以为事情已经接上了。拿一次发布走一遍就知道了。谁发起的，谁批的，哪个 Agent 真正执行了，能不能顺着一条记录查清楚？如果得找人去几个工具里对编号，整合就还有活要做。
+
+## OpenTofu 的分叉让人重新想想谁说了算
+
+2023 年 8 月 10 日，HashiCorp 宣布，其产品和部分库的后续版本将从 Mozilla 公共许可证 2.0（MPL 2.0）改用商业源代码许可证（Business Source License，BSL v1.1）。API、软件开发工具包（SDK）和几乎所有其他库继续使用 MPL 2.0。按 OpenTofu 宣言的说法，发起者到 8 月 25 日还没收到 HashiCorp 的回复，于是从 Terraform 分叉，希望交给 Linux 基金会管理，让项目保持中立。同年 9 月，Linux 基金会宣布成立 OpenTofu。2025 年 4 月，CNCF 接纳它为沙箱项目。［[HashiCorp 许可证变更公告](https://discuss.hashicorp.com/t/hashicorp-projects-changing-license-to-business-source-license-v1-1/57106)］［[OpenTofu 宣言](https://opentofu.org/manifesto/)］［[Linux 基金会公告](https://www.linuxfoundation.org/press/announcing-opentofu)］［[CNCF 项目记录](https://www.cncf.io/projects/opentofu/)］
+
+用 Agent 平台也得问一句，接口、数据格式和使用条款是谁说了算？哪怕接口有文档，如果审批记录只有原平台看得懂，要换平台时就得先想办法把记录弄出来。最好现在就确认，离开平台之后还有没有办法查旧账，原来的规则又能不能带走。
+
+## 审批和审计统一，干活的组件各自可换
+
+2025 年 10 月，GitHub 发布 Agent HQ 时，提出把多家厂商的编程 Agent 接入 GitHub Copilot，通过 Mission Control 和专用控制面集中管理，并在 Visual Studio Code 中用 GitHub 的模型上下文协议（Model Context Protocol，MCP）注册表接入工具。Anthropic 在 2024 年 11 月把 MCP 作为一套通用的集成标准开源，2025 年 12 月又把它捐给 Linux 基金会旗下的 Agentic AI Foundation（AAIF）。用 MCP 可以按同一种方式接工具，至于哪个 Agent 有权调用哪个工具，还得由团队来定。［[GitHub Agent HQ 公告](https://blog.github.com/news-insights/company-news/welcome-home-agents/)］［[MCP 开源公告](https://www.anthropic.com/news/model-context-protocol)］［[MCP 捐赠公告](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)］
+
+我会把 **身份、权限、审批、审计和策略** 放在同一个控制面。模型、编程 Agent 和工具连接器都走有文档的开放接口，哪块要换就换哪块。可以先在测试环境发一次版，再换个编程 Agent 重跑。看看审批还是不是按原来的规则走，检查结果还能不能说明用户实际能做什么，审计记录里能不能查到谁申请、谁批准、谁执行。如果换个 Agent 就得给它重新写一套审批规则，这个接口还得再改。［[把用户实际能不能用写进发布检查](/blog/gating-releases-on-user-facing-checks-with-duhem)］
