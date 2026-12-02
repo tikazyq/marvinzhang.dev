@@ -404,10 +404,10 @@ function readMetadata(wechatFile) {
 
 function renderMetadata({ title, author, summary, original, cover }, slug) {
   const fields = [
+    { label: '原文链接', value: original, warning: "set before publishing; can't be added afterwards" },
     { label: '标题', value: title },
     { label: '作者', value: author },
     { label: '摘要', value: summary, count: Array.from(summary).length },
-    { label: '阅读原文', value: original },
   ];
   const coverUrl = cover && escapeAttribute(cover);
   const coverRow = coverUrl ? `
@@ -425,8 +425,8 @@ function renderMetadata({ title, author, summary, original, cover }, slug) {
   </div>` : '';
 
   return `<dl class="wx-meta">
-${fields.map(({ label, value, count }, index) => `  <div class="wx-field">
-    <dt id="wx-label-${index}">${label}${count === undefined ? '' : ` <span class="wx-count${count > 120 ? ' wx-count-over' : ''}">${count}/120</span>`}</dt>
+${fields.map(({ label, value, count, warning }, index) => `  <div class="wx-field">
+    <dt id="wx-label-${index}">${label}${warning === undefined ? '' : ` <span class="wx-warning">${warning}</span>`}${count === undefined ? '' : ` <span class="wx-count${count > 120 ? ' wx-count-over' : ''}">${count}/120</span>`}</dt>
     <dd>
       <span class="wx-value">${value ? escapeHtml(value) : '—'}</span>
       <span class="wx-field-actions">
@@ -496,6 +496,7 @@ body { margin: 0; }
 .wx-value { overflow-wrap: anywhere; }
 .wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
 .wx-count-over { color: #a32620; font-weight: 650; }
+.wx-warning { margin-left: 5px; color: #a32620; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
 .wx-field-actions {
   display: flex;
   align-items: center;

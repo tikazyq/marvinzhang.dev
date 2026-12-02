@@ -78,6 +78,8 @@ Run through these in order — each item came from a real publishing round:
    first (paste source), then markdown, component screenshots, the cover;
    digest goes in the message text. Telegram is deprecated — do not use it
    even if credentials exist.
+   Before publishing, remind the user to set `原文链接` (`阅读原文`) in the
+   first item of the HTML metadata card: it can't be added afterwards.
 6. **Post-publish**: user sends back the permanent
    `https://mp.weixin.qq.com/s/...` link → add `wechat_url` to BOTH locale
    MDX frontmatters, then archive the drafts workspace to `drafts/archive/`.
