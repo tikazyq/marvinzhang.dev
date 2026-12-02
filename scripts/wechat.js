@@ -471,6 +471,17 @@ const processArticles = async () => {
       (match, linkText, postSlug) => `[${linkText}](${baseUrl}/blog/${postSlug})`
     );
 
+    // WeChat strips picture/source and cannot render JSX image styles. Keep
+    // the img (including its alt) and let the Markdown renderer style it.
+    processedContent = processedContent
+      .replace(/<picture>\s*(?:<source\b[^>]*>\s*)*(<img\b[^>]*>)\s*<\/picture>/g, '$1')
+      .replace(/<img\s+([^>]+)>/g, (match, attributes) => {
+        const src = attributes.match(/(?:^|\s)src="(\/img\/[^"]+)"/);
+        if (!src) return match;
+        const alt = attributes.match(/(?:^|\s)alt="([^"]*)"/)?.[1] ?? '';
+        return `![${alt.replace(/[\\[\]]/g, '\\$&')}](${BASE_URL}${src[1]})`;
+      });
+
     // Convert relative static-image paths to absolute URLs (for pre-rendered
     // PNGs embedded as `![alt](/img/blog/...)` — Mermaid/JSX images are
     // already absolute by this point, so this pass only rewrites static refs)
@@ -485,8 +496,8 @@ const processArticles = async () => {
     const linkPattern = /(^|[^!])\[([^\]]+)\]\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
 
     // WeChat allows <a> links that stay inside WeChat, so blog cross-references
-    // whose article is already published on the 公众号 (mapped in
-    // scripts/wechat-article-map.json) are rewritten to their permanent
+    // whose article is already published on the 公众号 (with wechat_url in
+    // frontmatter) are rewritten to their permanent
     // mp.weixin.qq.com URL and stay clickable instead of degrading to footnotes.
     const wechatArticleMap = loadWechatArticleMap();
     processedContent = processedContent.replace(linkPattern, (match, prefix, label, url) => {
@@ -536,8 +547,8 @@ const processArticles = async () => {
     // Add footer
     const postUrl = `${baseUrl}/blog/${article.slug}`;
     const footer = article.locale === 'zh'
-      ? `\n\n---\n\n📝 **本文同步发布于我的个人技术博客** [marvinzhang.dev](${postUrl})\n\n🔗 **完整文章链接：** ${postUrl}\n\n💬 **欢迎访问我的博客了解更多技术文章！**`
-      : `\n\n---\n\n📝 **Originally published on my personal blog** [marvinzhang.dev](${postUrl})\n\n🔗 **Full article link:** ${postUrl}\n\n💬 **Visit my blog for more tech articles!**`;
+      ? `\n\n---\n\n📝 **本文同步发布于我的个人技术博客** marvinzhang.dev\n\n🔗 **完整文章链接：** ${postUrl}\n\n💬 **欢迎访问我的博客了解更多技术文章！**`
+      : `\n\n---\n\n📝 **Originally published on my personal blog** marvinzhang.dev\n\n🔗 **Full article link:** ${postUrl}\n\n💬 **Visit my blog for more tech articles!**`;
 
     processedContent += footer;
     
