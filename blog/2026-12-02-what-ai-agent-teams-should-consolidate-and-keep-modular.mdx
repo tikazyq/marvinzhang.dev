@@ -1,0 +1,39 @@
+---
+slug: what-ai-agent-teams-should-consolidate-and-keep-modular
+title: "What AI Agent Teams Should Consolidate and What They Should Keep Modular"
+description: "Use a shared control plane for agent permissions, approvals, and audit records while keeping models, coding agents, and tool connectors replaceable."
+authors: ["marvin"]
+tags: ["software-engineering", "architecture"]
+date: 2026-12-02
+unlisted: true
+---
+
+On Netscape’s pre-IPO road show in London, someone asked Jim Barksdale what the company would do if Microsoft bundled a browser. In a 2014 interview with Justin Fox and Marc Andreessen, Barksdale recalled his reply. “Gentlemen, there's only two ways I know of to make money: bundling and unbundling.” [Harvard Business Review interview](https://hbr.org/2014/06/how-to-succeed-in-business-by-bundling-and-unbundling)
+
+For an AI agent team, I’d turn that line into two questions. How much work do we save if every agent uses the same system? If we need to switch part of that system, what else will we have to move? A shared approval queue can spare people from looking in three places for a decision. A queue that only works with one coding agent can make replacing that agent an approval migration. Both costs count. [The coordination cost of adding agents](/blog/multi-agent-teams-and-the-measurable-coordination-tax)
+
+{/* truncate */}
+
+## Kubernetes kept the runtime interface narrow
+
+In July 2015, Google released Kubernetes 1.0 and announced the formation of the Cloud Native Computing Foundation (CNCF) with the Linux Foundation and industry partners, seeded with Kubernetes. The architecture gives teams a shared control plane for deciding what should run, with a separate layer to run the containers. [Kubernetes 1.0 announcement](https://cloudplatform.googleblog.com/2015/07/Kubernetes-V1-Released.html)
+
+In December 2020, Kubernetes announced that it would deprecate Docker as a container runtime after v1.20 in favor of runtimes that implement the Container Runtime Interface (CRI). The Docker adapter, dockershim, has since been removed. Images built with Docker continued to work. The boundary was narrow enough that the runtime could change while teams kept building images the same way. For an agent team, the corresponding test is whether a replacement can take a task and return evidence the rest of the workflow already knows how to check. [Kubernetes runtime explanation](https://kubernetes.io/blog/2020/12/02/dont-panic-kubernetes-and-docker/) · [Why verifiable feedback matters when choosing a stack](/blog/stack-selection-in-the-agent-era)
+
+## Twilio still had integration work after buying Segment
+
+Twilio completed its acquisition of Segment in November 2020 for approximately $3.2 billion, and Segment became a division of Twilio. In March 2024, after an eight-week operational review, Twilio said it would retain Segment and embed it into Communications. It set a target of break-even non-GAAP operating income for Segment by the second quarter of 2025. The acquisition established ownership in 2020. Integrating the businesses was still a decision Twilio had to make in 2024. [Acquisition announcement](https://www.twilio.com/en-us/press/releases/twilio-completes-acquisition-segment-market-leading-customer-data-platform) · [Operational review](https://www.twilio.com/en-us/press/releases/twilio-concludes-operational-review-of-segment)
+
+An agent dashboard can give you the same false sense of completion. Two agents show up together, but someone still has to work out whether an approval in one system applies to an action in the other. Try tracing a deployment from request to approval to execution. If a person has to reconcile the IDs across tools to tell what happened, that is the integration work to do.
+
+## OpenTofu raised a question about who sets the terms
+
+On August 10, 2023, HashiCorp announced that future releases of its products and several libraries would move from Mozilla Public License 2.0 (MPL 2.0) to Business Source License v1.1 (BSL v1.1). Its application programming interfaces (APIs), software development kits (SDKs), and almost all other libraries stayed on MPL 2.0. The OpenTofu manifesto says the group forked Terraform after receiving no response from HashiCorp by August 25 and sought Linux Foundation stewardship to keep the project neutral. The foundation announced OpenTofu in September 2023. CNCF accepted it as a Sandbox project in April 2025. [HashiCorp license announcement](https://discuss.hashicorp.com/t/hashicorp-projects-changing-license-to-business-source-license-v1-1/57106) · [OpenTofu manifesto](https://opentofu.org/manifesto/) · [Linux Foundation launch](https://www.linuxfoundation.org/press/announcing-opentofu) · [CNCF project record](https://www.cncf.io/projects/opentofu/)
+
+An agent team should ask who can change the terms for its runtime, integrations, or records. Even with a documented interface, the approval history can be hard to move if only the current provider can interpret it. The team should be able to read its records and carry its policy forward when it switches providers.
+
+## Share the rules and make the workers replaceable
+
+In October 2025, GitHub announced Agent HQ as a way to bring coding agents from multiple providers into GitHub Copilot. The announcement described Mission Control and a dedicated control plane, with the GitHub registry for Model Context Protocol (MCP) connections in Visual Studio Code. Anthropic had open-sourced MCP in November 2024 as a common standard for integrations. In December 2025 it donated MCP to the Linux Foundation’s Agentic AI Foundation (AAIF). The GitHub announcement gives an example of where the split can go. MCP standardizes a way to connect tools, and the team still has to decide what each agent may do with them. [GitHub Agent HQ announcement](https://blog.github.com/news-insights/company-news/welcome-home-agents/) · [MCP launch](https://www.anthropic.com/news/model-context-protocol) · [MCP donation announcement](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)
+
+I’d consolidate **identity, permissions, approvals, audit, and policy** in a shared control plane. Give models, coding agents, and tool connectors open, documented interfaces so each can be replaced. Start with a release in a test environment. Change the coding agent and repeat the release with the same policy. Verify that both agents are held to the same approval rule, that the check still records what users can do, and that the audit trail still shows who requested, approved, and executed each action. If the new agent needs its own copy of the policy, the boundary needs more work. [Gating releases on checks of what users can do](/blog/gating-releases-on-user-facing-checks-with-duhem)
