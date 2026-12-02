@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>用 Agent Workbench（AWB）搭起你自己的 Agent 团队</title>
+<style>
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-meta {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-meta {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-warning { margin-left: 5px; color: #a32620; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover, .wx-field-actions .wx-btn-secondary:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+.wx-cover dd { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wx-cover-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 2.35 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  display: block;
+}
+.wx-cover .wx-field-actions { flex-wrap: wrap; gap: 6px; }
+.wx-field-actions .wx-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.wx-link-action { padding: 6px 4px; }
+#wx-article { scroll-margin-top: 120px; }
+</style>
+</head>
+<body>
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  <dl class="wx-meta">
+  <div class="wx-field">
+    <dt id="wx-label-0">原文链接 <span class="wx-warning">set before publishing; can't be added afterwards</span></dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/zh/blog/run-your-own-agent-team-with-agent-workbench</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-0">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-1">标题</dt>
+    <dd>
+      <span class="wx-value">用 Agent Workbench（AWB）搭起你自己的 Agent 团队</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-1">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-2">作者</dt>
+    <dd>
+      <span class="wx-value">Marvin Zhang</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-2">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-3">摘要 <span class="wx-count">119/120</span></dt>
+    <dd>
+      <span class="wx-value">在 Linux、macOS 或 Windows 上安装 Agent Workbench（AWB）v0.2.57，用 Claude Code 或 Codex 搭起 Manager 和 Worker 团队，再结合真实日志看看钩子会拦哪些操作。</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-3">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field wx-cover">
+    <dt id="wx-cover-label">封面图</dt>
+    <dd>
+      <img class="wx-cover-thumb" src="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/cover-wechat-235x100.png" alt="封面图预览" />
+      <span class="wx-field-actions">
+        <a class="wx-btn-secondary" href="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/cover-wechat-235x100.png" download="run-your-own-agent-team-with-agent-workbench-cover.png">Download</a>
+        <button type="button" class="wx-copy-image" data-src="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/cover-wechat-235x100.png" aria-live="polite">Copy Image</button>
+        <a class="wx-link-action" href="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/cover-wechat-235x100.png" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="wx-copy-field" data-copy-text="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/cover-wechat-235x100.png" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+      </span>
+    </dd>
+  </div>
+</dl>
+  <div id="wx-article"><section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:16px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">在<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">从 5 个 AI 经理到 12 个：哪些事还得我拍板？</a>那篇里，我聊了多经理架构扩编后的真实运行情况。这篇换个角度，写成一份动手指南，面向已经在用 Claude Code、Codex 或 Antigravity 的工程师：怎么把这套 Manager + Worker 协作机制装到自己机器上，跑起一支不用每轮都盯着看的 Agent 团队。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">关于 <span style="color:rgb(53,148,247);">Agent Workbench（AWB）</span><sup style="color:rgb(53,148,247);font-size:11px;">[1]</sup>是什么、我们为什么做它，以及 Manager→Worker 在 Claude Code 和 T3 Code 中的会话演示，可以看<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/ejRxQG_f8djN1tiT_tFUOw">发布介绍</a>；基础原生工作流不依赖 T3 Code。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">安装和配置 AWB（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.57</code>）</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">下面的步骤按 AWB <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.57</code> 编写。这个版本于 <strong style="font-weight:bold;color:rgb(53,148,247);">2026-12-01 UTC</strong> 发布，在 Linux 之外新增了 macOS 和 Windows 原生支持。<span style="color:rgb(53,148,247);">中文 README</span><sup style="color:rgb(53,148,247);font-size:11px;">[2]</sup> · <span style="color:rgb(53,148,247);">发布说明</span><sup style="color:rgb(53,148,247);font-size:11px;">[3]</sup></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">在 Linux、macOS 或 Windows 上准备好 <strong style="font-weight:bold;color:rgb(53,148,247);">Node.js 22.20 及以上版本</strong> 和 Git，再安装并登录 Claude Code 或 Codex CLI。Codex 钩子要求 CLI 版本为 0.141 或更高。在 Windows 上，Claude Code 需要支持 exec 形式的钩子，Codex 则用系统自带的 Windows PowerShell 运行钩子。温度日志和单次任务功能只支持 Linux。<span style="color:rgb(53,148,247);">各平台的限制</span><sup style="color:rgb(53,148,247);font-size:11px;">[4]</sup> · <span style="color:rgb(53,148,247);">macOS 支持（PR #241）</span><sup style="color:rgb(53,148,247);font-size:11px;">[5]</sup> · <span style="color:rgb(53,148,247);">Windows 支持（PR #243）</span><sup style="color:rgb(53,148,247);font-size:11px;">[6]</sup></p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">1. 安装技能和钩子</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">只安装技能时运行：</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">npx&nbsp;skills&nbsp;add&nbsp;onsager-ai/agent-workbench&nbsp;-g&nbsp;-a&nbsp;codex&nbsp;-a&nbsp;claude-code&nbsp;--skill&nbsp;"*"&nbsp;-y</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这一步只复制技能。要一起装上共享指令和钩子，可以先全局安装 CLI，再运行 setup。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">npm&nbsp;install&nbsp;-g&nbsp;@onsager/awb@0.2.57<br/>awb&nbsp;setup</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">想省去全局安装这一步，可以直接运行 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">npx @onsager/awb@0.2.57 setup</code>。如果命令提示设置 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">PATH</code>，照提示操作即可。完整安装会添加技能、钩子、共享指令和解析后的 Worker 配置。Windows 上会生成 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awb.cmd</code> 和兼容旧命令的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">agent-workbench.cmd</code>。<span style="color:rgb(53,148,247);">启动器路径</span><sup style="color:rgb(53,148,247);font-size:11px;">[7]</sup></p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">2. 信任钩子并检查状态</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">如果你用 Codex，先运行 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awb trust</code>，检查钩子并确认信任。若 Codex 用的是自定义配置目录，就在相应的 Codex 会话里用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">/hooks</code> 完成这一步。无论用哪个工具，装完都可以用下面的命令检查状态。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">awb&nbsp;status</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">确认出现 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">setup: applied</code>，再检查对应的钩子状态。用 Codex 的话，钩子还应显示为 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">trusted</code>。下面这段 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.52</code> 沙盒实录截取于确认信任之前，当时 Bash 钩子已经装好。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">$&nbsp;awb&nbsp;status<br/>ok&nbsp;&nbsp;setup:&nbsp;applied<br/>ok&nbsp;&nbsp;resolved&nbsp;Worker&nbsp;configuration:&nbsp;applied<br/>ok&nbsp;&nbsp;claude&nbsp;setting&nbsp;autoCompactWindow:&nbsp;applied<br/>ok&nbsp;&nbsp;codex&nbsp;setting&nbsp;model_auto_compact_token_limit:&nbsp;applied<br/>ok&nbsp;&nbsp;Claude&nbsp;hook&nbsp;.*:&nbsp;applied<br/>ok&nbsp;&nbsp;Claude&nbsp;hook&nbsp;UserPromptSubmit:&nbsp;applied<br/>ok&nbsp;&nbsp;Claude&nbsp;hook&nbsp;PostToolUse:Agent|Task:&nbsp;applied<br/>ok&nbsp;&nbsp;Claude&nbsp;hook&nbsp;Stop:&nbsp;applied<br/>ok&nbsp;&nbsp;Codex&nbsp;hook&nbsp;Agent|spawn_agent:&nbsp;applied<br/>ok&nbsp;&nbsp;Codex&nbsp;hook&nbsp;Bash:&nbsp;applied<br/>...<br/>missing&nbsp;&nbsp;Codex&nbsp;hook&nbsp;trust:&nbsp;19/19&nbsp;untrusted;&nbsp;run&nbsp;awb&nbsp;trust&nbsp;(or&nbsp;/hooks&nbsp;in&nbsp;Codex)<br/>...<br/>ok&nbsp;&nbsp;Claude&nbsp;agent&nbsp;sonnet:&nbsp;applied</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><em style="font-style:italic;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.52</code> 干净沙盒中的真实状态输出，重复的逐工具行已省略。</em></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（默认 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">~/.local/state</code>）下的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">agent-workbench/codex-managers.json</code>。登记格式和映射要求可以看<span style="color:rgb(53,148,247);">Codex 登记说明</span><sup style="color:rgb(53,148,247);font-size:11px;">[8]</sup>和<span style="color:rgb(53,148,247);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">workbench-setup</code> 技能</span><sup style="color:rgb(53,148,247);font-size:11px;">[9]</sup>。</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">3. 配置 Worker 梯队</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">默认启用的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">codex</code> 配置把 Luna、Haiku 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">haiku-review</code> 放在 L1，把 Sol、Sonnet 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">sonnet-review</code> 放在 L2。Opus 在 L3，要先审批才能派出去。<span style="color:rgb(53,148,247);">随包附带的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">workers.yml</code></span><sup style="color:rgb(53,148,247);font-size:11px;">[10]</sup></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">如果团队只用 Claude，可以在 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">~/.config/agent-workbench/workers.yml</code> 里加上下面这项，选回基础梯队。如果 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">$XDG_CONFIG_HOME</code> 设的是绝对路径，就改 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">$XDG_CONFIG_HOME/agent-workbench/workers.yml</code>。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;"><span style="color:rgb(209,154,102)">profile</span><span style="color:rgb(171,178,191)">:</span>&nbsp;<span style="color:rgb(171,178,191)">null</span></code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">在项目目录里运行下面的命令，就能看到实际生效的梯队。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">awb&nbsp;workers</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">输出里的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">ladder</code> 会列出各档位和 L3 的审批要求。下面摘的是旧版本的实录。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;"><span style="color:rgb(224,108,117)">"ladder"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(171,178,191)">[</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">{</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"level"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(152,195,121)">"L1"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"tiers"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(171,178,191)">[</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"luna"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"haiku"</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">]</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">}</span><span style="color:rgb(171,178,191)">,</span><br/>...<br/>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">{</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"level"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(152,195,121)">"L2"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"tiers"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(171,178,191)">[</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"sol"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"sonnet"</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">]</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"start_for"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(171,178,191)">[</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"spike"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"research"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"architecture"</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">]</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">}</span><span style="color:rgb(171,178,191)">,</span><br/>...<br/>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">{</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"level"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(152,195,121)">"L3"</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"tiers"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(171,178,191)">[</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(152,195,121)">"opus"</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">]</span><span style="color:rgb(171,178,191)">,</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(224,108,117)">"approval"</span><span style="color:rgb(97,175,239)">:</span>&nbsp;<span style="color:rgb(152,195,121)">"required"</span><br/>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:rgb(171,178,191)">}</span><br/>&nbsp;&nbsp;<span style="color:rgb(171,178,191)">]</span><span style="color:rgb(171,178,191)">,</span></code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><em style="font-style:italic;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.52</code> 干净沙盒中 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">workers --cwd "$PWD"</code> 的真实输出节选；其余配置字段已省略。</em></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">关于梯队这样划分的原因，可以看<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/ejRxQG_f8djN1tiT_tFUOw">发布介绍</a>。更多自定义档位和模型映射可以看<span style="color:rgb(53,148,247);">配置与 profile 说明</span><sup style="color:rgb(53,148,247);font-size:11px;">[11]</sup>。</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">4. 开启会话并查看进度</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">重新开一个 Manager 会话，交给它一个容易验收的小修复，比如“修复 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">src/list.ts</code> 里的分页越界问题，从 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">origin/main</code> 切一条任务分支，补上回归测试，核对 diff 和检查结果后再向我汇报。”在 Git 仓库目录里用下面的命令可以列出本地 worktree。如果装了 GitHub CLI（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">gh</code>）并已登录，还会列出你发起且仍处于打开状态的 PR。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">awb&nbsp;lanes</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/awb-lanes-output.png" alt="`v0.2.52` 沙盒中的真实 `awb lanes` 输出，home 路径显示为 `~`。" />
+</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><em style="font-style:italic;">AWB <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.52</code> 沙盒中的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">lanes</code> 实录；home 路径已显示为 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">~</code>。</em></p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">5. 接入 Antigravity</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">Antigravity 接入默认关闭，需要时在目标工作区目录执行：</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">awb&nbsp;install&nbsp;--antigravity<br/>awb&nbsp;install&nbsp;--antigravity&nbsp;--workspace&nbsp;"$PWD"</code></pre>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">第一条写入账号级指令，第二条在当前工作区注册 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">.agents/hooks.json</code>；启用前要在 Antigravity 里选中这份钩子。如果想把某个顶层 T3 线程设为 Antigravity Manager，把它的 T3 线程 ID 登记到钩子状态目录下的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">agent-workbench/antigravity-managers.json</code>；其余未登记的会话默认按 Worker 规则走，并走配置好的 T3 派单链路。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">运行 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awb install</code> 会刷新此前已托管且未改动的 Antigravity 工作区注册；首次接入仍需显式添加 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">--antigravity --workspace "$PWD"</code>（<span style="color:rgb(53,148,247);">PR #208</span><sup style="color:rgb(53,148,247);font-size:11px;">[12]</sup>）。移除某个工作区的注册时运行：</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">awb&nbsp;uninstall&nbsp;--antigravity&nbsp;--workspace&nbsp;"$PWD"</code></pre>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">卸载</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">撤销完整安装前，若启用了可选 thermal logger，先停止它，再运行 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awb uninstall</code>。它会撤销安装改动，包括删除本次新建且仍为空的指令文件；随后会打印可选的后续命令，用于移除已安装技能和全局 npm 包。</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;">awb&nbsp;uninstall</code></pre>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">策略钩子拦截了什么</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照：<strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-28</strong> 总计 <strong style="font-weight:bold;color:rgb(53,148,247);">61</strong> 条，<strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-29</strong> 截至 <strong style="font-weight:bold;color:rgb(53,148,247);">16:29:26.843 UTC</strong> 总计 <strong style="font-weight:bold;color:rgb(53,148,247);">87</strong> 条。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">读这组数字前先对齐三个口径（详见<span style="color:rgb(53,148,247);">拦截日志格式</span><sup style="color:rgb(53,148,247);font-size:11px;">[13]</sup>）：单次运行可能连续触发多条拦截；日志刻意不记命令原文、参数和消息内容；另外<span style="color:rgb(53,148,247);">Stop 钩子拦截</span><sup style="color:rgb(53,148,247);font-size:11px;">[14]</sup>走的是独立代码路径，不计入 61 条与 87 条总数。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-denial-log-breakdown.zh.png" alt="双日对比横向柱状图：展示 AWB 在 2026-11-28 UTC（总计 61 条）与 2026-11-29 UTC 截至 16:29:26Z（总计 87 条）的 10 条策略钩子拦截次数，排名前三为 read-only-worker（10 与 23）、manager-work-limit（10 与 14）和 codex-shell-approval（9 与 11）。" />
+</p>
+<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><table style="width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;">
+<thead>
+<tr>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">日志规则名</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">2026-11-28 UTC</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">2026-11-29 UTC</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">实际拦住的动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">read-only-worker</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">10</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">23</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">禁止只读 Worker 改文件或执行会改状态的 shell 命令</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">manager-work-limit</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">10</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">14</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">未授权 Manager 每轮最多 5 次计入额度的工作调用</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">codex-shell-approval</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">9</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">11</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">把 Codex 交互式 shell 钩子审批转成可重试的拒绝提示</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">manager-shell-write</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">5</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">6</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">拦下 Manager 发出的写盘类 shell 命令</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">github-polling</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">2</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">4</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">拦下 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">gh run watch</code>、<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">gh pr checks --watch</code> 与 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">gh</code> 搭配 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">sleep</code> 轮询</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">protected-branch</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">1</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">3</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">禁止切回、修改或推送本地 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">main</code> / <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">master</code></td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">manager-edit</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">2</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">1</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">禁止 Manager 直接调原生编辑工具改文件</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">dispatch-approval</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">1</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">2</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">拦下未带审批的 L3 Opus 或阶梯外模型派单</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">schedule</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">2</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">1</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">校验定时任务调用是否符合登记规则</td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">sleep-loop</code></td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">1</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">0</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">拦下 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">while</code> / <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">until</code> 形式的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">sleep</code> 循环</td>
+</tr>
+</tbody>
+</table></section>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">把这两天最常触发的拦截归类，核心是三类问题：</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">1. 让 Manager 专注决策</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">11 月 28 日至 29 日 UTC，调用额度门禁一共拦了 <strong style="font-weight:bold;color:rgb(53,148,247);">24</strong> 次，直接编辑门禁拦了 <strong style="font-weight:bold;color:rgb(53,148,247);">3</strong> 次原生写入（11 月 28 日有 <strong style="font-weight:bold;color:rgb(53,148,247);">2</strong> 次 Claude <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">Write</code>，11 月 29 日有 <strong style="font-weight:bold;color:rgb(53,148,247);">1</strong> 次 Antigravity <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">write_file</code>），<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">manager-shell-write</code> 拦了 <strong style="font-weight:bold;color:rgb(53,148,247);">11</strong> 次。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">未经单独授权的 Manager 每轮只有 <strong style="font-weight:bold;color:rgb(53,148,247);">5 次计入额度的工作调用</strong>，第 6 次起一律拦截；即便 5 次还没用完，原生改文件也会被直接编辑门禁提前挡住（<span style="color:rgb(53,148,247);">PR #131</span><sup style="color:rgb(53,148,247);font-size:11px;">[15]</sup>、<span style="color:rgb(53,148,247);">PR #181</span><sup style="color:rgb(53,148,247);font-size:11px;">[16]</sup>、<span style="color:rgb(53,148,247);">PR #183</span><sup style="color:rgb(53,148,247);font-size:11px;">[17]</sup>，以及<span style="color:rgb(53,148,247);">Manager 策略文档</span><sup style="color:rgb(53,148,247);font-size:11px;">[18]</sup>）。派单、生命周期管理和 T3 观察调用享受豁免，但单次拉取 GitHub 状态和 CI 日志会计入这 5 次额度。如果你本轮确实希望 Manager 自己动手改，只要在首条用户提示里加上 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">Manager work approval: <link></code> 即可放行本轮。</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">2. 保护分支并规范调用</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">两天日志里有 <strong style="font-weight:bold;color:rgb(53,148,247);">4</strong> 次分支保护拦截、<strong style="font-weight:bold;color:rgb(53,148,247);">6</strong> 次 GitHub 轮询拦截和 <strong style="font-weight:bold;color:rgb(53,148,247);">1</strong> 次 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">sleep-loop</code> 拦截。新增的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">sleep-loop</code> 规则（<span style="color:rgb(53,148,247);">PR #111</span><sup style="color:rgb(53,148,247);font-size:11px;">[19]</sup>）会拦下独立等待循环；状态用单次查询，需要等待时交给 T3 的 <span style="color:rgb(53,148,247);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">watch_pull_request</code></span><sup style="color:rgb(53,148,247);font-size:11px;">[20]</sup>。分支和轮询规则的基本说明见<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/ejRxQG_f8djN1tiT_tFUOw">发布介绍</a>。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-28 UTC</strong>，<span style="color:rgb(53,148,247);">PR #171</span><sup style="color:rgb(53,148,247);font-size:11px;">[21]</sup> 修复了 Stop 钩子的误报：agent 汇报已把决定交给协调者时，不应被判成直接向用户提问；相关协作方式也见<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/wjV_eCPcN-TTxSaEbUVYKg">管理经理的经理</a>。<span style="color:rgb(53,148,247);">更新后的测试</span><sup style="color:rgb(53,148,247);font-size:11px;">[22]</sup>会区分直接提问、转述请求、引用文本和代码块。</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">3. 审批 L3 并限制写入</h3>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">L3 审批与显式模型校验（<span style="color:rgb(53,148,247);">PR #129</span><sup style="color:rgb(53,148,247);font-size:11px;">[23]</sup>、<span style="color:rgb(53,148,247);">PR #204</span><sup style="color:rgb(53,148,247);font-size:11px;">[24]</sup>）</strong>：<strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-25 UTC</strong> 有一次 L3 演练在全权限会话里直接起了一个 Opus Worker，中间根本没弹确认。PR #129 随后要求所有需要审批和阶梯外的派单必须在简报里带上 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">L3 approval: <link to the approval></code>，PR #204 又把显式模型校验扩到了原生派单、T3 派单以及可识别的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">codex exec</code> 命令。11 月 28 日至 29 日日志里一共记下 <strong style="font-weight:bold;color:rgb(53,148,247);">3</strong> 次 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">dispatch-approval</code> 拦截，覆盖 Claude、Codex 和 Antigravity（日志字段本身不记录具体模型名和费用）。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">只读 Worker 强制拦截（<span style="color:rgb(53,148,247);">PR #179</span><sup style="color:rgb(53,148,247);font-size:11px;">[25]</sup>）</strong>：<strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-28 UTC</strong> 上线后，两天拦了 <strong style="font-weight:bold;color:rgb(53,148,247);">33</strong> 次，全部来自 Antigravity（Worker 角色下 <strong style="font-weight:bold;color:rgb(53,148,247);">11</strong> 次 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">write_file</code> 和 <strong style="font-weight:bold;color:rgb(53,148,247);">20</strong> 次 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">run_command</code>，外加未知角色下 <strong style="font-weight:bold;color:rgb(53,148,247);">2</strong> 次 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">run_command</code>）。这样只读评审档位可以放心看 diff，凡是命中规则的编辑和写盘命令都会被挡住（详见<span style="color:rgb(53,148,247);">只读 Worker 覆盖说明</span><sup style="color:rgb(53,148,247);font-size:11px;">[26]</sup>）。</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">从 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.56</code> 起，Claude 评审只能调用允许列表里明确列出的工具，Codex 评审用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">codex exec -s read-only</code> 启用系统原生沙箱，Antigravity 的 shell 命令仍由钩子检查。<span style="color:rgb(53,148,247);">只读评审配置</span><sup style="color:rgb(53,148,247);font-size:11px;">[27]</sup> · <span style="color:rgb(53,148,247);">PR #236</span><sup style="color:rgb(53,148,247);font-size:11px;">[28]</sup></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.57</code> 加强了钩子对符号链接的检查，并把需要上报的事项统一交给 MCP 工具发送。<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">awb escalate --json</code> 生成消息，由当前会话调用 MCP 工具 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">t3_thread_send</code> 发出，这样钩子也能检查这次发送。<span style="color:rgb(53,148,247);">PR #246</span><sup style="color:rgb(53,148,247);font-size:11px;">[29]</sup> · <span style="color:rgb(53,148,247);">PR #245</span><sup style="color:rgb(53,148,247);font-size:11px;">[30]</sup></p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">钩子拦截时的提示</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">每次拦截都会返回一段明确的英文提示，告诉 agent 为什么被挡、下一步该改用什么方式，避免它在原地瞎猜（摘自<span style="color:rgb(53,148,247);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.50</code> 的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">policy-hook.mjs</code></span><sup style="color:rgb(53,148,247);font-size:11px;">[31]</sup>）：</p>
+<section style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><table style="width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;">
+<thead>
+<tr>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">触发门禁</th>
+<th style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;">钩子返回的原始提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">工作调用上限</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">The sixth counted work call (Read) is blocked. Send this step to an L1/L2 Worker (luna first, then sol).</code></td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">禁止直接编辑</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">apply_patch to a file is blocked. Send this step to an L1/L2 Worker (luna first, then sol).</code></td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">只读 Worker</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">Read-only Workers cannot edit files or run shell commands that change files or state.</code></td>
+</tr>
+<tr>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;">定时任务守卫</td>
+<td style="padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">This schedule_task call does not meet the registered schedule rules.</code></td>
+</tr>
+</tbody>
+</table></section>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">下面是 AWB <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.52</code> 对 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">git push origin main</code> 的试运行（dry-run）真实 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">PreToolUse</code> 拦截输出：</p>
+<pre style="display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;"><code style="background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;"><span style="color:rgb(171,178,191)">{</span><span style="color:rgb(224,108,117)">"hookSpecificOutput"</span><span style="color:rgb(97,175,239)">:</span><span style="color:rgb(171,178,191)">{</span><span style="color:rgb(224,108,117)">"hookEventName"</span><span style="color:rgb(97,175,239)">:</span><span style="color:rgb(152,195,121)">"PreToolUse"</span><span style="color:rgb(171,178,191)">,</span><span style="color:rgb(224,108,117)">"permissionDecision"</span><span style="color:rgb(97,175,239)">:</span><span style="color:rgb(152,195,121)">"deny"</span><span style="color:rgb(171,178,191)">,</span><span style="color:rgb(224,108,117)">"permissionDecisionReason"</span><span style="color:rgb(97,175,239)">:</span><span style="color:rgb(152,195,121)">"The&nbsp;local&nbsp;main&nbsp;branch&nbsp;is&nbsp;protected.&nbsp;Use&nbsp;a&nbsp;task&nbsp;branch,&nbsp;origin/main,&nbsp;or&nbsp;git&nbsp;switch&nbsp;-c&nbsp;&lt;task&gt;&nbsp;origin/main."</span><span style="color:rgb(171,178,191)">}</span><span style="color:rgb(171,178,191)">}</span></code></pre>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">护栏误伤监控时</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">规则一严，难免碰到误伤。11 月 28 日到 29 日出过一次很典型的线上故障，正好能看出 AWB 怎么在不放松防线的前提下收窄规则。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">从 <strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-28 11:19:41.450 UTC</strong> 到 <strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-29 08:19:55.029 UTC</strong>，一个每小时跑一次的健康巡检监控连续记下 14 条拦截，其中 14 条全是 <strong style="font-weight:bold;color:rgb(53,148,247);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">manager-work-limit</code></strong>。原因很简单：这个监控每次都在全新会话里启动，开场先读已安装的技能和规则文件，直接把 5 次工作调用额度吃光了，轮到后面真正采集计量数据时就被拦了下来。结果监控还能照常报健康状态，计量数据却悄悄断档。把计量读取单独提到第 1 次计入额度的调用测试时立刻通过，彻底锁定了根因（<span style="color:rgb(53,148,247);">PR #211</span><sup style="color:rgb(53,148,247);font-size:11px;">[32]</sup>）。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.zh.png" alt="两段式结构图：上半部分梳理 v0.2.49 与 v0.2.50 修复线上护栏误伤的时间线，从每小时监控 14/14 触发调用上限、放行技能目录只读、09:08–09:10Z 零拦截恢复计量，到 15:38Z 原地把周期调成 2 小时；下半部分概括四步搭起 AWB 团队的命令流。" />
+</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><strong style="font-weight:bold;color:rgb(53,148,247);">2026-11-29 UTC</strong> 发布的<span style="color:rgb(53,148,247);"><strong style="font-weight:bold;color:rgb(53,148,247);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.49</code></strong></span><sup style="color:rgb(53,148,247);font-size:11px;">[33]</sup>（<span style="color:rgb(53,148,247);">PR #211</span><sup style="color:rgb(53,148,247);font-size:11px;">[32]</sup>）没有粗暴放宽上限，只是精准豁免了两类只读：Claude 的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">Skill</code> 调用（排除 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">loop</code>），以及解析路径严格落在已安装技能目录内部的 Claude <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">Read</code> 和 Antigravity <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">read_file</code>。读取普通项目代码照样计数，5 次上限和直接编辑门禁纹丝不动。上线后的第一次核验巡检（当天 <strong style="font-weight:bold;color:rgb(53,148,247);">09:08–09:10 UTC</strong>）顺利拿回计量数据，该监控的拦截日志归零。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">当天晚些时候，准备把这个监控的定时周期从 1 小时调慢到 2 小时时，又被定时任务守卫挡了下来。<span style="color:rgb(53,148,247);"><strong style="font-weight:bold;color:rgb(53,148,247);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">v0.2.50</code></strong></span><sup style="color:rgb(53,148,247);font-size:11px;">[34]</sup>（<span style="color:rgb(53,148,247);">PR #213</span><sup style="color:rgb(53,148,247);font-size:11px;">[35]</sup>）为此补了一条极窄的原地更新通道：改完登记项后，调用只允许传 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">scheduledTaskId</code> 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">schedule</code> 两个精确字段，而且当前本地环境这一轮里的绑定 Manager、已登记任务 ID 和精确周期必须完全对得上（Codex 在这条路径上仅支持 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">fixed_time</code> 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">once</code>）。<strong style="font-weight:bold;color:rgb(53,148,247);">15:38 UTC</strong> 通过 T3 回读确认，原任务已按 <strong style="font-weight:bold;color:rgb(53,148,247);">7,200,000 ms</strong> 启用，原有的提示词、线程绑定和新会话设置全部保留。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💡 <strong style="font-weight:bold;color:rgb(53,148,247);">调整护栏的一条经验</strong></p>
+<blockquote style="margin:20px 0;padding:10px 10px 10px 20px;background-color:rgba(64,184,250,0.1);border:1px solid rgba(64,184,255,0.4);border-radius:8px;color:rgb(43,43,43);"><p style="margin:0;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">遇到钩子挡住正常自动化，别图省事把门禁整条关掉。把豁免面缩到最小可验证集合（比如限定已安装技能目录，或限定精确的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">scheduledTaskId</code> + <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">schedule</code> 字段），升级后紧盯下一次运行是否回到 0 拦截。</p>
+</blockquote>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">AWB 不做什么</h2>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">AWB 的钩子用来约束协作流程。以同一用户身份运行的进程仍可改动钩子和状态文件。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">钩子要先识别角色，才能按只读规则检查它覆盖的工具和命令。Codex 评审通过 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">codex exec -s read-only</code> 启用原生沙箱。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">模型、上下文、超时与费用控制取决于宿主工具；300,000-token 摘要目标不是单次请求或总费用上限。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">AWB 不提供编排守护进程、任务库或 CI 失败后的自动 Worker 重启。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">浏览器和消息检查只覆盖已配置调用及回复尾标；页面跳转、点击、消息历史和人工发送不在检查范围内。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">setup 只管理托管文件；uninstall 仅删除未改动的托管项，并保留手动编辑和私有备份。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">lanes</code> 每次最多读取 100 个打开的 PR，不显示必需检查元数据；离线时仍可列出本地 worktree。</li>
+</ul>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">挑一个仓库试一轮</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">挑一个日常维护的仓库，用 AWB 跑完一个真实的小修复，再根据实际体验决定下一步是否需要只读评审或跨工具协作；团队扩大时，可以接着看<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">多经理协作指南</a>。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">参考资料</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[1] Agent Workbench（AWB）<br>https://github.com/onsager-ai/agent-workbench</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[2] 中文 README<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/README.zh-CN.md</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[3] 发布说明<br>https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.57</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[4] 各平台的限制<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#platform-specific-limits</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[5] macOS 支持（PR #241）<br>https://github.com/onsager-ai/agent-workbench/pull/241</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[6] Windows 支持（PR #243）<br>https://github.com/onsager-ai/agent-workbench/pull/243</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[7] 启动器路径<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#apply-shared-global-instructions</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[8] Codex 登记说明<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#enrol-a-native-codex-manager</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[9] workbench-setup 技能<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/workbench-setup/SKILL.md</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[10] 随包附带的 workers.yml<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/orchestrate-harnesses/workers.yml</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[11] 配置与 profile 说明<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/orchestrate-harnesses/references/configuration.md</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[12] PR #208<br>https://github.com/onsager-ai/agent-workbench/pull/208</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[13] 拦截日志格式<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#hook-denial-log</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[14] Stop 钩子拦截<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs#L1667</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[15] PR #131<br>https://github.com/onsager-ai/agent-workbench/pull/131</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[16] PR #181<br>https://github.com/onsager-ai/agent-workbench/pull/181</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[17] PR #183<br>https://github.com/onsager-ai/agent-workbench/pull/183</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[18] Manager 策略文档<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/references/manager.md</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[19] PR #111<br>https://github.com/onsager-ai/agent-workbench/pull/111</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[20] watchpullrequest<br>https://github.com/pingdotgg/t3code</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[21] PR #171<br>https://github.com/onsager-ai/agent-workbench/pull/171</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[22] 更新后的测试<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/tests/policy-hook.test.mjs#L1571</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[23] PR #129<br>https://github.com/onsager-ai/agent-workbench/pull/129</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[24] PR #204<br>https://github.com/onsager-ai/agent-workbench/pull/204</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[25] PR #179<br>https://github.com/onsager-ai/agent-workbench/pull/179</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[26] 只读 Worker 覆盖说明<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[27] 只读评审配置<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#read-only-worker-hooks</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[28] PR #236<br>https://github.com/onsager-ai/agent-workbench/pull/236</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[29] PR #246<br>https://github.com/onsager-ai/agent-workbench/pull/246</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[30] PR #245<br>https://github.com/onsager-ai/agent-workbench/pull/245</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[31] v0.2.50 的 policy-hook.mjs<br>https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/skills/orchestrate-harnesses/scripts/policy-hook.mjs</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[32] PR #211<br>https://github.com/onsager-ai/agent-workbench/pull/211</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[33] v0.2.49<br>https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.49</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[34] v0.2.50<br>https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.50</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[35] PR #213<br>https://github.com/onsager-ai/agent-workbench/pull/213</p>
+<hr style="border:none;border-top:2px solid rgba(64,184,250,0.4);margin:10px 0;" />
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">📝 <strong style="font-weight:bold;color:rgb(53,148,247);">本文同步发布于我的个人技术博客</strong> marvinzhang.dev</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">🔗 <strong style="font-weight:bold;color:rgb(53,148,247);">完整文章链接：</strong> https://www.marvinzhang.dev/zh/blog/run-your-own-agent-team-with-agent-workbench</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💬 <strong style="font-weight:bold;color:rgb(53,148,247);">欢迎访问我的博客了解更多技术文章！</strong></p>
+</section></div>
+</main>
+<script>
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showFeedback(button, label, message = 'Copied ✓') {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = message;
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showFeedback(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showFeedback(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = button.dataset.copyText ?? field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showFeedback(button, label);
+    } else if (field) {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    } else {
+      showFeedback(button, label, 'Copy unavailable');
+    }
+  });
+}
+
+for (const button of document.querySelectorAll('.wx-copy-image')) {
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      try {
+        const png = fetch(button.dataset.src).then(response => {
+          if (!response.ok) throw new Error('Could not load the cover image.');
+          return response.blob();
+        });
+        // Pass WebKit the pending blob before the click's activation expires.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        showFeedback(button, 'Copy Image');
+        return;
+      } catch {
+        // The Open link still works when clipboard access or fetch is denied.
+      }
+    }
+    showFeedback(button, 'Copy Image', 'Tap Open to save');
+  });
+}
+</script>
+</body>
+</html>
