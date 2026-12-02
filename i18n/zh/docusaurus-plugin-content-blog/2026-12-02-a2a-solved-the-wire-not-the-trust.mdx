@@ -1,0 +1,41 @@
+---
+slug: a2a-solved-the-wire-not-the-trust
+title: "A2A 让 Agent 能互相发任务，谁能替公司作决定？"
+description: "A2A 统一了 Agent 之间的任务接口，也有了中立的治理。跨公司合作时，身份、授权和审批仍要由双方约定。"
+authors: ["marvin"]
+tags: ["software-engineering", "architecture"]
+date: 2026-12-02
+unlisted: true
+---
+
+先说个虚构的采购场景。供应商的 Agent 收到一条消息，请它留一批货。只要留货可能收费，它就得先问一句，发消息的 Agent 有权让买方付这笔钱吗？Agent 间通信协议（Agent2Agent Protocol，A2A）让双方用同一套格式发请求、查进度。到了 1.0 版，接口有了稳定版本，项目也有了中立的治理。至于这条请求能不能让供应商动库存，还得看两家公司怎么约定。［[A2A v1.0 发布记录](https://github.com/a2aproject/A2A/releases/tag/v1.0.0)］［[Agentic AI Foundation 公告](https://aaif.io/blog/a2a-joins-aaif)］
+
+截至 2026 年 12 月，公开资料里能看到成熟的规范和项目治理、云运行时、软件开发工具包（SDK）、企业内部的集成，以及厂商自己披露的合作试点。至于开放接入的跨公司生产流量是否已经普及，公开资料里还缺独立证据。平台支持 A2A，说明团队有现成的组件可用。要知道不同公司的 Agent 在生产环境里实际能代表各自的公司做哪些事，还得看部署记录。［[Linux 基金会一周年报告](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)］［[A2A 加入基金会的提案](https://github.com/aaif/project-proposals/issues/37)］
+
+{/* truncate */}
+
+## A2A 怎么成了一套共同维护的规范
+
+Google 在 2025 年 4 月 9 日发布 A2A 时，已经有 50 多家技术伙伴支持并参与贡献。同年 6 月 23 日，Google 把 A2A 贡献给 Linux 基金会。8 月 29 日，基金会旗下的 LF AI & Data 宣布，IBM 的 Agent 通信协议（Agent Communication Protocol，ACP）项目将并入 A2A。2026 年 3 月 12 日，A2A 发布首个稳定版 v1.0.0。到了 4 月 9 日，基金会报告已有 150 多家组织支持这套标准。5 月 28 日，A2A 又发了补丁版本 v1.0.1。［[Google 发布公告](https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/)］［[Linux 基金会项目公告](https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents)］［[ACP 并入 A2A](https://lfaidata.foundation/communityblog/2025/08/29/acp-joins-forces-with-a2a-under-the-linux-foundations-lf-ai-data/)］［[v1.0.0](https://github.com/a2aproject/A2A/releases/tag/v1.0.0)］［[v1.0.1](https://github.com/a2aproject/A2A/releases/tag/v1.0.1)］［[一周年报告](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)］
+
+## 接工具和交任务是两件事
+
+2025 年 12 月 9 日，Anthropic 宣布把模型上下文协议（Model Context Protocol，MCP）捐给 Linux 基金会新成立的 Agentic AI Foundation（AAIF）。2026 年 8 月 17 日，AAIF 宣布接纳 A2A 为成长阶段（Growth Stage）项目。A2A 文档把 MCP 叫作纵向连接，把 A2A 叫作横向连接。回到开头的虚构例子，买方可以用 A2A 把询价交给供应商的 Agent，供应商再用 MCP 接自己的库存工具。供应商以后换了库存系统，买方照原先的任务接口询价就行。［[MCP 捐赠公告](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation)］［[AAIF 公告](https://aaif.io/blog/a2a-joins-aaif)］［[A2A 和 MCP 的分工](https://a2a-protocol.org/latest/topics/a2a-and-mcp/)］［[企业应用怎么用 MCP 接数据](/blog/enterprise-ai-application-architecture)］
+
+## 真要接起来，先核对发现路径和报错方式
+
+A2A v1.0 用 `a2a.proto` 定义任务模型，再把同一组操作映射到 JSON-RPC 2.0、gRPC 和 HTTP+JSON 三种接口上。5 月的补丁修正了 HTTP 接口和任务状态值的部分细节。JSON-RPC 和 HTTP+JSON 用服务器发送事件（Server-Sent Events，SSE）传进度，gRPC 有自己的流式接口，也可以另用 Webhook 接收更新。Agent 卡片（Agent Card）列出能力和认证要求，标准发现路径是 `/.well-known/agent-card.json`，卡片可以加上 JSON Web 签名（JSON Web Signature，JWS）。调用方身份在传输层或 HTTP 层认证，可以用 OAuth 2.0 或双向传输层安全协议（mutual Transport Layer Security，mTLS）等方式。v1.0 的 OAuth 配置增加了设备授权流程，也可以声明必须用授权码交换证明（Proof Key for Code Exchange，PKCE）。如果想维护一份经过筛选的 Agent 名录，注册表的接口要自己选，规范没有统一规定。［[v1.0 变更说明](https://a2a-protocol.org/latest/whats-new-v1/)］［[v1.0.1 补丁说明](https://github.com/a2aproject/A2A/releases/tag/v1.0.1)］［[A2A 规范](https://a2a-protocol.org/latest/specification/)］［[Agent 发现机制](https://a2a-protocol.org/latest/topics/agent-discovery/)］
+
+发现路径在 2025 年 7 月 30 日发布的 v0.3.0 里已经改过，微软标注为 2026 年 8 月 26 日的 Copilot Studio 排障说明还写着旧的 `/.well-known/agent.json`。亚马逊云科技（AWS）的 Bedrock AgentCore 文档也写明，遇到 JSON-RPC 错误时会返回实际的 HTTP 状态码。按 A2A 的 JSON-RPC 约定，这类报错通常放在 HTTP 200 的响应体里。要是客户端只在收到 200 时才去读错误详情，接上 AgentCore 后就可能漏掉判断下一步所需的信息。［[v0.3.0 发布记录](https://github.com/a2aproject/A2A/releases/tag/v0.3.0)］［[Microsoft Learn 文档](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent)］［[AgentCore 协议文档](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a-protocol-contract.html)］
+
+## 留一批货，到底要谁点头？
+
+看案例时，我会先问它证明了什么。Google、微软和 AWS 的云运行时，加上现成的 SDK，能省掉一部分接入工作。要是在企业内部接 Agent，还可以沿用同一套权限规则。Google Cloud 在 2025 年 6 月 25 日披露的 Box 案例，是 Box 的产品通过 A2A 调用 Gemini。同年 7 月 31 日，它提到泰森食品（Tyson Foods）和 Gordon Food Service 的合作。这是厂商披露的双边案例。要判断不同公司开放接入之后跑了多少生产流量，这两份材料还回答不了。［[A2A 加入基金会的提案](https://github.com/aaif/project-proposals/issues/37)］［[Box 集成案例](https://cloud.google.com/blog/topics/customers/box-ai-agents-with-googles-agent-2-agent-protocol)］［[Google Cloud 的合作报道](https://cloud.google.com/blog/products/ai-machine-learning/agent2agent-protocol-is-getting-an-upgrade)］
+
+接着看这两家 **虚构的公司**。买方让采购 Agent 问价，再请供应商临时留货。买方可以允许 Agent 自己问价，到了要付留货费的时候，就得由指定的人批准。如果供应商把任务转给仓库的 Agent，仓库只需要有权按约好的数量和期限留货。供应商得核实这个请求代表哪家公司，也要查得出谁确认了费用和条件。要是留货成功了，回包却超时，双方可以按事先约定的同一个请求编号查记录，免得重试时再留一批。
+
+A2A 的 `TASK_STATE_AUTH_REQUIRED` 可以告诉买方，这个任务还需要授权。收到这个状态，应用可以把付费留货交给人批。谁能批，由买方定。供应商接受哪种授权凭据，由供应商定。信任签名密钥时，可以用 Agent 卡片上的签名核实是谁签的卡片。要知道这笔费用是谁同意的，得查这笔请求对应的审批记录。［[A2A 规范](https://a2a-protocol.org/latest/specification/)］［[哪些事该让 Agent 停下来问人](/blog/stop-babysitting-your-agent)］
+
+## 先跟已经有约定的人接起来
+
+工具接入可以用 MCP。要试 A2A，我会从公司内部或已经签好协议的合作方开始，挑一件风险小的事，把谁能发请求、接收方可以做到哪一步、再往下要谁批写清楚。然后试两个情况。一次审批没通过，一次操作已经做成、调用方却等到超时。翻翻双方的记录，看能不能说清实际发生了什么，能不能判断这时重试会不会再做一遍。这个结果看得清，再考虑把同一套流程交给新伙伴。［[选技术栈为什么要看反馈能不能验证](/blog/stack-selection-in-the-agent-era)］
