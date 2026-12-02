@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>我们怎么用 Tolmap 判断哪些代码值得重构</title>
+<style>
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-meta {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-meta {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-warning { margin-left: 5px; color: #a32620; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover, .wx-field-actions .wx-btn-secondary:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+.wx-cover dd { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wx-cover-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 2.35 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  display: block;
+}
+.wx-cover .wx-field-actions { flex-wrap: wrap; gap: 6px; }
+.wx-field-actions .wx-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.wx-link-action { padding: 6px 4px; }
+#wx-article { scroll-margin-top: 120px; }
+</style>
+</head>
+<body>
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  <dl class="wx-meta">
+  <div class="wx-field">
+    <dt id="wx-label-0">原文链接 <span class="wx-warning">set before publishing; can't be added afterwards</span></dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/zh/blog/maintaining-our-own-repos-with-tolmap</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-0">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-1">标题</dt>
+    <dd>
+      <span class="wx-value">我们怎么用 Tolmap 判断哪些代码值得重构</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-1">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-2">作者</dt>
+    <dd>
+      <span class="wx-value">Marvin Zhang</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-2">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-3">摘要 <span class="wx-count">66/120</span></dt>
+    <dd>
+      <span class="wx-value">重写 Semon 的数据仓库之前，我们用 Tolmap 找到了四处可以先拆的 Rust 代码，还查清了一条可以先放着的依赖循环告警。</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-3">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field wx-cover">
+    <dt id="wx-cover-label">封面图</dt>
+    <dd>
+      <img class="wx-cover-thumb" src="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover-wechat-235x100.png" alt="封面图预览" />
+      <span class="wx-field-actions">
+        <a class="wx-btn-secondary" href="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover-wechat-235x100.png" download="maintaining-our-own-repos-with-tolmap-cover.png">Download</a>
+        <button type="button" class="wx-copy-image" data-src="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover-wechat-235x100.png" aria-live="polite">Copy Image</button>
+        <a class="wx-link-action" href="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover-wechat-235x100.png" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="wx-copy-field" data-copy-text="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover-wechat-235x100.png" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+      </span>
+    </dd>
+  </div>
+</dl>
+  <div id="wx-article"><section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:16px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><span style="color:rgb(53,148,247);">Tolmap</span><sup style="color:rgb(53,148,247);font-size:11px;">[1]</sup> 是一款开源代码地图工具，会按识别到的依赖关系给文件分区，再把文件之间的关系画出来，方便开发者和编程智能体看清整个仓库的结构。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/B6iipuv3UZGsDtqvpQYx_w">Tolmap 介绍</a>里有它的工作方式和上手方法。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">重写 Semon 的数据仓库之前，我们得先弄清楚自家代码里哪些大文件值得现在拆，哪些代码很快就会被替换。Tolmap 帮我们缩小了翻源码的范围，最后合了四次小规模的 Rust 拆分，即将退役的代码先放着。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">重写前先拆哪几处</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">2026 年 11 月 17 日，我们先给 Semon 的 Rust 代码画了张图。打开源码之前，看一眼图上的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">events & store</code>、<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">semon-asi</code> 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">storage & postgres</code>，就能先认个方向。分区按代码之间识别到的依赖来划，因此不同目录里的文件也可能出现在同一区里。想弄清两个分区怎么连上的，可以沿着图上的线回去翻源码。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/01-semon-districts.png" alt="Semon 的 Rust 代码地图，图中标出了 events &amp; store、semon-asi 和 storage &amp; postgres 等分区" />
+</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><em style="font-style:italic;">这是 Semon #701 评审提交的地图，179 个 Rust 文件分在 8 个区里，其中一个是 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">events & store</code>。</em></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">两张图都来自同一个浅克隆（shallow checkout）。我们用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">tolmap@0.2.3</code> 重新索引了 <span style="color:rgb(53,148,247);">#701 的评审提交 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">713d03d9</code></span><sup style="color:rgb(53,148,247);font-size:11px;">[2]</sup>，范围只包括 Rust 文件。文里的改动前后数据取自 <span style="color:rgb(53,148,247);">Semon #701</span><sup style="color:rgb(53,148,247);font-size:11px;">[3]</sup> 和 <span style="color:rgb(53,148,247);">Semon 的重构计划</span><sup style="color:rgb(53,148,247);font-size:11px;">[4]</sup>。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">有了图，我们知道先看哪些大文件。再对照数据仓库的设计，确认哪些代码会留下，翻源码核对调用方和它们用到的接口。旧的发布流程已经排上了退役日程，没必要再拆一遍。弄清楚哪块代码该负责什么，动手拆起来就简单多了（<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/h_q2Q_EAlZywcAphGWMqCw">《代码变便宜，注意力更稀缺》</a>）。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">events.rs</code> 里原本既有事件编排，也有原生用量记录和解码代码。新的数据仓库还要用这些记录，我们就把 182 行现有代码挪进了 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">events/usage.rs</code>，保留原来的类型路径和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">serde</code> 字段布局。两次债务报告里，<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">events.rs</code> 的加权扇入（weighted fan-in）从 96.95 降到 85.72。这个分数反映图上有多少依赖指向它，并给这些依赖算了权重。为了确认行为没变，我们看了 PR 的检查结果：Rust 的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">fmt</code>、<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">clippy</code>、<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">test</code> 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">semon-asi</code> 的 DuckDB 测试全部通过。（<span style="color:rgb(53,148,247);">原文件</span><sup style="color:rgb(53,148,247);font-size:11px;">[5]</sup> · <span style="color:rgb(53,148,247);">新模块</span><sup style="color:rgb(53,148,247);font-size:11px;">[6]</sup> · <span style="color:rgb(53,148,247);">合并改动</span><sup style="color:rgb(53,148,247);font-size:11px;">[7]</sup> · <span style="color:rgb(53,148,247);">PR 检查</span><sup style="color:rgb(53,148,247);font-size:11px;">[8]</sup>）</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">#701 的改动检查显示，2 个改过的 Rust 文件落在 1 个基线分区里，新拆出的用量文件也归到这个区。Markdown 计划文档则在 Rust 依赖图之外。评审时可以对着改动前的地图看这次动到了哪里。（<span style="color:rgb(53,148,247);">Semon #701</span><sup style="color:rgb(53,148,247);font-size:11px;">[3]</sup>）</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">当天上午（11:21–12:10 UTC），我们又合了三次小拆分，分别移出文本解码、读写 SQLite 里的事件和用量记录，以及原生主目录查找。每个 PR 都附了 Tolmap 的检查结果，方便评审时看这次动到了哪些地方。（<span style="color:rgb(53,148,247);">Semon #702</span><sup style="color:rgb(53,148,247);font-size:11px;">[9]</sup> · <span style="color:rgb(53,148,247);">Semon #703</span><sup style="color:rgb(53,148,247);font-size:11px;">[10]</sup> · <span style="color:rgb(53,148,247);">Semon #704</span><sup style="color:rgb(53,148,247);font-size:11px;">[11]</sup>）</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">有一条循环告警，我们查完就放下了</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">Tolmap 标出了一处分区循环（district cycle）。沿着分区之间识别到的依赖走一圈，会回到原来的分区。切到 Debt 视图，就能看到这条路线，以及工具建议从哪里断开。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png" alt="Semon 的 Debt 视图高亮了一处分区循环，红色线路标出建议断开的位置，侧栏列出导入关系" />
+</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><em style="font-style:italic;">图上红线是对一处分区循环给出的启发式断开建议。侧栏列出识别到的导入，也标出哪些路段只表示路线在同一分区里继续。</em></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">上方的 Debt 视图截图用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">0.2.3</code> 重新索引了 #701 评审提交，展示了分区循环路线。11 月 17 日的重构计划记录了构成这条循环的两处依赖：CLI 导入公开的 ASI 读取接口，以及测试夹具使用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">RepoId</code>。我们顺着这两处关系回到源码，没有找到 Rust crate 循环的证据，就把代码留在了原处。遇到陌生项目时，也可以参考<span style="color:rgb(53,148,247);">我以前写的源码阅读方法</span><sup style="color:rgb(53,148,247);font-size:11px;">[12]</sup>（<span style="color:rgb(53,148,247);">11 月 17 日的 Semon 重构计划</span><sup style="color:rgb(53,148,247);font-size:11px;">[13]</sup>）。</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><span style="color:rgb(53,148,247);">Semon #704</span><sup style="color:rgb(53,148,247);font-size:11px;">[11]</sup> 的检查摘要说，新文件 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">native_homes.rs</code> 没归入分区，JSON 里的 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">unplaced_files</code> 列表也记了这笔。看改动跨了几个区时，我们会顺手翻一下这个列表和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">outside_graph</code>，看看地图还有哪些地方没覆盖到。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">我们怎么核对结果</h2>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">Semon 最早那份 Rust 报告数到了 178 个文件和 1,377 条保留的依赖边，这两个数都是下限。#701 之后，5 个上帝文件（god files）和 8 个热点（hotspots）都还在。上帝文件指复杂度和扇入都排在前列的文件。隐性耦合（hidden coupling）从 125 对增至 126 对。从头重算地图时，分区从 6 个变成 7 个，分区重排还让 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">origin_projection.rs</code> 少了一条告警，尽管这个文件没有动过。（<span style="color:rgb(53,148,247);">Semon #701</span><sup style="color:rgb(53,148,247);font-size:11px;">[3]</sup> · <span style="color:rgb(53,148,247);">重构计划</span><sup style="color:rgb(53,148,247);font-size:11px;">[4]</sup>）</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">Tolmap 自己也拆过一次模块。我们对照重构前的基线做了三次候选构建，每次都比了 14 组测试配置与夹具，包括两种范围的 Tolmap 自测地图和两组合成夹具。每一组的地图和符号 JSON 都与基线逐字节一致。（<span style="color:rgb(53,148,247);">Tolmap #290</span><sup style="color:rgb(53,148,247);font-size:11px;">[14]</sup> · <span style="color:rgb(53,148,247);">比对记录</span><sup style="color:rgb(53,148,247);font-size:11px;">[15]</sup>）</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">回放已合并的 #304 评审时，加载全图再提取所需数据用了 3 次调用，共 433,400 字节。只查这次改动用了 1 次调用，共 2,034 字节。这次只量了返回的数据量和调用次数，人工评审耗时没测。另一次依赖查询显式指定 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">--limit 1000</code>，返回了人工核对过的全部 12 条路径。现在 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">deps</code> 每个方向默认返回 25 条，<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">where</code> 默认合计返回 25 条。两个仓库各挑一处核对，Semon 的入边命中 7/7、出边命中 2/2。Duhem 的入边命中 4/4、按源码字面写法算的出边命中 0/1。Tolmap 返回了定义所在的文件，我们翻源码确认了这处重导出（re-export）。（<span style="color:rgb(53,148,247);">Tolmap #309</span><sup style="color:rgb(53,148,247);font-size:11px;">[16]</sup> · <span style="color:rgb(53,148,247);">回放记录</span><sup style="color:rgb(53,148,247);font-size:11px;">[17]</sup> · <span style="color:rgb(53,148,247);">查询默认值</span><sup style="color:rgb(53,148,247);font-size:11px;">[18]</sup> · <span style="color:rgb(53,148,247);">Tolmap #313</span><sup style="color:rgb(53,148,247);font-size:11px;">[19]</sup> · <span style="color:rgb(53,148,247);">边界核对</span><sup style="color:rgb(53,148,247);font-size:11px;">[20]</sup> · <span style="color:rgb(53,148,247);">重导出核对</span><sup style="color:rgb(53,148,247);font-size:11px;">[21]</sup>）</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">我们事先定好了回测（backtest）规则，在 10 个仓库的 50 个切点上，看债务排序能不能预判哪些文件和文件对接下来会改。按前十名的命中率（<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">Precision@10</code>）算，文件排序是 Tolmap 0.454 对原始 Git 变更频次（churn）0.708，文件对排序是 Tolmap 0.222 对原始共同变更（co-change）0.594。两种排序各自在 10 个仓库里赢或打平的次数都是 0。我们平时用 Tolmap 看仓库现在的结构，以及一次改动波及了哪里。（<span style="color:rgb(53,148,247);">Tolmap #383</span><sup style="color:rgb(53,148,247);font-size:11px;">[22]</sup> · <span style="color:rgb(53,148,247);">回测运行记录</span><sup style="color:rgb(53,148,247);font-size:11px;">[23]</sup> · <span style="color:rgb(53,148,247);">结果</span><sup style="color:rgb(53,148,247);font-size:11px;">[24]</sup>）</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">外部团队有没有独立采用，现有记录还无法确认。Awesome Tree-sitter 的目录条目是 Tolmap 维护者自己提交的，11 月 29 日合入。（<span style="color:rgb(53,148,247);">目录 PR</span><sup style="color:rgb(53,148,247);font-size:11px;">[25]</sup>）</li>
+</ul>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">30 秒上手步骤和平台要求，见<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/B6iipuv3UZGsDtqvpQYx_w">Tolmap 介绍</a>和 <span style="color:rgb(53,148,247);">onsager-ai/tolmap</span><sup style="color:rgb(53,148,247);font-size:11px;">[1]</sup>。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">参考资料</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[1] Tolmap<br>https://github.com/onsager-ai/tolmap</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[2] #701 的评审提交 713d03d9<br>https://github.com/onsager-ai/semon/commit/713d03d93185df2743483fd4550eaa7cdc7e4f66</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[3] Semon #701<br>https://github.com/onsager-ai/semon/pull/701</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[4] Semon 的重构计划<br>https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[5] 原文件<br>https://github.com/onsager-ai/semon/blob/fe77ddb157581d818efb5822b6520b5e063391aa/crates/semon-sessions/src/events.rs</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[6] 新模块<br>https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/crates/semon-sessions/src/events/usage.rs</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[7] 合并改动<br>https://github.com/onsager-ai/semon/commit/a872b1c2b1301242207c1a762136cfdcfd2ff777</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[8] PR 检查<br>https://github.com/onsager-ai/semon/pull/701/checks</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[9] Semon #702<br>https://github.com/onsager-ai/semon/pull/702</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[10] Semon #703<br>https://github.com/onsager-ai/semon/pull/703</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[11] Semon #704<br>https://github.com/onsager-ai/semon/pull/704</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[12] 我以前写的源码阅读方法<br>https://www.marvinzhang.dev/zh/blog/source-code-reading</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[13] 11 月 17 日的 Semon 重构计划<br>https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md#findings-that-should-not-become-cleanup-prs-yet</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[14] Tolmap #290<br>https://github.com/onsager-ai/tolmap/pull/290</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[15] 比对记录<br>https://github.com/onsager-ai/tolmap/actions/runs/42949007285</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[16] Tolmap #309<br>https://github.com/onsager-ai/tolmap/pull/309</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[17] 回放记录<br>https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3576</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[18] 查询默认值<br>https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/QUERY.md</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[19] Tolmap #313<br>https://github.com/onsager-ai/tolmap/pull/313</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[20] 边界核对<br>https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3867</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[21] 重导出核对<br>https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3960</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[22] Tolmap #383<br>https://github.com/onsager-ai/tolmap/pull/383</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[23] 回测运行记录<br>https://github.com/onsager-ai/tolmap/actions/runs/45178407444</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[24] 结果<br>https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L4158</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[25] 目录 PR<br>https://github.com/HerringtonDarkholme/awesome-tree-sitter/pull/12</p>
+<hr style="border:none;border-top:2px solid rgba(64,184,250,0.4);margin:10px 0;" />
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">📝 <strong style="font-weight:bold;color:rgb(53,148,247);">本文同步发布于我的个人技术博客</strong> marvinzhang.dev</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">🔗 <strong style="font-weight:bold;color:rgb(53,148,247);">完整文章链接：</strong> https://www.marvinzhang.dev/zh/blog/maintaining-our-own-repos-with-tolmap</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💬 <strong style="font-weight:bold;color:rgb(53,148,247);">欢迎访问我的博客了解更多技术文章！</strong></p>
+</section></div>
+</main>
+<script>
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showFeedback(button, label, message = 'Copied ✓') {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = message;
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showFeedback(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showFeedback(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = button.dataset.copyText ?? field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showFeedback(button, label);
+    } else if (field) {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    } else {
+      showFeedback(button, label, 'Copy unavailable');
+    }
+  });
+}
+
+for (const button of document.querySelectorAll('.wx-copy-image')) {
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      try {
+        const png = fetch(button.dataset.src).then(response => {
+          if (!response.ok) throw new Error('Could not load the cover image.');
+          return response.blob();
+        });
+        // Pass WebKit the pending blob before the click's activation expires.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        showFeedback(button, 'Copy Image');
+        return;
+      } catch {
+        // The Open link still works when clipboard access or fetch is denied.
+      }
+    }
+    showFeedback(button, 'Copy Image', 'Tap Open to save');
+  });
+}
+</script>
+</body>
+</html>
