@@ -10,7 +10,7 @@ unlisted: true
 
 用 AI 做了个应用，预览地址能打开，登录后也能存一条数据。换上自己的域名，浏览器可能跳来跳去就是进不去。再注册一个账号，还得看看两个账号会不会读到对方的数据。第一次在预览环境里跑通时，这些情况还没测过。
 
-开放给用户之前，我会沿着一次真实请求，把部署、域名、登录和数据库挨个过一遍。每个地方都要问清楚谁能改、怎么验、改坏了怎么恢复。［[AI 应用的最后一公里基础设施问题](/blog/ai-last-mile-infrastructure)］
+开放给用户之前，我会沿着一次真实请求，把部署、域名、登录和数据库挨个过一遍。每个地方都要问清楚谁能改、怎么验、改坏了怎么恢复。［[AI 应用的最后一公里基础设施问题](/zh/blog/ai-last-mile-infrastructure)］
 
 {/* truncate */}
 
@@ -24,7 +24,7 @@ unlisted: true
 
 改网站的域名解析（DNS）时，保留已有的邮件记录。用浏览器分别打开裸域名和 `www`，再检查代理到源站这一段。Cloudflare 用 Flexible 加密模式时，会通过 HTTP 请求源站。如果源站把每个 HTTP 请求都跳转到 HTTPS，Cloudflare 下一次回源还是走 HTTP，于是又跳一次。［[Cloudflare 重定向循环排查文档](https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/)］
 
-证书也要按实际用的域名查。Cloudflare 的 Universal SSL 在完整接入时覆盖根域名和一级子域名。部分接入（CNAME）时，每个经代理的子域名都有自己的证书，域名有几级都一样。要用更深的子域名，先确认自己是哪种接入方式。［[Cloudflare Universal SSL 文档](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)］［[再聊 AI 和 Cloudflare](/blog/ai-and-cloudflare-again)］
+证书也要按实际用的域名查。Cloudflare 的 Universal SSL 在完整接入时覆盖根域名和一级子域名。部分接入（CNAME）时，每个经代理的子域名都有自己的证书，域名有几级都一样。要用更深的子域名，先确认自己是哪种接入方式。［[Cloudflare Universal SSL 文档](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)］［[再聊 AI 和 Cloudflare](/zh/blog/ai-and-cloudflare-again)］
 
 ## 登录后再查每个账号能动哪些数据
 
@@ -44,4 +44,4 @@ Cloudflare Workers 免费套餐每天最多 100,000 个请求，每次调用的 
 
 记下预算告警发给谁，再确认达到配置的限额时会发生什么。Vercel 支持发送通知和触发 webhook，团队和项目预算还可以配置暂停生产部署。Railway 支持设置用量限额，其中有硬性上限。上线前到各家控制台看看当前设了什么，把会分别出账单的服务都查一遍。［[Vercel 支出管理](https://vercel.com/docs/spend-management)］［[Railway 用量控制](https://docs.railway.com/pricing/cost-control)］
 
-这些记录放在部署说明旁边。下次有人要改生产配置，负责批准的人能查到会影响哪些服务、改完怎么验、出问题从哪一步恢复。［[用 Duhem 验证用户实际能不能用](/blog/gating-releases-on-user-facing-checks-with-duhem)］
+这些记录放在部署说明旁边。下次有人要改生产配置，负责批准的人能查到会影响哪些服务、改完怎么验、出问题从哪一步恢复。［[用 Duhem 验证用户实际能不能用](/zh/blog/gating-releases-on-user-facing-checks-with-duhem)］
