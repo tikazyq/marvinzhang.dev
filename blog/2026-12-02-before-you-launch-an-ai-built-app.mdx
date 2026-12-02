@@ -1,0 +1,47 @@
+---
+slug: before-you-launch-an-ai-built-app
+title: "Before You Launch an AI-Built App"
+description: "A practical pre-launch review for deployments, DNS and TLS, database permissions, recovery, and usage limits."
+authors: ["marvin"]
+tags: ["software-engineering", "architecture"]
+date: 2026-12-02
+unlisted: true
+---
+
+An AI-built app can load on its preview URL, let you sign in, and save a record. Add a custom domain and the browser might get stuck redirecting. Add a second account and you still have to check whose records it can read. Each change exercises a part of the system that the first demo left untouched.
+
+Before opening the app to users, I’d review the places where one service hands work to another. For each, I want to know who can change it, what I can test, and how I can recover. [The Last-Mile Infrastructure Problem for AI Applications](/blog/ai-last-mile-infrastructure)
+
+{/* truncate */}
+
+## Map the services before granting access
+
+Write down which service deploys the app, serves the domain, signs users in, and stores their data. Next to each service, name who can change its production settings. Follow one request from the browser to the database and check which environment it reaches. A preview deployment can still use production database credentials if you give it those credentials.
+
+Give development a separate database and credentials, and confirm where a deployment or schema change will land before approving it. Replit announced separate development and production database environments by default, with its Agent unable to change production during development. On your own stack, record which database a change targets and who approves it. [Replit’s database separation announcement](https://replit.com/blog/doubling-down-on-our-commitment-to-secure-vibe-coding)
+
+## Follow the request from the domain to the app
+
+When switching web DNS, keep the mail records in place. Check the bare domain and `www` from a browser, then verify the connection from the proxy to the origin. With Cloudflare’s Flexible encryption mode, Cloudflare contacts the origin over HTTP. If the origin redirects every HTTP request to HTTPS, Cloudflare still uses HTTP on the next trip to the origin and the redirect repeats. [Cloudflare’s redirect troubleshooting guide](https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/)
+
+Check certificate coverage for the exact hostname you plan to use. Cloudflare Universal SSL covers the root domain and first-level subdomains in a full setup. In a partial CNAME setup, each proxied subdomain gets its own certificate regardless of depth. Verify the zone setup before relying on coverage for a deeper hostname. [Cloudflare Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/) · [AI and Cloudflare Again](/blog/ai-and-cloudflare-again)
+
+## Check what each account can access
+
+Once an account signs in, the database still needs to decide which rows it can read or change. Supabase’s publishable key can ship in a browser app. The database’s row-level security (RLS) policies control which rows are accessible. A secret key bypasses RLS and belongs on a trusted server. A security researcher’s disclosure of CVE-2025-48757 identifies an RLS vulnerability in Lovable. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys) · [Matt Palmer’s disclosure](https://mattpalmer.io/posts/2025/05/statement-on-CVE-2025-48757/)
+
+Use test data and two accounts you control in development. Confirm that an unauthenticated session cannot read a private record, and that one account cannot read or change the other account’s record. Also check that each account can still work with its own records. Keep privileged credentials out of the frontend bundle and public Git history.
+
+## Restore a backup before changing the schema
+
+Before a migration, restore a backup into a separate database. Check that it contains the data the app needs and record which settings or other data you would have to recover separately. Keep the backup independent of the resource you may need to replace.
+
+A quiet project can still need that recovery plan. Supabase may pause a Free project if it had insufficient user database activity over the past week. Render’s free web services spin down after 15 minutes without inbound traffic. Its free Postgres databases expire 30 days after creation. Record what can pause or expire and who can bring the app back. [Supabase free-project pausing](https://supabase.com/docs/guides/platform/free-project-pausing) · [Render free services](https://render.com/docs/free)
+
+## Assign someone to respond when a limit is reached
+
+Cloudflare Workers’ Free plan allows 100,000 requests per day and 10 ms of CPU time per invocation. Each Worker isolate has a 128 MB memory limit across plans. Track those limits separately. A service with plenty of daily requests left can still hit the CPU limit on a single invocation. [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+
+Write down who receives budget alerts and what happens when a configured limit is reached. Vercel documents notifications, webhooks, and options to pause production deployments for team and project budgets. Railway documents configurable usage limits, including a hard limit. Check what your settings actually affect and review usage across the services that bill you. [Vercel Spend Management](https://vercel.com/docs/spend-management) · [Railway cost controls](https://docs.railway.com/pricing/cost-control)
+
+Keep the launch notes beside the deployment instructions. When someone proposes a production change, the person approving it should be able to identify the affected services, run the checks again, and find the steps to recover. [Gating Releases on User-Facing Checks with Duhem](/blog/gating-releases-on-user-facing-checks-with-duhem)

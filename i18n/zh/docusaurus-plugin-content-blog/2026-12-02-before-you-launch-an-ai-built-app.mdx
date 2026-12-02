@@ -1,0 +1,47 @@
+---
+slug: before-you-launch-an-ai-built-app
+title: "AI 做出来的应用，上线前要查什么？"
+description: "从部署、域名和证书，到数据库权限、备份恢复和用量限制，逐项检查应用上线前容易漏掉的地方。"
+authors: ["marvin"]
+tags: ["software-engineering", "architecture"]
+date: 2026-12-02
+unlisted: true
+---
+
+用 AI 做了个应用，预览地址能打开，登录后也能存一条数据。换上自己的域名，浏览器可能跳来跳去就是进不去。再注册一个账号，还得看看两个账号会不会读到对方的数据。第一次在预览环境里跑通时，这些情况还没测过。
+
+开放给用户之前，我会沿着一次真实请求，把部署、域名、登录和数据库挨个过一遍。每个地方都要问清楚谁能改、怎么验、改坏了怎么恢复。［[AI 应用的最后一公里基础设施问题](/blog/ai-last-mile-infrastructure)］
+
+{/* truncate */}
+
+## 先看每个服务连到了哪里
+
+先把部署应用、解析域名、处理登录和存数据的服务列出来，再记下谁有权改生产配置。从浏览器发一条请求，跟到数据库，确认实际连的是哪套环境。就算部署名里写着「预览」，配了生产库的凭据，请求照样会进生产库。
+
+开发环境单独用一个数据库，凭据也分开。Replit 宣布默认将开发库和生产库分开，Agent 在开发时无法改生产库。自己搭应用时，部署或改表之前，把这次会动到哪个库、谁来批准写清楚。［[Replit 的数据库隔离公告](https://replit.com/blog/doubling-down-on-our-commitment-to-secure-vibe-coding)］
+
+## 换域名时顺着请求查一遍
+
+改网站的域名解析（DNS）时，保留已有的邮件记录。用浏览器分别打开裸域名和 `www`，再检查代理到源站这一段。Cloudflare 用 Flexible 加密模式时，会通过 HTTP 请求源站。如果源站把每个 HTTP 请求都跳转到 HTTPS，Cloudflare 下一次回源还是走 HTTP，于是又跳一次。［[Cloudflare 重定向循环排查文档](https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/)］
+
+证书也要按实际用的域名查。Cloudflare 的 Universal SSL 在完整接入时覆盖根域名和一级子域名。部分接入（CNAME）时，每个经代理的子域名都有自己的证书，域名有几级都一样。要用更深的子域名，先确认自己是哪种接入方式。［[Cloudflare Universal SSL 文档](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)］［[再聊 AI 和 Cloudflare](/blog/ai-and-cloudflare-again)］
+
+## 登录后再查每个账号能动哪些数据
+
+登录成功之后，还得由数据库决定这个账号能读、能改哪些行。Supabase 的公开密钥（publishable key）可以放在浏览器端，由数据库的行级安全策略（Row-Level Security，RLS）控制能访问哪些行。服务端用的 secret key 会绕过 RLS，要留在可信的服务端。安全研究人员披露的 CVE-2025-48757 涉及 Lovable 的 RLS 漏洞。［[Supabase API 密钥文档](https://supabase.com/docs/guides/getting-started/api-keys)］［[Matt Palmer 的漏洞披露](https://mattpalmer.io/posts/2025/05/statement-on-CVE-2025-48757/)］
+
+用开发库和自己建的两个测试账号走一遍。没登录时读不到私有记录。登录之后，两个账号都能正常操作自己的数据，也都读不到、改不了对方的数据。顺手查一下前端打包产物和公开 Git 历史，别把高权限凭据带进去。
+
+## 改表之前，先拿备份恢复一次
+
+迁移前，把备份恢复到另一个数据库，看看应用要用的数据是否都在。哪些配置或数据要另外找，也记下来。备份独立保存，免得原来的资源要换时，备份也跟着没了。
+
+平时没人用的项目也得考虑怎么恢复。Supabase 免费项目如果过去一周的用户数据库活动不足，可能会被暂停。Render 的免费 Web 服务连续 15 分钟没有收到请求就会休眠，免费 Postgres 数据库则在创建 30 天后到期。把哪些服务会停、哪些资源会到期、出问题谁来恢复记清楚。［[Supabase 免费项目暂停规则](https://supabase.com/docs/guides/platform/free-project-pausing)］［[Render 免费服务文档](https://render.com/docs/free)］
+
+## 到了用量上限，谁来处理？
+
+Cloudflare Workers 免费套餐每天最多 100,000 个请求，每次调用的 CPU 时间上限是 10 毫秒。各套餐的 Worker 隔离实例（isolate）都有 128 MB 内存上限。几个数要分开看。今天的请求额度还很充足，某一次调用照样可能先碰到 CPU 上限。［[Cloudflare Workers 限制](https://developers.cloudflare.com/workers/platform/limits/)］
+
+记下预算告警发给谁，再确认达到配置的限额时会发生什么。Vercel 支持发送通知和触发 webhook，团队和项目预算还可以配置暂停生产部署。Railway 支持设置用量限额，其中有硬性上限。上线前到各家控制台看看当前设了什么，把会分别出账单的服务都查一遍。［[Vercel 支出管理](https://vercel.com/docs/spend-management)］［[Railway 用量控制](https://docs.railway.com/pricing/cost-control)］
+
+这些记录放在部署说明旁边。下次有人要改生产配置，负责批准的人能查到会影响哪些服务、改完怎么验、出问题从哪一步恢复。［[用 Duhem 验证用户实际能不能用](/blog/gating-releases-on-user-facing-checks-with-duhem)］
