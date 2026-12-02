@@ -4,9 +4,9 @@ title: "Gating Releases on User-Facing Checks with Duhem"
 description: "How to put one deterministic acceptance check on the route users actually hit before shipping—covering the July Crawlab Pro account, the pinned v0.9.7 HTTP demo, public CI self-verification, and a direct CI recipe."
 authors: ["marvin"]
 tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
-date: 2026-11-30
+date: 2026-12-03
 image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.en.png
-unlisted: true
+unlisted: false
 ---
 
 A green health check and a passing CI pipeline can still hand users a broken front door. The usual response is to pile on more unit tests or ask someone to click through staging before every release. Neither scales once [code gets cheap and human attention stays scarce](/blog/cheap-code-scarce-attention). A simpler move works better: put **one** deterministic acceptance check on the interface users actually depend on, run it against the real artifact you plan to ship, and keep your existing health checks and CI tests right where they are.
