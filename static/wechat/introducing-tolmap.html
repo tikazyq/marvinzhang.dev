@@ -3,10 +3,139 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>introducing-tolmap</title>
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>Tolmap 给你的代码仓库画张地图</title>
+<style>
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-metadata {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-metadata {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+#wx-article { scroll-margin-top: 120px; }
+</style>
 </head>
 <body>
-<section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:16px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">Tolmap 是一张能在浏览器里看的代码地图。它按依赖关系给文件分区，在图上画出区与区之间的关系，放大就能看到文件和源码。刚接手一个仓库、要审一段不熟的代码，或者想查谁会受这次改动影响，都可以先打开地图看一眼。你把活交给编码智能体之后，它也能从命令行查同一张图。</p>
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  <dl class="wx-metadata">
+  <div class="wx-field">
+    <dt id="wx-label-0">标题</dt>
+    <dd>
+      <span class="wx-value">Tolmap 给你的代码仓库画张地图</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-0">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-1">作者</dt>
+    <dd>
+      <span class="wx-value">Marvin Zhang</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-1">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-2">摘要 <span class="wx-count">89/120</span></dt>
+    <dd>
+      <span class="wx-value">接手陌生仓库，改一个文件会影响哪儿？Tolmap 按依赖给代码分区，画出区与区的连线，放大就能看到文件和源码。跟着 Vite 的例子找循环依赖，再让编码智能体从命令行查同一张图。</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-2">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-3">阅读原文</dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/zh/blog/introducing-tolmap</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-3">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-4">封面图</dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/img/blog/2026-11-30-introducing-tolmap/cover-wechat-235x100.png</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-4">Copy URL</button>
+        <a href="https://www.marvinzhang.dev/img/blog/2026-11-30-introducing-tolmap/cover-wechat-235x100.png" target="_blank" rel="noopener">Open</a>
+      </span>
+    </dd>
+  </div>
+</dl>
+  <div id="wx-article"><section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:16px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">Tolmap 是一张能在浏览器里看的代码地图。它按依赖关系给文件分区，在图上画出区与区之间的关系，放大就能看到文件和源码。刚接手一个仓库、要审一段不熟的代码，或者想查谁会受这次改动影响，都可以先打开地图看一眼。你把活交给编码智能体之后，它也能从命令行查同一张图。</p>
 <h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">为什么要画这张图</h2>
 <p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">有时让智能体修个问题，从 issue 到提交 PR 都很顺，你只打开过两三个文件。第二天同事来问，这一改会不会影响公开接口？你记得那几行怎么改的，但要回答这个问题，还得弄清那几个文件归哪一块，谁在用它们。</p>
 <p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">Tolmap 的名字来自心理学家爱德华·托尔曼（Edward Tolman）。他在 1948 年区分了两种认路的方式。记住怎么从熟悉的起点走到目的地，靠的是条带地图（strip map）。起点换了，或者半路要去别的地方，还能自己找路，靠的是更完整的认知地图（comprehensive cognitive map）。只熟悉经手的两三个文件，就像只记得上次走过的那条路。仓库里由智能体写的代码越多，你自己顺着代码一路读下去、弄清各块怎么连起来的机会就越少。见<span style="color:rgb(53,148,247);">托尔曼的论文</span><sup style="color:rgb(53,148,247);font-size:11px;">[1]</sup>。</p>
@@ -91,6 +220,125 @@
 <p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">📝 <strong style="font-weight:bold;color:rgb(53,148,247);">本文同步发布于我的个人技术博客</strong> marvinzhang.dev</p>
 <p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">🔗 <strong style="font-weight:bold;color:rgb(53,148,247);">完整文章链接：</strong> https://www.marvinzhang.dev/zh/blog/introducing-tolmap</p>
 <p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💬 <strong style="font-weight:bold;color:rgb(53,148,247);">欢迎访问我的博客了解更多技术文章！</strong></p>
-</section>
+</section></div>
+</main>
+<script>
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showCopied(button, label) {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = 'Copied ✓';
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showCopied(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showCopied(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showCopied(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showCopied(button, label);
+    } else {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    }
+  });
+}
+</script>
 </body>
 </html>
