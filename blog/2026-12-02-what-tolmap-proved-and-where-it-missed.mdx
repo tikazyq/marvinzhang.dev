@@ -1,0 +1,36 @@
+---
+slug: what-tolmap-proved-and-where-it-missed
+title: "What Tolmap Verified and Where It Missed"
+description: "Tolmap’s JSON outputs matched across 14 refactor checks. A review query returned 2,034 bytes. Git history won the file prediction backtest."
+authors: ["marvin"]
+tags: ["software-engineering", "architecture", "development-tools", "open-source"]
+date: 2026-12-02
+unlisted: true
+image: /img/blog/2026-12-02-what-tolmap-proved-and-where-it-missed/cover.png
+---
+
+When Tolmap’s repository extractor moved its workspace and TypeScript configuration code into a separate module, its map and symbol exports matched byte for byte across 14 test configurations. In a separate replay of a code review, a targeted query returned 2,034 bytes in one call. When Tolmap tried to predict which files would change most often, Git history won.
+
+{/* truncate */}
+
+## What stayed the same after the refactor
+
+On November 11, PR #290 removed 325 lines from `src/extract.rs` and added a 328-line module for parsing workspace manifests and `tsconfig` files. CI ran the old and new extractors on the same inputs and compared the complete map and symbol JSON files. The run covered two scopes of Tolmap’s own repository, pinned repositories, and synthetic fixtures, including a TypeScript alias collision. Every comparison matched, including across repeated builds of the new version. [Tolmap PR #290](https://github.com/onsager-ai/tolmap/pull/290) · [CI byte comparison](https://github.com/onsager-ai/tolmap/actions/runs/42949007285)
+
+The result establishes that the exports stayed the same for those 14 configurations. The public record leaves open how the maintainers chose the split. For an example where the map helped pick which files to inspect before a refactor, see [how we used Tolmap on Semon](/blog/maintaining-our-own-repos-with-tolmap).
+
+## What one review query returned
+
+The November 15 replay took an already-merged PR and asked what its diff touched on the base map. The recipe that loaded the full map and then projected the changed paths returned 433,400 bytes across three calls. A targeted `tolmap check` returned 2,034 bytes in one call, with district context and explicit reasons for paths outside the graph. The full-map recipe returned about 213 times as many bytes. [Tolmap PR #309](https://github.com/onsager-ai/tolmap/pull/309) · [CI review replay](https://github.com/onsager-ai/tolmap/actions/runs/43695836601)
+
+![Review replay with a logarithmic byte axis. Full map plus projection returned 433,400 bytes in three calls. The targeted check returned 2,034 bytes in one call. A path-only projection returned 657 bytes in two calls. Latency and tokens were unmeasured.](/img/blog/2026-12-02-what-tolmap-proved-and-where-it-missed/fig1-payload-bytes.en.png)
+
+If the review only needs to match changed paths to the map, a projection that knows the schema can return even less. That recipe returned 657 bytes across two calls and omitted the check’s broader analysis. All three recipes began with prebuilt artifacts. The replay counted returned bytes and calls. Latency, model tokens, and elapsed review time are still open questions. [Cheap Code, Scarce Attention](/blog/cheap-code-scarce-attention)
+
+## Where Git history won
+
+On November 23, a backtest ranked files at 50 historical cutoffs across 10 repositories. The baseline used how often each file changed in the preceding 100 first-parent commits. Tolmap’s ranking combined structural signals with recent co-change, which measures how often files were edited together. Each ranking picked up to ten files. A pick counted as a hit if it landed in the most-edited tenth over the next 50 first-parent commits and changed at least once. [Tolmap PR #383](https://github.com/onsager-ai/tolmap/pull/383) · [CI backtest](https://github.com/onsager-ai/tolmap/actions/runs/45178407444)
+
+![Mean file precision at ten picks across 50 cutoffs in 10 repositories. Raw Git churn scored 0.708 and the Tolmap ranking scored 0.454 on a zero-to-one scale.](/img/blog/2026-12-02-what-tolmap-proved-and-where-it-missed/fig2-precision-backtest.en.png)
+
+Raw Git churn scored 0.708 on mean file precision@10, the fraction of the ten prediction slots that hit. Tolmap scored 0.454. For this prediction task, past edit frequency gave the better shortlist. For a review anchored to a specific commit, the map can show the file relationships it detects and where a diff touches them. [Introducing Tolmap](/blog/introducing-tolmap)
