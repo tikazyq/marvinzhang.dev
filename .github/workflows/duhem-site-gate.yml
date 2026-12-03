@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  deployments: read
 jobs:
   duhem-site-gate:
     name: Duhem Site Gate
@@ -18,6 +19,13 @@ jobs:
         run: |
           node scripts/duhem-gate/classify-paths.mjs --self-test
           node scripts/duhem-gate/classify-paths.mjs --event "${{ github.event_name }}" --base-sha "${{ github.event.pull_request.base.sha }}"
+      - name: Validate Vercel gate configuration
+        id: vercel_cfg
+        if: steps.scope.outputs.gate_required == 'true'
+        run: |
+          node scripts/duhem-gate/check-vercel-config.mjs --self-test
+          node scripts/duhem-gate/verify-vercel-preview.mjs --self-test
+          node scripts/duhem-gate/check-vercel-config.mjs --github-output
       - uses: pnpm/action-setup@v6
         if: steps.scope.outputs.gate_required == 'true'
         with: { version: 10 }
@@ -29,7 +37,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build site
         if: steps.scope.outputs.gate_required == 'true'
-        run: pnpm run build
+        env:
+          VERCEL_BUILD_COMMAND: ${{ steps.vercel_cfg.outputs.build_command }}
+        run: bash -euo pipefail -c "$VERCEL_BUILD_COMMAND"
       - name: Initialize evidence directory
         id: evidence
         if: steps.scope.outputs.gate_required == 'true'
@@ -55,6 +65,13 @@ jobs:
       - name: Run site gate
         if: steps.scope.outputs.gate_required == 'true'
         run: scripts/duhem-gate/run-duhem-gate.sh
+        env:
+          OUTPUT_DIR: ${{ steps.vercel_cfg.outputs.output_directory }}
+      - name: Verify Vercel Preview deployment
+        if: steps.scope.outputs.gate_required == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/duhem-gate/verify-vercel-preview.mjs --repo "${{ github.repository }}" --sha "${{ github.event.pull_request.head.sha }}" --out duhem-site-evidence/vercel-preview.json
       - uses: actions/upload-artifact@v4
         if: always() && steps.scope.outputs.gate_required == 'true' && steps.evidence.outputs.ready == 'true'
         with:

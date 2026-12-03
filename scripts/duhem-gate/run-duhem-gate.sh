@@ -4,13 +4,14 @@ root=$(git rev-parse --show-toplevel); cd "$root"
 : "${DUHEM_BIN:?DUHEM_BIN must point to pinned duhem v0.9.7}"
 : "${DUHEM_SIDECAR_DIR:?DUHEM_SIDECAR_DIR must be set}"
 EVIDENCE_DIR=${EVIDENCE_DIR:-duhem-site-evidence}; SCENARIO_FILE=${SCENARIO_FILE:-qa/marvinzhang-site-gate.vd.yml}
+OUTPUT_DIR=${OUTPUT_DIR:-$(node scripts/duhem-gate/check-vercel-config.mjs --print-output-dir)}
 mkdir -p "$EVIDENCE_DIR"
-work=$(mktemp -d); server_pid=; run_id=; verdict=fail
+work=$(mktemp -d); server_pid=; run_id=
 cleanup() { local status=$?; if [[ -n $server_pid ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; rm -rf "$work"; exit "$status"; }
 trap cleanup EXIT; trap 'exit 130' INT; trap 'exit 143' TERM
-for file in index.html blog/index.html zh/blog/index.html projects/index.html about/index.html blog/rss.xml zh/blog/rss.xml img/favicon.svg img/logo.svg; do [[ -s build/$file ]] || { echo "Missing build artifact: build/$file" >&2; exit 1; }; done
+node scripts/duhem-gate/check-vercel-config.mjs --verify-output-dir "$OUTPUT_DIR"
 port=$(node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
-pnpm exec docusaurus serve --dir build --host 127.0.0.1 --port "$port" --no-open >"$EVIDENCE_DIR/server.log" 2>&1 & server_pid=$!
+pnpm exec docusaurus serve --dir "$OUTPUT_DIR" --host 127.0.0.1 --port "$port" --no-open >"$EVIDENCE_DIR/server.log" 2>&1 & server_pid=$!
 for _ in $(seq 1 60); do if curl -fsS "http://127.0.0.1:$port/blog" >/dev/null; then break; fi; sleep 1; done
 curl -fsS "http://127.0.0.1:$port/blog" >/dev/null
 for path in /blog/rss.xml /zh/blog/rss.xml /img/favicon.svg /img/logo.svg; do curl -fsS "http://127.0.0.1:$port$path" >/dev/null; done
@@ -38,4 +39,3 @@ run_validation() {
   fi
 }
 run_validation
-verdict=pass

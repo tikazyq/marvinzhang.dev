@@ -56,6 +56,8 @@ if (args.includes('--self-test')) {
     '.github/workflows/duhem-site-gate.yml',
     'qa/marvinzhang-site-gate.vd.yml',
     'scripts/duhem-gate/run-duhem-gate.sh',
+    'scripts/duhem-gate/check-vercel-config.mjs',
+    'scripts/duhem-gate/verify-vercel-preview.mjs',
     'middleware.ts',
   ]) check([file], true)
   check(['blog/post.mdx', 'src/css/custom.css'], true)
