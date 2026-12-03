@@ -52,7 +52,7 @@ assertions:
 
 In broken mode, the demo's Node server returns a healthy response from `/health` and HTTP `200` from `/`. The root response has the title `Welcome to nginx!`, so the status assertion passes and the title assertion fails. In fixed mode the root returns `Acme Dashboard` and both assertions pass. That’s why I’d check for an identifying value even on a page that already returns `200`.
 
-![Real Duhem demo report showing a passing health check and a failing title assertion. Expected Acme Dashboard, actual Welcome to nginx!.](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-failing-check.png)
+![Cropped Duhem demo report showing the failed title check AC-2.1. Expected Acme Dashboard, but the actual title was Welcome to nginx!](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-failing-check-report.en.png)
 
 *Real Duhem report from the `demo/self-masking` teaching fixture. A small HTTP server simulates the user-visible effect of the empty-nginx failure while health stays green. The Crawlab incident itself returned `404`.*
 

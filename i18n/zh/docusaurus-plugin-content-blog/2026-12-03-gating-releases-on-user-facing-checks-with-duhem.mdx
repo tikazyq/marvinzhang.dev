@@ -54,7 +54,7 @@ assertions:
 
 在故障模式下，示例里的 Node 服务会让 `/health` 照常报健康。访问 `/` 也能拿到 `200`，但响应里的标题是 `Welcome to nginx!`。状态码那条过了，查标题的那条失败了。切到修复模式，入口返回 `Acme Dashboard`，两条都过。写自己的检查时也可以这么想。除了能收到响应，你还能从哪个字段确定这就是用户需要的页面或数据？
 
-![Duhem 教学示例的真实失败报告。健康检查通过，标题断言失败，预期是 Acme Dashboard，实际是 Welcome to nginx!。](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-failing-check.png)
+![Duhem 教学示例的失败报告截图。标题检查 AC-2.1 失败，预期标题为 Acme Dashboard，实际标题为 Welcome to nginx!](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-failing-check-report.zh.png)
 
 *这张图是 `demo/self-masking` 教学示例跑出来的 Duhem 报告。示例用一个小 HTTP 服务模拟 nginx 空配置造成的同类问题，后端照常报健康，用户入口却给错内容。Crawlab 当时的入口实际返回了 `404`。*
 
