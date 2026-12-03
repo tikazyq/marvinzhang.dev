@@ -14,7 +14,7 @@ criteria:
             uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/blog")' }
           - uses: ui/assert-element
-            with: { locator: { css: 'nav img.themedComponent--light[alt="Marvin Zhang"]' }, expected: visible }
+            with: { locator: { css: 'nav img[src$="/img/logo.svg"][alt="Marvin Zhang"]' }, expected: visible }
           - uses: ui/assert-element
             with: { locator: { css: 'nav a:text-is("Blog")' }, expected: visible }
           - uses: ui/assert-element
@@ -89,11 +89,11 @@ criteria:
           - uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/blog")' }
           - uses: ui/assert-element
-            with: { locator: { css: 'nav img.themedComponent--light[alt="Marvin Zhang"]' }, expected: visible }
+            with: { locator: { css: 'nav img[src$="/img/logo.svg"][alt="Marvin Zhang"]' }, expected: visible }
           - uses: ui/assert-element
-            with: { locator: { css: 'link[rel="icon"]' }, expected: attached }
+            with: { locator: { css: 'link[rel="icon"]' }, expected: exists }
           - uses: ui/assert-element
-            with: { locator: { css: 'link[type="application/rss+xml"]' }, expected: attached }
+            with: { locator: { css: 'link[type="application/rss+xml"]' }, expected: exists }
           - uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/projects")' }
           - id: width

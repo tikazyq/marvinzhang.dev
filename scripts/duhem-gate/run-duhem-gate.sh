@@ -6,7 +6,7 @@ root=$(git rev-parse --show-toplevel); cd "$root"
 EVIDENCE_DIR=${EVIDENCE_DIR:-duhem-site-evidence}; SCENARIO_FILE=${SCENARIO_FILE:-qa/marvinzhang-site-gate.vd.yml}
 mkdir -p "$EVIDENCE_DIR"
 work=$(mktemp -d); server_pid=; run_id=; verdict=fail
-cleanup() { local status=$?; if [[ -n $server_pid ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; rm -rf "$work"; printf 'duhem_run_id=%s\nduhem_verdict=%s\n' "$run_id" "$verdict" >> "${GITHUB_OUTPUT:-/dev/null}"; exit "$status"; }
+cleanup() { local status=$?; if [[ -n $server_pid ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; rm -rf "$work"; exit "$status"; }
 trap cleanup EXIT; trap 'exit 130' INT; trap 'exit 143' TERM
 for file in index.html blog/index.html zh/blog/index.html projects/index.html about/index.html blog/rss.xml zh/blog/rss.xml img/favicon.svg img/logo.svg; do [[ -s build/$file ]] || { echo "Missing build artifact: build/$file" >&2; exit 1; }; done
 port=$(node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')

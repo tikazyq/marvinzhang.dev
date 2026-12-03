@@ -25,6 +25,7 @@ const events = (await readFile(path.join(bundleDir, 'events.jsonl'), 'utf8'))
 const finished = new Set()
 const screenshots = new Map()
 let previousSeq = -1
+let prevTsMs = -Infinity
 let active
 let starts = new Set()
 for (const event of events) {
@@ -32,6 +33,9 @@ for (const event of events) {
   assert.ok(Number.isInteger(event.seq) && event.seq > previousSeq, 'invalid/non-monotonic Duhem event seq')
   previousSeq = event.seq
   assert.match(event.ts ?? '', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, 'invalid v0.9.7 event timestamp')
+  const tsMs = Date.parse(event.ts)
+  assert.ok(Number.isFinite(tsMs) && tsMs >= prevTsMs, 'invalid/non-monotonic Duhem event timestamp')
+  prevTsMs = tsMs
   if (event.kind === 'step_started') {
     assert.ok(expected.includes(event.check_id) && !finished.has(event.check_id))
     assert.ok(active === undefined || active === event.check_id, 'interleaved checks')

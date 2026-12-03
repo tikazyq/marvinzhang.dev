@@ -99,10 +99,11 @@ if (args.includes('--self-test')) {
   }
 
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `gate_required=${result.required}\nreason=${result.reason}\n`)
+    const reason = result.reason.replace(/[\r\n]/g, ' ').trim()
+    appendFileSync(process.env.GITHUB_OUTPUT, `gate_required=${result.required}\nreason=${reason}\n`)
   }
   console.log(`gate_required=${result.required} reason=${result.reason}`)
   if (result.triggering?.length) {
-    console.log(`Triggering paths (first 20):\\n${result.triggering.slice(0, 20).map(file => `- ${file}`).join('\\n')}`)
+    console.log(`Triggering paths (first 20):\n${result.triggering.slice(0, 20).map(file => `- ${file}`).join('\n')}`)
   }
 }
