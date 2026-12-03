@@ -14,7 +14,7 @@ criteria:
             uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/blog")' }
           - uses: ui/assert-element
-            with: { locator: { css: 'nav img[alt="Marvin Zhang"]' }, expected: visible }
+            with: { locator: { css: 'nav img.themedComponent--light[alt="Marvin Zhang"]' }, expected: visible }
           - uses: ui/assert-element
             with: { locator: { css: 'nav a:text-is("Blog")' }, expected: visible }
           - uses: ui/assert-element
@@ -64,6 +64,8 @@ criteria:
             with: { viewport: { width: 1280, height: 800 } }
           - uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/")' }
+          - uses: ui/assert-element
+            with: { locator: { css: 'main a[href*="/blog/"]' }, expected: visible }
           - uses: ui/assert-url
             with: { matches: "/(blog|zh/blog)/?$" }
           - uses: ui/assert-element
@@ -75,13 +77,30 @@ criteria:
           - uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/about")' }
           - uses: ui/assert-element
-            with: { locator: { css: '.hero__title:text-is("About")' }, expected: visible }
+            with: { locator: { css: '.hero__title:text-is("About Marvin Zhang")' }, expected: visible }
   - id: static-deploy-assets-and-feeds
-    description: Favicon, logo and RSS feed are served.
+    description: Browser checks the light navbar logo and feed/favicon link elements, plus mobile Projects layout; shell preflight verifies static files and HTTP 200 responses.
     checks:
       - id: static-deploy-assets-and-feeds
         steps:
+          - id: viewport
+            uses: ui/emulate
+            with: { viewport: { width: 390, height: 844 } }
           - uses: ui/navigate
             with: { url: '$runtime.concat($inputs.base_url, "/blog")' }
           - uses: ui/assert-element
-            with: { locator: { css: 'nav img[src*="logo.svg"]' }, expected: visible }
+            with: { locator: { css: 'nav img.themedComponent--light[alt="Marvin Zhang"]' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: 'link[rel="icon"]' }, expected: attached }
+          - uses: ui/assert-element
+            with: { locator: { css: 'link[type="application/rss+xml"]' }, expected: attached }
+          - uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/projects")' }
+          - id: width
+            uses: ui/extract
+            with: { locator: { css: html }, property: scrollWidth }
+          - id: client
+            uses: ui/extract
+            with: { locator: { css: html }, property: clientWidth }
+        assertions:
+          - $steps.width.outputs.value <= $steps.client.outputs.value

@@ -30,6 +30,12 @@ jobs:
       - name: Build site
         if: steps.scope.outputs.gate_required == 'true'
         run: pnpm run build
+      - name: Initialize evidence directory
+        id: evidence
+        if: steps.scope.outputs.gate_required == 'true'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/duhem-site-evidence"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Install pinned Duhem v0.9.7 and browser
         if: steps.scope.outputs.gate_required == 'true'
         shell: bash
@@ -40,8 +46,9 @@ jobs:
           printf '%s  %s\n' 17917df93f0a7eccdba393de32e9114a44a854851f7ae0c0b735c4d41b21095a "$archive" | sha256sum --check
           tar -xzf "$archive" ./duhem
           ./duhem --version | grep -E '^duhem 0[.]9[.]7([+][^ ]+)? [(]schema v0[.]9[.]7[)]$'
-          ./duhem browser install --with-deps 2>&1 | tee "$GITHUB_WORKSPACE/duhem-site-evidence-browser.log"
-          sidecar=$(sed -n 's/^Sidecar: //p' "$GITHUB_WORKSPACE/duhem-site-evidence-browser.log")
+          mkdir -p "$GITHUB_WORKSPACE/duhem-site-evidence"
+          ./duhem browser install --with-deps 2>&1 | tee "$GITHUB_WORKSPACE/duhem-site-evidence/duhem-site-evidence-browser.log"
+          sidecar=$(sed -n 's/^Sidecar: //p' "$GITHUB_WORKSPACE/duhem-site-evidence/duhem-site-evidence-browser.log")
           test -f "$sidecar/node_modules/playwright/index.mjs"
           echo "DUHEM_BIN=$install_dir/duhem" >> "$GITHUB_ENV"
           echo "DUHEM_SIDECAR_DIR=$sidecar" >> "$GITHUB_ENV"
@@ -49,7 +56,7 @@ jobs:
         if: steps.scope.outputs.gate_required == 'true'
         run: scripts/duhem-gate/run-duhem-gate.sh
       - uses: actions/upload-artifact@v4
-        if: always() && steps.scope.outputs.gate_required == 'true'
+        if: always() && steps.scope.outputs.gate_required == 'true' && steps.evidence.outputs.ready == 'true'
         with:
           name: duhem-site-gate-evidence-attempt-${{ github.run_attempt }}
           path: duhem-site-evidence/
