@@ -1,0 +1,59 @@
+name: Duhem Site Gate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  duhem-site-gate:
+    name: Duhem Site Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 2 }
+      - name: Classify PR path scope
+        id: scope
+        run: |
+          node scripts/duhem-gate/classify-paths.mjs --self-test
+          node scripts/duhem-gate/classify-paths.mjs --event "${{ github.event_name }}" --base-sha "${{ github.event.pull_request.base.sha }}"
+      - uses: pnpm/action-setup@v6
+        if: steps.scope.outputs.gate_required == 'true'
+        with: { version: 10 }
+      - uses: actions/setup-node@v7
+        if: steps.scope.outputs.gate_required == 'true'
+        with: { node-version: '24', cache: 'pnpm' }
+      - name: Install dependencies
+        if: steps.scope.outputs.gate_required == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Build site
+        if: steps.scope.outputs.gate_required == 'true'
+        run: pnpm run build
+      - name: Install pinned Duhem v0.9.7 and browser
+        if: steps.scope.outputs.gate_required == 'true'
+        shell: bash
+        run: |
+          install_dir="$RUNNER_TEMP/duhem-0.9.7"; mkdir -p "$install_dir"; cd "$install_dir"
+          archive=duhem-0.9.7-linux-x64.tar.gz
+          curl --fail --silent --show-error --location --retry 2 "https://github.com/onsager-ai/duhem/releases/download/v0.9.7/$archive" -o "$archive"
+          printf '%s  %s\n' 17917df93f0a7eccdba393de32e9114a44a854851f7ae0c0b735c4d41b21095a "$archive" | sha256sum --check
+          tar -xzf "$archive" ./duhem
+          ./duhem --version | grep -E '^duhem 0[.]9[.]7([+][^ ]+)? [(]schema v0[.]9[.]7[)]$'
+          ./duhem browser install --with-deps 2>&1 | tee "$GITHUB_WORKSPACE/duhem-site-evidence-browser.log"
+          sidecar=$(sed -n 's/^Sidecar: //p' "$GITHUB_WORKSPACE/duhem-site-evidence-browser.log")
+          test -f "$sidecar/node_modules/playwright/index.mjs"
+          echo "DUHEM_BIN=$install_dir/duhem" >> "$GITHUB_ENV"
+          echo "DUHEM_SIDECAR_DIR=$sidecar" >> "$GITHUB_ENV"
+      - name: Run site gate
+        if: steps.scope.outputs.gate_required == 'true'
+        run: scripts/duhem-gate/run-duhem-gate.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.scope.outputs.gate_required == 'true'
+        with:
+          name: duhem-site-gate-evidence-attempt-${{ github.run_attempt }}
+          path: duhem-site-evidence/
+          if-no-files-found: error
+      - name: Content-only change summary
+        if: steps.scope.outputs.gate_required == 'false'
+        run: echo 'Ordinary content-only PR; browser gate stayed off.' >> "$GITHUB_STEP_SUMMARY"

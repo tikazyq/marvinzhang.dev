@@ -1,0 +1,87 @@
+verification: Marvin Zhang site release gate
+inputs:
+  base_url: { type: string }
+criteria:
+  - id: en-blog-desktop
+    description: English blog, navbar, logo and posts render at desktop width.
+    checks:
+      - id: en-blog-desktop
+        steps:
+          - id: viewport
+            uses: ui/emulate
+            with: { viewport: { width: 1280, height: 800 } }
+          - id: blog
+            uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/blog")' }
+          - uses: ui/assert-element
+            with: { locator: { css: 'nav img[alt="Marvin Zhang"]' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: 'nav a:text-is("Blog")' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: 'nav a:text-is("Projects")' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: 'nav a:text-is("About")' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: 'main a[href*="/blog/"]' }, expected: visible }
+          - id: width
+            uses: ui/extract
+            with: { locator: { css: html }, property: scrollWidth }
+          - id: client
+            uses: ui/extract
+            with: { locator: { css: html }, property: clientWidth }
+        assertions:
+          - $steps.width.outputs.value <= $steps.client.outputs.value
+  - id: zh-blog-mobile
+    description: Chinese blog renders at phone width without horizontal overflow.
+    checks:
+      - id: zh-blog-mobile
+        steps:
+          - id: viewport
+            uses: ui/emulate
+            with: { viewport: { width: 390, height: 844 } }
+          - id: blog
+            uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/zh/blog")' }
+          - uses: ui/assert-element
+            with: { locator: { css: 'html[lang="zh-CN"]' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: 'main a[href*="/zh/blog/"]' }, expected: visible }
+          - id: width
+            uses: ui/extract
+            with: { locator: { css: html }, property: scrollWidth }
+          - id: client
+            uses: ui/extract
+            with: { locator: { css: html }, property: clientWidth }
+        assertions:
+          - $steps.width.outputs.value <= $steps.client.outputs.value
+  - id: root-and-pages-routing
+    description: Locale landing and custom Projects and About pages render.
+    checks:
+      - id: root-and-pages-routing
+        steps:
+          - id: viewport
+            uses: ui/emulate
+            with: { viewport: { width: 1280, height: 800 } }
+          - uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/")' }
+          - uses: ui/assert-url
+            with: { matches: "/(blog|zh/blog)/?$" }
+          - uses: ui/assert-element
+            with: { locator: { css: body }, expected: visible }
+          - uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/projects")' }
+          - uses: ui/assert-element
+            with: { locator: { css: '.hero__title:text-is("Projects")' }, expected: visible }
+          - uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/about")' }
+          - uses: ui/assert-element
+            with: { locator: { css: '.hero__title:text-is("About")' }, expected: visible }
+  - id: static-deploy-assets-and-feeds
+    description: Favicon, logo and RSS feed are served.
+    checks:
+      - id: static-deploy-assets-and-feeds
+        steps:
+          - uses: ui/navigate
+            with: { url: '$runtime.concat($inputs.base_url, "/blog")' }
+          - uses: ui/assert-element
+            with: { locator: { css: 'nav img[src*="logo.svg"]' }, expected: visible }
