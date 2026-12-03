@@ -1,7 +1,7 @@
 ---
 slug: run-your-own-agent-team-with-agent-workbench
 title: "Run Your Own Agent Team with Agent Workbench (AWB)"
-description: "Install Agent Workbench (AWB) v0.2.57 on Linux, macOS, or Windows, run a Manager and Worker team with Claude Code or Codex, and learn from real policy-hook denials."
+description: "Install Agent Workbench (AWB) v0.2.67 on Linux, macOS, or Windows, run a Manager and Worker team with Claude Code or Codex, and learn from real policy-hook denials."
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
 date: 2026-11-30
@@ -15,11 +15,11 @@ For what [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench) 
 
 {/* truncate */}
 
-## Set up AWB (`v0.2.57`)
+## Set up AWB (`v0.2.67`)
 
-This walkthrough follows AWB `v0.2.57`, released on **2026-12-01 UTC** with native macOS and Windows support alongside Linux. [README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/README.md) · [Release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.57)
+This walkthrough follows AWB `v0.2.67`, released on **2026-12-03 UTC**. Native macOS and Windows support arrived in `v0.2.57`; `v0.2.66` preserved existing Codex hook registrations and trust during setup and directed users to review hooks in `/hooks` or with `awb trust`; `v0.2.67` adds opt-in private file transfers between hosts with `awb share put` and `awb share get`. [README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/README.md) · [Release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.67)
 
-You’ll need **Linux, macOS, or Windows**, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in. Codex hooks require CLI **0.141 or newer**. On Windows, Claude Code needs exec-form hook support, and Codex uses the built-in Windows PowerShell to run its hooks. Thermal logging and one-shot jobs require Linux. [Platform limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#platform-specific-limits) · [macOS support in PR #241](https://github.com/onsager-ai/agent-workbench/pull/241) · [Windows support in PR #243](https://github.com/onsager-ai/agent-workbench/pull/243)
+You’ll need **Linux, macOS, or Windows**, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in. Codex hooks require CLI **0.141 or newer**. On Windows, Claude Code needs exec-form hook support, and Codex uses the built-in Windows PowerShell to run its hooks. Thermal logging and one-shot jobs require Linux. [Platform limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#platform-specific-limits) · [macOS support in PR #241](https://github.com/onsager-ai/agent-workbench/pull/241) · [Windows support in PR #243](https://github.com/onsager-ai/agent-workbench/pull/243)
 
 ### 1. Install skills and hooks
 
@@ -32,11 +32,11 @@ npx skills add onsager-ai/agent-workbench -g -a codex -a claude-code --skill "*"
 This copies the skills. To apply the shared instructions and hooks as well, install the CLI globally and run setup.
 
 ```sh
-npm install -g @onsager/awb@0.2.57
+npm install -g @onsager/awb@0.2.67
 awb setup
 ```
 
-To skip the global npm install, run `npx @onsager/awb@0.2.57 setup` and follow any `PATH` hint it prints. Full setup installs the skills, hooks, shared instructions, and the resolved Worker configuration. On Windows, it creates `awb.cmd` and the compatibility alias `agent-workbench.cmd`. [Launcher paths](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#apply-shared-global-instructions)
+To skip the global npm install, run `npx @onsager/awb@0.2.67 setup` and follow any `PATH` hint it prints. Full setup installs the skills, hooks, shared instructions, and the resolved Worker configuration. On Windows, it creates `awb.cmd` and the compatibility alias `agent-workbench.cmd`. [Launcher paths](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#apply-shared-global-instructions)
 
 ### 2. Trust hooks and check status
 
@@ -68,11 +68,11 @@ ok  Claude agent sonnet: applied
 
 *Verbatim `awb status` capture from the clean `v0.2.52` sandbox; repeated Codex hook lines are elided.*
 
-For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
+For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's configured state root (which defaults to `~/.local/state`). See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
 
 ### 3. Choose a Worker ladder
 
-The default `codex` profile puts Luna, Haiku, and `haiku-review` at L1, and Sol, Sonnet, and `sonnet-review` at L2. Opus is at L3 and requires approval. [Shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/orchestrate-harnesses/workers.yml)
+The default `codex` profile puts Luna, Haiku, and `haiku-review` at L1, and Sol, Sonnet, and `sonnet-review` at L2. Opus is at L3 and requires approval. [Shipped `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/skills/orchestrate-harnesses/workers.yml)
 
 To use the Claude-only base ladder, set this key in `~/.config/agent-workbench/workers.yml` (or `$XDG_CONFIG_HOME/agent-workbench/workers.yml` when that variable is an absolute path).
 
@@ -123,7 +123,7 @@ The output includes the resolved `ladder` and the approval requirement for L3. T
 
 *Verbatim excerpt from `awb workers --cwd "$PWD"` in a clean `v0.2.52` sandbox; other configuration fields are elided.*
 
-For why the ladder is split this way, see [the launch post](/blog/introducing-agent-workbench). See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
+For why the ladder is split this way, see [the launch post](/blog/introducing-agent-workbench). See the [override and profile selection reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/skills/orchestrate-harnesses/references/configuration.md) for custom tiers and model mappings.
 
 ### 4. Start a Manager session
 
@@ -202,7 +202,7 @@ On **2026-11-28 UTC**, [PR #171](https://github.com/onsager-ai/agent-workbench/p
 - **L3 approval and explicit models ([PR #129](https://github.com/onsager-ai/agent-workbench/pull/129), [PR #204](https://github.com/onsager-ai/agent-workbench/pull/204)):** On **2026-11-25 UTC**, a dry L3 dispatch started an Opus Worker inside a full-access session without showing a prompt. PR #129 locked approval-required and off-ladder routes behind an explicit `L3 approval: <link to the approval>` line in the dispatch brief, and PR #204 extended explicit-model enforcement across native dispatch, T3 delegation, and recognized `codex exec` commands. The November 28–29 logs show **3** `dispatch-approval` denials across Claude, Codex, and Antigravity (the log schema records the rule without storing the requested model or cost).
 - **Read-only Workers ([PR #179](https://github.com/onsager-ai/agent-workbench/pull/179)):** Added on **2026-11-28 UTC**, this gate accounted for **33** denials over those two days, all from Antigravity (**11** `write_file` and **20** `run_command` calls under the Worker role, plus **2** `run_command` calls with an unknown role). A read-only review tier can inspect diffs freely while the hook blocks covered edits and classified shell writes ([read-only coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)).
 
-Starting in `v0.2.56`, Claude reviewers use an exact tool allowlist, Codex reviewers use the native OS sandbox through `codex exec -s read-only`, and Antigravity still checks shell calls through the hook. [Read-only reviewer setup](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#read-only-worker-hooks) · [PR #236](https://github.com/onsager-ai/agent-workbench/pull/236)
+Starting in `v0.2.56`, Claude reviewers use an exact tool allowlist, Codex reviewers use the native OS sandbox through `codex exec -s read-only`, and Antigravity still checks shell calls through the hook. [Read-only reviewer setup](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#read-only-worker-hooks) · [PR #236](https://github.com/onsager-ai/agent-workbench/pull/236)
 
 In `v0.2.57`, AWB hardened the hook’s symlink checks and moved escalation delivery to MCP. `awb escalate --json` prepares the message, and the harness sends it through the `t3_thread_send` MCP tool so the policy hook can check the send. [PR #246](https://github.com/onsager-ai/agent-workbench/pull/246) · [PR #245](https://github.com/onsager-ai/agent-workbench/pull/245)
 

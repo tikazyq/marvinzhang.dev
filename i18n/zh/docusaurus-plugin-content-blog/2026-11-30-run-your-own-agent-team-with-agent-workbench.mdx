@@ -1,7 +1,7 @@
 ---
 slug: run-your-own-agent-team-with-agent-workbench
 title: "用 Agent Workbench（AWB）搭起你自己的 Agent 团队"
-description: "在 Linux、macOS 或 Windows 上安装 Agent Workbench（AWB）v0.2.57，用 Claude Code 或 Codex 搭起 Manager 和 Worker 团队，再结合真实日志看看钩子会拦哪些操作。"
+description: "在 Linux、macOS 或 Windows 上安装 Agent Workbench（AWB）v0.2.67，用 Claude Code 或 Codex 搭起 Manager 和 Worker 团队，再结合真实日志看看钩子会拦哪些操作。"
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
 date: 2026-11-30
@@ -15,11 +15,11 @@ unlisted: true
 
 {/* truncate */}
 
-## 安装和配置 AWB（`v0.2.57`）
+## 安装和配置 AWB（`v0.2.67`）
 
-下面的步骤按 AWB `v0.2.57` 编写。这个版本于 **2026-12-01 UTC** 发布，在 Linux 之外新增了 macOS 和 Windows 原生支持。[中文 README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/README.zh-CN.md) · [发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.57)
+下面的步骤按 AWB `v0.2.67` 编写。这个版本于 **2026-12-03 UTC** 发布。原生 macOS 和 Windows 支持从 `v0.2.57` 起提供；`v0.2.66` 会保留已有的 Codex 钩子注册和信任状态，并提示你用 `/hooks` 或 `awb trust` 检查钩子；`v0.2.67` 新增了可选的跨主机私有文件传输命令 `awb share put` 和 `awb share get`。[中文 README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/README.zh-CN.md) · [发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.67)
 
-在 Linux、macOS 或 Windows 上准备好 **Node.js 22.20 及以上版本** 和 Git，再安装并登录 Claude Code 或 Codex CLI。Codex 钩子要求 CLI 版本为 0.141 或更高。在 Windows 上，Claude Code 需要支持 exec 形式的钩子，Codex 则用系统自带的 Windows PowerShell 运行钩子。温度日志和单次任务功能只支持 Linux。[各平台的限制](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#platform-specific-limits) · [macOS 支持（PR #241）](https://github.com/onsager-ai/agent-workbench/pull/241) · [Windows 支持（PR #243）](https://github.com/onsager-ai/agent-workbench/pull/243)
+在 Linux、macOS 或 Windows 上准备好 **Node.js 22.20 及以上版本** 和 Git，再安装并登录 Claude Code 或 Codex CLI。Codex 钩子要求 CLI 版本为 0.141 或更高。在 Windows 上，Claude Code 需要支持 exec 形式的钩子，Codex 则用系统自带的 Windows PowerShell 运行钩子。温度日志和单次任务功能只支持 Linux。[各平台的限制](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#platform-specific-limits) · [macOS 支持（PR #241）](https://github.com/onsager-ai/agent-workbench/pull/241) · [Windows 支持（PR #243）](https://github.com/onsager-ai/agent-workbench/pull/243)
 
 ### 1. 安装技能和钩子
 
@@ -32,11 +32,11 @@ npx skills add onsager-ai/agent-workbench -g -a codex -a claude-code --skill "*"
 这一步只复制技能。要一起装上共享指令和钩子，可以先全局安装 CLI，再运行 setup。
 
 ```sh
-npm install -g @onsager/awb@0.2.57
+npm install -g @onsager/awb@0.2.67
 awb setup
 ```
 
-想省去全局安装这一步，可以直接运行 `npx @onsager/awb@0.2.57 setup`。如果命令提示设置 `PATH`，照提示操作即可。完整安装会添加技能、钩子、共享指令和解析后的 Worker 配置。Windows 上会生成 `awb.cmd` 和兼容旧命令的 `agent-workbench.cmd`。[启动器路径](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#apply-shared-global-instructions)
+想省去全局安装这一步，可以直接运行 `npx @onsager/awb@0.2.67 setup`。如果命令提示设置 `PATH`，照提示操作即可。完整安装会添加技能、钩子、共享指令和解析后的 Worker 配置。Windows 上会生成 `awb.cmd` 和兼容旧命令的 `agent-workbench.cmd`。[启动器路径](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#apply-shared-global-instructions)
 
 ### 2. 信任钩子并检查状态
 
@@ -68,11 +68,11 @@ ok  Claude agent sonnet: applied
 
 *`v0.2.52` 干净沙盒中的真实状态输出，重复的逐工具行已省略。*
 
-想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（默认 `~/.local/state`）下的 `agent-workbench/codex-managers.json`。登记格式和映射要求可以看[Codex 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#enrol-a-native-codex-manager)和[`workbench-setup` 技能](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/workbench-setup/SKILL.md)。
+想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（默认 `~/.local/state`）下的 `agent-workbench/codex-managers.json`。登记格式和映射要求可以看[Codex 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#enrol-a-native-codex-manager)和[`workbench-setup` 技能](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/skills/workbench-setup/SKILL.md)。
 
 ### 3. 配置 Worker 梯队
 
-默认启用的 `codex` 配置把 Luna、Haiku 和 `haiku-review` 放在 L1，把 Sol、Sonnet 和 `sonnet-review` 放在 L2。Opus 在 L3，要先审批才能派出去。[随包附带的 `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/orchestrate-harnesses/workers.yml)
+默认启用的 `codex` 配置把 Luna、Haiku 和 `haiku-review` 放在 L1，把 Sol、Sonnet 和 `sonnet-review` 放在 L2。Opus 在 L3，要先审批才能派出去。[随包附带的 `workers.yml`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/skills/orchestrate-harnesses/workers.yml)
 
 如果团队只用 Claude，可以在 `~/.config/agent-workbench/workers.yml` 里加上下面这项，选回基础梯队。如果 `$XDG_CONFIG_HOME` 设的是绝对路径，就改 `$XDG_CONFIG_HOME/agent-workbench/workers.yml`。
 
@@ -123,7 +123,7 @@ awb workers
 
 *`v0.2.52` 干净沙盒中 `workers --cwd "$PWD"` 的真实输出节选；其余配置字段已省略。*
 
-关于梯队这样划分的原因，可以看[发布介绍](/blog/introducing-agent-workbench)。更多自定义档位和模型映射可以看[配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/skills/orchestrate-harnesses/references/configuration.md)。
+关于梯队这样划分的原因，可以看[发布介绍](/blog/introducing-agent-workbench)。更多自定义档位和模型映射可以看[配置与 profile 说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/skills/orchestrate-harnesses/references/configuration.md)。
 
 ### 4. 开启会话并查看进度
 
@@ -202,7 +202,7 @@ awb uninstall
 - **L3 审批与显式模型校验（[PR #129](https://github.com/onsager-ai/agent-workbench/pull/129)、[PR #204](https://github.com/onsager-ai/agent-workbench/pull/204)）**：**2026-11-25 UTC** 有一次 L3 演练在全权限会话里直接起了一个 Opus Worker，中间根本没弹确认。PR #129 随后要求所有需要审批和阶梯外的派单必须在简报里带上 `L3 approval: <link to the approval>`，PR #204 又把显式模型校验扩到了原生派单、T3 派单以及可识别的 `codex exec` 命令。11 月 28 日至 29 日日志里一共记下 **3** 次 `dispatch-approval` 拦截，覆盖 Claude、Codex 和 Antigravity（日志字段本身不记录具体模型名和费用）。
 - **只读 Worker 强制拦截（[PR #179](https://github.com/onsager-ai/agent-workbench/pull/179)）**：**2026-11-28 UTC** 上线后，两天拦了 **33** 次，全部来自 Antigravity（Worker 角色下 **11** 次 `write_file` 和 **20** 次 `run_command`，外加未知角色下 **2** 次 `run_command`）。这样只读评审档位可以放心看 diff，凡是命中规则的编辑和写盘命令都会被挡住（详见[只读 Worker 覆盖说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.50/docs/reference.md#read-only-worker-hooks)）。
 
-从 `v0.2.56` 起，Claude 评审只能调用允许列表里明确列出的工具，Codex 评审用 `codex exec -s read-only` 启用系统原生沙箱，Antigravity 的 shell 命令仍由钩子检查。[只读评审配置](https://github.com/onsager-ai/agent-workbench/blob/v0.2.57/docs/reference.md#read-only-worker-hooks) · [PR #236](https://github.com/onsager-ai/agent-workbench/pull/236)
+从 `v0.2.56` 起，Claude 评审只能调用允许列表里明确列出的工具，Codex 评审用 `codex exec -s read-only` 启用系统原生沙箱，Antigravity 的 shell 命令仍由钩子检查。[只读评审配置](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#read-only-worker-hooks) · [PR #236](https://github.com/onsager-ai/agent-workbench/pull/236)
 
 `v0.2.57` 加强了钩子对符号链接的检查，并把需要上报的事项统一交给 MCP 工具发送。`awb escalate --json` 生成消息，由当前会话调用 MCP 工具 `t3_thread_send` 发出，这样钩子也能检查这次发送。[PR #246](https://github.com/onsager-ai/agent-workbench/pull/246) · [PR #245](https://github.com/onsager-ai/agent-workbench/pull/245)
 
