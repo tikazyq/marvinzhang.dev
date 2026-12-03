@@ -68,13 +68,13 @@ jobs:
         env:
           OUTPUT_DIR: ${{ steps.vercel_cfg.outputs.output_directory }}
       - name: Verify Vercel Preview deployment
-        if: steps.scope.outputs.gate_required == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: steps.scope.outputs.gate_required == 'true' && github.event_name == 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/duhem-gate/verify-vercel-preview.mjs --repo "${{ github.repository }}" --sha "${{ github.event.pull_request.head.sha }}" --out duhem-site-evidence/vercel-preview.json
       - name: Explain skipped Vercel Preview verification
-        if: steps.scope.outputs.gate_required == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
-        run: echo 'Vercel Preview deployment verification was skipped because this is not a same-repository pull request.' >> "$GITHUB_STEP_SUMMARY"
+        if: steps.scope.outputs.gate_required == 'true' && github.event_name != 'pull_request'
+        run: echo 'Vercel Preview deployment verification skipped: run was triggered via ${{ github.event_name }}, not a pull_request.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always() && steps.scope.outputs.gate_required == 'true' && steps.evidence.outputs.ready == 'true'
         with:

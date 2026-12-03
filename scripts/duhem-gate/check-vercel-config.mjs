@@ -34,23 +34,42 @@ function expectFailure(label, fn, includes) {
 }
 
 function selfTest() {
-  const current = readConfig('vercel.json')
-  if (current.buildCommand !== 'pnpm run build' || current.outputDirectory !== 'build') throw new Error('current vercel.json did not resolve expected buildCommand/outputDirectory')
   const temp = mkdtempSync(resolve(tmpdir(), 'duhem-vercel-config-'))
   try {
-    const wrong = parseConfig({ ...JSON.parse(readFileSync('vercel.json', 'utf8')), outputDirectory: 'wrong-dir' })
-    if (wrong.outputDirectory !== 'wrong-dir') throw new Error('wrong output directory did not resolve')
-    mkdirSync(resolve(temp, 'wrong-dir'))
-    expectFailure('wrong outputDirectory artifacts', () => verifyOutputDir(resolve(temp, 'wrong-dir')), 'Missing or empty required site artifact')
-    for (const [key, val] of [['rewrites', [{ source: '/a', destination: '/b' }]], ['redirects', []], ['headers', []], ['routes', []], ['cleanUrls', true], ['trailingSlash', true]]) {
-      expectFailure(`${key} fail-closed`, () => parseConfig({ ...JSON.parse(readFileSync('vercel.json', 'utf8')), [key]: val }), `${key}`)
+    const validConfig = {
+      buildCommand: 'pnpm exec docusaurus build --out-dir dist',
+      outputDirectory: 'dist',
+      installCommand: 'pnpm install',
+      framework: 'docusaurus',
     }
+    const resolved = parseConfig(validConfig)
+    if (resolved.buildCommand !== validConfig.buildCommand || resolved.outputDirectory !== 'dist') throw new Error('alternate config did not resolve')
+    const dist = resolve(temp, 'dist')
+    for (const artifact of requiredArtifacts) {
+      const file = resolve(dist, artifact)
+      mkdirSync(resolve(file, '..'), { recursive: true })
+      writeFileSync(file, 'fixture')
+    }
+    verifyOutputDir(dist)
+
+    const wrongConfig = parseConfig({ ...validConfig, outputDirectory: 'wrong-dir' })
+    if (wrongConfig.outputDirectory !== 'wrong-dir') throw new Error('wrong output directory did not resolve')
+    mkdirSync(resolve(temp, 'wrong-dir'))
+    expectFailure('wrong outputDirectory artifacts', () => verifyOutputDir(resolve(temp, wrongConfig.outputDirectory)), 'Missing or empty required site artifact')
+
+    const validBase = validConfig
+    for (const [key, val] of [
+      ['rewrites', [{ source: '/a', destination: '/b' }]], ['redirects', []], ['headers', []], ['routes', []],
+      ['cleanUrls', true], ['trailingSlash', true], ['functions', {}], ['builds', []], ['crons', []],
+      ['regions', []], ['git', {}],
+    ]) expectFailure(`${key} fail-closed`, () => parseConfig({ ...validBase, [key]: val }), `${key}`)
     for (const [label, patch, expected] of [
       ['framework', { framework: 'nextjs' }, 'framework'], ['installCommand', { installCommand: 'npm install' }, 'installCommand'],
-      ['empty buildCommand', { buildCommand: '' }, 'buildCommand'], ['path traversal', { outputDirectory: '../build' }, 'outputDirectory'],
-    ]) expectFailure(label, () => parseConfig({ ...JSON.parse(readFileSync('vercel.json', 'utf8')), ...patch }), expected)
+      ['empty buildCommand', { buildCommand: '' }, 'buildCommand'], ['multiline buildCommand', { buildCommand: 'pnpm build\ntrue' }, 'buildCommand'],
+      ['path traversal', { outputDirectory: '../build' }, 'outputDirectory'], ['absolute outputDirectory', { outputDirectory: '/tmp' }, 'outputDirectory'],
+    ]) expectFailure(label, () => parseConfig({ ...validBase, ...patch }), expected)
   } finally { rmSync(temp, { recursive: true, force: true }) }
-  console.log('PASS check-vercel-config: current config, artifact directory, unsupported directives, and invalid values')
+  console.log('PASS check-vercel-config: alternate config, artifact directory, unsupported directives, and invalid values')
 }
 
 const args = process.argv.slice(2)
