@@ -2,33 +2,46 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 export function evaluateDeployments(deployments, statusesById, sha) {
-  for (const deployment of deployments) {
-    if (deployment.creator?.login !== 'vercel[bot]' || deployment.sha !== sha || deployment.environment !== 'Preview') continue
-    const statuses = statusesById.get(String(deployment.id)) ?? []
-    const status = statuses[0]
-    if (!status) continue
-    const record = { repo: '', sha, deployment_id: deployment.id, creator: deployment.creator.login, environment: deployment.environment, state: status.state, environment_url: status.environment_url ?? null, target_url: status.target_url ?? null, created_at: deployment.created_at, verified_at: new Date().toISOString() }
-    if (['failure', 'error'].includes(status.state)) return { kind: 'failure', record, reason: `Vercel Preview deployment ${deployment.id} ended in ${status.state}` }
-    if (status.state === 'success') {
-      try {
-        const url = new URL(status.environment_url)
-        if (url.protocol !== 'https:') throw new Error()
-      } catch { return { kind: 'failure', record, reason: `Vercel Preview deployment ${deployment.id} succeeded without a valid https:// environment_url` } }
-      return { kind: 'success', record }
-    }
+  const matching = deployments.filter(deployment => deployment.creator?.login === 'vercel[bot]' && deployment.sha === sha && deployment.environment === 'Preview')
+  const newest = matching.reduce((latest, deployment) => {
+    if (!latest) return deployment
+    if (!deployment.created_at || !latest.created_at) return latest
+    const createdAt = Date.parse(deployment.created_at)
+    const latestCreatedAt = Date.parse(latest.created_at)
+    if (createdAt > latestCreatedAt || (createdAt === latestCreatedAt && Number(deployment.id) > Number(latest.id))) return deployment
+    return latest
+  }, null)
+  if (!newest) return { kind: 'pending' }
+  const status = (statusesById.get(String(newest.id)) ?? [])[0]
+  if (!status || ['pending', 'queued', 'in_progress'].includes(status.state)) return { kind: 'pending' }
+  const record = { repo: '', sha, deployment_id: newest.id, creator: newest.creator.login, environment: newest.environment, state: status.state, environment_url: status.environment_url ?? null, target_url: status.target_url ?? null, created_at: newest.created_at, verified_at: new Date().toISOString() }
+  if (['failure', 'error'].includes(status.state)) return { kind: 'failure', record, reason: `Vercel Preview deployment ${newest.id} ended in ${status.state}` }
+  if (status.state === 'success') {
+    try {
+      const url = new URL(status.environment_url)
+      if (url.protocol !== 'https:') throw new Error()
+    } catch { return { kind: 'failure', record, reason: `Vercel Preview deployment ${newest.id} succeeded without a valid https:// environment_url` } }
+    return { kind: 'success', record }
   }
   return { kind: 'pending' }
 }
 
 function selfTest() {
   const deploy = { id: 1, creator: { login: 'vercel[bot]' }, sha: 'abc', environment: 'Preview', created_at: 'now' }
-  const evaluate = (d, status, sha = 'abc') => evaluateDeployments(d, new Map(status ? [[String(d[0]?.id), [status]]] : []), sha)
-  if (evaluate([deploy], { state: 'success', environment_url: 'https://example.vercel.app' }).kind !== 'success') throw new Error('matching vercel[bot] deployment should pass')
-  if (evaluate([{ ...deploy, sha: 'other' }], { state: 'success', environment_url: 'https://example.vercel.app' }).kind !== 'pending') throw new Error('wrong SHA should be ignored')
-  for (const state of ['failure', 'error']) if (evaluate([deploy], { state }).kind !== 'failure') throw new Error(`${state} should fail closed`)
-  if (evaluate([deploy], { state: 'success', environment_url: 'http://example.vercel.app' }).kind !== 'failure') throw new Error('non-https environment_url should fail closed')
-  if (evaluate([{ ...deploy, creator: { login: 'someone-else' } }], { state: 'success', environment_url: 'https://example.vercel.app' }).kind !== 'pending') throw new Error('non-Vercel deployment should be ignored')
-  console.log('PASS verify-vercel-preview: matching deployment, SHA filtering, terminal failures, and HTTPS URL')
+  const evaluate = (d, statusesById, sha = 'abc') => evaluateDeployments(d, statusesById, sha)
+  const status = (id, state, environment_url) => [String(id), [{ state, environment_url }]]
+  if (evaluate([deploy], new Map([status(deploy.id, 'success', 'https://example.vercel.app')])).kind !== 'success') throw new Error('matching vercel[bot] deployment should pass')
+  if (evaluate([{ ...deploy, sha: 'other' }], new Map([status(deploy.id, 'success', 'https://example.vercel.app')])).kind !== 'pending') throw new Error('wrong SHA should be ignored')
+  for (const state of ['failure', 'error']) if (evaluate([deploy], new Map([status(deploy.id, state)])).kind !== 'failure') throw new Error(`${state} should fail closed`)
+  if (evaluate([deploy], new Map([status(deploy.id, 'success', 'http://example.vercel.app')])).kind !== 'failure') throw new Error('non-https environment_url should fail closed')
+  if (evaluate([{ ...deploy, creator: { login: 'someone-else' } }], new Map([status(deploy.id, 'success', 'https://example.vercel.app')])).kind !== 'pending') throw new Error('non-Vercel deployment should be ignored')
+  const older = { ...deploy, id: 2, created_at: '2026-01-01T00:00:00Z' }
+  const newer = { ...deploy, id: 3, created_at: '2026-01-02T00:00:00Z' }
+  const inProgress = evaluate([newer, older], new Map([status(newer.id, 'in_progress'), status(older.id, 'success', 'https://example.vercel.app')]))
+  if (inProgress.kind !== 'pending') throw new Error('newest in_progress deployment must remain pending despite older success')
+  const queued = evaluate([newer, older], new Map([status(newer.id, 'queued'), status(older.id, 'failure')]))
+  if (queued.kind !== 'pending') throw new Error('newest queued deployment must remain pending despite older failure')
+  console.log('PASS verify-vercel-preview: newest deployment only, SHA filtering, terminal failures, and HTTPS URL')
 }
 
 const args = process.argv.slice(2)

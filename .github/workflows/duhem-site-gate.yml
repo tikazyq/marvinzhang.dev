@@ -72,6 +72,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/duhem-gate/verify-vercel-preview.mjs --repo "${{ github.repository }}" --sha "${{ github.event.pull_request.head.sha }}" --out duhem-site-evidence/vercel-preview.json
+      - name: Explain skipped Vercel Preview verification
+        if: steps.scope.outputs.gate_required == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
+        run: echo 'Vercel Preview deployment verification was skipped because this is not a same-repository pull request.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always() && steps.scope.outputs.gate_required == 'true' && steps.evidence.outputs.ready == 'true'
         with:
