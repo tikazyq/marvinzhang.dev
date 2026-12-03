@@ -4,9 +4,9 @@ title: "用 Duhem 把发布关设在用户入口：从一次假绿灯事故到 C
 description: "把一道确定性的验收关设在用户真正访问的入口上：回顾 7 月 Crawlab Pro 假绿灯事故，拆解锁定在 v0.9.7 的 HTTP 教学示例与公开 CI 自验结果，并给出直接可抄的 CI 接入配方与边界说明。"
 authors: ["marvin"]
 tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
-date: 2026-11-30
+date: 2026-12-03
 image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.zh.png
-unlisted: true
+unlisted: false
 ---
 
 健康检查全绿、CI 流水线全过，照样可能把坏掉的用户入口发到线上。团队常见的反应是继续堆单元测试，或者每次发版前找人手工点一遍预发环境。可现在[写代码越来越便宜，人的注意力越来越贵](/blog/cheap-code-scarce-attention)，这两种办法都扛不住节奏。更省心的做法其实很窄：把**一道**确定性的验收检查设在用户真正访问的入口上，直接跑在即将发布的真实构建产物上，原有的健康检查和 CI 测试照旧保留。
@@ -66,7 +66,7 @@ unlisted: true
 
 *Duhem v0.9.7 控制台实拍，来自 demo/self-masking 教学示例（不是 Crawlab 事故）；回环地址显示为 [local fixture]。*
 
-这里也要交代演示材料的来源：文本取自仓库里的 SVG 渲染脚本（[`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30)，于 `2026-07-20` `+08:00` 即 `2026-07-19 UTC` 提交在 [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)）。脚本注释说明文本采自两次实际运行，但播放节奏是合成的；其中没有记录运行时间戳、CLI 版本、原始日志、证据包或 CI 链接。上面的控制台截图是 Duhem PM 另行实拍的真实画面，展示的是 `demo/self-masking` 教学示例，不是 SVG 输出，也不是 Crawlab 事故。想完整复现的话，可以按下面锁定在 `v0.9.7` 的步骤操作。
+这里也要交代演示材料的来源：文本取自仓库里的 SVG 渲染脚本（[`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30)，于 `2026-07-20` `+08:00` 即 `2026-07-19 UTC` 提交在 [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)）。脚本注释说明文本采自两次实际运行，但播放节奏是合成的；其中没有记录运行时间戳、CLI 版本、原始日志、证据包或 CI 链接。上面的控制台截图是我们另行实拍的真实画面，展示的是 `demo/self-masking` 教学示例，不是 SVG 输出，也不是 Crawlab 事故。想完整复现的话，可以按下面锁定在 `v0.9.7` 的步骤操作。
 
 ### 本地复现锁定在 `v0.9.7` 的演示
 

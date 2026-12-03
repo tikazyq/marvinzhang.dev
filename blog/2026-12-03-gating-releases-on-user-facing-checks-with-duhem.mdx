@@ -4,9 +4,9 @@ title: "Gating Releases on User-Facing Checks with Duhem"
 description: "How to put one deterministic acceptance check on the route users actually hit before shipping—covering the July Crawlab Pro account, the pinned v0.9.7 HTTP demo, public CI self-verification, and a direct CI recipe."
 authors: ["marvin"]
 tags: ["testing", "devops", "open-source", "software-engineering", "crawlab"]
-date: 2026-11-30
+date: 2026-12-03
 image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cover.en.png
-unlisted: true
+unlisted: false
 ---
 
 A green health check and a passing CI pipeline can still hand users a broken front door. The usual response is to pile on more unit tests or ask someone to click through staging before every release. Neither scales once [code gets cheap and human attention stays scarce](/blog/cheap-code-scarce-attention). A simpler move works better: put **one** deterministic acceptance check on the interface users actually depend on, run it against the real artifact you plan to ship, and keep your existing health checks and CI tests right where they are.
@@ -66,7 +66,7 @@ With `APP_FIXED=1`, the second run returns `pass`.
 
 *Real Duhem v0.9.7 dashboard capture from the demo/self-masking teaching fixture, not the Crawlab incident; the loopback URL is shown as [local fixture].*
 
-A provenance note matters here too: the recorded text comes from the SVG renderer ([`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30), committed on `2026-07-20` `+08:00` / `2026-07-19 UTC` in [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)). Its comments say the text was captured from two actual runs, but the pacing is synthesized and it includes no execution timestamp, CLI version, raw log, report bundle, or CI run URL. The dashboard captures above are separate real screenshots from Duhem's PM; they show the `demo/self-masking` teaching fixture, not the SVG output or the Crawlab incident. For a fully reproducible run, follow the pinned `v0.9.7` steps below.
+A provenance note matters here too: the recorded text comes from the SVG renderer ([`render-svg.mjs`](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/render-svg.mjs#L1-L30), committed on `2026-07-20` `+08:00` / `2026-07-19 UTC` in [`29c73b58`](https://github.com/onsager-ai/duhem/commit/29c73b580c34fd48890107faf31b37a1ce7255d3)). Its comments say the text was captured from two actual runs, but the pacing is synthesized and it includes no execution timestamp, CLI version, raw log, report bundle, or CI run URL. The dashboard captures above are separate real screenshots we captured; they show the `demo/self-masking` teaching fixture, not the SVG output or the Crawlab incident. For a fully reproducible run, follow the pinned `v0.9.7` steps below.
 
 ### Reproduce the pinned `v0.9.7` demo locally
 
