@@ -9,65 +9,91 @@ image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cov
 unlisted: false
 ---
 
-The tests pass. You ship the release. A user opens the app and gets an error page.
+The tests pass. You ship the release. A user opens the app and gets an error page. The service may even be reporting that it’s healthy while you try to figure out why the page won’t load.
 
-If an AI coding agent wrote the feature and its tests together, both can follow the same mistaken assumption. The agent might assume a dashboard opens as long as the code that fetches its data works. Its tests can confirm that the data comes back while leaving out the step the user takes first, which is opening the dashboard in the released app.
+When an AI coding agent writes a feature and its tests together, a single assumption can shape both. Suppose the agent adds a jobs dashboard and assumes that fetching the jobs is enough to make the dashboard usable. It writes a test that gives the data-fetching code a sample response and checks the jobs it gets back. That test can keep passing if a packaging change makes the dashboard unreachable. The user still has to get through the web server, open the right route, and see the jobs on the page.
 
-That gap matters even when every test does its job. A unit test checks a small piece of code on its own, and a health check can tell you that a service is still running. To know whether someone can use the app, you also need to try the action they came to take. I wrote about where unit tests help in [my piece on unit testing](/blog/unit-tests-love-hate).
+We hit that gap on Crawlab Pro. We now run a check against the same build we plan to ship, through the address users would open. The release waits for that check to pass.
 
 {/* truncate */}
 
-## What Duhem checks before you ship
+## What a green check tells you
 
-[Duhem](https://github.com/onsager-ai/duhem) runs a check against the build you’re about to release, using the same page or address a user would open. You tell it what a user should see, such as the name of the dashboard. If it sees something else, the check fails and the release waits. When it fails, Duhem shows what it expected and what it got, so you have somewhere to start looking.
+A unit test is a good place to check that a job list sorts correctly or that an empty result displays a helpful message. It gives you a quick, specific failure when the logic changes. The test can pass on its own while the version assembled by CI is missing a file or has a broken route. I went into that tradeoff in [my piece on unit testing](/blog/unit-tests-love-hate).
 
-![A Crawlab Pro release and a separate teaching demo both pass their internal health checks, but Duhem catches an error page in Crawlab and the wrong page title in the demo.](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.en.png)
+A health check has a different job. The platform uses it to decide whether a service is alive or ready to take traffic. Depending on what the probe checks, the backend can keep reporting healthy while a proxy in front of it serves the wrong page. A check against the built app goes through that proxy and looks for the result the user needs.
 
-*The Crawlab Pro side comes from our [incident write-up](/blog/introducing-duhem#the-first-real-bug-it-caught). The other side shows a [teaching example](https://github.com/onsager-ai/duhem/tree/main/demo/self-masking) you can run locally.*
+![Unit tests exercise code in isolation. Health checks see whether the service is alive. User-facing checks exercise the built app through its real entry point and can stop a broken release.](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-check-layers.en.png)
 
-## The release we stopped
+You can keep all three and learn something from where the failure shows up. If the dashboard fails to load and the backend health check passes, you can start with the route, the proxy, or the startup configuration. If the dashboard loads but a job is missing, you can look at which data made it to the screen.
 
-In mid-July 2026, we were getting a build of Crawlab Pro ready to ship. Crawlab Pro is a tool for managing web crawlers, and its web page is where users go to manage their jobs. This build looked healthy because the part running in the background was still reporting that it was alive. It could keep doing that even when the page users open was broken.
+## Put the check in the path to release
 
-Duhem tried the address customers would use. The check expected a 200 response, which means the request succeeded, and got 404, which means the page couldn’t be found. The build was missing a small tool it needed at startup, and the web server started without the settings it needed to serve the app. [Expected and observed responses in the July 17 write-up](/blog/introducing-duhem#the-first-real-bug-it-caught)
+A user-facing check starts with something you can observe. If people use an API, send a real request and check for the value their code depends on. If they use a browser, open the page and look for the thing they came to find. For a jobs dashboard, you could create a job with a known name, open the dashboard, and check that the name appears. That expectation can stay put when an agent changes how the dashboard fetches or renders its data. [Stop Babysitting Your Agent](/blog/stop-babysitting-your-agent)
 
-If we had gone by the healthy status alone, that build could have gone out with a broken web interface. We held the release, restored the missing tool, and changed startup so it would apply the new web server settings only after preparing them successfully. We ran the same check again and it passed. We’d started the check by hand that day, and afterward we made it run automatically on each candidate before it could become the stable release.
+Start the candidate image or build in CI and use its real entry point with the services it needs. A staging address is fine if it’s serving that candidate and exercises the same route. Run the check there, then make the job that publishes the image or promotes it to stable depend on the result. A check in a separate job can report a failure while promotion goes ahead if CI has no dependency between them.
 
-Knowing that the background service was alive could help us narrow down what broke. The extra check answered the question our release depended on. Could a customer open the app? We set it up to get that answer from the very build customers would receive.
+For a container release, point both jobs at the same image digest. If CI builds an image for the check and then builds another one for release, the second build can pick up different dependencies or packaging settings. The check answers whether the tested image works. Keeping that image through promotion means CI can apply the answer to what users receive.
 
-## Pick a check your users would care about
+![CI runs checks against the built artifact’s real entry point. The release job can proceed on exit 0. A failed check exits 1, holds the release, and leaves an expected-versus-actual report for the releaser.](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-flow-release-gate.en.png)
 
-Start with a page or action someone needs as soon as they open your app. On a jobs dashboard, for example, you could check that the page opens and displays the name of a job you created for the test. A page can load successfully and still show an empty list, a sign-in screen, or the wrong dashboard. Pick something you can point to on the page and say what should be there.
+Here’s the front-door check from the Acme teaching demo. This excerpt is the body of one check in the YAML definition. It sends a real HTTP request and checks both the status and the title in the JSON response. [Complete demo definition at v0.9.7](https://github.com/onsager-ai/duhem/blob/v0.9.7/demo/self-masking/duhem.yml#L30-L41)
 
-What you check depends on how people use the app. If a customer’s tool calls a web address and reads the reply, you can check the reply for the value that tool needs. If a customer uses a screen, you can have a browser open the page and look for the result there. The Crawlab failure showed up just by requesting the page. A check for a job missing from the list would need to look at the list itself.
+```yaml
+steps:
+  - id: front
+    uses: api/call
+    with: { method: GET, url: $inputs.front_url, timeout: 10s }
+    outputs: { status: status, body: body }
+assertions:
+  - $steps.front.outputs.status == 200
+  - $steps.front.outputs.body.title == "Acme Dashboard"
+```
 
-If you’re asking an agent to implement the check, give it that expected result up front. “After I open the jobs page, I can see the job I just created” gives the agent enough to work from and gives you something concrete to review. You can keep that expectation when the agent rewrites the code behind the page. I’ve written about giving agents a result to check for in [Stop Babysitting Your Agent](/blog/stop-babysitting-your-agent).
+In broken mode, the demo's Node server returns a healthy response from `/health` and HTTP `200` from `/`. The root response has the title `Welcome to nginx!`, so the status assertion passes and the title assertion fails. In fixed mode the root returns `Acme Dashboard` and both assertions pass. That’s why I’d check for an identifying value even on a page that already returns `200`.
 
-Run the check on the build you’ll ship. A page can work on a developer’s machine and break when the release is assembled, as ours did. If you can, try the check against a build where you deliberately break that one action so you can see that the release stops for the reason you expect. Once it gives a clear answer on both builds, make passing it a requirement for shipping.
+![Real Duhem demo report showing a passing health check and a failing title assertion. Expected Acme Dashboard, actual Welcome to nginx!.](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-failing-check.png)
 
-When a check fails, start with what it tells you. If the jobs page shows a sign-in screen, for instance, check whether the test account could sign in and whether it can still see its jobs. Keep the observed result with the failed release so the person fixing it can see what happened. A failure is a reason to hold that build while you find out whether the app broke or the check couldn’t run properly.
+*Real Duhem report from the `demo/self-masking` teaching fixture. A small HTTP server simulates the user-visible effect of the empty-nginx failure while health stays green. The Crawlab incident itself returned `404`.*
 
-## Try it on your app
+To use that decision in CI, install the pinned CLI, validate your definition, and put this command in the job that promotion depends on. It writes the structured result to a file and leaves Duhem’s exit status intact.
 
-Start with [Duhem’s offline example](https://github.com/onsager-ai/duhem/blob/main/docs/offline-first-run.md) to see a passing run and a failing run without setting up an app. Once Duhem is installed, the example runs on your own machine without a network connection. When you have a build of your own ready, the [getting-started guide](https://github.com/onsager-ai/duhem/blob/main/docs/getting-started.md) shows how to point Duhem at it. Pick the page you would open yourself right after deploying and check what you’d expect to see there.
+```sh
+duhem run .duhem/duhem.yml --no-live --reporter json > duhem-summary.json
+```
+
+An exit code of `0` lets the next job proceed. A nonzero exit holds the release, whether an assertion failed or the check couldn’t complete. Have CI keep the report even when the job fails and link the job from the release failure notification. The person releasing can open the result, see which assertion failed and compare expected with actual. A wrong page sends them toward the route or deployment config. A connection error sends them to check whether the candidate started and whether CI can reach it.
+
+Keep the first check small enough to run on every candidate. If the page requires signing in, give the check a test account and a known record it can look for. That makes it easier to tell a missing row from a test environment with no data. A pass then tells you that this account could take this path and see that record. Other accounts and operations need checks of their own if they become release requirements.
+
+## What happened on Crawlab Pro
+
+In mid-July 2026, a Crawlab Pro `:edge` image was missing `envsubst`, the utility that fills in its nginx config template. A shell redirect emptied `nginx.conf` before the command ran, and the startup script ignored the error. The web interface stopped serving on the expected port. The backend kept writing its health-status file, so the container still reported healthy. [July 17 incident write-up](/blog/introducing-duhem#the-first-real-bug-it-caught)
+
+The check we ran by hand visited the web entry point. Assertion `AC-1::AC-1.1` expected HTTP `200` and got `404`. With the existing health signal alone the image could have been promoted to `:stable` with a broken web page. The Duhem result gave us a reason to hold it before that happened. [Crawlab account in the v0.9.7 README](https://github.com/onsager-ai/duhem/blob/v0.9.7/README.md#L16-L20)
+
+![In the mid-July Crawlab Pro incident, missing envsubst left nginx.conf empty while backend health stayed green. Without the gate the image could have reached stable with a 404. Duhem caught it, promotion stopped, the fix passed on rerun, and the gate moved into edge CI.](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-crawlab-before-after.en.png)
+
+We installed `envsubst` and changed startup to render to a temporary file, then atomically replace the nginx config only after the render succeeded. The same check passed on the repaired candidate. After that, we made Duhem run automatically on every `:edge` build and required a pass for promotion to `:stable`. The public record is our first-party account of the stopped promotion and successful rerun. [July 17 incident write-up](/blog/introducing-duhem#the-first-real-bug-it-caught)
+
+## Try it on a build you ship
+
+Start with [Duhem’s offline quickstart](https://github.com/onsager-ai/duhem/blob/main/docs/offline-first-run.md). Once the CLI is installed, you can see a pass and a failure on your machine without a network connection. For your own app, pick the first check you’d do by hand after deploying and put that check on the candidate build. Run it against a working build and a deliberately broken test candidate before making it a release dependency. If the broken candidate still goes through, fix the check or the CI dependency before relying on it. [Duhem on GitHub](https://github.com/onsager-ai/duhem) · [Getting-started guide](https://github.com/onsager-ai/duhem/blob/main/docs/getting-started.md)
 
 <details>
 <summary>Technical details</summary>
 
-The [pinned Crawlab account](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/README.md#L16-L20) describes the missing `envsubst` utility and empty nginx configuration. The failure was `AC-1::AC-1.1` in `duhem run .duhem/regression`. The public July 17 write-up preserves the failure and passing rerun. The original CI run and candidate image digest weren’t archived in the checked record.
-
-To reproduce the **separate teaching demo**, use Node.js 18+ with npm, Git, Bash, `curl`, a supported platform and a free local port `8477`. The demo needs network access for installation and cloning. [Duhem v0.9.7 release](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7)
+To reproduce the dashboard capture, use Node.js 18+, Git, Bash, `curl`, and a free loopback port `8477`. Install the pinned Duhem CLI with `pnpm add -g duhem@0.9.7` or download the archive for your platform and verify it against `SHA256SUMS.txt`. The HTTP fixture runs without Chromium. [Duhem v0.9.7 release](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7)
 
 ```sh
-npm install -g duhem@0.9.7
 git clone --branch v0.9.7 --depth 1 https://github.com/onsager-ai/duhem.git duhem-0.9.7
 cd duhem-0.9.7
 duhem validate demo/self-masking
 PORT=8477 DUHEM=duhem bash demo/self-masking/run.sh
 ```
 
-Read the two verdicts in the output. The demo script continues after the expected failure and exits after cleaning up the server. Its verification file uses port `8477` in both URLs. [Demo script](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/run.sh#L6-L24) · [Check definition](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L14-L41)
+Read the two verdicts in the output. The wrapper continues after the intentional failure, sets `APP_FIXED=1` for the second run, and cleans up. Its final shell status reflects the wrapper. To change the port, update the two URL defaults in the YAML as well. [Run script](https://github.com/onsager-ai/duhem/blob/v0.9.7/demo/self-masking/run.sh) · [URL inputs](https://github.com/onsager-ai/duhem/blob/v0.9.7/demo/self-masking/duhem.yml#L5-L12)
 
-For a release gate, make the release job depend on the direct `duhem run` result. Exit `0` means a pass. A nonzero exit holds the release, and the report tells you whether a check failed or the run couldn’t reach a verdict. [Project template](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/templates/product-repo/README.md#L48-L124) · [Report formats](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/docs/getting-started.md#L174-L189)
+For an unattended example, Duhem’s own pinned CI ran a reference program that printed `ready` and a deliberately wrong one that printed `not ready`. The same check passed the former and failed the latter. For your runs, keep the summary and evidence database alongside the candidate image digest, check version, and CI job URL. Those identify which release and which assertions a verdict covers. Crawlab’s public incident account contains the assertion output. The original run bundle and candidate digest are unavailable in that account. [Public CI job](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) · [Report format](https://github.com/onsager-ai/duhem/blob/v0.9.7/docs/getting-started.md#L174-L189)
 
 </details>

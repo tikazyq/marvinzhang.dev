@@ -9,67 +9,101 @@ image: /img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/cov
 unlisted: false
 ---
 
-测试都过了，版本也发了。用户打开应用，却只看到一个报错页面。
+测试都过了，版本也发了。用户打开应用，却只看到一个报错页面。你去看监控，服务还在报健康。
 
-让 AI 编程 agent 把功能和测试一起写，这种情况就容易漏掉。比如做一个任务列表，agent 觉得只要能取到数据，页面就能用。它按这个想法写了测试，取数据确实没问题，可用户点进去的那一步从头到尾都没测过。
+让 AI 编程 agent 把功能和测试一起写，这种问题更容易漏掉。比如做个任务列表，agent 觉得只要能取到任务，页面就能用。它在测试里准备好一份接口响应，确认代码能把任务读出来，就算做完了。可用户得先从浏览器打开页面，请求得经由代理转到正确的服务，最后还得看到列表。打包时少装一个工具，就可能让用户卡在第一步，而原来的测试照样通过。
 
-单元测试能告诉你某段代码在单独运行时对不对，健康检查能告诉你服务进程还活没活。至于装好要发的版本以后，用户还能不能打开任务列表，得实际试一下才知道。关于单元测试能管到哪儿，我之前也写过一篇。[《浅谈测试：单元测试的爱恨情仇》](/blog/unit-tests-love-hate)
+我们在 Crawlab Pro 上就碰到过一次。后来我们把发布前要手工确认的一件事交给了 Duhem。拿这次要发的构建，走用户平时打开的地址，看这个页面到底能不能用。发布任务得等这个结果。
 
 {/* truncate */}
 
-## Duhem 在发布前查什么
+## 测试都过了，说明了什么？
 
-[Duhem](https://github.com/onsager-ai/duhem) 会在发布前用这次要发的版本，打开用户平时打开的页面。你告诉它应该看到什么，比如任务列表里应该出现刚建的任务。实际结果对不上，检查就会失败，这个版本也就先发不出去。失败时，它会把实际看到的和预期的结果一起报出来，方便你顺着查。
+单元测试很适合测任务怎么排序、空列表怎么显示，失败时也容易定位。它通常在隔离环境里跑。即使某个函数在测试里一直正常，发布包也可能漏装文件，或者把请求转到了别的服务。我之前专门写过单元测试能帮上什么忙。[《浅谈测试：单元测试的爱恨情仇》](/blog/unit-tests-love-hate)
 
-![Crawlab Pro 和本地教学示例的健康检查都通过了，Duhem 分别查出了打不开的网页和错误的页面标题。](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-1-self-masking-and-crawlab.zh.png)
+健康检查管的是运行中的服务。比如容器靠它判断后端还活不活，平台也可以用探针判断服务现在能不能接流量。具体能说明什么，要看探针查了哪儿。如果容器只读后端写的状态文件，前面负责接请求的 nginx 读了空配置，容器还是会报健康。两个结果完全能同时成立。
 
-*图里的 Crawlab Pro 来自[当时的复盘](/blog/introducing-duhem)，旁边是[可以在本地跑的教学示例](https://github.com/onsager-ai/duhem/tree/main/demo/self-masking)。*
+![单元测试查隔离运行的代码，健康检查查服务状态，用户入口检查从真正要发的版本上确认用户能否打开页面，并可卡住坏版本。](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-check-layers.zh.png)
 
-## Crawlab Pro 有个坏版本差点发出去
+排查时可以把这几条结果一起看。后端在报健康，用户却连页面都打不开，可以先看部署时的配置、入口的端口和路由。假如页面能打开，刚建的任务却没出现在列表里，就再查任务有没有存下来，前端请求的是哪一份数据。知道哪一步出错，比只收到一条「发布失败」有用得多。
 
-2026 年 7 月中旬，我们有个 Crawlab Pro 版本准备发。这个产品是用来管理网络爬虫的，用户平时得打开网页才能管理任务。当时后端还在正常运行，也一直在报自己是健康的，所以光看状态，谁也看不出页面已经打不开了。
+像任务排序这样的逻辑，边界情况可以留给单元测试。在发布前启动整个应用，主要是想知道各个组件装到一起以后，用户依赖的那条路径还能不能走通。比如首页里一个请求用的是相对路径，开发时由开发服务器代理，镜像里却要靠 nginx 转发。两个环境走的是不同的配置，开发时能打开首页，对镜像里的配置也就没有多少说明。
 
-Duhem 直接访问用户平时打开的网址。正常应该返回 200，表示请求成功，实际收到的却是 404，也就是找不到页面。后来查到，这个版本少装了一个启动时用的小工具，网页服务没拿到该用的设置。[复盘里的实测结果](/blog/introducing-duhem)
+## 让发布任务等检查结果
 
-如果只看健康检查，这个版本就有可能发出去，到时候用户一打开网页就会撞上 404。我们把发布停了下来，补上缺的工具，又改了启动流程，让网页服务只在新设置准备好以后再换过去。把原来的检查再跑一遍，这回过了。
+用户入口检查，先从用户来这里要做的事写起。对方如果是程序，直接发真实的 HTTP 请求，检查返回值里调用方要用的字段。对方如果是来操作网页的人，就用浏览器打开页面，确认操作的结果。拿任务列表来说，可以先建一个名字已知的任务，打开列表后找这个名字。页面空白、跳到登录页，或者只显示了一条写死的示例，都会露出来。把预期说到这一步，agent 改了页面或取数方式，验收条件也还能接着用。[《别再盯着你的 Agent 干活》](/blog/stop-babysitting-your-agent)
 
-出问题那天，这道检查还是我们手动跑的。后来我们把它接到了发布流程里，每次用准备发布的版本跑一遍，过了才会发成正式版。这样即使后台一直报健康，网页打不开也会直接卡住发布。[发布流程的改动](/blog/introducing-duhem)
+在持续集成（CI）里启动这次打包出来的应用或容器镜像，等到检查任务能连上它，再用 [Duhem](https://github.com/onsager-ai/duhem) 发请求。可以在预发环境跑，前提是这个地址确实指向待发布的版本，请求也会经过上线后同样要走的入口。让发布任务等检查通过，再把包发出去或把镜像转成稳定版。两个任务要是各跑各的，就可能一边报错，另一边已经把版本发出去了。
 
-## 给自己的应用挑一个动作
+如果发的是镜像，检查和发布可以用同一个镜像摘要。比如先构建一次，后面两个任务都拿这次构建的摘要来找镜像。要是检查跑完以后又打一个发布包，装进去的依赖或配置可能已经发生变化。报告里即使是绿的，也只说明头一个包能用。修改启动脚本后重打的新镜像也一样，要拿新镜像重跑检查，再根据新的结果决定能不能发。如果同一个镜像会发到多个环境，报告里也要写清楚这次检查实际连的是哪个环境。
 
-先想想用户打开应用是来干什么的。拿任务列表来说，打开页面只是第一步，用户还得看到刚才创建的任务。你可以在测试里建一个名字已知的任务，再打开列表找这个名字。哪怕页面能加载，里面是空的，这一步一样会报错。
+![用真正要发的构建访问真实入口。Duhem 退出码为 0 时允许发布，断言失败退出码为 1 时暂停发布，发布人可看实测结果和预期的差别。](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-flow-release-gate.zh.png)
 
-具体怎么查，要看用户怎么用。对方如果是写程序来调接口，就直接发请求，看回来的数据里有没有对方要用的值。用户如果是打开网页来操作，就让浏览器打开页面，看看结果有没有显示出来。Crawlab Pro 那次发个请求就能发现网页打不开，要查任务列表里少没少一条，得再往下看。
+下面取自 Duhem 的 Acme 教学示例，是 YAML 配置里一条检查的片段。先请求入口，取出状态码和 JSON 响应体，再查两项。状态码要是 `200`，响应里的标题要是 `Acme Dashboard`。[v0.9.7 的完整示例配置](https://github.com/onsager-ai/duhem/blob/v0.9.7/demo/self-masking/duhem.yml#L30-L41)
 
-让 agent 来写这道测试时，可以像平时提 bug 那样说清楚怎么操作、应该看到什么。比如「我建了一条任务，打开任务列表就能看到它」。以后页面怎么实现，数据从哪儿取，agent 都可以改，只要实际用起来还符合这个预期。之前写怎么少盯着 agent 干活时，我也用过这个办法。[那篇文章](/blog/stop-babysitting-your-agent)
+```yaml
+steps:
+  - id: front
+    uses: api/call
+    with: { method: GET, url: $inputs.front_url, timeout: 10s }
+    outputs: { status: status, body: body }
+assertions:
+  - $steps.front.outputs.status == 200
+  - $steps.front.outputs.body.title == "Acme Dashboard"
+```
 
-有个地方容易省事省错，就是在开发环境测完就算过了。Crawlab Pro 的问题是在组装发布版本时出现的，所以我们现在拿准备发出去的那个版本来跑。接到发布流程前，也可以先在测试环境里故意让刚才那个任务显示不出来，看看检查能不能报出这个问题，发布会不会真的停住。
+在故障模式下，示例里的 Node 服务会让 `/health` 照常报健康。访问 `/` 也能拿到 `200`，但响应里的标题是 `Welcome to nginx!`。状态码那条过了，查标题的那条失败了。切到修复模式，入口返回 `Acme Dashboard`，两条都过。写自己的检查时也可以这么想。除了能收到响应，你还能从哪个字段确定这就是用户需要的页面或数据？
 
-健康检查仍然值得留着。出问题时，知道后台还在跑，排查起来就少一个方向。发布前再问一句。用户过来做这件事，现在做得成吗？
+![Duhem 教学示例的真实失败报告。健康检查通过，标题断言失败，预期是 Acme Dashboard，实际是 Welcome to nginx!。](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/duhem-dashboard-failing-check.png)
 
-检查没过时，先把实际看到的结果留下来。比如本来该显示任务，却跳到了登录页，排查的人可以先看看测试账号能不能登录、登录以后还有没有权限看任务。等查清楚是应用出了问题，还是测试环境出了问题，再决定怎么修。
+*这张图是 `demo/self-masking` 教学示例跑出来的 Duhem 报告。示例用一个小 HTTP 服务模拟 nginx 空配置造成的同类问题，后端照常报健康，用户入口却给错内容。Crawlab 当时的入口实际返回了 `404`。*
+
+把 Duhem 版本固定下来，用 `duhem validate` 查过配置以后，就可以在发布任务所依赖的那一步执行下面这条命令。JSON 报告会写入文件，命令也会保留原来的退出码。
+
+```sh
+duhem run .duhem/duhem.yml --no-live --reporter json > duhem-summary.json
+```
+
+退出码为 `0`，发布任务可以往下走。断言失败或检查没能跑完，就先停住。CI 即使在检查失败时也要上传报告，并在失败通知里带上任务链接，发布的人点进去就能看。实际拿到的是默认页，可以先追请求去了哪儿。如果报告显示连不上，先确认待发布的应用有没有启动、检查任务能不能访问它。遇到这种情况，同样得修好再跑，才能知道用户入口现在是什么状态。
+
+报告里最好能看出具体是哪条检查在报错。比如「打开任务列表」和「列表里有刚建的任务」可以分别写条件。第一条过了、第二条没过，排查的人就知道已经能拿到页面，可以接着看数据。返回内容里如果有账号信息，发到群里的通知给出检查名和任务链接就够了，访问报告仍然走 CI 的权限。
+
+第一条检查尽量挑一项好准备、好重跑的操作。比如检查任务列表，可以在每次运行前给测试账号建一条任务，记下任务名，再到页面上找这条记录。用前一次测试留下的任务也能写出断言，可一旦预发环境清了数据，出错时还得先查这条记录到底在不在。测试数据由本次运行准备，页面没有显示时，就能沿着创建和读取这两步往下查。
+
+这条检查通过，只能说明这个账号能打开列表、能看到刚建的任务。它对编辑权限、删除操作或者其他页面没做判断。刚接入时就把所有操作都设成发布条件，检查和排障的成本容易变高。可以先把每天都得用的一条路径跑稳，再根据实际遇到的问题补检查。
+
+## Crawlab Pro 当时是怎么查出来的
+
+2026 年 7 月中旬，Crawlab Pro 有一个 `:edge` 镜像准备转成稳定版。它少装了 `envsubst`，也就是启动时给 nginx 配置模板填环境变量的小工具。脚本里的输出重定向先把 `nginx.conf` 清空，随后命令找不到，脚本又把错误忽略了。nginx 拿到的是空配置，网页在原来那个端口上就打不开了。后端进程还在往健康状态文件里写数据，容器的健康检查也就一直是绿的。[7 月 17 日的复盘](/blog/introducing-duhem)
+
+当时我们手动跑了一次验收，Duhem 直接请求用户打开的地址。`AC-1::AC-1.1` 这一条要求返回 HTTP `200`，实测是 `404`。要是只看健康检查，这个镜像就可能被设成 `:stable`，用户打开页面才会发现有问题。那次我们在这一步把镜像扣了下来。[Duhem v0.9.7 README 中的事故记录](https://github.com/onsager-ai/duhem/blob/v0.9.7/README.md#L16-L20)
+
+![Crawlab Pro 的 edge 镜像少了 envsubst，nginx.conf 变成空文件，健康检查却通过了。Duhem 在升为 stable 前抓到 404。修完重跑通过，随后接入 edge 构建。](/img/blog/2026-11-30-gating-releases-on-user-facing-checks-with-duhem/figure-crawlab-before-after.zh.png)
+
+修复时我们补装了 `envsubst`，把启动脚本改成先渲染到临时文件，等渲染成功，再原子替换 nginx 配置。原样重跑检查，这回过了。之后每次构建 `:edge` 都会自动跑 Duhem，通过以后才能转为 `:stable`。回头看，这事用的是原有的健康检查加上一条真正走入口的断言。一个结果帮我们知道后端还在工作，另一个结果决定镜像能不能发。[7 月 17 日的复盘](/blog/introducing-duhem)
+
+这次查状态码就够了，因为用户最先碰到的是一个 `404`。换个故障，比如代理把请求转到了另一个应用，同样的检查可能会拿到 `200`。这也是为什么前面的教学示例还要查标题。接入时先问自己，用户走到这里，怎样才知道他打开的是想要的东西？如果入口返回的是一份 API 响应，能用业务字段确认就查业务字段。如果是前端渲染出来的列表，可以用浏览器去看渲染完的结果。
 
 ## 怎么上手
 
-想先看 Duhem 跑起来是什么样，可以试[离线示例](https://github.com/onsager-ai/duhem/blob/main/docs/offline-first-run.md)，手头没有应用也能跑。装好 Duhem 后，断开网络也能看到一次通过和一次失败。要接到自己的项目上，可以跟着[上手文档](https://github.com/onsager-ai/duhem/blob/main/docs/getting-started.md)走一遍。找一个你平时发完版会亲自打开的页面，把你要看的那一项交给 [Duhem](https://github.com/onsager-ai/duhem) 先查起来。
+可以先跑 [Duhem 的离线示例](https://github.com/onsager-ai/duhem/blob/main/docs/offline-first-run.md)。装好命令行工具以后，手头没有应用也能试，断网也能看到一次通过和一次失败。接自己的项目时，挑一件你平时发完版会亲自确认的事，比如登录后能打开任务列表。先在一个正常版本和一个故意弄坏的测试版本上各跑一次，看看报告是否说清了哪里出了问题，再确认失败会让发布任务停下来。[Duhem 开源仓库](https://github.com/onsager-ai/duhem) · [项目接入文档](https://github.com/onsager-ai/duhem/blob/main/docs/getting-started.md)
+
+验证发布流程时，最好让坏版本走一遍和正常版本相同的流程，跑到发布前就应该停下。比如把入口改成返回一个默认页，确认报错的是你刚加的断言。要是断言已经报错，发布任务却还在继续，就回头查两个 CI 任务的依赖关系。等你能从失败通知里找到报告，也能确认镜像没有转成稳定版，这条检查才算接进去了。
 
 <details>
 <summary>技术细节</summary>
 
-Crawlab Pro 当时漏装了 `envsubst`，导致 nginx 读到空配置。`duhem run .duhem/regression` 在 `AC-1::AC-1.1` 上失败，修好后重跑通过。公开复盘保留了判定结果，当时的原始 CI 运行记录和候选镜像摘要未归档。[锁定版本的事故记录](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/README.md#L16-L20)
-
-要复现图里的 **教学示例**，准备 Node.js 18+ 和 npm、Git、Bash、`curl` 以及空闲的本地端口 `8477`。安装和克隆需要联网，运行环境需受支持。[Duhem v0.9.7 发布页](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7)
+想重现截图里的两次 HTTP 检查，准备 Node.js 18+、Git、Bash、`curl`，以及空闲的本机端口 `8477`。可以用 `pnpm add -g duhem@0.9.7` 装命令行工具，也可以下载适合自己平台的预编译包，用 `SHA256SUMS.txt` 校验。安装和克隆时需要联网，运行这个示例用不着 Chromium。[Duhem v0.9.7 发布页](https://github.com/onsager-ai/duhem/releases/tag/v0.9.7)
 
 ```sh
-npm install -g duhem@0.9.7
 git clone --branch v0.9.7 --depth 1 https://github.com/onsager-ai/duhem.git duhem-0.9.7
 cd duhem-0.9.7
 duhem validate demo/self-masking
 PORT=8477 DUHEM=duhem bash demo/self-masking/run.sh
 ```
 
-看输出里的两次判定。脚本遇到预期的失败后会继续运行，最后清理服务才退出。示例配置里两条请求都写的是端口 `8477`。[运行脚本](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/run.sh#L6-L24) · [检查配置](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/demo/self-masking/duhem.yml#L14-L41)
+看输出里的两次判定。脚本第一次故意让检查失败，然后设置 `APP_FIXED=1` 再跑，最后清理服务。脚本会继续执行到清理完成，接发布流程时要直接看 `duhem run` 的退出码。如果要换端口，除了改 `PORT`，还要改 YAML 里两个请求地址的默认值。[运行脚本](https://github.com/onsager-ai/duhem/blob/v0.9.7/demo/self-masking/run.sh) · [请求地址配置](https://github.com/onsager-ai/duhem/blob/v0.9.7/demo/self-masking/duhem.yml#L5-L12)
 
-接入发布流程时，让发布任务等 `duhem run` 成功再执行。退出码为 `0` 表示通过，其他退出码都先暂停发布，再看报告查原因。[项目模板](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/templates/product-repo/README.md#L48-L124) · [报告格式](https://github.com/onsager-ai/duhem/blob/d9e8654bb617b2e5557450a91e9274f9f6d8c9ec/docs/getting-started.md#L174-L189)
+Duhem 自己的公开 CI 也跑过一对事先准备好的样本。同一条检查要求程序输出 `ready`，输出 `ready` 的样本通过，输出 `not ready` 的样本失败。接入自己的 CI 后，可以把 JSON 摘要和证据数据库留在同一个任务里，再记上镜像摘要、Duhem 版本及检查配置的版本。查历史记录时就知道哪份报告对应哪个构建、当时跑了哪些检查。Crawlab 的公开复盘留有当时的断言输出，原始运行包和候选镜像摘要没有归档。[公开 CI 任务](https://github.com/onsager-ai/duhem/actions/runs/45747703234/job/139667716815) · [报告格式](https://github.com/onsager-ai/duhem/blob/v0.9.7/docs/getting-started.md#L174-L189)
 
 </details>
