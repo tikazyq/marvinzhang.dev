@@ -1,0 +1,3512 @@
+{
+  "en": [
+    {
+      "slug": "a-cybernetic-view-of-running-an-agent-team",
+      "permalink": "/blog/a-cybernetic-view-of-running-an-agent-team",
+      "title": "Running 12 AI Managers: When Should I Step In?",
+      "description": "What happened when 12 AI managers ran real projects, and what we learned about spotting trouble, sharing decisions, and making fixes stick.",
+      "date": "2026-12-04T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Cybernetics",
+          "permalink": "/blog/tags/cybernetics"
+        },
+        {
+          "label": "VSM",
+          "permalink": "/blog/tags/vsm"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Systems Design",
+          "permalink": "/blog/tags/systems-design"
+        },
+        {
+          "label": "Engineering Management",
+          "permalink": "/blog/tags/engineering-management"
+        }
+      ]
+    },
+    {
+      "slug": "gating-releases-on-user-facing-checks-with-duhem",
+      "permalink": "/blog/gating-releases-on-user-facing-checks-with-duhem",
+      "title": "The tests pass. Can users open the page?",
+      "description": "Crawlab Pro reported a healthy service while its web page returned 404. Here's what Duhem checked before release and how to try a check on your own app.",
+      "date": "2026-12-03T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Testing",
+          "permalink": "/blog/tags/testing"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Crawlab",
+          "permalink": "/blog/tags/crawlab"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-tolmap",
+      "permalink": "/blog/introducing-tolmap",
+      "title": "Introducing Tolmap, a Code Map for Your Repository",
+      "description": "Explore your repository by district, follow file imports, and give coding agents the same map from the command line.",
+      "date": "2026-12-01T00:00:00.000Z",
+      "readingTimeMinutes": 12,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "from-five-ai-managers-to-twelve",
+      "permalink": "/blog/from-five-ai-managers-to-twelve",
+      "title": "From Five AI Managers to Twelve: What Still Needs My Call?",
+      "description": "How a 12-manager AI org actually runs—its five-layer structure and collaboration protocols, seven lessons from real incidents, first-week telemetry, and what still stays on my desk.",
+      "date": "2026-11-30T00:00:00.000Z",
+      "readingTimeMinutes": 21,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Engineering Management",
+          "permalink": "/blog/tags/engineering-management"
+        },
+        {
+          "label": "Systems Design",
+          "permalink": "/blog/tags/systems-design"
+        }
+      ]
+    },
+    {
+      "slug": "ai-and-cloudflare-again",
+      "permalink": "/blog/ai-and-cloudflare-again",
+      "title": "Can AI Make Cloudflare Great Again?",
+      "description": "When you ask AI to build a small website or tool, is Cloudflare actually easier to use, cheaper to run, and worth the tradeoffs? A plain-English look at recent UX upgrades, the $0-$5 pricing ladder, VoidZero, real limits, and how it compares to Vercel, Netlify, Supabase, and AWS.",
+      "date": "2026-11-28T00:00:00.000Z",
+      "readingTimeMinutes": 21,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        },
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        },
+        {
+          "label": "Productivity",
+          "permalink": "/blog/tags/productivity"
+        }
+      ]
+    },
+    {
+      "slug": "managing-managers-a-chief-pm-agent-and-the-coordination-tax",
+      "permalink": "/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax",
+      "title": "Managing Managers: When an AI Starts Running AI Managers",
+      "description": "{/ The Chinese version is the primary draft; this English version restates it. /}",
+      "date": "2026-11-24T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "management",
+          "permalink": "/blog/tags/management"
+        },
+        {
+          "label": "Systems Design",
+          "permalink": "/blog/tags/systems-design"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-agent-workbench",
+      "permalink": "/blog/introducing-agent-workbench",
+      "title": "Agent Workbench: Run Your Coding Agents as One Team",
+      "description": "{/*",
+      "date": "2026-11-21T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "t3-code-the-vs-code-of-the-ai-agent-era",
+      "permalink": "/blog/t3-code-the-vs-code-of-the-ai-agent-era",
+      "title": "T3 Code: The VS Code of the AI Agent Era?",
+      "description": "For the past two weeks, more than a hundred agents have been working for me, and I haven't managed a single one directly. I only talk to five agents, who divide the work across open source projects and infrastructure.",
+      "date": "2026-11-17T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "stop-babysitting-your-agent",
+      "permalink": "/blog/stop-babysitting-your-agent",
+      "title": "How Do I Stop Babysitting My Agent?",
+      "description": "<!--",
+      "date": "2026-08-10T00:00:00.000Z",
+      "readingTimeMinutes": 20,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Productivity",
+          "permalink": "/blog/tags/productivity"
+        }
+      ]
+    },
+    {
+      "slug": "cheap-code-scarce-attention",
+      "permalink": "/blog/cheap-code-scarce-attention",
+      "title": "Cheap Code, Scarce Attention",
+      "description": "<!--",
+      "date": "2026-07-27T00:00:00.000Z",
+      "readingTimeMinutes": 13,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Economics",
+          "permalink": "/blog/tags/economics"
+        },
+        {
+          "label": "Productivity",
+          "permalink": "/blog/tags/productivity"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-duhem",
+      "permalink": "/blog/introducing-duhem",
+      "title": "Your AI Says “All Tests Pass” — But Do They?",
+      "description": "{/ The Chinese version is the primary draft; this English version restates it. /}",
+      "date": "2026-07-17T00:00:00.000Z",
+      "readingTimeMinutes": 15,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Testing",
+          "permalink": "/blog/tags/testing"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        },
+        {
+          "label": "Crawlab",
+          "permalink": "/blog/tags/crawlab"
+        }
+      ]
+    },
+    {
+      "slug": "multi-agent-teams-and-the-measurable-coordination-tax",
+      "permalink": "/blog/multi-agent-teams-and-the-measurable-coordination-tax",
+      "title": "Why AI Agent Teams Can't Escape the Mythical Man-Month",
+      "description": "{/ The Chinese version is the primary draft; this English version restates it. /}",
+      "date": "2026-07-13T00:00:00.000Z",
+      "readingTimeMinutes": 17,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Systems Design",
+          "permalink": "/blog/tags/systems-design"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "stack-selection-in-the-agent-era",
+      "permalink": "/blog/stack-selection-in-the-agent-era",
+      "title": "Stack Selection in the Agent Era",
+      "description": "On March 11, 2025, Anders Hejlsberg published a post titled A 10x Faster TypeScript: Microsoft was porting the TypeScript compiler to Go.",
+      "date": "2026-07-06T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "industrialization-of-intelligence",
+      "permalink": "/blog/industrialization-of-intelligence",
+      "title": "From Workshop to Factory: The Industrialization of Intelligence",
+      "description": "The AWS Summit in Shanghai",
+      "date": "2026-06-25T00:00:00.000Z",
+      "readingTimeMinutes": 24,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Data Infrastructure",
+          "permalink": "/blog/tags/data-infrastructure"
+        },
+        {
+          "label": "Data Architecture",
+          "permalink": "/blog/tags/data-architecture"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Systems Design",
+          "permalink": "/blog/tags/systems-design"
+        },
+        {
+          "label": "Enterprise",
+          "permalink": "/blog/tags/enterprise"
+        }
+      ]
+    },
+    {
+      "slug": "vsm-cybernetics-system-organization",
+      "permalink": "/blog/vsm-cybernetics-system-organization",
+      "title": "Cybernetics and AI Agents: A Forgotten Old Language",
+      "description": "{/ Section-by-section English draft. Authoritative source for the English version. /}",
+      "date": "2026-05-12T00:00:00.000Z",
+      "readingTimeMinutes": 23,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Cybernetics",
+          "permalink": "/blog/tags/cybernetics"
+        },
+        {
+          "label": "System Design",
+          "permalink": "/blog/tags/system-design"
+        },
+        {
+          "label": "VSM",
+          "permalink": "/blog/tags/vsm"
+        },
+        {
+          "label": "AI Agents",
+          "permalink": "/blog/tags/ai-agents"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        }
+      ]
+    },
+    {
+      "slug": "ai-last-mile-infrastructure",
+      "permalink": "/blog/ai-last-mile-infrastructure",
+      "title": "The Last Mile of AI Is Infrastructure, Not Intelligence",
+      "description": "Every AI keynote in 2026 opens with the same three slides infrastructure.",
+      "date": "2026-04-21T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        },
+        {
+          "label": "Automation",
+          "permalink": "/blog/tags/automation"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Systems Design",
+          "permalink": "/blog/tags/systems-design"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "agent-landscape",
+      "permalink": "/blog/agent-landscape",
+      "title": "Mapping the 2026 AI Agent Landscape: From Protocols to Predictions",
+      "description": "Six protocols. Six automation levels. Seventeen tools. Twelve predictions. One interactive map that ties them all together.",
+      "date": "2026-03-23T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "ai-agents-engineering",
+      "permalink": "/blog/ai-agents-engineering",
+      "title": "AI Agents: Engineering Over Intelligence",
+      "description": "When SWE-bench scores improved 50% in just 14 months—from Claude 3.5 Sonnet's 49% in October 2024 to Claude 4.5 Opus's 74.4% in January 2026—you'd think AI agents had conquered software engineering. Yet companies deploying these agents at scale tell a different story. Triple Whale's CEO described their production journey: \"GPT-5.2 unlocked a complete architecture shift for us. We collapsed a fragile, multi-agent system into a single mega-agent with 20+ tools... The mega-agent is faster, smarter, and 100x easier to maintain.\"",
+      "date": "2026-01-24T00:00:00.000Z",
+      "readingTimeMinutes": 21,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "LLM",
+          "permalink": "/blog/tags/llm"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-leanspec",
+      "permalink": "/blog/introducing-leanspec",
+      "title": "Introducing LeanSpec: A Lightweight SDD Framework Built from First Principles",
+      "description": "Earlier this year, I was amazed by agentic AI coding with Claude Sonnet 3.7. The term \"vibe coding\" hadn't been coined yet, but that's exactly what I was doing—letting AI generate code while I steered the conversation. It felt magical. Until it didn't.",
+      "date": "2025-11-27T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        },
+        {
+          "label": "sdd",
+          "permalink": "/blog/tags/sdd"
+        },
+        {
+          "label": "spec-driven-development",
+          "permalink": "/blog/tags/spec-driven-development"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Development Workflow",
+          "permalink": "/blog/tags/development-workflow"
+        },
+        {
+          "label": "tools",
+          "permalink": "/blog/tags/tools"
+        },
+        {
+          "label": "announcement",
+          "permalink": "/blog/tags/announcement"
+        }
+      ]
+    },
+    {
+      "slug": "sdd-tools-practices",
+      "permalink": "/blog/sdd-tools-practices",
+      "title": "Spec-Driven Development in 2025: Industrial Tools, Frameworks, and Best Practices",
+      "description": "{/*",
+      "date": "2025-10-22T00:00:00.000Z",
+      "readingTimeMinutes": 21,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Methodology",
+          "permalink": "/blog/tags/methodology"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Development Workflow",
+          "permalink": "/blog/tags/development-workflow"
+        },
+        {
+          "label": "spec-driven-development",
+          "permalink": "/blog/tags/spec-driven-development"
+        },
+        {
+          "label": "tools",
+          "permalink": "/blog/tags/tools"
+        },
+        {
+          "label": "frameworks",
+          "permalink": "/blog/tags/frameworks"
+        },
+        {
+          "label": "best-practices",
+          "permalink": "/blog/tags/best-practices"
+        }
+      ]
+    },
+    {
+      "slug": "ai-leadership-from-tool-to-collaborative-partner",
+      "permalink": "/blog/ai-leadership-from-tool-to-collaborative-partner",
+      "title": "Leadership Skills in the AI Era: Beyond Traditional Management",
+      "description": "<!--",
+      "date": "2025-10-09T00:00:00.000Z",
+      "readingTimeMinutes": 15,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Leadership",
+          "permalink": "/blog/tags/leadership"
+        },
+        {
+          "label": "Engineering Management",
+          "permalink": "/blog/tags/engineering-management"
+        },
+        {
+          "label": "Soft Skills",
+          "permalink": "/blog/tags/soft-skills"
+        },
+        {
+          "label": "Team Collaboration",
+          "permalink": "/blog/tags/team-collaboration"
+        }
+      ]
+    },
+    {
+      "slug": "fundamental-limits-in-computing-part-2",
+      "permalink": "/blog/fundamental-limits-in-computing-part-2",
+      "title": "The Physics of Code: Understanding Fundamental Limits in Computing (Part 2)",
+      "description": "Introduction: From Theory to Practice",
+      "date": "2025-10-05T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "computer-science",
+          "permalink": "/blog/tags/computer-science"
+        },
+        {
+          "label": "theory",
+          "permalink": "/blog/tags/theory"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Complexity",
+          "permalink": "/blog/tags/complexity"
+        },
+        {
+          "label": "philosophy",
+          "permalink": "/blog/tags/philosophy"
+        }
+      ]
+    },
+    {
+      "slug": "fundamental-limits-in-computing",
+      "permalink": "/blog/fundamental-limits-in-computing",
+      "title": "The Physics of Code: Understanding Fundamental Limits in Computing (Part 1)",
+      "description": "Introduction: The Universal Speed Limit of Code",
+      "date": "2025-10-04T00:00:00.000Z",
+      "readingTimeMinutes": 25,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "computer-science",
+          "permalink": "/blog/tags/computer-science"
+        },
+        {
+          "label": "theory",
+          "permalink": "/blog/tags/theory"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Complexity",
+          "permalink": "/blog/tags/complexity"
+        },
+        {
+          "label": "philosophy",
+          "permalink": "/blog/tags/philosophy"
+        }
+      ]
+    },
+    {
+      "slug": "rices-theorem-why-automated-testing-will-fail",
+      "permalink": "/blog/rices-theorem-why-automated-testing-will-fail",
+      "title": "Sorry, AI Can't Save Testing: Rice's Theorem Explains Why",
+      "description": "Introduction: The Impossible Dream of Perfect Testing",
+      "date": "2025-10-02T00:00:00.000Z",
+      "readingTimeMinutes": 20,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Testing",
+          "permalink": "/blog/tags/testing"
+        },
+        {
+          "label": "computer-science",
+          "permalink": "/blog/tags/computer-science"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "theory",
+          "permalink": "/blog/tags/theory"
+        }
+      ]
+    },
+    {
+      "slug": "enterprise-ai-application-architecture",
+      "permalink": "/blog/enterprise-ai-application-architecture",
+      "title": "From Chatbots to Agents: Building Enterprise-Grade LLM Applications",
+      "description": "Picture this: It's Monday morning, and you're sitting in yet another meeting about why your company's LLM application can't seem to move beyond the demo stage. Your team has built a sophisticated GPT-4o-powered agent that handles complex customer inquiries, orchestrates with internal systems through function calls, and even manages multi-step workflows with impressive intelligence. Leadership is excited, budget approved. But six months later, you're still trapped in what industry veterans call \"demo purgatory\"—that endless cycle of promising LLM applications that never quite achieve reliable production deployment.",
+      "date": "2025-09-24T00:00:00.000Z",
+      "readingTimeMinutes": 22,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Architecture",
+          "permalink": "/blog/tags/data-architecture"
+        },
+        {
+          "label": "Enterprise",
+          "permalink": "/blog/tags/enterprise"
+        },
+        {
+          "label": "LLM",
+          "permalink": "/blog/tags/llm"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Context Management",
+          "permalink": "/blog/tags/context-management"
+        },
+        {
+          "label": "Data Infrastructure",
+          "permalink": "/blog/tags/data-infrastructure"
+        }
+      ]
+    },
+    {
+      "slug": "spec-driven-development",
+      "permalink": "/blog/spec-driven-development",
+      "title": "Spec-Driven Development: A Systematic Approach to Complex Features",
+      "description": "Introduction: The Challenge of Complex Feature Development",
+      "date": "2025-09-16T00:00:00.000Z",
+      "readingTimeMinutes": 18,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Methodology",
+          "permalink": "/blog/tags/methodology"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Productivity",
+          "permalink": "/blog/tags/productivity"
+        },
+        {
+          "label": "Development Workflow",
+          "permalink": "/blog/tags/development-workflow"
+        },
+        {
+          "label": "Requirements Engineering",
+          "permalink": "/blog/tags/requirements-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "context-engineering",
+      "permalink": "/blog/context-engineering",
+      "title": "Context Engineering: The Art of Information Selection in AI Systems",
+      "description": "\"Context engineering is building dynamic systems to provide the right information and tools in the right format such that the LLM can plausibly accomplish the task.\" — LangChain",
+      "date": "2025-09-14T00:00:00.000Z",
+      "readingTimeMinutes": 15,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "LLM",
+          "permalink": "/blog/tags/llm"
+        },
+        {
+          "label": "RAG",
+          "permalink": "/blog/tags/rag"
+        },
+        {
+          "label": "Vector Search",
+          "permalink": "/blog/tags/vector-search"
+        },
+        {
+          "label": "Prompt Engineering",
+          "permalink": "/blog/tags/prompt-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "github-copilot-agent-content-migration",
+      "permalink": "/blog/github-copilot-agent-content-migration",
+      "title": "Unattended AI Programming: My Experience Using GitHub Copilot Agent for Content Migration",
+      "description": "Introduction",
+      "date": "2025-09-10T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        },
+        {
+          "label": "Blog",
+          "permalink": "/blog/tags/blog"
+        },
+        {
+          "label": "Automation",
+          "permalink": "/blog/tags/automation"
+        },
+        {
+          "label": "Docusaurus",
+          "permalink": "/blog/tags/docusaurus"
+        }
+      ]
+    },
+    {
+      "slug": "vercel-ai-sdk",
+      "permalink": "/blog/vercel-ai-sdk",
+      "title": "Vercel AI SDK: A Complete Solution for Accelerating AI Application Development",
+      "description": "As a developer, if you want to quickly build AI-driven applications, Vercel AI SDK is an ideal choice. It's an open-source TypeScript toolkit developed by the creators of Next.js, designed to simplify AI integration processes, allowing you to focus on business logic rather than underlying complexity. Through unified APIs, multi-provider support, and streaming responses, it significantly lowers development barriers, helping developers go from concept to production in a short time. In this technical blog post, I will argue from the perspectives of overview, core advantages, practical examples, comparisons with other tools, real-world application cases, community feedback, and potential challenges that we should leverage Vercel AI SDK to accelerate AI application development. Particularly noteworthy is its newly launched AI Elements component library, which serves as an out-of-the-box AI application UI framework, deeply integrated with the AI SDK, providing extremely high extensibility and customization capabilities, further enhancing development efficiency.",
+      "date": "2025-08-19T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Vercel",
+          "permalink": "/blog/tags/vercel"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "React",
+          "permalink": "/blog/tags/react"
+        },
+        {
+          "label": "Next.js",
+          "permalink": "/blog/tags/nextjs"
+        }
+      ]
+    },
+    {
+      "slug": "poml",
+      "permalink": "/blog/poml",
+      "title": "POML: The Rise of Structured Prompt Engineering and the Prospect of AI Application Architecture's 'New Trinity'",
+      "description": "Introduction",
+      "date": "2025-08-15T00:00:00.000Z",
+      "readingTimeMinutes": 11,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "Testing",
+          "permalink": "/blog/tags/testing"
+        }
+      ]
+    },
+    {
+      "slug": "ai-productivity",
+      "permalink": "/blog/ai-productivity",
+      "title": "Stanford University Study Reveals Real Impact of AI on Developer Productivity: Not a Silver Bullet",
+      "description": "This article is based on a presentation by Stanford University researcher Yegor Denisov-Blanch at the AIEWF 2025 conference, which analyzed real data from nearly 100,000 developers across hundreds of companies. Those interested and able can watch the full presentation on YouTube.",
+      "date": "2025-08-05T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        }
+      ]
+    },
+    {
+      "slug": "deepseek",
+      "permalink": "/blog/deepseek",
+      "title": "DeepSeek: Pioneer of Technology Democratization or Disruptor?",
+      "description": "Introduction",
+      "date": "2025-02-11T00:00:00.000Z",
+      "readingTimeMinutes": 9,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "DeepSeek",
+          "permalink": "/blog/tags/deepseek"
+        },
+        {
+          "label": "LLM",
+          "permalink": "/blog/tags/llm"
+        }
+      ]
+    },
+    {
+      "slug": "llms-industrial-revolution",
+      "permalink": "/blog/llms-industrial-revolution",
+      "title": "Can Large Language Models (LLMs) Lead a New Industrial Revolution?",
+      "description": "Introduction",
+      "date": "2024-08-31T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "crawlab-ai",
+      "permalink": "/blog/crawlab-ai",
+      "title": "Crawlab AI: Building Intelligent Web Scrapers with Large Language Models (LLM)",
+      "description": "\"If I had asked people what they wanted, they would have said faster horses\" -- Henry Ford",
+      "date": "2024-02-01T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Machine Learning",
+          "permalink": "/blog/tags/machine-learning"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "sread-chrome-extension-released",
+      "permalink": "/blog/sread-chrome-extension-released",
+      "title": "SRead Chrome Extension Released!",
+      "description": "Introduction to SRead",
+      "date": "2023-10-24T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "openai-function-calls-langchain",
+      "permalink": "/blog/openai-function-calls-langchain",
+      "title": "OpenAI Function Call API in Langchain Library",
+      "description": "Introduction",
+      "date": "2023-10-18T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "langchain-knowledge-qa-system",
+      "permalink": "/blog/langchain-knowledge-qa-system",
+      "title": "Building an Efficient Knowledge Question-Answering System with Langchain",
+      "description": "Introduction",
+      "date": "2023-10-14T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "crawlab",
+      "permalink": "/blog/crawlab",
+      "title": "Exploring Crawlab: Your New Enterprise Web Scraping Management Choice",
+      "description": "Introduction",
+      "date": "2023-10-10T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "sread",
+      "permalink": "/blog/sread",
+      "title": "Unleash Your Reading Potential: Embark on a New Intelligent Reading Experience with SRead",
+      "description": "\"Reading is an adventure of the mind, and knowledge is the fuel for the soul.\"",
+      "date": "2023-10-05T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "generative-ai-application",
+      "permalink": "/blog/generative-ai-application",
+      "title": "On Generative AI Technology: Retrieval-Augmented Generation (RAG)",
+      "description": "Introduction",
+      "date": "2023-10-01T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "kaggle-nlp",
+      "permalink": "/blog/kaggle-nlp",
+      "title": "Practical Data Science: How to Easily Rank in Kaggle Beginner NLP Competition Using sklearn",
+      "description": "Introduction",
+      "date": "2023-06-03T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Machine Learning",
+          "permalink": "/blog/tags/machine-learning"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "Testing",
+          "permalink": "/blog/tags/testing"
+        },
+        {
+          "label": "Algorithms",
+          "permalink": "/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "rath",
+      "permalink": "/blog/rath",
+      "title": "Practical Data Analysis: Open Source Automated Data Exploration Tool Rath",
+      "description": "Introduction",
+      "date": "2023-05-21T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "webspot",
+      "permalink": "/blog/webspot",
+      "title": "Web Crawler in Action: How to use Webspot to implement automatic recognition and data extraction of list web pages",
+      "description": "Introduction",
+      "date": "2023-04-08T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Algorithms",
+          "permalink": "/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "intelligent-web-crawlers",
+      "permalink": "/blog/intelligent-web-crawlers",
+      "title": "Talking Algorithm: Exploration of Intelligent Web Crawlers",
+      "description": "Introduction",
+      "date": "2023-03-25T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Algorithms",
+          "permalink": "/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "graph-theory",
+      "permalink": "/blog/graph-theory",
+      "title": "On Theory: Why Graph Theory is Essential Knowledge for All Industries Today",
+      "description": "Introduction",
+      "date": "2023-01-18T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Algorithms",
+          "permalink": "/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "superset",
+      "permalink": "/blog/superset",
+      "title": "Practical Data Analysis: Building a Self-Service Data Analytics Platform with Open Source Superset",
+      "description": "Introduction",
+      "date": "2023-01-11T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "software-project-complexity",
+      "permalink": "/blog/software-project-complexity",
+      "title": "Brief Discussion on Architecture: Why Do We Need to Consider Complexity in Software Projects?",
+      "description": "Introduction",
+      "date": "2022-12-09T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Complexity",
+          "permalink": "/blog/tags/complexity"
+        },
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        },
+        {
+          "label": "Technical Management",
+          "permalink": "/blog/tags/technical-management"
+        }
+      ]
+    },
+    {
+      "slug": "architect-essential-skills",
+      "permalink": "/blog/architect-essential-skills",
+      "title": "Talking Architecture: What skills should architects have apart from drawing architecture diagrams?",
+      "description": "Introduction",
+      "date": "2022-11-14T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        }
+      ]
+    },
+    {
+      "slug": "golang-cron-library-analysis",
+      "permalink": "/blog/golang-cron-library-analysis",
+      "title": "Go Project Source Code Analysis: Schedule Job Library \"cron\"",
+      "description": "Introduction",
+      "date": "2022-11-11T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        }
+      ]
+    },
+    {
+      "slug": "basic-statistics-data-analysis",
+      "permalink": "/blog/basic-statistics-data-analysis",
+      "title": "Talking Data: Some Basic yet Useful Statistics in Data Analysis",
+      "description": "Introduction",
+      "date": "2022-11-04T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "data-governance-digital-transformation",
+      "permalink": "/blog/data-governance-digital-transformation",
+      "title": "Talking Data: Why data governance is so important in digital transformation?",
+      "description": "Introduction",
+      "date": "2022-10-30T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "golang-distributed-system",
+      "permalink": "/blog/golang-distributed-system",
+      "title": "Golang in Action: How to implement a simple distributed system",
+      "description": "Introduction",
+      "date": "2022-10-25T00:00:00.000Z",
+      "readingTimeMinutes": 9,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        }
+      ]
+    },
+    {
+      "slug": "github-actions-large-projects",
+      "permalink": "/blog/github-actions-large-projects",
+      "title": "CI/CD in Action: Manage auto builds of large open-source projects with GitHub Actions?",
+      "description": "Introduction",
+      "date": "2022-10-21T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "divide-conquer-algorithm-nature",
+      "permalink": "/blog/divide-conquer-algorithm-nature",
+      "title": "Talking Algorithm: The hidden secret of nature in the divide-and-conquer algorithm",
+      "description": "Introduction",
+      "date": "2022-10-18T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Algorithms",
+          "permalink": "/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "github-actions",
+      "permalink": "/blog/github-actions",
+      "title": "CI/CD in Action: How to use Microsoft's GitHub Actions in a right way?",
+      "description": "Introduction",
+      "date": "2022-10-14T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "unit-tests-love-hate",
+      "permalink": "/blog/unit-tests-love-hate",
+      "title": "Talking Testing: the love and hate of Unit Tests",
+      "description": "Introduction",
+      "date": "2022-10-11T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "DevOps",
+          "permalink": "/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "engaging-data-analytics",
+      "permalink": "/blog/engaging-data-analytics",
+      "title": "Talking Data: What do we need for engaging data analytics?",
+      "description": "Introduction",
+      "date": "2022-10-06T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "golang-task-scheduling-system",
+      "permalink": "/blog/golang-task-scheduling-system",
+      "title": "Golang in Action: How to quickly implement a minimal task scheduling system",
+      "description": "Introduction",
+      "date": "2022-10-02T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        }
+      ]
+    },
+    {
+      "slug": "agile-team-practices",
+      "permalink": "/blog/agile-team-practices",
+      "title": "Talking Agile: Are you sure your team is practicing Agile properly?",
+      "description": "Introduction",
+      "date": "2022-09-28T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "csharp",
+      "permalink": "/blog/csharp",
+      "title": "Why I Recommend C# for Building Large-Scale Backend Applications - Part 1",
+      "description": "Preface",
+      "date": "2021-11-19T00:00:00.000Z",
+      "readingTimeMinutes": 10,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        },
+        {
+          "label": "Go",
+          "permalink": "/blog/tags/golang"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        }
+      ]
+    },
+    {
+      "slug": "project-management",
+      "permalink": "/blog/project-management",
+      "title": "Beyond Gantt Charts: What Software Project Management Knowledge You Should Know",
+      "description": "Introduction",
+      "date": "2021-04-05T00:00:00.000Z",
+      "readingTimeMinutes": 17,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        },
+        {
+          "label": "Agile",
+          "permalink": "/blog/tags/agile"
+        },
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Data Analysis",
+          "permalink": "/blog/tags/data-analysis"
+        },
+        {
+          "label": "Testing",
+          "permalink": "/blog/tags/testing"
+        }
+      ]
+    },
+    {
+      "slug": "golang",
+      "permalink": "/blog/golang",
+      "title": "Is the Extremely Popular Golang Really a Panacea for Backend Development?",
+      "description": "Introduction",
+      "date": "2021-03-24T00:00:00.000Z",
+      "readingTimeMinutes": 20,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        },
+        {
+          "label": "Go",
+          "permalink": "/blog/tags/golang"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        }
+      ]
+    },
+    {
+      "slug": "source-code-reading",
+      "permalink": "/blog/source-code-reading",
+      "title": "Are Excellent Open Source Frameworks Always Reliable? Five Techniques to Master Source Code",
+      "description": "Preface",
+      "date": "2021-03-09T00:00:00.000Z",
+      "readingTimeMinutes": 22,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        },
+        {
+          "label": "Go",
+          "permalink": "/blog/tags/golang"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "frontend-engineering",
+      "permalink": "/blog/frontend-engineering",
+      "title": "Year 2021: What You Should Know About Frontend Engineering",
+      "description": "Introduction",
+      "date": "2021-03-02T00:00:00.000Z",
+      "readingTimeMinutes": 24,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "vue3",
+      "permalink": "/blog/vue3",
+      "title": "TypeScript-Enhanced Vue 3: How to Easily Build Enterprise-Level Frontend Applications",
+      "description": "Introduction",
+      "date": "2021-02-22T00:00:00.000Z",
+      "readingTimeMinutes": 21,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        },
+        {
+          "label": "Backend",
+          "permalink": "/blog/tags/backend"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "Project Management",
+          "permalink": "/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "typescript",
+      "permalink": "/blog/typescript",
+      "title": "Why TypeScript is Essential for Developing Large-Scale Frontend Projects",
+      "description": "Introduction",
+      "date": "2021-02-03T00:00:00.000Z",
+      "readingTimeMinutes": 18,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "TypeScript",
+          "permalink": "/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/blog/tags/javascript"
+        },
+        {
+          "label": "Frontend",
+          "permalink": "/blog/tags/frontend"
+        }
+      ]
+    },
+    {
+      "slug": "artipub",
+      "permalink": "/blog/artipub",
+      "title": "ArtiPub: Open-Source Free Multi-Platform Publishing Tool for Maximum Article Reach",
+      "description": "Background",
+      "date": "2019-09-25T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        },
+        {
+          "label": "Publishing",
+          "permalink": "/blog/tags/publishing"
+        },
+        {
+          "label": "Automation",
+          "permalink": "/blog/tags/automation"
+        },
+        {
+          "label": "Web Crawler",
+          "permalink": "/blog/tags/web-crawler"
+        }
+      ]
+    }
+  ],
+  "zh": [
+    {
+      "slug": "a-cybernetic-view-of-running-an-agent-team",
+      "permalink": "/zh/blog/a-cybernetic-view-of-running-an-agent-team",
+      "title": "管 12 个 AI 经理，什么时候该插手？",
+      "description": "把实际工作交给 12 个 AI 经理之后，我怎么及时发现问题、把日常决定交给团队，又怎么避免同样的事一再发生。",
+      "date": "2026-12-04T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "控制论",
+          "permalink": "/zh/blog/tags/cybernetics"
+        },
+        {
+          "label": "VSM",
+          "permalink": "/zh/blog/tags/vsm"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/systems-design"
+        },
+        {
+          "label": "工程管理",
+          "permalink": "/zh/blog/tags/engineering-management"
+        }
+      ]
+    },
+    {
+      "slug": "gating-releases-on-user-facing-checks-with-duhem",
+      "permalink": "/zh/blog/gating-releases-on-user-facing-checks-with-duhem",
+      "title": "测试都过了，用户能打开页面吗？",
+      "description": "Crawlab Pro 的健康检查全绿，打开网页却返回 404。说说 Duhem 当时查到了什么，以及怎么给自己的应用加一道发布前检查。",
+      "date": "2026-12-03T00:00:00.000Z",
+      "readingTimeMinutes": 11,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "测试",
+          "permalink": "/zh/blog/tags/testing"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "Crawlab",
+          "permalink": "/zh/blog/tags/crawlab"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-tolmap",
+      "permalink": "/zh/blog/introducing-tolmap",
+      "title": "Tolmap 给你的代码仓库画张地图",
+      "description": "在浏览器里看代码分区，顺着导入关系找到源码。编码智能体也能从命令行查同一张图。",
+      "date": "2026-12-01T00:00:00.000Z",
+      "readingTimeMinutes": 14,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "from-five-ai-managers-to-twelve",
+      "permalink": "/zh/blog/from-five-ai-managers-to-twelve",
+      "title": "从 5 个 AI 经理到 12 个：哪些事还得我拍板？",
+      "description": "AI 管理团队扩到 12 个项目经理后，我们的五层组织与协作协议怎么运转、实跑两周踩出的 7 条硬教训，以及首周遥测和留权边界。",
+      "date": "2026-11-30T00:00:00.000Z",
+      "readingTimeMinutes": 25,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "工程管理",
+          "permalink": "/zh/blog/tags/engineering-management"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/systems-design"
+        }
+      ]
+    },
+    {
+      "slug": "ai-and-cloudflare-again",
+      "permalink": "/zh/blog/ai-and-cloudflare-again",
+      "title": "AI 让 Cloudflare 再次伟大？",
+      "description": "当你用 AI 做出一个小网站或小工具，放到 Cloudflare 上到底省不省心、花多少钱、哪里还会卡壳？从体验变化、0 到 5 美元账单、收购 VoidZero、锁定与国内限制，到横向对比 Vercel、Netlify、Supabase 和 AWS，给个人创作者一份实话实说的判断。",
+      "date": "2026-11-28T00:00:00.000Z",
+      "readingTimeMinutes": 26,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        },
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        },
+        {
+          "label": "生产力",
+          "permalink": "/zh/blog/tags/productivity"
+        }
+      ]
+    },
+    {
+      "slug": "managing-managers-a-chief-pm-agent-and-the-coordination-tax",
+      "permalink": "/zh/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax",
+      "title": "当 AI 开始管 AI：一次中层管理实验",
+      "description": "{/ 中文为初稿语言，本文是权威版本；英文版由本文重述而来。 /}",
+      "date": "2026-11-24T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "management",
+          "permalink": "/zh/blog/tags/management"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/systems-design"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-agent-workbench",
+      "permalink": "/zh/blog/introducing-agent-workbench",
+      "title": "Agent Workbench：让你的编码智能体像一个团队一样干活",
+      "description": "{/*",
+      "date": "2026-11-21T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "t3-code-the-vs-code-of-the-ai-agent-era",
+      "permalink": "/zh/blog/t3-code-the-vs-code-of-the-ai-agent-era",
+      "title": "T3 Code：AI Agent 时代的 VS Code？",
+      "description": "<!--",
+      "date": "2026-11-17T00:00:00.000Z",
+      "readingTimeMinutes": 18,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "stop-babysitting-your-agent",
+      "permalink": "/zh/blog/stop-babysitting-your-agent",
+      "title": "怎么才能不给 agent 当保姆？",
+      "description": "<!--",
+      "date": "2026-08-10T00:00:00.000Z",
+      "readingTimeMinutes": 20,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "生产力",
+          "permalink": "/zh/blog/tags/productivity"
+        }
+      ]
+    },
+    {
+      "slug": "cheap-code-scarce-attention",
+      "permalink": "/zh/blog/cheap-code-scarce-attention",
+      "title": "便宜的是代码，贵的是注意力",
+      "description": "<!--",
+      "date": "2026-07-27T00:00:00.000Z",
+      "readingTimeMinutes": 13,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "经济学",
+          "permalink": "/zh/blog/tags/economics"
+        },
+        {
+          "label": "生产力",
+          "permalink": "/zh/blog/tags/productivity"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-duhem",
+      "permalink": "/zh/blog/introducing-duhem",
+      "title": "AI 说“测试通过”，就真的通过了吗？",
+      "description": "{/ 中文为初稿语言，本文是权威版本；英文版由本文重述而来。 /}",
+      "date": "2026-07-17T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "测试",
+          "permalink": "/zh/blog/tags/testing"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        },
+        {
+          "label": "Crawlab",
+          "permalink": "/zh/blog/tags/crawlab"
+        }
+      ]
+    },
+    {
+      "slug": "multi-agent-teams-and-the-measurable-coordination-tax",
+      "permalink": "/zh/blog/multi-agent-teams-and-the-measurable-coordination-tax",
+      "title": "为什么 AI Agent 团队也逃不过“人多了反而慢”？",
+      "description": "{/ 中文为初稿语言，本文是权威版本；英文版由本文重述而来。 /}",
+      "date": "2026-07-13T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/systems-design"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "stack-selection-in-the-agent-era",
+      "permalink": "/zh/blog/stack-selection-in-the-agent-era",
+      "title": "AI Agent 时代的技术选型",
+      "description": "2025 年 3 月 11 日，Anders Hejlsberg 发表了一篇题为 A 10x Faster TypeScript 的公告：微软要把 TypeScript 编译器移植到 Go。",
+      "date": "2026-07-06T00:00:00.000Z",
+      "readingTimeMinutes": 22,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "industrialization-of-intelligence",
+      "permalink": "/zh/blog/industrialization-of-intelligence",
+      "title": "从作坊到工厂：我在 AWS 峰会看到的智力工业化",
+      "description": "亚马逊云科技中国峰会",
+      "date": "2026-06-25T00:00:00.000Z",
+      "readingTimeMinutes": 26,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "数据基础设施",
+          "permalink": "/zh/blog/tags/data-infrastructure"
+        },
+        {
+          "label": "数据架构",
+          "permalink": "/zh/blog/tags/data-architecture"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/systems-design"
+        },
+        {
+          "label": "企业级",
+          "permalink": "/zh/blog/tags/enterprise"
+        }
+      ]
+    },
+    {
+      "slug": "vsm-cybernetics-system-organization",
+      "permalink": "/zh/blog/vsm-cybernetics-system-organization",
+      "title": "控制论与 AI 智能体：那门被遗忘的旧语言",
+      "description": "{/ 中文译稿，逐节翻译。每节英文确认后立即翻译同一节。 /}",
+      "date": "2026-05-12T00:00:00.000Z",
+      "readingTimeMinutes": 26,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "控制论",
+          "permalink": "/zh/blog/tags/cybernetics"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/system-design"
+        },
+        {
+          "label": "VSM",
+          "permalink": "/zh/blog/tags/vsm"
+        },
+        {
+          "label": "AI 智能体",
+          "permalink": "/zh/blog/tags/ai-agents"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        }
+      ]
+    },
+    {
+      "slug": "ai-last-mile-infrastructure",
+      "permalink": "/zh/blog/ai-last-mile-infrastructure",
+      "title": "AI 的最后一公里，不是智能，是基础设施",
+      "description": "2026 年的每一场 AI 发布会都是同样三张幻灯片开场：更大的模型、更快的芯片、更聪明的 Agent。真正缺失的是第四张——这些东西到底怎么送到用户面前。而这张缺失的幻灯片，恰好就是接下来十年价值最集中的地方。它不会靠又一轮模型微调产生，而会靠我们这个技术栈里最不性感的那一层：基础设施（Infrastructure，俗称 Infra）。",
+      "date": "2026-04-21T00:00:00.000Z",
+      "readingTimeMinutes": 20,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        },
+        {
+          "label": "自动化",
+          "permalink": "/zh/blog/tags/automation"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "系统设计",
+          "permalink": "/zh/blog/tags/systems-design"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "agent-landscape",
+      "permalink": "/zh/blog/agent-landscape",
+      "title": "绘制 2026 AI Agent 全景图：从协议到预测",
+      "description": "六大协议。六个自动化级别。十七款工具。十二项预测。一张交互式全景图将它们串联起来。",
+      "date": "2026-03-23T00:00:00.000Z",
+      "readingTimeMinutes": 17,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        }
+      ]
+    },
+    {
+      "slug": "ai-agents-engineering",
+      "permalink": "/zh/blog/ai-agents-engineering",
+      "title": "AI 智能体：工程高于智能",
+      "description": "SWE-bench 评分在短短 14 个月内提升了 50%——从 2024 年 10 月 Claude 3.5 Sonnet 的 49% 跃升至 2026 年 1 月 Claude 4.5 Opus 的 74.4%——你可能会认为 AI 智能体（AI Agents）已经征服了软件工程领域。然而，大规模部署这些智能体的企业却讲述着不同的故事。Triple Whale 的 CEO 描述了他们的生产环境实践：\"GPT-5.2 为我们解锁了一次彻底的架构转型。我们将一个脆弱的多智能体系统简化为单个配备 20 多种工具的超级智能体……这个超级智能体更快、更智能， 维护难度降低了 100 倍 。\"",
+      "date": "2026-01-24T00:00:00.000Z",
+      "readingTimeMinutes": 24,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "大语言模型",
+          "permalink": "/zh/blog/tags/llm"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "introducing-leanspec",
+      "permalink": "/zh/blog/introducing-leanspec",
+      "title": "LeanSpec：一个轻量级的 SDD 框架",
+      "description": "今年年初，我被 Claude Sonnet 3.7 的 AI 编程能力深深震撼。那时 \"Vibe Coding\" 这个词还没流行起来，但我做的正是这件事——让 AI 生成代码，我只负责引导对话。感觉像魔法一样神奇。直到问题开始浮现。",
+      "date": "2025-11-27T00:00:00.000Z",
+      "readingTimeMinutes": 9,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        },
+        {
+          "label": "sdd",
+          "permalink": "/zh/blog/tags/sdd"
+        },
+        {
+          "label": "spec-driven-development",
+          "permalink": "/zh/blog/tags/spec-driven-development"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "开发工作流",
+          "permalink": "/zh/blog/tags/development-workflow"
+        },
+        {
+          "label": "tools",
+          "permalink": "/zh/blog/tags/tools"
+        },
+        {
+          "label": "announcement",
+          "permalink": "/zh/blog/tags/announcement"
+        }
+      ]
+    },
+    {
+      "slug": "sdd-tools-practices",
+      "permalink": "/zh/blog/sdd-tools-practices",
+      "title": "2025 年规范驱动开发：工业级工具、框架与最佳实践",
+      "description": "{/*",
+      "date": "2025-10-22T00:00:00.000Z",
+      "readingTimeMinutes": 24,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/软件工程"
+        },
+        {
+          "label": "方法论",
+          "permalink": "/zh/blog/tags/方法论"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/人工智能"
+        },
+        {
+          "label": "开发工作流",
+          "permalink": "/zh/blog/tags/开发工作流"
+        },
+        {
+          "label": "规范驱动开发",
+          "permalink": "/zh/blog/tags/规范驱动开发"
+        },
+        {
+          "label": "工具",
+          "permalink": "/zh/blog/tags/工具"
+        },
+        {
+          "label": "框架",
+          "permalink": "/zh/blog/tags/框架"
+        },
+        {
+          "label": "最佳实践",
+          "permalink": "/zh/blog/tags/最佳实践"
+        }
+      ]
+    },
+    {
+      "slug": "ai-leadership-from-tool-to-collaborative-partner",
+      "permalink": "/zh/blog/ai-leadership-from-tool-to-collaborative-partner",
+      "title": "AI 时代的领导力技能：超越传统管理",
+      "description": "<!--",
+      "date": "2025-10-09T00:00:00.000Z",
+      "readingTimeMinutes": 15,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "领导力",
+          "permalink": "/zh/blog/tags/leadership"
+        },
+        {
+          "label": "工程管理",
+          "permalink": "/zh/blog/tags/engineering-management"
+        },
+        {
+          "label": "软技能",
+          "permalink": "/zh/blog/tags/soft-skills"
+        },
+        {
+          "label": "团队协作",
+          "permalink": "/zh/blog/tags/team-collaboration"
+        }
+      ]
+    },
+    {
+      "slug": "fundamental-limits-in-computing-part-2",
+      "permalink": "/zh/blog/fundamental-limits-in-computing-part-2",
+      "title": "代码的物理学：理解计算中的基本限制（第二部分）",
+      "description": "引言：从理论走向实践",
+      "date": "2025-10-05T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "computer-science",
+          "permalink": "/zh/blog/tags/computer-science"
+        },
+        {
+          "label": "theory",
+          "permalink": "/zh/blog/tags/theory"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "复杂度",
+          "permalink": "/zh/blog/tags/complexity"
+        },
+        {
+          "label": "philosophy",
+          "permalink": "/zh/blog/tags/philosophy"
+        }
+      ]
+    },
+    {
+      "slug": "fundamental-limits-in-computing",
+      "permalink": "/zh/blog/fundamental-limits-in-computing",
+      "title": "代码的物理学：理解计算中的基本限制（第一部分）",
+      "description": "引言：代码的宇宙速度限制",
+      "date": "2025-10-04T00:00:00.000Z",
+      "readingTimeMinutes": 30,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "computer-science",
+          "permalink": "/zh/blog/tags/computer-science"
+        },
+        {
+          "label": "theory",
+          "permalink": "/zh/blog/tags/theory"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "复杂度",
+          "permalink": "/zh/blog/tags/complexity"
+        },
+        {
+          "label": "philosophy",
+          "permalink": "/zh/blog/tags/philosophy"
+        }
+      ]
+    },
+    {
+      "slug": "rices-theorem-why-automated-testing-will-fail",
+      "permalink": "/zh/blog/rices-theorem-why-automated-testing-will-fail",
+      "title": "抱歉，AI 救不了测试：莱斯定理告诉你为什么",
+      "description": "引言：完美测试的不可能之梦",
+      "date": "2025-10-02T00:00:00.000Z",
+      "readingTimeMinutes": 23,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/软件工程"
+        },
+        {
+          "label": "测试",
+          "permalink": "/zh/blog/tags/测试"
+        },
+        {
+          "label": "计算机科学",
+          "permalink": "/zh/blog/tags/计算机科学"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/人工智能"
+        },
+        {
+          "label": "理论",
+          "permalink": "/zh/blog/tags/理论"
+        }
+      ]
+    },
+    {
+      "slug": "enterprise-ai-application-architecture",
+      "permalink": "/zh/blog/enterprise-ai-application-architecture",
+      "title": "从聊天机器人到智能代理：构建企业级 LLM 应用",
+      "description": "想象一个再熟悉不过的场景：周一上午，你又坐在会议室里复盘，为什么公司的 LLM 应用始终冲不出展示环境。团队已经搭了一个看起来很“聪明”的、由 GPT-4o 驱动的智能代理：能理解复杂客户咨询、通过函数调用串起内部系统，甚至还能看似自主地编排多步骤流程。那时领导层一度热情高涨，预算批得很快，Roadmap 也写得漂亮。可六个月过去，项目仍困在资深从业者口中的 demo hell（“演示炼狱”）——永远在演示，始终不上真正可承压的生产。",
+      "date": "2025-09-24T00:00:00.000Z",
+      "readingTimeMinutes": 23,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据架构",
+          "permalink": "/zh/blog/tags/data-architecture"
+        },
+        {
+          "label": "企业级",
+          "permalink": "/zh/blog/tags/enterprise"
+        },
+        {
+          "label": "大语言模型",
+          "permalink": "/zh/blog/tags/llm"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "上下文管理",
+          "permalink": "/zh/blog/tags/context-management"
+        },
+        {
+          "label": "数据基础设施",
+          "permalink": "/zh/blog/tags/data-infrastructure"
+        }
+      ]
+    },
+    {
+      "slug": "spec-driven-development",
+      "permalink": "/zh/blog/spec-driven-development",
+      "title": "规格驱动开发：复杂功能的系统性方法",
+      "description": "引言：复杂功能开发的挑战",
+      "date": "2025-09-16T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "方法论",
+          "permalink": "/zh/blog/tags/methodology"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "生产力",
+          "permalink": "/zh/blog/tags/productivity"
+        },
+        {
+          "label": "开发工作流",
+          "permalink": "/zh/blog/tags/development-workflow"
+        },
+        {
+          "label": "需求工程",
+          "permalink": "/zh/blog/tags/requirements-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "context-engineering",
+      "permalink": "/zh/blog/context-engineering",
+      "title": "上下文工程：AI 系统中信息选择的艺术",
+      "description": "\"上下文工程是构建动态系统，以正确格式提供正确信息和工具，使 LLM 能够合理完成任务的方法。\"  — LangChain",
+      "date": "2025-09-14T00:00:00.000Z",
+      "readingTimeMinutes": 15,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "大语言模型",
+          "permalink": "/zh/blog/tags/llm"
+        },
+        {
+          "label": "RAG",
+          "permalink": "/zh/blog/tags/rag"
+        },
+        {
+          "label": "向量搜索",
+          "permalink": "/zh/blog/tags/vector-search"
+        },
+        {
+          "label": "提示工程",
+          "permalink": "/zh/blog/tags/prompt-engineering"
+        }
+      ]
+    },
+    {
+      "slug": "github-copilot-agent-content-migration",
+      "permalink": "/zh/blog/github-copilot-agent-content-migration",
+      "title": "无人值守的 AI 编程：使用 GitHub Copilot Agent 进行内容迁移的体验",
+      "description": "引言",
+      "date": "2025-09-10T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        },
+        {
+          "label": "博客",
+          "permalink": "/zh/blog/tags/blog"
+        },
+        {
+          "label": "自动化",
+          "permalink": "/zh/blog/tags/automation"
+        },
+        {
+          "label": "Docusaurus",
+          "permalink": "/zh/blog/tags/docusaurus"
+        }
+      ]
+    },
+    {
+      "slug": "vercel-ai-sdk",
+      "permalink": "/zh/blog/vercel-ai-sdk",
+      "title": "Vercel AI SDK：加速 AI 应用构建的完整解决方案",
+      "description": "作为一名开发者，如果你想快速构建 AI 驱动的应用，Vercel AI SDK 是一个理想的选择。它是一个开源的 TypeScript 工具包，由 Next.js 的创建者开发而成，旨在简化 AI 集成过程，让你专注于业务逻辑而非底层复杂性。 通过统一的 API、多提供商支持和流式响应等特性，它显著降低了开发门槛，帮助开发者在短时间内从概念到上线。 在这篇技术博客中，我将从概述、核心优势、实际示例、与其他工具的比较、真实世界应用案例、社区反馈、潜在挑战等方面主张：我们应该利用 Vercel AI SDK 来加速 AI 应用的构建。特别值得一提的是，其新推出的 AI Elements 组件库，作为开箱即用的 AI 应用 UI 框架，与 AI SDK 深度集成，提供极高的扩展性和自定义能力，进一步提升了开发效率。",
+      "date": "2025-08-19T00:00:00.000Z",
+      "readingTimeMinutes": 18,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "Vercel",
+          "permalink": "/zh/blog/tags/vercel"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "React",
+          "permalink": "/zh/blog/tags/react"
+        },
+        {
+          "label": "Next.js",
+          "permalink": "/zh/blog/tags/nextjs"
+        }
+      ]
+    },
+    {
+      "slug": "poml",
+      "permalink": "/zh/blog/poml",
+      "title": "POML：结构化提示工程的兴起与 AI 应用架构的“新三驾马车”展望",
+      "description": "引言",
+      "date": "2025-08-15T00:00:00.000Z",
+      "readingTimeMinutes": 12,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "测试",
+          "permalink": "/zh/blog/tags/testing"
+        }
+      ]
+    },
+    {
+      "slug": "ai-productivity",
+      "permalink": "/zh/blog/ai-productivity",
+      "title": "斯坦福大学研究揭示 AI 对开发者生产力的真实影响：并非万能灵丹",
+      "description": "本文内容基于斯坦福大学研究员 Yegor Denisov-Blanch 在 AIEWF 2025 大会上的演讲，该研究分析了来自数百家公司的近 10 万名开发者的真实数据。感兴趣并有条件的可以去 YouTube 观看全部演讲内容。",
+      "date": "2025-08-05T00:00:00.000Z",
+      "readingTimeMinutes": 10,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        }
+      ]
+    },
+    {
+      "slug": "deepseek",
+      "permalink": "/zh/blog/deepseek",
+      "title": "DeepSeek：技术民主化的先锋，还是搅局者？",
+      "description": "引言",
+      "date": "2025-02-11T00:00:00.000Z",
+      "readingTimeMinutes": 10,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "DeepSeek",
+          "permalink": "/zh/blog/tags/deepseek"
+        },
+        {
+          "label": "大语言模型",
+          "permalink": "/zh/blog/tags/llm"
+        }
+      ]
+    },
+    {
+      "slug": "llms-industrial-revolution",
+      "permalink": "/zh/blog/llms-industrial-revolution",
+      "title": "基于大语言模型（LLM）的人工智能能否引领新的工业革命？",
+      "description": "前言",
+      "date": "2024-08-31T00:00:00.000Z",
+      "readingTimeMinutes": 16,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "crawlab-ai",
+      "permalink": "/zh/blog/crawlab-ai",
+      "title": "Crawlab AI: 借助大语言模型 (LLM) 打造智能爬虫",
+      "description": "“如果我当年去问顾客他们想要什么，他们肯定会告诉我：一匹更快的马” -- 亨利•福特",
+      "date": "2024-02-01T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "机器学习",
+          "permalink": "/zh/blog/tags/machine-learning"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "sread-chrome-extension-released",
+      "permalink": "/zh/blog/sread-chrome-extension-released",
+      "title": "SRead Chrome Extension Released!",
+      "description": "Introduction to SRead",
+      "date": "2023-10-24T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "openai-function-calls-langchain",
+      "permalink": "/zh/blog/openai-function-calls-langchain",
+      "title": "实战 AI: Langchain 库中的 OpenAI 函数调用 API",
+      "description": "引言",
+      "date": "2023-10-18T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "langchain-knowledge-qa-system",
+      "permalink": "/zh/blog/langchain-knowledge-qa-system",
+      "title": "实战 AI：使用 Langchain 构建高效的知识问答系统",
+      "description": "引言",
+      "date": "2023-10-14T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "crawlab",
+      "permalink": "/zh/blog/crawlab",
+      "title": "探索 Crawlab：您的企业级爬虫管理新选择",
+      "description": "引言",
+      "date": "2023-10-10T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "sread",
+      "permalink": "/zh/blog/sread",
+      "title": "释放你的阅读潜能：用思阅（SRead）开启全新的智能阅读体验",
+      "description": "“阅读是心灵的冒险，知识是灵魂的燃料。”",
+      "date": "2023-10-05T00:00:00.000Z",
+      "readingTimeMinutes": 3,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        }
+      ]
+    },
+    {
+      "slug": "generative-ai-application",
+      "permalink": "/zh/blog/generative-ai-application",
+      "title": "浅谈生成式 AI 技术：检索增强生成 RAG",
+      "description": "引言",
+      "date": "2023-10-01T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "kaggle-nlp",
+      "permalink": "/zh/blog/kaggle-nlp",
+      "title": "实战数据科学: 如何利用 sklearn 轻松上榜 Kaggle 入门 NLP 竞赛",
+      "description": "引子",
+      "date": "2023-06-03T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "机器学习",
+          "permalink": "/zh/blog/tags/machine-learning"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "测试",
+          "permalink": "/zh/blog/tags/testing"
+        },
+        {
+          "label": "算法",
+          "permalink": "/zh/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "rath",
+      "permalink": "/zh/blog/rath",
+      "title": "实战数据分析: 开源的自动化数据探索神器 Rath",
+      "description": "引子",
+      "date": "2023-05-21T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "webspot-automatic-data-extraction",
+      "permalink": "/zh/blog/webspot-automatic-data-extraction",
+      "title": "实战爬虫：如何利用 Webspot 实现自动提取列表页",
+      "description": "引子",
+      "date": "2023-04-08T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "算法",
+          "permalink": "/zh/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "intelligent-web-crawlers",
+      "permalink": "/zh/blog/intelligent-web-crawlers",
+      "title": "浅谈算法：关于智能爬虫的探索",
+      "description": "浅谈算法：关于智能爬虫的探索",
+      "date": "2023-03-25T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "算法",
+          "permalink": "/zh/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "graph-theory",
+      "permalink": "/zh/blog/graph-theory",
+      "title": "浅谈理论：为什么图论是当今各行各业必备的知识？",
+      "description": "引子",
+      "date": "2023-01-18T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "算法",
+          "permalink": "/zh/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "superset",
+      "permalink": "/zh/blog/superset",
+      "title": "实战数据分析: 利用开源项目 Superset 搭建自助数据分析平台",
+      "description": "引子",
+      "date": "2023-01-11T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "software-project-complexity",
+      "permalink": "/zh/blog/software-project-complexity",
+      "title": "浅谈架构：为什么需要在软件项目中考虑复杂度？",
+      "description": "引子",
+      "date": "2022-12-09T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "复杂度",
+          "permalink": "/zh/blog/tags/complexity"
+        },
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        },
+        {
+          "label": "技术管理",
+          "permalink": "/zh/blog/tags/technical-management"
+        }
+      ]
+    },
+    {
+      "slug": "architect-essential-skills",
+      "permalink": "/zh/blog/architect-essential-skills",
+      "title": "浅谈架构：除了画架构图，架构师还需要些什么？",
+      "description": "引子",
+      "date": "2022-11-14T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        }
+      ]
+    },
+    {
+      "slug": "golang-cron-library-analysis",
+      "permalink": "/zh/blog/golang-cron-library-analysis",
+      "title": "Go 语言项目源码解析：定时任务库 cron",
+      "description": "引子",
+      "date": "2022-11-11T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        }
+      ]
+    },
+    {
+      "slug": "basic-statistics-data-analysis",
+      "permalink": "/zh/blog/basic-statistics-data-analysis",
+      "title": "浅谈数据：聊一聊数据分析中的一些基础统计学知识",
+      "description": "引子",
+      "date": "2022-11-04T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "data-governance-digital-transformation",
+      "permalink": "/zh/blog/data-governance-digital-transformation",
+      "title": "浅谈数据：为什么数据治理在企业数字化转型中扮演重要角色？",
+      "description": "引子",
+      "date": "2022-10-30T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "golang-distributed-system",
+      "permalink": "/zh/blog/golang-distributed-system",
+      "title": "实战 Go：如何实现一个简单分布式系统",
+      "description": "引子",
+      "date": "2022-10-25T00:00:00.000Z",
+      "readingTimeMinutes": 9,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        }
+      ]
+    },
+    {
+      "slug": "github-actions-large-projects",
+      "permalink": "/zh/blog/github-actions-large-projects",
+      "title": "实战 CI/CD：利用 GitHub Actions 管理大型开源项目的自动化构建",
+      "description": "引子",
+      "date": "2022-10-21T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "divide-conquer-algorithm-nature",
+      "permalink": "/zh/blog/divide-conquer-algorithm-nature",
+      "title": "浅谈算法：分治算法竟然蕴藏着大自然的奥秘",
+      "description": "引子",
+      "date": "2022-10-18T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "算法",
+          "permalink": "/zh/blog/tags/algorithms"
+        }
+      ]
+    },
+    {
+      "slug": "github-actions",
+      "permalink": "/zh/blog/github-actions",
+      "title": "实战 CI/CD：微软加持的 GitHub Actions，怎么用才香？",
+      "description": "引子",
+      "date": "2022-10-14T00:00:00.000Z",
+      "readingTimeMinutes": 6,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "GitHub",
+          "permalink": "/zh/blog/tags/github"
+        },
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "unit-tests-love-hate",
+      "permalink": "/zh/blog/unit-tests-love-hate",
+      "title": "浅谈测试：单元测试的爱恨情仇",
+      "description": "引子",
+      "date": "2022-10-11T00:00:00.000Z",
+      "readingTimeMinutes": 4,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "DevOps",
+          "permalink": "/zh/blog/tags/devops"
+        }
+      ]
+    },
+    {
+      "slug": "engaging-data-analytics",
+      "permalink": "/zh/blog/engaging-data-analytics",
+      "title": "浅谈数据：数据领域需要掌握些什么？",
+      "description": "引子",
+      "date": "2022-10-06T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        }
+      ]
+    },
+    {
+      "slug": "golang-task-scheduling-system",
+      "permalink": "/zh/blog/golang-task-scheduling-system",
+      "title": "实战 Go：怎样快速实现一个极简任务调度系统",
+      "description": "引子",
+      "date": "2022-10-02T00:00:00.000Z",
+      "readingTimeMinutes": 5,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        }
+      ]
+    },
+    {
+      "slug": "agile-team-practices",
+      "permalink": "/zh/blog/agile-team-practices",
+      "title": "浅谈敏捷：你的团队在正确实践敏捷吗？",
+      "description": "引子",
+      "date": "2022-09-28T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "csharp",
+      "permalink": "/zh/blog/csharp",
+      "title": "为什么推荐你用 C# 构建大型后端应用？- Part 1",
+      "description": "前言",
+      "date": "2021-11-19T00:00:00.000Z",
+      "readingTimeMinutes": 10,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        },
+        {
+          "label": "Go",
+          "permalink": "/zh/blog/tags/golang"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        }
+      ]
+    },
+    {
+      "slug": "project-management",
+      "permalink": "/zh/blog/project-management",
+      "title": "除了甘特图，你还应该了解些什么软件项目管理知识",
+      "description": "前言",
+      "date": "2021-04-05T00:00:00.000Z",
+      "readingTimeMinutes": 18,
+      "audience": "general",
+      "tags": [
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        },
+        {
+          "label": "敏捷",
+          "permalink": "/zh/blog/tags/agile"
+        },
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "数据分析",
+          "permalink": "/zh/blog/tags/data-analysis"
+        },
+        {
+          "label": "测试",
+          "permalink": "/zh/blog/tags/testing"
+        }
+      ]
+    },
+    {
+      "slug": "golang",
+      "permalink": "/zh/blog/golang",
+      "title": "大红大紫的 Golang 真的是后端开发中的万能药吗？",
+      "description": "前言",
+      "date": "2021-03-24T00:00:00.000Z",
+      "readingTimeMinutes": 21,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        },
+        {
+          "label": "Go",
+          "permalink": "/zh/blog/tags/golang"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        }
+      ]
+    },
+    {
+      "slug": "source-code-reading",
+      "permalink": "/zh/blog/source-code-reading",
+      "title": "优秀开源框架就一定靠谱么？五招助你驾驭源代码",
+      "description": "前言",
+      "date": "2021-03-09T00:00:00.000Z",
+      "readingTimeMinutes": 24,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        },
+        {
+          "label": "Go",
+          "permalink": "/zh/blog/tags/golang"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "frontend-engineering",
+      "permalink": "/zh/blog/frontend-engineering",
+      "title": "公元 2021 年，关于前端工程化你应该知道些什么",
+      "description": "前言",
+      "date": "2021-03-02T00:00:00.000Z",
+      "readingTimeMinutes": 27,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "vue3",
+      "permalink": "/zh/blog/vue3",
+      "title": "TS 加持的 Vue 3，如何帮你轻松构建企业级前端应用",
+      "description": "前言",
+      "date": "2021-02-22T00:00:00.000Z",
+      "readingTimeMinutes": 22,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        },
+        {
+          "label": "后端",
+          "permalink": "/zh/blog/tags/backend"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        },
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "项目管理",
+          "permalink": "/zh/blog/tags/project-management"
+        }
+      ]
+    },
+    {
+      "slug": "typescript",
+      "permalink": "/zh/blog/typescript",
+      "title": "为什么说 TypeScript 是开发大型前端项目的必备语言",
+      "description": "前言",
+      "date": "2021-02-03T00:00:00.000Z",
+      "readingTimeMinutes": 19,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "TypeScript",
+          "permalink": "/zh/blog/tags/typescript"
+        },
+        {
+          "label": "JavaScript",
+          "permalink": "/zh/blog/tags/javascript"
+        },
+        {
+          "label": "前端",
+          "permalink": "/zh/blog/tags/frontend"
+        }
+      ]
+    },
+    {
+      "slug": "artipub",
+      "permalink": "/zh/blog/artipub",
+      "title": "开源免费的一文多发平台 ArtiPub，让你的文章随处可阅",
+      "description": "背景",
+      "date": "2019-09-25T00:00:00.000Z",
+      "readingTimeMinutes": 7,
+      "audience": "technical",
+      "tags": [
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        },
+        {
+          "label": "发布",
+          "permalink": "/zh/blog/tags/publishing"
+        },
+        {
+          "label": "自动化",
+          "permalink": "/zh/blog/tags/automation"
+        },
+        {
+          "label": "网络爬虫",
+          "permalink": "/zh/blog/tags/web-crawler"
+        }
+      ]
+    }
+  ]
+}

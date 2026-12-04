@@ -1,14 +1,14 @@
 #!/bin/sh
 #
 # Blocks a commit that adds AI sentence-rhythm drift to a Chinese blog post, or
-# that ships a post with broken / missing internal cross-links.
+# that ships a post with invalid audience metadata or broken internal cross-links.
 #
 # Installed automatically by `pnpm install` (the `prepare` script points
 # core.hooksPath here). To skip once: git commit --no-verify
 #
 # An agent running `git commit` sees this output in its tool result and can fix
 # the flagged lines before retrying — that is the point of putting it here
-# rather than only in CI. Both checks run even if the first one fails, so one
+# rather than only in CI. Checks run even if an earlier one fails, so one
 # commit attempt reports everything.
 
 failed=0
@@ -35,6 +35,14 @@ staged_posts=$(git diff --cached --name-only --diff-filter=ACM \
 for f in $staged_posts; do
   node scripts/validate-internal-links.js --file "$f" || failed=1
 done
+
+# Validate both locales together so translation mismatches are caught.
+if ! git diff --cached --quiet -- 'blog/*.md' 'blog/*.mdx' \
+    'i18n/zh/docusaurus-plugin-content-blog/*.md' \
+    'i18n/zh/docusaurus-plugin-content-blog/*.mdx' \
+    'scripts/blog-audience.js' 'scripts/validate-audience.js'; then
+  node scripts/validate-audience.js || failed=1
+fi
 
 # --- Figure type sizes -----------------------------------------------------
 # One PNG is delivered at 358px and 738px; checking one end is what produced
