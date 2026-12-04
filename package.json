@@ -9,7 +9,7 @@
     "start": "docusaurus start",
     "dev": "docusaurus start",
     "dev:zh": "docusaurus start --locale zh",
-    "build": "node scripts/generate-audience-index.mjs && docusaurus build && node scripts/split-rss-by-audience.mjs",
+    "build": "node scripts/generate-category-index.mjs && docusaurus build && node scripts/split-rss-by-category.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -39,7 +39,7 @@
     "validate:internal-links:update-baseline": "node scripts/validate-internal-links.js --update-baseline",
     "validate:figure-type": "node scripts/validate-figure-type.js",
     "validate:figure-type:update-baseline": "node scripts/validate-figure-type.js --update-baseline",
-    "validate:audience": "node scripts/validate-audience.js"
+    "validate:category": "node scripts/validate-category.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.8.1",

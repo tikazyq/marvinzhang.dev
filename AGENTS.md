@@ -130,12 +130,12 @@ The three-piece kit is the default path for deep articles, not a hard requiremen
 
 ## Quality Gates
 
-Set `audience: general` or `audience: technical` on every English and Chinese blog post. Use the same value for both versions. General posts lead with why the topic matters in plain language. Technical posts lead with the engineering problem and the concrete finding. See `foundation/writing-style` for drafting guidance.
+Set `category: essays`, `category: engineering`, or `category: guides` on every English and Chinese blog post. Use the same value for both versions. Essays lead with why the topic matters. Engineering posts lead with the technical problem and finding. Guides lead with what the reader will accomplish. See `foundation/writing-style` for drafting guidance.
 
 | Check              | Command                                | When                                  |
 | ------------------ | -------------------------------------- | ------------------------------------- |
 | Build              | `pnpm run build`                       | Before committing significant changes |
-| Blog audience      | `pnpm run validate:audience`          | On post commits and in CI              |
+| Blog category      | `pnpm run validate:category`          | On post commits and in CI              |
 | Chinese formatting | `pnpm run validate:zh-bold-source`     | Before committing Chinese posts       |
 | Auto-fix Chinese   | `pnpm run validate:zh-bold-source:fix` | To fix formatting issues              |
 | Chinese voice      | `pnpm run validate:zh-voice`           | Automatic — fires on file write, on commit, and in CI |
