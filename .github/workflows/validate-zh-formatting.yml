@@ -10,7 +10,9 @@ on:
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.mdx'
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.md'
       - 'blog/**/*.mdx'
+      - 'blog/**/*.md'
       - 'scripts/validate-*.js'
+      - 'scripts/blog-category.js'
       - 'scripts/*-baseline.json'
       - 'drafts/**/figures/*.html'
       - '.github/workflows/validate-zh-formatting.yml'
@@ -21,11 +23,17 @@ on:
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.mdx'
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.md'
       - 'blog/**/*.mdx'
+      - 'blog/**/*.md'
       - 'scripts/validate-*.js'
+      - 'scripts/blog-category.js'
       - 'scripts/*-baseline.json'
       - 'drafts/**/figures/*.html'
       - '.github/workflows/validate-zh-formatting.yml'
   workflow_dispatch:
+
+concurrency:
+  group: validate-zh-formatting-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   validate-formatting:
@@ -84,6 +92,10 @@ jobs:
         if: '!cancelled()'
         run: pnpm run validate:zh-spacing
 
+      - name: Validate blog category and translation parity
+        if: '!cancelled()'
+        run: pnpm run validate:category
+
       - name: Comment on PR with results
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v9
@@ -92,7 +104,7 @@ jobs:
             const issue_number = context.issue.number;
             const message = `## ⚠️ Blog Checks Failed
 
-            Five checks run here. The job log says which one failed and points at the
+            Six checks run here. The job log says which one failed and points at the
             exact lines — start there.
 
             **Bold formatting**
@@ -142,6 +154,9 @@ jobs:
             Size per element, not by one multiplier: title 32px on an 860px canvas,
             nothing else above 21px. Cut copy to pay for larger type, and drop
             \`min-height\` with it. Rule: \`.agents/skills/foundation/formatting/SKILL.md\`.
+
+            **Category** — set \`category: essays\`, \`category: engineering\`, or \`category: guides\` on every post
+            and use the same value in both translations. Run \`pnpm run validate:category\`.
 
             ### Formatting Rules
             

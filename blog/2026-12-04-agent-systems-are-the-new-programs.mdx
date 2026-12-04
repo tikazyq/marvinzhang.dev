@@ -1,0 +1,62 @@
+---
+slug: agent-systems-are-the-new-programs
+title: "Agent Systems Are the New Programs"
+description: "Software engineering is moving up a layer. Running our own agent team showed me what changes when we design, evaluate, and deploy the whole system."
+image: /img/blog/agent-systems-are-the-new-programs/cover.png
+keywords: ["agent systems", "software engineering", "agent evaluation", "multi-agent teams"]
+tags: ["agents", "software-engineering", "systems-design"]
+authors: [marvin]
+date: 2026-12-04
+unlisted: true
+category: essays
+---
+
+An agent on our team spotted a problem and sent an alert. The alert landed in a conversation that was already waiting for me to answer a different question. The job that detected the problem finished. The warning still had to wait.
+
+I used to think about this kind of failure by looking for the function that went wrong. Here I had to look at who could interrupt whom. That rule was part of the program we were running, even though it looked like a team arrangement.
+
+{/* truncate */}
+
+## The work moves up a layer
+
+For most of my career, the thing I shipped was code. I cared how it was **compiled, tested, and executed**. I still care about each of those steps. As we give agents longer jobs, the thing I ship increasingly includes a brief, a choice of tools, a review step, and rules about what can happen without me. I have to **design, evaluate, and deploy** that whole arrangement.
+
+Take a routine change to a repository. An agent reads the brief, edits the files in its own workspace, and hands back a patch and the checks it ran. Someone reviews the change. If something is missing, it goes back for another pass. The code still has its own lifecycle inside that job. The job itself now has a lifecycle I can change. I can give the reviewer a different view of the evidence, run the workflow on old assignments, or roll back a change to who gets to merge.
+
+![Traditional software moves from compile to test to execute. Agent systems move from design to evaluate to deploy. Evaluation is statistical and the organization is part of the program.](/img/blog/agent-systems-are-the-new-programs/paradigm-shift.png)
+
+## Two things change
+
+**Evaluation is statistical.** A unit test gives me a pass or a fail for a specific case. Run an agent workflow on the same brief several times and I can get different patches, different tool calls, and different completion times. The average can look fine while the slowest jobs take long enough to leave someone waiting. Two agents can also make the same mistake because they read the same incomplete brief or rely on the same tool output.
+
+So I want to know how often the result meets the brief, which errors reviewers catch, and how long the slowest runs take. When I change a model, prompt, or tool, I want to see those numbers by kind of task over time. The overall pass rate can stay steady while one category gets worse. A green run is one observation. It tells me what happened that time.
+
+Review needs a check of its own. If I only count how many patches a reviewer sends back, I learn how often the reviewer intervenes. To see what gets missed, I can replay cases with known defects and spot-check accepted results. Those checks answer different questions.
+
+**The organization is part of the program.** Who can approve a change? Does the reviewer see the original brief as well as the patch? What evidence comes back with a handoff? Which messages can reach a person during quiet hours? Each of those choices determines what happens next. Give the agent that wrote the patch the power to approve it and you have changed a branch in the workflow. My earlier piece on cybernetics looks at why an independent check needs its own way to see the work. [Cybernetics and AI Agents](/blog/vsm-cybernetics-system-organization)
+
+## The alert behind the question
+
+In that incident, our coordinator had a question open for me. The urgent alert came in while the conversation was still waiting for my answer, so it joined the same queue. The monitor had done its job. We had given the alert a route that depended on a person clearing an unrelated decision first. [The team audit](/blog/a-cybernetic-view-of-running-an-agent-team)
+
+The design we took from that review was simple. Routine decisions can be grouped for the next check-in. Urgent alerts need a route that works even when an approval is pending. That gives us a case we can actually test. Leave a decision open, raise an urgent alert, and check whether it gets through. A faster model might clear other jobs sooner. This job needs a different route. In my predictions retrospective, the gap between fast dispatch and slow coordination showed up across more than this incident. [Nine months later](/blog/nine-months-later-grading-my-2026-ai-agent-predictions)
+
+We build and open-source small pieces for that work, including tools to run jobs in separate workspaces, map repositories, and track decisions and goals.
+
+<details>
+<summary>
+{"For builders: lifecycle mapping and system checklist"}
+</summary>
+
+| In conventional software | In an agent system |
+| --- | --- |
+| Source and interface spec | A versioned brief, role boundaries, and the evidence each handoff owes the next role |
+| Tests and review | Repeated runs on representative tasks, with independent review and failures grouped by kind |
+| Executable and runtime | A versioned workflow deployed to isolated workspaces with scoped tool access |
+| Rollback and observability | Restore the previous model, prompts, or routing rules and trace each handoff and approval |
+
+- Keep the exact brief and configuration with each run so you can compare a change against the same work.
+- Record what independent review catches alongside pass rates and slow-run times.
+- Try the handoff and escalation paths with a decision already waiting. Give routine requests and urgent alerts distinct destinations.
+
+</details>
