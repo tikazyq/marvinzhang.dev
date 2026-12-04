@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>审计量到了什么</title>
+  <link rel="stylesheet" href="figure.css">
+</head>
+<body>
+  <main class="canvas">
+    <h1>审计量到了什么</h1>
+    <div class="stack">
+      <section class="card alert">
+        <h2>两次故障的时长</h2>
+        <div class="metric-list">
+          <p class="pair"><span>遥测失明</span><strong class="metric">超 32 小时</strong></p>
+          <div class="bar" aria-hidden="true"><span class="lower-bound" style="--fill: 100%"></span></div>
+          <p class="pair"><span>回合被占，告警排队</span><strong class="metric">4 小时 27 分</strong></p>
+          <div class="bar" aria-hidden="true"><span style="--fill: 13.9%"></span></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>重复巡检</h2>
+        <div class="metric-list">
+          <p class="pair"><span>一天消耗的 token</span><strong class="metric">1693 万</strong></p>
+        </div>
+      </section>
+      <section class="card audit">
+        <h2>调研 · 86 小时 32 分</h2>
+        <div class="metric-list">
+          <p class="pair"><span>自主启动</span><strong class="metric">0 / 22 项</strong></p>
+        </div>
+      </section>
+      <section class="card">
+        <h2>老板 · 72 小时</h2>
+        <div class="metric-list">
+          <p class="pair"><span>确认的请求</span><strong class="metric">至少 172 次</strong></p>
+          <p class="pair"><span>五个主题的卡片占比</span><strong class="metric">67.9%</strong></p>
+          <div class="bar" aria-hidden="true"><span style="--fill: 67.9%"></span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

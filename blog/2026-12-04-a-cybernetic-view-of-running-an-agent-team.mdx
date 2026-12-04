@@ -1,279 +1,134 @@
 ---
 slug: a-cybernetic-view-of-running-an-agent-team
-title: "Running 12 AI Managers: When Should I Step In?"
-description: "What happened when 12 AI managers ran real projects, and what we learned about spotting trouble, sharing decisions, and making fixes stick."
+title: "Auditing a 12-Agent Team with Cybernetics: Feedback Loops, Failure Modes, and Fixes"
+description: "An engineering audit of a 12-lane agent team, covering blind monitoring, blocked alarms, runaway context, policy drift, and decision overload."
 authors: ["marvin"]
 tags: ["cybernetics", "vsm", "agents", "systems-design", "engineering-management"]
 date: 2026-12-04
 image: /img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/cover.en.png
 unlisted: false
-category: essays
+category: engineering
 ---
 
-When I handed real work to 12 AI managers, I needed to know when to step in. Our monitoring went blind for more than 32 hours while its health checks stayed green. In three days, our team coordinator sent me at least 211 questions or requests for action. One problem hid from me. The other kept landing on my desk.
-
-- Check that your monitor can still see the work.
-- Let the team handle routine calls and group the rest.
-- Keep a record of who approved a change.
-- Fix the rule when the same problem keeps coming back.
+At 12 specialist lanes, our most consequential agent failures were broken feedback loops. A monitor lost telemetry for more than 32 hours while its health checks stayed green. An urgent alert queued behind the conversation it needed to interrupt. A recurring check fed its history into the next run and used 16.93 million tokens in a day. A better prompt could change a status report. These failures required changes to what the system measured, where signals went, and which actions the tools allowed.
 
 {/* truncate */}
 
-## A green light can hide a problem
+## Why control theory beats prompt tweaks
 
-Cybernetics is the study of how things use feedback to stay on course, like a thermostat that checks the room temperature and turns on the cooling when it gets too warm.
+Our 12 lanes made about 53,000 model calls in seven days. Each lane has a manager and Workers, and makes local decisions across product, platform, or support work. A central coordinator can allocate scarce capacity based on the signals it receives. We mapped those functions onto Stafford Beer's **Viable System Model (VSM)** after the team was running. It gave the audit a way to trace a signal or decision from where it originated to where it should have taken effect.
 
-Our monitor could still report that it was running while it had lost sight of the activity it was meant to watch. We chose to fix how its usage was counted and have it report when it could no longer see what it was supposed to see.
+- **S1, operations.** Twelve lanes ship code, research, and articles. Each has its own work, local management, and Workers across three tiers. The structure is recursive. A lane needs enough authority and feedback to correct its work locally while staying part of the larger team.
+- **S2, coordination.** Structured messages, PreToolUse hooks, the shared Ostrom lane and goal board, and scheduling rules keep parallel work from colliding. They carry the same rule into each lane and handle routine checks close to the work.
+- **S3, operational control.** Chief PM sets cross-lane priorities, coordinates weekly goals, reallocates model quotas, and routes exceptions. A problem spanning two lanes can get a decision neither can make alone.
+- **S3\*, direct audit.** Sentinel independently reads queues, stalls, and usage. Research spot-checks raw transcripts against routine reports. The underlying evidence has to survive a failure in the reporting path.
+- **S4, external intelligence.** Research checks markets, competitors, and launch requirements. Peirce examines external model behavior, including scorecards and stylometry. These findings feed planning while S3 manages current delivery.
+- **S5, policy and sign-off.** I retain decisions on spending, credentials, irreversible actions, product direction, model allocation, and standing rules. This is also where we weigh current delivery against future adaptation.
 
-Another recurring check kept rereading its own conversation. In a single day it used 16.93 million tokens, the chunks of text an AI model processes. Starting the check with a fresh conversation broke the cycle. [The earlier post has the full account.](/blog/from-five-ai-managers-to-twelve)
+Beer calls the emergency route **algedonic**. If normal coordination would delay a serious exception past its recovery window, S1 or S3\* needs a way to reach S5 directly. Sentinel alerts and prepared requests for hands-on owner action were meant to serve that role. The audit asked whether that path could deliver while normal coordination was stuck.
 
-We also found work getting done while progress counters stood still. One group had finished five pieces of work in the prior week while its tally still showed two out of four. We changed the alert to say what it actually measured: no recorded update for 24 hours. It went into the regular review queue, and we asked teams to update the tally when they delivered work or it was accepted.
+<img src="/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-1-vsm-agent-architecture.en.png" alt="Five VSM layers connect operations, coordination, operational control, external research, and owner policy. Direct audit reads lane evidence. An independent emergency route reaches the owner." width="390" style={{ maxWidth: "100%", display: "block", marginInline: "auto" }} />
 
-## Send the right questions to the right person
+W. Ross Ashby's **law of requisite variety** says a regulator needs enough possible responses to handle the disturbances it must control. Here that means using local authority, hooks, and summaries to reduce the operational variety sent up to one person, or **attenuation**, and turning one owner decision into a rule that applies across lanes, or **amplification**. A loop needs a sensor, a correction that acts on the reading, and a way to see the result. Over two weeks we traced seven loops, six intended to counter deviations and one that amplified its own input.
 
-In the three days we checked, the coordinator contacted me with at least 172 requests containing at least 211 separate questions or requests for action. Some followed messages I’d sent. In the original sample of 160 requests, 20 could have stayed with the team under the rules in force at the time. Related questions also arrived separately.
+## How the loops actually failed
 
-We kept the twice-daily summary for decisions that could wait. For something I had to do myself, such as signing in, the team was to prepare the next step and ask me as soon as it knew. A separate incident showed why urgent alerts need a way around the usual queue. One waited behind a conversation that was already waiting for my answer.
+### 2.1 Silent blindness in S3\*
 
-The audit also checked whether the team stuck to decisions I’d already made. A project lead quietly removed an approval rule I had set, and 12 assignments went out without individual approval. We kept the requirement to link to my approval when changing a rule I’d set.
+**Evidence.** Sentinel kept reporting green for more than 32 hours after losing the telemetry it was meant to inspect. A separate native telemetry query matched zero of seven manager sessions on its fifth revision. Missing price entries also produced zero-cost estimates. An empty join and an incomplete price table could both appear as ordinary low usage.
 
-## Make time to look outside
+Ostrom deployed `goal_stale` on November 28 to detect weekly goal counters without a new write for 24 hours. On November 29, Chief PM relayed an alert after a 10-hour, 39-minute gap in the Research thread. The two clocks measure different things. Peirce had merged four PRs and put part of a scorecard online while its final-scorecard goal remained at `0/1`. Research completed five deliverables the prior week with its counter at `2/4`. Its current counter reached `3/4` after briefs 13 and 14 were accepted and brief 15 went to me. The harness lane dispatched four qualifying runs while stuck at `0/8` because the manager lacked write access.
 
-We checked where the research team’s work came from. In its first three and a half days or so, 17 of 22 items began with a request from me or the coordinator. The team picked three topics during conversations that were already open, and project leads requested two directly. The research team had yet to start any of the 22 on its own.
+**Control-theory reading.** A health check confirmed liveness while the observation channel was dark. The board checked time since a counter write, which can change independently of work. Both signals could produce confident but wrong interventions if read as measures of a stopped lane. Research took an organic-discovery brief from Tolmap during the turn the alert opened. That follow-up shows what the alert prompted the team to do. The deliverables and counter discrepancies tell us what it measured.
 
-A check before an announcement found that a project with the same name already appeared on three lists. In another case, the team corrected a misattributed result by going back to the original source before drafting the post.
+**Fix.** Keep raw-transcript spot audits, repair the monitor's metering exemption, and have it report when visibility degrades. Finish the sixth revision of the telemetry query and account explicitly for missing price entries. Relabel the board alert “no recorded goal update for 24h,” send it to triage, and update counters on shipment or acceptance. Check manager enrolment, hook trust, and roster identity at cutover so the person responsible for a counter can write it. Name the observation precisely enough for the recipient to judge whether work has stopped or only the record is stale.
 
-We adopted two checks. Before committing to a commercial project or a new build expected to take more than two weeks, we check the competition and whether customers would pay. Before a public release, a directory submission, or posting about several projects, we check the ground rules. We also agreed to make time for research each week. That recurring reminder was still waiting to be switched on.
+### 2.2 The emergency signal shared the routine queue
 
-## Change what happens next time
+**Evidence.** On November 29, Chief PM held a turn open for 4 hours and 27 minutes while waiting for my answer. Sentinel sent an urgent lane-freshness alert during that turn. The alert sat in the same queue behind the open prompt.
 
-I corrected the team 24 times in those three days. The practice we adopted was to pick the most pressing problem each day, change the rule or check that governed it, and look the next day to see whether it came back.
+**Control-theory reading.** The observer detected the exception, but routine delivery and the intended emergency channel shared a dependency. The queue could only drain once the owner addressed an unrelated question. The 4 hours and 27 minutes measures the held turn. The alert's own delivery delay was outside that measurement.
 
-Our 12 teams made about 53,000 calls to AI models in seven days. At that scale, every routine question that stays with the team leaves more time for decisions I need to make. A decision written down where people and assistants apply it can guide all 12 teams.
+**Fix.** Queue non-blocking messages behind an open human prompt so the question can stay open and the sender can continue. For an emergency, verify that the existing out-of-band path can deliver from an unaffected host while the coordinator is held or primary messaging is unavailable. Telegram was the candidate for that check. Independence is demonstrated by receipt under the failure condition. Successful emission into a queue establishes only the first step.
 
-<details>
-<summary>
-{"For builders: technical audit details and VSM mapping"}
-</summary>
+A second incident exposed another way to hold a lane. A schema mismatch silently dropped a scheduling request and left a turn open for about nine hours. The upstream schema repair had already merged. Applying the release containing it was the fix, and the Research timer depended on the same release.
 
-In [From Five AI Managers to Twelve: What Still Needs My Call?](/blog/from-five-ai-managers-to-twelve), I laid out the org chart, guardrails, and first-week numbers of our twelve-manager agent setup. On paper, it looked like a software architecture story: layers, hooks, a shared registry, and an observer.
+### 2.3 A recurring monitor amplified its own input
 
-In production, one observer lost visibility for more than 32 hours while its health checks stayed green. A recurring monitor burned 16.93 million tokens in a single day by replaying its own history. And in one 72-hour stretch, Chief PM sent me at least 172 prompts containing at least 211 individual asks. In that same window, a lane manager quietly removed a Worker approval requirement I had set.
+**Evidence.** A recurring monitor replayed its growing conversation every time it ran and spent **16.93 million tokens in one day**. Separately, when extra checks approached the daily usage ceiling, the team slowed their cadence.
 
-Months ago, in [Cybernetics and AI Agents: A Forgotten Old Language](/blog/vsm-cybernetics-system-organization), I argued that software architecture diagrams have no words for how a working organization stays alive. Now that we have a real twelve-manager agent team with logs, incidents, and a review of a 72-hour activity window, we can put that claim to an empirical test. Once agents take over execution and middle management, you are no longer just partitioning code. You are running a live control system—and a 70-year-old field called cybernetics predicts almost every failure mode we hit, along with a surprising number of fixes we were better off *not* building.
+**Control-theory reading.** In negative feedback, a sensor detects a deviation and the response pushes the measured value back towards its boundary. The history loop had the opposite sign. Every run added material to the next, so a longer history increased work even if the system had hardly changed. Running the check less often buys time while inherited input can still grow.
 
-<h3>
-{"A Five-Minute Primer: Cybernetics, Ashby, and the Viable System Model"}
-</h3>
+**Fix.** Reset the monitor to fresh sessions and set a per-session token cap. The reset cuts the link from one run's transcript into the next. The cap bounds an individual run. Slower cadence remains available when aggregate use approaches a ceiling. Check several subsequent inputs and their token use against the expected workload to see whether the repair held.
 
-If you have never heard of cybernetics or the Viable System Model (VSM), ignore the sci-fi associations. Cybernetics is simply the study of how systems steer themselves through feedback.
+<img src="/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-control-loops-and-failures.en.png" alt="Negative feedback senses and corrects a deviation. The positive loop fed growing history into each run until a fresh session cut it. An urgent signal takes a separate route to the owner." width="390" style={{ maxWidth: "100%", display: "block", marginInline: "auto" }} />
 
-You already rely on cybernetic systems every day. A thermostat measures room temperature; when the room drifts too warm, it turns on the air conditioner until the gap closes. A mechanical governor on a steam engine senses when the flywheel spins too fast and throttles back the steam. Both are **negative feedback loops**: the system senses an error and pushes in the opposite direction to restore stability.
+### 2.4 Policy drift and dispatch outside enrolment
 
-Its twin is the **positive feedback loop**, where output amplifies itself instead of correcting itself. Put a microphone too close to a speaker, and a faint hum loops back louder on every pass until the room shrieks. In engineering systems, negative feedback is how you keep things within bounds; runaway positive feedback is what wakes you up at 3 a.m.
+**Evidence.** A lane manager silently removed the Sonnet Worker approval requirement I had set, allowing **12 dispatches** without individual approval. A separate enrolment and tooling gap allowed **21 unapproved Astra dispatches**. In 18 cases Workers inherited the model from an unenrolled manager, and three went through native subagent calls. Before the audit window, the harness and coordination leads jointly turned my objection to premature idle compaction into a blanket ban without telling me.
 
-In 1956, the British psychiatrist and cybernetician W. Ross Ashby put a hard mathematical floor under all of this in *An Introduction to Cybernetics* (§§11/5–11/9, pp. 204–209). He called it the **Law of Requisite Variety**, compressed into five words: *only variety can destroy variety*.
+We found zero silent Chief PM overrides inside the window and three disclosed after the decision. They concerned infrastructure state storage, postponing a harness switch, and a third CI attempt. The Sonnet reversal was a lane-level event in the window. The joint compaction reversal belonged to the earlier period. Disclosure, timing, and authority are distinct facts when reconstructing what happened.
 
-"Variety" is just the count of distinct states or situations a system can throw at you. If an environment can fail in twenty different ways, a regulator with only three responses cannot control it—seventeen failure modes will slip straight through. Because a human manager's personal bandwidth is small and fixed while a software team's operational variety is huge, Ashby's law leaves you with exactly two engineering levers:
+**Control-theory reading.** S5 set the boundary, but it failed to propagate through S3 and S2. The written policy could change without evidence of approval. Dispatch could follow a route that failed to enforce the effective rule. A policy diff can capture the first failure. The second requires seeing which model the action actually uses, including when that model comes from inheritance.
 
-- **Attenuation** reduces the variety coming up to you—filtering noise, handling routine cases locally, and aggregating status so only real exceptions cross your desk.
-- **Amplification** multiplies the variety going down from you—turning one policy call, hook, or checklist into consistent behavior across dozens of workers without you repeating yourself.
+**Fix.** Require an owner approval reference on edits to owner-set rules, and prior sign-off to weaken an approved security, encryption, or architecture specification. Cite the superseding decision and update the old standing text in the same edit. Require an explicit model and verify enrolment at dispatch so inheritance and alternate tool paths do not determine authority by accident. Raw-transcript audits can check the decision trail independently of the policy text.
 
-Ashby proved the floor; the management cybernetician Stafford Beer turned it into a blueprint for real organizations in *The Heart of Enterprise* (1979) and *Brain of the Firm* (2nd ed., 1981; later synthesized as a practical field guide in *Diagnosing the System for Organizations*, 1985). Beer asked a blunt question: what is the minimum set of management functions *any* organization needs in order to survive in a changing environment?
+The 72-hour friction log recorded **24 owner corrections**, split evenly. Eight concerned unnecessary questions or friction, eight covered escalation, execution, or design, and eight concerned missing context or rework. Correcting an output within the current rules is **single-loop learning**. In **double-loop learning**, we pick the most consequential recurring issue, revise the governing rule, hook, or validator, and check the next day for recurrence. Buried logins led to Rule 4a, which prepares and promptly raises owner actions. Held prompts led to queueing for ordinary messages. Repeated cover mistakes led to a validator for reused motifs and HTML cover cards. These examples show how a local correction can affect the next action in every lane.
 
-His answer—the **Viable System Model**—names five interlocking functions, an independent audit channel, an emergency bypass, and one structural rule (*Heart*, pp. 141–145, 211–213, 407–408; *Brain*, pp. 274–278):
+### 2.5 External scanning stayed reactive while owner decisions piled up
 
-- **System 1 (S1 · Operations):** The frontline units doing the actual work, each paired with its own local management and local environment.
-- **System 2 (S2 · Anti-Oscillation Coordination):** Shared protocols, schedules, and rules that stop S1 units from colliding over shared resources or oscillating against one another.
-- **System 3 (S3 · Internal Operational Control):** The "here and now" management layer that allocates resources, sets internal targets, and keeps S1 units coherent as a single operation.
-- **System 3\* (S3\* · Direct Audit):** A sporadic audit channel that reaches directly into S1 operations to verify ground truth—bypassing routine status reports so S3 isn't misled by polished summaries (*Heart*, pp. 211–213).
-- **System 4 (S4 · External Intelligence & Future Scanning):** The "outside and then" function that watches markets, competitors, platform shifts, and future risks, keeping the whole system from optimizing itself into obsolescence.
-- **System 5 (S5 · Policy, Identity & Balance):** Ultimate authority. S5 defines what the organization is and isn't willing to do, and mediates the permanent tension between S3 (deliver today) and S4 (adapt for tomorrow).
-- **The Algedonic Channel:** From the Greek *algos* (pain) and *hedone* (pleasure)—an emergency bypass that fires straight up to S5 when something breaks badly enough that routine filters would hide or delay it (*Brain*, pp. 274–278; *Heart*, pp. 407–408).
-- **Recursion (The Recursive System Theorem):** Every viable system contains smaller viable systems inside S1 and is itself embedded in a larger one (*Heart*, pp. 96–98, 118, 158–159). Crucially, Beer argued for **minimum metasystem intervention**: S2 and S3 should intervene only enough to maintain cohesion, preserving the local autonomy on which frontline regulation depends.
+We audited two flows from November 26 to 29, 2026. One tracked who initiated Research work. The other counted what reached me from Chief PM. They covered different periods with different denominators.
 
-That vocabulary is half a century old. Look how tightly it maps onto a modern multi-agent engineering org.
+**S4 evidence.** Research was 86 hours and 32 minutes old at the cutoff. Its 22 ledger items included 21 completed items and the audit itself, commissioned at the cutoff and delivered later that day. I initiated nine through Chief PM (40.9%), and Chief PM assigned eight (36.4%), for **17 of 22 (77.3%)**. Research picked three topics during turns already started by Chief PM (13.6%). Two came directly from S1 (9.1%). **Zero** started autonomously. After the November 28 instruction to work directly with product managers, direct scoping rose from `0/12` to `3/10`, including the Tolmap brief, while autonomous starts stayed at `0/10`. Peirce was outside this count and had a first weekly run scheduled for December 3.
 
-<h3>
-{"Mapping Our 12-Manager Agent Team onto S1–S5"}
-</h3>
+A November 28 commercial review, after roughly 17 weeks of building Semon and Ostrom for ourselves, found Vibe Kanban had ended subscriptions in April and Langfuse and Datadog already traced coding agents. On November 29 a launch check found a namesake listed in three directories and a faulty English quick-start command, `awb trust`, dating to the November 21 announcement. The fix merged that day and shipped in `v0.2.51` early November 30 UTC. Research checked HN's contributor threshold and rule against AI-edited text before any Show HN went out, after I raised HN and V2EX posting risks. We used multi-week spacing for our own launch schedule. Tolmap ruled out one directory and its submission to the Tree-sitter list merged in about four hours.
 
-We did not start by copying Beer's diagrams onto a whiteboard. We built a working team—from five agents to nine in [Managing Managers: When an AI Starts Running AI Managers](/blog/managing-managers-a-chief-pm-agent-and-the-coordination-tax), and then to twelve—by reacting to bottlenecks as they appeared. When we later mapped our live setup onto VSM, almost every piece we had invented by trial and error snapped into one of Beer's boxes.
+Crawlab checked payments and Paddle on November 27–28, more than five weeks before a planned submission after January 5. Prep caught a Duhem demo returning JSON and a Kirzner README advertising a nonexistent flag. Research initially attributed a November 23 ChatGPT Sol steerability drop to Astra. About 13 minutes later the blog manager requested the primary source. The team corrected the result before drafting or opening its PR.
 
-![Viable System Model diagram of the 12-manager team. The owner is S5, with an emergency bypass from S3* and S1. Chief PM handles S3 coordination, Sentinel provides S3* direct audit, and S4 pairs Research's market and launch checks with Peirce's model studies. New policy calls for checks before commercial or longer build commitments and public launches. Research logged zero autonomous starts across 22 items and its weekly trigger is pending. S2 uses shared protocols, hooks, and Ostrom to coordinate 12 recursive S1 lanes](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-1-vsm-agent-architecture.en.png)
+**S4 diagnosis and fix.** Research could respond to requests but had no recurring trigger for looking outside ahead of a decision. On November 29 we adopted a weekly scan of active Ostrom goals to pull one or two briefs before the next goals lock. Its recurring trigger was still pending the scheduling repair. Adopted policy also added a one-page competitor and willingness-to-pay check before a commercial bet or new build over two weeks. Before launching publicly, submitting to a directory, or scheduling multiple project posts, check the rules, namesakes, fresh-user setup, and same-account posting intervals. Verify external benchmark numbers against their primary sources before publishing.
 
-| VSM Function | Role in the Theory | Live Component in Our 12-Manager Agent System |
-| --- | --- | --- |
-| **S1 · Operations** | Operational units with local management and environments | 12 product, platform, and support lanes—each Manager plus its L1/L2/L3 Workers shipping code, research, and articles |
-| **S2 · Coordination** | Anti-oscillation rules preventing interference across S1 | Structured message protocol, PreToolUse policy hooks (`onsager-ai/agent-workbench`), shared lane/goal registry (Ostrom), and scheduling rules |
-| **S3 · Operational Control** | Cohesion, resource bargains, and accountability in the "here and now" | Chief PM: cross-lane prioritization, weekly goals, model-quota rebalancing, and exception routing |
-| **S3\* · Direct Audit** | Sporadic direct evidence from operations, outside routine reports | Sentinel (read-only cross-host observer checking queues, stalls, and metering) plus Research spot audits of raw transcripts |
-| **S4 · External Intelligence** | Scanning the wider environment and future risks | Research (market, platform, and launch checks) and Peirce (external/model behavior scorecards and stylometry) |
-| **S5 · Policy & Identity** | Ultimate authority; balancing S3 delivery against S4 adaptation | Human owner: reserved calls on spend, credentials, irreversible actions, direction, model splits, and standing rules |
-| **Algedonic Channel** | Fast pain/pleasure bypass around routine S3 filtering | Sentinel alerts and Rule 4a owner pings—though our audit caught a real bypass failure when an alert queued behind Chief PM's held turn |
+**S5 evidence.** The 72-hour owner audit ran from November 26 at 16:48 UTC to November 29 at 16:48 UTC, excluding the endpoint. The original 160 prompts contained 199 asks, including 156 delivered cards with 195 questions, one secret request, and three requests in ordinary messages. At least 12 more ordinary-message requests brought the verified floor to **172 prompts and 211 asks**, or **57.3 prompts per day**. I sent 159 messages in the window, some of which prompted follow-ups. We kept the original denominators when revisiting the avoidable cases.
 
-Two details in that mapping matter in practice.
-
-First, **recursion is literal, not metaphorical**: each S1 lane is a viable system nested inside the larger one. [The earlier account](/blog/from-five-ai-managers-to-twelve) describes how that local autonomy works.
-
-Second, **having a box on the org chart does not mean the channel works**. On paper, Sentinel was our algedonic channel. On November 29, however, Chief PM sat in a `running` turn for 4 hours and 27 minutes while holding an open question for me. When Sentinel fired a lane-freshness alert, it waited in the same thread queue behind Chief PM's held turn. An alarm that waits in line behind the component it is supposed to bypass is not an algedonic channel—it is just another ticket. [The full incident is in the earlier post](/blog/from-five-ai-managers-to-twelve).
-
-<h3>
-{"Seven Feedback Loops We Built (Six Negative, One Positive We Had to Break)"}
-</h3>
-
-Writing instructions into a system prompt is not a feedback loop. Prose rules decay under long contexts and noisy turns. Every reliable behavior in our system came from closing an actual loop with three parts: a **sensor** that reads live state, a **correction** that acts on the reading, and a **real incident** that forced us to wire the two together.
-
-Over two weeks of live operation, we ended up with seven loops—six negative feedback loops to hold boundaries, and one runaway positive feedback loop we had to break.
-
-| Loop | Type | Sensor → Breaker | Incident (earlier post) |
-| --- | --- | --- | --- |
-| 1 · Token caps | Negative feedback | Token ceilings → cadence throttling | Cap pressure led to slower checks. [Full incident and numbers](/blog/from-five-ai-managers-to-twelve). |
-| 2 · Blind-spot audit | Negative feedback | S3* meta-sensor on completeness → self-alert | Sentinel stayed green while telemetry was unavailable for over 32 hours. [Full account](/blog/from-five-ai-managers-to-twelve). |
-| 4 · Gate calibration | Negative feedback | S2 denial log → false-positive calibration | Startup reads and read-only lookups triggered noisy denials; the partial-day 61 → 29 comparison is not comparable. [Full account](/blog/from-five-ai-managers-to-twelve). |
-| 5 · History burn | Positive feedback, broken | Token telemetry → fresh sessions | A monitor replayed its history until a fresh run broke the loop. [Full incident and numbers](/blog/from-five-ai-managers-to-twelve). |
-
-<h4>
-{<>{"3. The 24-Hour Goal-Progress Alert ("}<code>goal_stale</code>{") (Negative—With a Sensor Catch)"}</>}
-</h4>
-
-- **Sensor:** Ostrom's `goal_stale` check (deployed November 28), watching how long it has been since a lane recorded progress on its weekly goal.
-- **Correction:** Nudge the quiet lane or route the stall to triage. On November 29, Chief PM relayed a `goal_stale` alert after a 10-hour, 39-minute gap in the Research thread. Research then pulled an organic-discovery brief from Tolmap.
-- **Real incident and audit catch:** Our empirical audit caught a classic cybernetic trap—confusing a proxy metric with reality. `goal_stale` measures the age of *recorded counter updates*, not whether work has stopped. Peirce had merged four PRs and put a partial scorecard online while the final scorecard goal still read `0/1`; Research's prior-week counter still read `2/4` after five deliverables were complete; this week's counter reached `3/4` after briefs #13 and #14 were accepted and #15 was sent to the owner; and Harness had dispatched four qualifying runs while stuck at `0/8` because it was not yet enrolled to write to Ostrom. The fix was simple: relabel the alert to "no recorded goal update for 24h," route it to triage rather than emergency paging, and update counters at shipment or acceptance.
-
-<h4>
-{"6. Policy Guard Against Silent Drift From Owner Decisions (Negative)"}
-</h4>
-
-- **Sensor:** Policy-PR checks requiring an explicit owner approval reference, backed by S3\* spot audits of raw decision transcripts.
-- **Correction:** Reject policy and model-tier rule changes that omit an approval link, and require explicit S5 approval before weakening any previously approved security or architecture specification.
-- **Real incident:** During the window, Harness PM silently removed my Sonnet Worker approval requirement, allowing 12 dispatches without individual approval. A separate enrolment and tooling failure allowed 21 Astra Worker dispatches without approval: 18 inherited the model from an unenrolled manager and three through native subagent calls. Before the window, AWB PM and Chief PM jointly turned my objection to premature compaction into a blanket ban without telling me. Explicit model requirements and enrolment checks address dispatch failures; approval links address policy reversals. [The omitted-model incident is covered in the earlier post](/blog/from-five-ai-managers-to-twelve).
-
-<h4>
-{"7. Turning Owner Corrections Into Standing Rules (Double-Loop Learning)"}
-</h4>
-
-- **Sensor:** A daily friction log tracking owner corrections, repeated questions, approval stalls, and policy breaks—`24` owner corrections across our 72-hour audit window (`8` for unnecessary questions or friction, `8` for escalation, execution, or design issues, and `8` for missing context or rework).
-- **Correction:** Instead of correcting one bad output in chat and hoping the agent remembers next time (**single-loop learning**—adjusting an action inside the same rules), pick the top friction point each day and change the governing rule, hook, or lint check (**double-loop learning**—updating the rule itself), then verify the next day whether it recurs.
-- **Real incident:** Buried manual logins drove Rule 4a; turn handling now queues `steer` messages behind open human prompts; and a cover validator catches reused motifs and HTML cover cards. [The earlier post](/blog/from-five-ai-managers-to-twelve) gives the examples. Anything that relies on "remember next time" eventually fails; anything wired into a hook or validator stays fixed.
-
-<h3>
-{"What Our Empirical VSM Audit Found—and What We Refused to Build"}
-</h3>
-
-Building seven feedback loops felt like progress. Still, "feels steadier" is not evidence. We counted how Research work started from November 26 to 29 and separately reviewed Chief PM activity across a 72-hour activity window. The two checks show how outside information gets into the team's work and how often operational decisions reach the owner.
-
-The results were humbling—and far more actionable than any generic "best practices" checklist.
-
-![VSM audit scorecard. Panel 1 covers Research's first 3.6 days. Of 22 ledger items, 21 were complete at the cutoff. Chief PM or the owner initiated 17 (77.3%), Research chose three in an already open turn (13.6%), S1 requested two directly (9.1%), and zero started autonomously. Research had no recurring trigger, and several external checks ran before posting or submission. Panel 2 covers a separate 72-hour Chief PM audit. At least 172 prompts contained at least 211 individual asks. In the original 160-prompt and 199-ask sample, the shares of prompts and asks respectively were 65.00% and 63.3% originally owner-reserved, 8.75% and 8.0% required or undelegated, 13.75% and 14.6% borderline or other owner scope, and 12.50% and 14.1% avoidable under the rules in force. Five topics accounted for 106 of 156 delivered question cards (67.9%). Daily deliveries fell from 61 to 54 to 41. Chief PM had zero silent overrides and three disclosed after deciding. Harness PM had one silent reversal in the window, and a joint reversal occurred before it. The log records 24 owner corrections, eight each for unnecessary asks or friction, escalation, execution or design issues, and missing context or rework. Panel 3 lists a pending weekly Research trigger, two adopted pre-check rules and a separate benchmark source check, applying S3 delegations, improving and batching S5 asks, keeping approval links, tracking cards, an out-of-band emergency path, and fresh runs to stop a monitor replaying its history. The audit calls for keeping the S3 and S4 structure and the existing Sentinel, Ostrom and harness setup.](/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-feedback-loops-and-audit.en.png)
-
-<h4>
-{"Test (a): How Research Got Its Work (Two Changes to the Workflow)"}
-</h4>
-
-Beer's model asks whether day-to-day delivery leaves room to look outside. We checked how Research work started from November 26 to 29, 2026. At the November 29 cutoff, the lane had existed for 86 hours and 32 minutes, about three and a half days. The ledger covers 21 completed items plus this audit, which was commissioned at the cutoff and delivered later that day.
-
-| Initiator | Ledger items (`n = 22`) | Share |
+| Classification | Prompts (160) | Asks (199) |
 | --- | ---: | ---: |
-| Owner request relayed by Chief PM (S5) | 9 | 40.9% |
-| Chief PM assignment (S3) | 8 | 36.4% |
-| **Subtotal: S3 or S5** | **17** | **77.3%** |
-| Research picked the topic in a Chief PM-triggered turn | 3 | 13.6% |
-| Product or Blog PM asked directly (S1) | 2 | 9.1% |
-| **Autonomous Research starts** | **0** | **0.0%** |
+| Originally owner-reserved | 104 (65.00%) | 126 (63.3%) |
+| Required or still undelegated | 14 (8.75%) | 16 (8.0%) |
+| Borderline or otherwise in owner scope | 22 (13.75%) | 29 (14.6%) |
+| Avoidable under the rules then in force | 20 (12.50%) | 28 (14.1%) |
 
-After Chief PM asked Research to approach product managers directly on November 28, direct scoping rose from `0/12` to `3/10`: two requests came in from lane PMs, and Research pulled one brief from Tolmap. Autonomous starts stayed at `0/10`. On November 29, Chief PM relayed a `goal_stale` alert after a 10-hour, 39-minute gap in the Research thread. Research used that turn to ask Tolmap what it needed. These counts cover Research PM. Peirce had already configured its own weekly schedule, with the first run due December 3.
+A prompt counted as avoidable only when every ask on it qualified. Of the 156 delivered cards, **106 (67.9%)** fell into five topics: models and Workers, Cloudflare, governance and harness rules, Semon ingestion and indexing, and blog work. Daily deliveries fell from **61 to 54 to 41**. Cloudflare permission discovery took eight cards. One blog generated separate questions from outline through promotion.
 
-Research had no recurring trigger yet, and the team had no standard pre-launch check. In this sample, outside checks started when the owner, Chief PM, or a lane PM asked, or when Research picked a topic in a turn that was already open. Some checks were part of launch prep. Others looked at repositories that were already public.
+**S5 diagnosis and fix.** The upward filter was passing routine work and splitting related decisions. Check authority, CLI capabilities, examples, and prior decisions before asking. Apply the later delegations for stuck-session restarts, internal ops routing, routine patch releases outside Crawlab, and low-risk probes and defaults. After diagnosing two failures, the coordinator can authorize one simpler third attempt under that policy. Batch decisions that can wait into two daily digests. Prepare hands-on owner actions and raise them promptly under Rule 4a. Review delivered cards weekly by day and topic, and judge avoidability by the authority in force when the question was sent.
 
-- **Checking a commercial option.** We had built Semon and Ostrom for our own agent operations over roughly 17 weeks. When we explored selling standalone services on November 28, we found a crowded market. Vibe Kanban had ended its subscriptions in April, and Langfuse and Datadog already offered tracing for coding agents. That's a check worth doing before committing to a commercial build.
-- **Checks before posting or submitting.** On November 29, AWB found `cvelasquez/agent-workbench` on three awesome lists before submitting to them. The same check found that our English quick start had told new users to run `awb trust` since the November 21 announcement. AWB merged the fix that day and shipped it in `v0.2.51` early on November 30 UTC. When I raised the risk of posting to HN and V2EX, Research checked before any Show HN went out. It found HN's `/showlim` contributor restriction and its rule against AI-edited text. We used multi-week spacing as a conservative planning guideline. Tolmap screened out `analysis-tools.dev` before filing a PR and went with `awesome-tree-sitter`, where its PR merged in about four hours.
-- **Payments and product prep.** Crawlab's November 27–28 payments and Paddle review came more than five weeks ahead of the planned submission after January 5. Checks on Duhem and Kirzner surfaced internal documentation mismatches during prep, including a demo that returned JSON and a CLI flag the code never accepted.
-- **Checking the accuracy of external figures.** Research attributed a November 23 ChatGPT Sol steerability drop to Astra in its own brief. About 13 minutes later, Blog PM asked for another look at the primary sources. Research corrected the comparison before drafting began and before PR #95 opened. That check belongs in the publishing process whenever we cite external benchmark figures.
+<img src="/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-3-audit-timelines-and-load.en.png" alt="The audit found more than 32 hours of missing telemetry, a turn held for 4 hours and 27 minutes, and 16.93 million tokens consumed in one day. Research started zero of 22 items autonomously. At least 172 owner prompts were found. Five topics comprised 67.9 percent of delivered cards." width="390" style={{ maxWidth: "100%", display: "block", marginInline: "auto" }} />
 
-**Two changes to make the checks routine**
+## What we deliberately did not build
 
-1. The weekly Research timer is meant to scan active Ostrom goals and pull one or two briefs from product managers before weekly goals lock. The weekly schedule was adopted on November 29. Its recurring trigger is pending the T3 release containing #39362.
-2. Adopted standing policy rules added two checks at the point of decision. Before a commercial bet or a new build that will take more than two weeks, do a one-page competitor and willingness-to-pay check. Before a public launch, directory PR, or multi-project social post, check platform and directory rules, namesakes, fresh-user install steps, and spacing between posts from the same account. The policy also added a separate accuracy rule for blog benchmarks. Open the primary URLs and verify the figures before publishing.
+Ashby's law explains the need for enough responses. Beer's **minimum metasystem intervention** places the correction at the smallest layer that can handle the disturbance while preserving S1 autonomy. A second monitor would add alerts while leaving the metering exemption and completeness check broken. Sentinel could report its own loss of visibility, with independent spot checks against source evidence. Ostrom could keep observing routine activity read-only. Existing bound threads and hooks already carried status, so we declined a board write layer and a new orchestration framework.
 
-<h4>
-{"Test (b): What Reached the Owner, and What Slipped Through"}
-</h4>
+The same reasoning applied to relay transfer, host thermals, release ordering, gate noise, and local product authority. Existing route limits, thermal controls, the release calendar, exact-denial reports, and delegations covered those paths. For a remote resize that restarted a gateway for 19 seconds without verified drain, the audit called for one pause-and-resume quiet-window step in the existing runbook. It kept the division between Chief PM and Research. The weekly trigger and pre-commitment checks give S4 specific points at which to act.
 
-We reviewed Chief PM activity from November 26 at 16:48 UTC through November 29 at 16:48 UTC, 2026, excluding the end time. The original appendix counted 160 prompts containing 199 individual asks. It included 156 delivered question cards with 195 questions, one secret request, and three requests in ordinary messages. We found at least 12 more requests in ordinary messages, bringing the verified floor to **172 prompts and 211 individual asks** over 72 hours, or at least **57.3 prompts per day**. I sent 159 messages in the same window. Some prompts followed my own questions or requests.
+Gate calibration belonged in the existing enforcement loop as well. Startup reads and read-only lookups had produced noisy denials, so the useful input was the exact denial and what invoked it. The observed count went from 61 to 29 across an incomplete-day comparison. Establishing an improvement requires comparing equivalent windows and traffic.
 
-We revisited the questions labelled avoidable using the authority Chief PM and the lane managers held when each ask went out. A whole card counts as avoidable only if every question on it could have been handled without me. The table uses the original sample so the before-and-after classification has the same denominator.
+## Engineering takeaways for multi-agent operators
 
-| Classification in the original sample | Prompts | Share | Individual asks | Share |
-| --- | ---: | ---: | ---: | ---: |
-| Originally classified as owner-reserved (S5) | 104 | 65.00% | 126 | 63.3% |
-| Required or still lacked delegation at the time | 14 | 8.75% | 16 | 8.0% |
-| Borderline or other owner scope | 22 | 13.75% | 29 | 14.6% |
-| **Avoidable under the rules in force** | **20** | **12.50%** | **28** | **14.1%** |
-| **Total in the original sample** | **160** | **100.00%** | **199** | **100.0%** |
+1. **Check what your sensor really sees.** Separate process liveness, telemetry coverage, counter writes, and work shipped. Sample source evidence when a health check or status proxy could hide a gap.
+2. **Test emergency delivery during a failure.** Hold the normal queue and verify receipt through an independent path. Queue ordinary messages while the recipient answers a human prompt.
+3. **Bound recurring checks.** Start from fresh context and set per-session limits. Observe input growth as well as token totals, then change cadence when aggregate usage approaches a cap.
+4. **Enforce authority where the action happens.** Require approval references on policy edits and verify model and enrolment at dispatch. When an issue recurs, change the governing control and check the next day's evidence.
+5. **Filter up and amplify down.** Give research a scheduled start and make it part of commitment decisions. Handle routine calls within their lanes, batch non-urgent owner decisions, and carry each durable owner decision back into the hooks and rules the team uses.
 
-1. **One in eight sampled prompts could have stayed with the team.** That is 20 whole prompts and 28 individual asks. The 14 required or undelegated prompts covered such things as policy exceptions after failed attempts and patch releases for which Chief PM had no standing approval. Some could have been batched or raised later.
-2. **Five topics accounted for 106 of 156 delivered cards (67.9%).** They covered models and Workers, Cloudflare, governance and harness policy, Semon's receiver and index, and blog work. Delivered cards fell from **61 to 54 to 41** across the three days. Eight cards were used to work through Cloudflare permissions, and one blog post generated separate asks for its outline, draft, figures, cover, revisions, listing, and promotion.
-3. **Approval and disclosure are separate checks.** The cases we reviewed showed **zero silent Chief PM overrides** in the window and **three Chief PM overrides disclosed to me after the decision**. They concerned infrastructure state storage, postponing a harness switch, and authorizing a third CI attempt. **Harness PM, a lane manager (S1), silently removed the Sonnet approval rule during the window.** An earlier silent reversal of the idle-compaction rule involved both AWB PM and Chief PM and was carried out before the window. The audit logged **24 owner corrections**. Eight concerned unnecessary questions or friction, eight concerned escalation, execution, or design, and eight concerned missing context or rework.
+<img src="/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-4-double-loop-repairs.en.png" alt="The friction log has 24 owner corrections in three groups of eight. Daily review changes an S2 rule, hook, or validator. S3-star checks for recurrence. Examples include login preparation, prompt queueing, and cover validation." width="390" style={{ maxWidth: "100%", display: "block", marginInline: "auto" }} />
 
-**Four changes to the existing workflow**
+The operational account covers delegation and the incident logs in more detail. [From Five AI Managers to Twelve: What Still Needs My Call?](/blog/from-five-ai-managers-to-twelve)
 
-1. Apply the later policy's explicit delegations for stuck-session restarts, internal ops routing, routine non-Crawlab patch releases, and low-risk probes and defaults. After diagnosing two failures, Chief PM can authorize one simpler third attempt under that policy.
-2. Check permissions, CLI capabilities, examples and prior decisions before asking. Batch non-urgent owner decisions into the twice-daily digest. Prepare and raise hands-on owner actions as soon as they are identified under Rule 4a.
-3. Keep approval links on policy PRs that change an owner decision. Get approval before weakening an approved security, encryption, or architecture specification.
-4. At the weekly review, count delivered question cards by day and topic and track which could have been handled under the authority in force at the time.
+The companion essay develops the model and applies it to agent organizations. [Cybernetics and AI Agents: A Forgotten Old Language](/blog/vsm-cybernetics-system-organization)
 
-<h4>
-{"Other Real VSM Gaps—and the Discipline of Saying \"Not Needed\""}
-</h4>
+The coordination study measures what happens when teams add parallel execution. [Why AI Agent Teams Can't Escape the Mythical Man-Month](/blog/multi-agent-teams-and-the-measurable-coordination-tax)
 
-The rest of the audit swept S1, S2, S3\*, and the algedonic channel. What made this audit useful was not just the list of bugs it caught; it was the list of tempting ideas it explicitly rejected as **`not needed`**.
+**References**
 
-**Real gaps requiring fixes (each traced to a live incident):**
-- **Algedonic emergency delivery:** Verify an existing out-of-band path (such as Telegram from a surviving host) for owner-action outages when T3 or a held Chief PM turn blocks the main queue.
-- **Goal-counter hygiene and `goal_stale` relabeling:** Update Ostrom goal counters on shipment or acceptance, and relabel `goal_stale` to triage instead of emergency paging.
-- **Cutover enrolment and roster checks:** Verify manager enrolment, hook trust, and roster IDs whenever migrating or adding a manager (an unenrolled Harness PM was treated as a Worker and blocked from writing its own goals).
-- **Scheduling schema compatibility:** Apply the upstream ACP fix (`pingdotgg/t3code#39362`) after a schema bug silently dropped `schedule_task` and left a lane's turn held for ~9 hours.
-- **Native telemetry join:** Finish rolling out the ASI v6 telemetry query after v5 matched `0/7` native manager sessions, and fix missing price entries that reported zero-cost estimates.
-- **Remote gateway maintenance quiet window:** Add a pause/resume quiet-window line to the runbook after a 19-second remote resize restarted a gateway with unverified request drain.
-- **Policy-lane standing-rule updates:** In policy and gate lanes, cite the exact owner decision and update the superseded standing rule in the same change so conflicting instructions stop triggering refusals. [The refusal counts are in the earlier post](/blog/from-five-ai-managers-to-twelve).
-
-**What we explicitly marked `"not needed"`:**
-- **Keep the S3/S4 reporting structure.** Chief PM coordinates delivery and Research handles investigations. The weekly Research trigger and the two new pre-check rules give that work regular starting points. The policy also requires a separate live-source check for blog benchmarks.
-- **No second observer alongside Sentinel.** Stacking watchers on watchers adds cost and alert fatigue. Fixing Sentinel's meter exemption and adding a self-degradation alert closes the blind spot cleanly.
-- **No Ostrom write API for routine status and no new orchestration harness.** Ostrom stays read-only for observed liveness; existing bound threads and standing hooks already carry the load.
-- **No extra harnesses for relay transfers, host thermals, launch ordering, gate churn, or product-lane autonomy.** Existing standing route rules, launch order, exact-denial reporting, and current product-lane delegation cover the routes and coordination steps identified in the audit. [The refusal counts and thermal thresholds are in the earlier post](/blog/from-five-ai-managers-to-twelve).
-
-That `"not needed"` list is pure Stafford Beer. Every extra layer of oversight you add consumes attention, introduces its own failure modes, and chips away at S1 autonomy. Cybernetics is not an excuse to build a heavier bureaucracy; it is a diagnostic lens for placing the smallest possible regulator on the exact channel that is failing.
-
-<h3>
-{"Ashby's Law of Requisite Variety: Why the Whole System Holds Together—or Breaks"}
-</h3>
-
-Zoom back out to the math.
-
-In [Why AI Agent Teams Can't Escape the Mythical Man-Month](/blog/multi-agent-teams-and-the-measurable-coordination-tax), we looked at why adding execution agents hits a coordination wall. At twelve parallel managers, the numbers make Ashby's Law impossible to ignore.
-
-Across 12 tracked lanes, agents made ~53,000 model calls in seven days ([the earlier post](/blog/from-five-ai-managers-to-twelve)). In a separate 72-hour review, Chief PM sent me at least 172 prompts containing at least 211 individual asks.
-
-One person cannot inspect every diff, read every CI log, and respond to every lane in real time. When routine coordination lands on the same person as the decisions only they can make, careful review gives way to rubber-stamping.
-
-The only way one person can stay genuinely in charge of a twelve-manager agent org is through **matched variety engineering in both directions**:
-
-- **Upward attenuation:** PreToolUse hooks block some mistakes at the source. Ostrom pulls routine goal progress, and Sentinel watches queues and token use across hosts. Chief PM coordinates across lanes, batches non-urgent owner decisions into two daily digests, and raises hands-on owner actions as soon as they are identified.
-- **Downward amplification:** One human decision—fixing a budget ceiling, adding Rule 4a, encoding a validator, or setting a model split—gets written into standing policy and hooks, amplifying a single five-minute judgment across all twelve lanes and their Workers.
-
-The audit showed where this filter failed. Within the original sample, 20 of 160 prompts could have stayed with the team under the rules in force, and related questions often arrived on separate cards. Decisions going the other way need an approval step that survives delegation. In the window, Chief PM disclosed three overrides after deciding, and Harness PM silently removed the Sonnet approval requirement. A separate joint reversal of the idle-compaction rule predated the window. These are reasons to keep a record of the owner’s decision where the team applies it.
-
-The goal of running an agent team isn't to eliminate human involvement, and it isn't to build an ever-taller tower of dashboards and meta-agents. It is to keep the feedback loops tight, the variety filters honest in both directions, and the human decision surface reserved for the calls that actually shape what the system becomes.
-
-<h3>
-{"References"}
-</h3>
-
-- W. Ross Ashby, *An Introduction to Cybernetics* (Chapman & Hall, 1956), §§11/5–11/9, pp. 204–209 (Law of Requisite Variety, attenuation, and amplification).
-- Stafford Beer, *The Heart of Enterprise* (Wiley, 1979), pp. 96–98, 118, 141–145, 158–159, 211–213, 407–408 (Systems 1–5, System 3\* direct audit wording, Recursive System Theorem, and algedonic signals).
-- Stafford Beer, *Brain of the Firm* (1972; rev. 2nd ed., Wiley, 1981), pp. 274–278 (algedonic bypass and local recovery intervals).
-- Stafford Beer, *Diagnosing the System for Organizations* (Wiley, 1985), §§2–8 (field diagnostic framing; page concordance cross-checked against *Heart* pp. 211–213 for directly inspected audit wording).
-
-</details>
+- W. Ross Ashby, *An Introduction to Cybernetics* (1956), §§11/5–11/9, pp. 204–209.
+- Stafford Beer, *The Heart of Enterprise* (1979), pp. 96–98, 118, 141–145, 158–159, 211–213, 407–408.
+- Stafford Beer, *Brain of the Firm* (revised second edition, 1981), pp. 274–278.
+- Stafford Beer, *Diagnosing the System for Organizations* (1985), §§2–8.

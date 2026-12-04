@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  --ink: #14263d;
+  --muted: #3f5368;
+  --paper: #f2f6fa;
+  --line: #c4d0de;
+  --navy: #1a3a67;
+  --teal: #096859;
+  --rose: #8f3043;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Inter, "Noto Sans CJK SC", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.canvas {
+  inline-size: min(100%, 390px);
+  margin-inline: auto;
+  padding: 20px 18px;
+  background: var(--paper);
+}
+
+h1 {
+  margin: 0 0 15px;
+  font-size: 23px;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+h2, p { margin: 0; font-size: 17px; }
+
+.stack { display: grid; gap: 8px; }
+
+.card {
+  padding: 9px 11px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--navy);
+  border-radius: 8px;
+}
+
+.card p { color: var(--muted); }
+
+.audit { background: #eef7f4; border-inline-start-color: var(--teal); }
+.alert { background: #fbeff2; border-inline-start-color: var(--rose); }
+.alert h2 { color: var(--rose); }
+.audit h2 { color: var(--teal); }
+
+.arrow {
+  text-align: center;
+  color: var(--navy);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.metric { font-variant-numeric: tabular-nums; font-weight: 750; }
+.pair { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pair .metric { text-align: end; }
+.metric-list { display: grid; gap: 7px; margin-top: 4px; }
+.bar { height: 7px; background: #e1e8f0; border-radius: 10px; overflow: hidden; }
+.bar span { display: block; width: var(--fill); height: 100%; background: var(--navy); }
+.bar .lower-bound { background: repeating-linear-gradient(120deg, var(--rose) 0 5px, #bd697a 5px 8px); }
+
+.steps { display: grid; gap: 4px; margin-top: 4px; }
+.steps p { padding-inline-start: 18px; position: relative; }
+.steps p::before { content: "↓"; position: absolute; inset-inline-start: 0; color: var(--navy); }
+.steps p:first-child { padding-inline-start: 0; }
+.steps p:first-child::before { content: none; }

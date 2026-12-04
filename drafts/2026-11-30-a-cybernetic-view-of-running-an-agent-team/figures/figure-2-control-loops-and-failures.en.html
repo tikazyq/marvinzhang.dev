@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where each signal goes</title>
+  <link rel="stylesheet" href="figure.css">
+</head>
+<body>
+  <main class="canvas">
+    <h1>Where each signal goes</h1>
+    <div class="stack">
+      <section class="card audit">
+        <h2>Negative feedback</h2>
+        <div class="steps">
+          <p>Read actual state</p>
+          <p>Correct the deviation</p>
+          <p>Measure again ↺</p>
+        </div>
+      </section>
+      <section class="card alert">
+        <h2>Runaway positive feedback</h2>
+        <div class="steps">
+          <p>Replay old history</p>
+          <p>Run appends more history</p>
+          <p>Next run replays more ↺</p>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Break the loop</h2>
+        <p>Start fresh and cap tokens per session</p>
+      </section>
+      <section class="card alert">
+        <h2>Emergency bypass</h2>
+        <div class="steps">
+          <p>Urgent signal from S1 or S3*</p>
+          <p>Independent route</p>
+          <p>Owner receives it</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
