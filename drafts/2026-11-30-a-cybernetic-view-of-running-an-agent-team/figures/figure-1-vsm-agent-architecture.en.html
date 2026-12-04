@@ -1,171 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<title>Our 12-Manager Team as a Viable System</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?fami%6Cy=Inter:wght@400;500;600;700&fami%6Cy=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
-<style>
-:root{
-  --canvas:#FAF8F3;
-  --card:#FFFFFF;
-  --ink:#111827;
-  --muted:#4B5563;
-  --indigo:#1E3A8A;
-  --indigo-soft:#EEF2FF;
-  --teal:#0F766E;
-  --teal-soft:#F0FDFA;
-  --amber:#B45309;
-  --amber-soft:#FFFBEB;
-  --crimson:#991B1B;
-  --crimson-soft:#FEF2F2;
-  --line:#D6D3CD;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#FFFFFF}
-body{font-f\61 mily:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-.canvas{width:860px;padding:28px 36px 24px;background:var(--canvas)}
-.figno{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.03em;color:var(--indigo)}
-h1{font-size:30px;line-height:1.2;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
-.subtitle{font-size:18px;line-height:1.38;color:var(--muted);margin-top:6px}
-.board{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:14px;margin-top:16px;align-items:stretch}
-.core{display:flex;flex-direction:column;gap:10px}
-.box{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 15px;border-left:5px solid var(--teal)}
-.b-s5{border-left-color:var(--indigo);background:linear-gradient(90deg,var(--indigo-soft) 0,#FFFFFF 30%)}
-.b-s4{border-left-color:var(--indigo)}
-.b-s3{border-left-color:var(--teal);background:linear-gradient(90deg,var(--teal-soft) 0,#FFFFFF 30%)}
-.b-s3s{border-left-color:var(--amber);background:var(--amber-soft);border-style:dashed;border-color:var(--amber);border-left-style:solid}
-.b-s2{border-left-color:var(--teal)}
-.b-s1{border-left-color:var(--ink);background:#FFFFFF}
-.head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.title{font-size:20px;font-weight:700;line-height:1.25;color:var(--ink)}
-.tag{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;white-space:nowrap}
-.t-ind{color:var(--indigo)}
-.t-teal{color:var(--teal)}
-.t-amb{color:var(--amber)}
-.t-crim{color:var(--crimson)}
-.t-ink{color:var(--ink)}
-.desc{font-size:18px;line-height:1.36;color:var(--muted);margin-top:5px}
-.desc b{color:var(--ink)}
-.note{margin-top:7px;padding:6px 10px;border-radius:6px;font-size:18px;line-height:1.32;font-weight:600}
-.n-ind{background:var(--indigo-soft);color:var(--indigo)}
-.n-crim{background:var(--crimson-soft);color:var(--crimson)}
-.s3grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.homeostat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;border-radius:7px;background:#EFECE4;font-size:18px;font-weight:600;color:var(--ink)}
-.nw{white-space:nowrap}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pill{background:var(--teal-soft);border:1px solid #99D5CE;border-radius:6px;padding:4px 9px;font-size:18px;font-weight:600;color:var(--teal);white-space:nowrap}
-.recurse{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
-.mini{background:#F8F6F0;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:18px;line-height:1.32;color:var(--ink)}
-.mini b{color:var(--teal)}
-.rail{display:flex;flex-direction:column;gap:10px}
-.algedonic{flex:1;background:var(--crimson-soft);border:2px solid var(--crimson);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
-.rhead{font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--crimson)}
-.rtitle{font-size:20px;font-weight:700;line-height:1.25;color:var(--ink);margin-top:4px}
-.rbody{font-size:18px;line-height:1.36;color:var(--ink);margin-top:8px}
-.rcatch{margin-top:10px;padding-top:9px;border-top:1.5px dashed #DC2626;font-size:18px;line-height:1.34;color:var(--crimson);font-weight:600}
-.env{background:var(--card);border:1.5px solid var(--indigo);border-radius:10px;padding:12px 14px}
-.env .rhead{color:var(--indigo)}
-.env .rbody{color:var(--muted)}
-.footer{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:12px;font-f\61 mily:'JetBrains Mono',monospace;font-size:18px;color:var(--muted)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five layers of agent control</title>
+  <link rel="stylesheet" href="figure.css">
 </head>
 <body>
-<main class="canvas">
-  <div class="figno">FIG 01 · VIABLE SYSTEM MODEL MAPPING</div>
-  <h1>Our 12-Manager Team as a Viable System</h1>
-  <div class="subtitle">Stafford Beer's five functions, direct audit (S3*), algedonic bypass, and recursive lanes.</div>
-
-  <section class="board">
-    <div class="core">
-      <article class="box b-s5">
-        <div class="head">
-          <span class="title">S5 · Policy &amp; Identity</span>
-          <span class="tag t-ind">Human Owner</span>
-        </div>
-        <div class="desc">Reserved calls: spend, credentials, deletions, direction, model split &amp; S3/S4 balance.</div>
-      </article>
-
-      <article class="box b-s4">
-        <div class="head">
-          <span class="title">S4 · External Intelligence</span>
-          <span class="tag t-ind">Research · Peirce</span>
-        </div>
-        <div class="desc">Research checks markets and launch rules. Peirce studies model behavior. New policy adds checks before commercial bets, longer builds, and public launches.</div>
-        <div class="note n-ind">Research log: 0/22 autonomous starts. Weekly trigger pending. Pre-check policy adopted.</div>
-      </article>
-
-      <div class="homeostat">
-        <span>S3 ↔ S4 Homeostat</span>
-        <span class="nw">Today's delivery vs. future fit</span>
-      </div>
-
-      <div class="s3grid">
-        <article class="box b-s3">
-          <div class="head">
-            <span class="title">S3 · Control</span>
-            <span class="tag t-teal">Chief PM</span>
-          </div>
-          <div class="desc">Attenuates noise up; amplifies owner policy down across 12 lanes.</div>
-        </article>
-
-        <article class="box b-s3s">
-          <div class="head">
-            <span class="title">S3* · Audit</span>
-            <span class="tag t-amb">Sentinel</span>
-          </div>
-          <div class="desc">Reads live queues, stalls &amp; metering directly—bypassing reports.</div>
-        </article>
-      </div>
-
-      <article class="box b-s2">
-        <div class="head">
-          <span class="title">S2 · Anti-Oscillation</span>
-          <span class="tag t-teal">Shared Guardrails</span>
-        </div>
-        <div class="pills">
-          <span class="pill">Message Protocol</span>
-          <span class="pill">Hooks (@onsager/awb)</span>
-          <span class="pill">Ostrom Registry</span>
-        </div>
-      </article>
-
-      <article class="box b-s1">
-        <div class="head">
-          <span class="title">S1 · Operations (12 Lanes)</span>
-          <span class="tag t-ink">Recursive VSM</span>
-        </div>
-        <div class="desc">Each lane is a smaller viable system tied to its own repos and CI environment.</div>
-        <div class="recurse">
-          <div class="mini"><b>Lane Manager:</b> local plans, delegation, review &amp; Ostrom goals</div>
-          <div class="mini"><b>L1–L3 Workers:</b> code edits, tests, PRs &amp; independent checks</div>
-        </div>
-      </article>
+  <main class="canvas">
+    <h1>Five layers of agent control</h1>
+    <div class="stack">
+      <section class="card">
+        <h2>S5 · Owner policy</h2>
+        <p>Direction, limits, and sign-off</p>
+      </section>
+      <p class="arrow">S5 ↕ S3</p>
+      <section class="card">
+        <h2>S3 · Operational control</h2>
+        <p>Chief PM sets priorities and routes exceptions</p>
+      </section>
+      <section class="card">
+        <h2>S4 ↔ S3 · External scanning</h2>
+        <p>Research and Peirce inform plans</p>
+      </section>
+      <p class="arrow">S3 ↕ S2</p>
+      <section class="card">
+        <h2>S2 · Shared coordination</h2>
+        <p>Protocols, hooks, board, and schedules</p>
+      </section>
+      <p class="arrow">S2 ↕ S1</p>
+      <section class="card">
+        <h2>S1 · 12 operating lanes</h2>
+        <p>Managers and Workers ship locally</p>
+      </section>
+      <section class="card audit">
+        <h2>S1 → S3* · Direct audit</h2>
+        <p>Sentinel and raw-transcript spot checks</p>
+      </section>
+      <section class="card alert">
+        <h2>Emergency bypass ↑ S5</h2>
+        <p>S1 or S3* alerts the owner directly</p>
+      </section>
     </div>
-
-    <aside class="rail">
-      <article class="algedonic">
-        <div>
-          <div class="rhead">ALGEDONIC BYPASS</div>
-          <div class="rtitle">S1 / S3* → S5 Direct</div>
-          <div class="rbody">Emergency signal skips S3 when critical work stalls.</div>
-        </div>
-        <div class="rcatch">Nov 29 catch: alert queued behind Chief PM's 4h 27m held turn—must bypass S3 holds.</div>
-      </article>
-
-      <article class="env">
-        <div class="rhead">ENVIRONMENT</div>
-        <div class="rtitle">Outside &amp; Local</div>
-        <div class="rbody"><b>S4 reads:</b> markets, HN / directories, rival launches.<br/><b>S1 acts on:</b> codebases, CI pipelines, live sites.</div>
-      </article>
-    </aside>
-  </section>
-
-  <footer class="footer">
-    <span>Beer (1979, 1981) · Live 12-Manager Agent Org</span>
-    <span class="nw">Figure 1 / 2</span>
-  </footer>
-</main>
+  </main>
 </body>
 </html>

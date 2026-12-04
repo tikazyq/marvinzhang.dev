@@ -1,58 +1,31 @@
-// Render the bilingual Cybernetics/VSM article figures to crisp 2x PNGs.
+// Render the localized inline figures from the 390px layout at 2×.
 import { chromium } from 'playwright';
-import { mkdirSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { resolve, dirname } from 'node:path';
+import { readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const slug = '2026-11-30-a-cybernetic-view-of-running-an-agent-team';
-const outDir = resolve(here, '../../../static/img/blog/', slug);
-const files = [
-  'figure-1-vsm-agent-architecture.en.html',
-  'figure-1-vsm-agent-architecture.zh.html',
-  'figure-2-feedback-loops-and-audit.en.html',
-  'figure-2-feedback-loops-and-audit.zh.html',
-];
-
-const args = process.argv.slice(2);
-const renderFiles = args.length ? args : files;
-
-mkdirSync(outDir, { recursive: true });
-let browser;
-let launchError;
-for (const executablePath of [
-  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-  resolve(homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'),
-  undefined,
-]) {
-  try {
-    browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
-    console.log(`using Chromium${executablePath ? ` at ${executablePath}` : ' from Playwright'}`);
-    break;
-  } catch (error) {
-    launchError = error;
-  }
-}
-if (!browser) throw launchError;
-const page = await browser.newPage({ viewport: { width: 1360, height: 1800 }, deviceScaleFactor: 2 });
-page.setDefaultNavigationTimeout(45000);
+const out = resolve(here, '../../../static/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team');
+const files = readdirSync(here).filter((file) => /^figure-[1-4]-.*\.(en|zh)\.html$/.test(file)
+  && file.startsWith('figure-2-feedback-loops-and-audit.') === false);
+const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+});
+const page = await browser.newPage({ viewport: { width: 390, height: 850 }, deviceScaleFactor: 2 });
 
 try {
-  for (const file of renderFiles) {
-    await page.goto(pathToFileURL(resolve(here, file)).href, { waitUntil: 'networkidle' });
+  for (const file of files) {
+    await page.goto(pathToFileURL(resolve(here, file)).href);
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1200);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
+      throw new Error(`Horizontal overflow in ${file}`);
+    }
     const canvas = page.locator('.canvas');
-    const output = resolve(outDir, file.replace(/\.html$/, '.png'));
-    await canvas.screenshot({ path: output });
-
-    const png = readFileSync(output);
-    const validSignature = png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-    if (!validSignature || png.length <= 8) throw new Error(`Invalid or empty PNG: ${output}`);
-    const width = png.readUInt32BE(16);
-    const height = png.readUInt32BE(20);
-    console.log(`rendered ${file} -> ${output} (${width}x${height}, ${png.length} bytes)`);
+    const width = await canvas.evaluate((element) => element.getBoundingClientRect().width);
+    if (width !== 390) throw new Error(`Expected a 390px canvas for ${file}, got ${width}`);
+    const path = resolve(out, file.replace(/\.html$/, '.png'));
+    await canvas.screenshot({ path, animations: 'disabled' });
+    console.log(path);
   }
 } finally {
   await browser.close();

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三种信号怎么走</title>
+  <link rel="stylesheet" href="figure.css">
+</head>
+<body>
+  <main class="canvas">
+    <h1>三种信号怎么走</h1>
+    <div class="stack">
+      <section class="card audit">
+        <h2>负反馈</h2>
+        <div class="steps">
+          <p>读取实际状态</p>
+          <p>发现偏差就纠正</p>
+          <p>重新观测 ↺</p>
+        </div>
+      </section>
+      <section class="card alert">
+        <h2>正反馈失控</h2>
+        <div class="steps">
+          <p>重读历史</p>
+          <p>本轮又添一段历史</p>
+          <p>下轮读得更长 ↺</p>
+        </div>
+      </section>
+      <section class="card">
+        <h2>切断回流</h2>
+        <p>开新会话，设单会话 token 上限</p>
+      </section>
+      <section class="card alert">
+        <h2>紧急旁路</h2>
+        <div class="steps">
+          <p>S1 或 S3* 发出紧急信号</p>
+          <p>走独立渠道</p>
+          <p>老板收到告警</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
