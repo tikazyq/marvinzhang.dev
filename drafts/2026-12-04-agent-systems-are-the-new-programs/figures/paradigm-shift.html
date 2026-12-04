@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From software to agent systems</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .canvas {
+      width: 760px;
+      max-width: 100%;
+      padding: 28px;
+      background: #f7f5ed;
+      color: #1d292a;
+      font-family: "Noto Sans CJK SC", "DejaVu Sans", sans-serif;
+    }
+    section + section { margin-top: 20px; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 29px;
+      line-height: 1.3;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      line-height: 1.4;
+    }
+    .step {
+      padding: 10px 4px;
+      border: 1px solid #a8b8b9;
+      border-radius: 8px;
+      background: #e7eeed;
+      text-align: center;
+      font-weight: 700;
+    }
+    .agents .step {
+      border-color: #8fb2a1;
+      background: #cee8d9;
+      color: #174936;
+    }
+    aside {
+      margin-top: 18px;
+      padding: 9px 12px;
+      border-left: 3px solid #bd8545;
+      background: #f3e8d7;
+      font-size: 19px;
+      line-height: 1.4;
+    }
+    aside p { margin: 0; }
+    aside p + p { margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <section>
+      <h1>Traditional Software</h1>
+      <div class="flow">
+        <span class="step">Compile</span><span aria-hidden="true">→</span>
+        <span class="step">Test</span><span aria-hidden="true">→</span>
+        <span class="step">Execute</span>
+      </div>
+    </section>
+    <section class="agents">
+      <h1>Agent Systems</h1>
+      <div class="flow">
+        <span class="step">Design</span><span aria-hidden="true">→</span>
+        <span class="step">Evaluate</span><span aria-hidden="true">→</span>
+        <span class="step">Deploy</span>
+      </div>
+    </section>
+    <aside>
+      <p>Evaluation is statistical</p>
+      <p>The organization is part of the program</p>
+    </aside>
+  </main>
+</body>
+</html>
