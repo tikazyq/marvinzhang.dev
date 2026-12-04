@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>什么时候用弹层，什么时候用页面</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #182f38; font-family: "Instrument Sans", system-ui, sans-serif; }
+  :lang(zh) { font-family: "Noto Sans CJK SC", sans-serif; }
+  .canvas {
+    width: 390px;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 16px;
+    border: 1px solid #cedad5;
+    border-radius: 16px;
+    background: #f2f6f3;
+    font-size: 9.7px;
+    line-height: 1.4;
+  }
+  h1 { margin: 0 0 12px; font-size: 15px; line-height: 1.25; }
+  h2, h3, p, figure { margin: 0; }
+  h2, h3 { font-size: inherit; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sample { --ink: #245f58; --tint: #e4f1eb; --edge: #a9c9bd; min-width: 0; }
+  .issue { --ink: #82422f; --tint: #f8ebe4; --edge: #d5a991; }
+  .tag {
+    display: block;
+    margin-bottom: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    color: var(--ink);
+    background: var(--tint);
+  }
+  .phone {
+    position: relative;
+    height: 292px;
+    isolation: isolate;
+    overflow: hidden;
+    border: 2px solid #2e4a4c;
+    border-radius: 19px;
+    background: #fff;
+  }
+  .status {
+    min-height: 22px;
+    padding: 4px 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: #263d40;
+    font-weight: 650;
+  }
+  .status::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    left: 50%;
+    width: 37px;
+    height: 11px;
+    border-radius: 7px;
+    background: #182f38;
+    transform: translateX(-50%);
+  }
+  .battery { width: 12px; height: 6px; border: 1px solid; border-radius: 2px; background: #67837d; }
+  .phone::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    bottom: 5px;
+    left: 50%;
+    width: 47px;
+    height: 3px;
+    border-radius: 4px;
+    background: #182f38;
+    transform: translateX(-50%);
+  }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 8px; border-bottom: 1px solid #dbe3de; }
+  .list { display: grid; gap: 6px; padding: 8px; }
+  .item {
+    padding: 8px;
+    border: 1px solid #dbe3de;
+    border-radius: 6px;
+    background: #f6f9f7;
+  }
+  .item b, .item small { display: block; }
+  small { color: #48615e; font-size: inherit; }
+  .action { display: inline-block; padding: 4px 6px; border: 1px solid #a9c9bd; border-radius: 5px; color: #245f58; background: #e4f1eb; font-weight: 650; }
+  .callout {
+    border-left: 2px solid var(--edge);
+    padding-left: 7px;
+    margin-top: 8px;
+    color: #405758;
+    overflow-wrap: anywhere;
+  }
+  .callout b, .callout code { color: var(--ink); }
+  code { font-size: inherit; }
+
+  .sheet {
+    position: absolute;
+    z-index: 2;
+    bottom: 0;
+    width: 100%;
+    padding: 7px 8px 16px;
+    border: 1px solid var(--edge);
+    border-bottom: 0;
+    border-radius: 13px 13px 0 0;
+    background: #fff;
+  }
+  .sheet::before { content: ""; display: block; margin: 0 auto 6px; width: 24px; height: 3px; border-radius: 3px; background: #91aca6; }
+  .sheet h3 { display: flex; justify-content: space-between; }
+  .sheet-row { display: flex; justify-content: space-between; border-bottom: 1px solid #dbe3de; padding-block: 5px; }
+  .sheet .action { display: block; margin-top: 5px; text-align: center; color: #fff; background: #28665f; }
+
+  .shade { position: absolute; inset: 0; background: #243f424d; }
+  .sheet-scroll { max-height: 70px; overscroll-behavior-y: contain; overflow-y: auto; }
+  .page-toolbar { justify-content: flex-start; gap: 9px; }
+  .url { padding: 4px 6px; margin: 2px 8px 4px; border-radius: 5px; background: #eef2f0; color: #405758; }
+  .detail { padding: 8px 10px; }
+  .detail p { margin-top: 4px; color: #405758; }
+  .lines { display: grid; gap: 5px; margin: 7px 0 12px; }
+  .lines i { height: 3px; background: #bacfc8; border-radius: 3px; }
+  .lines i:last-child { width: 72%; }
+</style>
+<main class="canvas">
+  <h1>什么时候用弹层，什么时候用页面</h1>
+  <div class="pair">
+    <section class="sample">
+      <h2 class="tag">弹层 · 做一个简单选择</h2>
+      <div class="phone ">
+        <div class="status"><span>9:41</span><span class="battery"></span></div><div class="toolbar"><h3>任务</h3></div><div class="list"><div class="item"><b>查看行程</b><small>今天 · 行程规划</small></div><div class="item"><b>确认预订</b><small>明天 · 出行</small></div><div class="item"><b>整理随身行李</b><small>周五 · 出行</small></div></div><div class="shade"></div><div class="sheet"><h3>排序方式<span>×</span></h3><div class="sheet-scroll"><div class="sheet-row"><span>截止日期</span><b>◉</b></div><div class="sheet-row"><span>最近添加</span><b>○</b></div><div class="sheet-row"><span>标题</span><b>○</b></div><div class="sheet-row"><span>优先级</span><b>○</b></div></div><b class="action">完成</b></div>
+      </div>
+      <p class="callout">在弹层自己的滚动区域设 <code>overscroll-behavior-y: contain</code>，滑到底时背后的任务列表也不动。</p>
+    </section>
+    <section class="sample">
+      <h2 class="tag">页面 · 阅读长内容</h2>
+      <div class="phone ">
+        <div class="status"><span>9:41</span><span class="battery"></span></div><div class="url">/tasks/itinerary</div><div class="toolbar page-toolbar"><b>‹ 返回</b><h3>任务详情</h3></div><div class="detail"><h3>查看行程</h3><p>今天 · 行程规划</p><div class="lines"><i></i><i></i><i></i></div><h3>出行清单</h3><p>核对路线与出发时间。</p><div class="lines"><i></i><i></i><i></i></div><h3>预订备注</h3><div class="lines"><i></i><i></i><i></i></div></div>
+      </div>
+      <p class="callout">详情有独立<b>网址</b>和<b>返回</b>入口。可滚动页面用 <code>min-height: 100svh</code> 保持稳定。</p>
+    </section>
+  </div>
+</main>
+</html>

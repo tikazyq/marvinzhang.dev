@@ -270,3 +270,13 @@
   font-size: 0.875rem;
   padding: 0.1rem 0.4rem;
 }
+
+/* Center the byline as a group against its photo in blog headers. */
+article > header .row > .col > .avatar {
+  align-items: center;
+}
+
+/* Docusaurus reserves a row for social links even when there are none. */
+article > header .row > .col > .avatar .avatar__intro > :last-child:empty {
+  display: none;
+}
