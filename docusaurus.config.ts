@@ -54,6 +54,12 @@ const config: Config = {
         blog: {
           blogSidebarCount: 'ALL',
           showReadingTime: true,
+          readingTime: ({content, defaultReadingTime, locale, options}) =>
+            defaultReadingTime({
+              content: content.replace(/<details\b[\s\S]*?<\/details>/gi, ''),
+              locale,
+              options,
+            }),
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
