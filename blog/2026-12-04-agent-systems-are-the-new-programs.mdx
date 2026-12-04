@@ -1,9 +1,9 @@
 ---
 slug: agent-systems-are-the-new-programs
-title: "Agent Systems Are the New Programs"
-description: "Software engineering is moving up a layer. Running our own agent team showed me what changes when we design, evaluate, and deploy the whole system."
+title: "Agent Systems Are the Next Generation Software"
+description: "What running an agent team taught me about production evals, independent review, staged rollouts, and protecting human attention."
 image: /img/blog/agent-systems-are-the-new-programs/cover.png
-keywords: ["agent systems", "software engineering", "agent evaluation", "multi-agent teams"]
+keywords: ["agent systems", "production evals", "independent review", "staged rollouts", "agent orchestration"]
 tags: ["agents", "software-engineering", "systems-design"]
 authors: [marvin]
 date: 2026-12-04
@@ -11,52 +11,86 @@ unlisted: true
 category: essays
 ---
 
-An agent on our team spotted a problem and sent an alert. The alert landed in a conversation that was already waiting for me to answer a different question. The job that detected the problem finished. The warning still had to wait.
+An agent on our team spotted an operational problem and sent an alert. It landed in the same inbox as a routine decision that was waiting for my answer. The monitor finished its work. The alert was still waiting behind the question.
 
-I used to think about this kind of failure by looking for the function that went wrong. Here I had to look at who could interrupt whom. That rule was part of the program we were running, even though it looked like a team arrangement.
+Reading the two messages, I could tell which one mattered more. The system had no way to act on that difference while the inbox was blocked. The fix called for changing where the warning went and what could interrupt the queue. An open decision and an urgent alert had become dependencies of one another because of how we put the team together. [Running 12 AI Managers: When Should I Step In?](/blog/a-cybernetic-view-of-running-an-agent-team)
 
 {/* truncate */}
 
-## The work moves up a layer
+## From compile, test, execute to design, evaluate, deploy
 
-For most of my career, the thing I shipped was code. I cared how it was **compiled, tested, and executed**. I still care about each of those steps. As we give agents longer jobs, the thing I ship increasingly includes a brief, a choice of tools, a review step, and rules about what can happen without me. I have to **design, evaluate, and deploy** that whole arrangement.
+When I ship a conventional program, I compile the source, run the tests, and execute the result in an environment with defined permissions and dependencies. When I give an agent a job that takes it from a request to a proposed change, I still need all three steps for the code it writes. There is now another thing to ship. I have to design, evaluate, and deploy the system that decides what work to do and where the result goes.
 
-Take a routine change to a repository. An agent reads the brief, edits the files in its own workspace, and hands back a patch and the checks it ran. Someone reviews the change. If something is missing, it goes back for another pass. The code still has its own lifecycle inside that job. The job itself now has a lifecycle I can change. I can give the reviewer a different view of the evidence, run the workflow on old assignments, or roll back a change to who gets to merge.
+For a repository change, the task specification, prompts, and role boundaries serve as source. They say what the worker can change, what evidence it owes the reviewer, and which decisions require approval. The evals and review rubrics serve as a test suite for that arrangement. They exercise cases like an ambiguous brief, a successful build with a missed requirement, or a tool that returns incomplete data. The sandbox, routing rules, and rollout gates form the execution environment. They determine the credentials a run receives, where the result goes, and whether it can have an external effect.
 
-![Traditional software moves from compile to test to execute. Agent systems move from design to evaluate to deploy. Evaluation is statistical and the organization is part of the program.](/img/blog/agent-systems-are-the-new-programs/paradigm-shift.png)
+Suppose an agent proposes a change to a project’s configuration format. The existing code tests can tell us whether the parser accepts the new format. An eval of the agent workflow can check whether the worker found callers that still rely on the old format, whether the reviewer received that evidence, and whether the patch was held when it needed a migration decision. If the worker can decide on a migration by itself, I can change that rule in the workflow and replay the job. The parser tests still run either way. [AI Agents: Engineering Over Intelligence](/blog/ai-agents-engineering)
 
-## Two things change
+![Conventional software goes through compile, test, and execute. Agent systems go through design, evaluate, and deploy.](/img/blog/agent-systems-are-the-new-programs/paradigm-shift.png)
 
-**Evaluation is statistical.** A unit test gives me a pass or a fail for a specific case. Run an agent workflow on the same brief several times and I can get different patches, different tool calls, and different completion times. The average can look fine while the slowest jobs take long enough to leave someone waiting. Two agents can also make the same mistake because they read the same incomplete brief or rely on the same tool output.
+## Evaluation is statistical
 
-So I want to know how often the result meets the brief, which errors reviewers catch, and how long the slowest runs take. When I change a model, prompt, or tool, I want to see those numbers by kind of task over time. The overall pass rate can stay steady while one category gets worse. A green run is one observation. It tells me what happened that time.
+A deterministic unit test gives a verdict for a particular input. Run the same brief through an agent several times and the patch, tool calls, and elapsed time can vary. I want to know what fraction of runs meet the brief, which task types produce the worst failures, and what happens at the slow end of the queue. A healthy average can coexist with a handful of runs that stall the work behind them. Some failures are rare enough that one replay will miss them, and serious enough that I still want a release gate for them.
 
-Review needs a check of its own. If I only count how many patches a reviewer sends back, I learn how often the reviewer intervenes. To see what gets missed, I can replay cases with known defects and spot-check accepted results. Those checks answer different questions.
+A model upgrade might improve routine edits while quietly making compatibility checks worse. A tool update can change which files appear in search results without throwing an error. If I only track one pass rate, those changes can be invisible. I compare runs by task type, keep the model and tool versions with the results, and check a sample of accepted work for defects that made it through. If the acceptance rate rises while that sample gets worse, I have a reason to look at what the reviewer is letting through.
 
-**The organization is part of the program.** Who can approve a change? Does the reviewer see the original brief as well as the patch? What evidence comes back with a handoff? Which messages can reach a person during quiet hours? Each of those choices determines what happens next. Give the agent that wrote the patch the power to approve it and you have changed a branch in the workflow. My earlier piece on cybernetics looks at why an independent check needs its own way to see the work. [Cybernetics and AI Agents](/blog/vsm-cybernetics-system-organization)
+Agreement between agents also needs interpretation. The Agent Sciences Research Initiative found that pairs working on math problems gave the same wrong answer 11.3% of the time without peer reading, compared with 32.9% when they read one another’s work at every step. Each problem compared pairs drawn from eight agents. That experiment suggests a design choice for code review. Give the reviewer the original brief, the patch, and the checks it can inspect. Let it form a judgment before showing it the author’s explanation of why the patch should pass. Two agents can still share the same blind spot, so check reviewers against known defects as well. [Agent Management Science](https://agent-sciences.org/blog/ams/)
 
-## The alert behind the question
+## The organization is part of the program
 
-In that incident, our coordinator had a question open for me. The urgent alert came in while the conversation was still waiting for my answer, so it joined the same queue. The monitor had done its job. We had given the alert a route that depended on a person clearing an unrelated decision first. [The team audit](/blog/a-cybernetic-view-of-running-an-agent-team)
+Who can write a patch, who can approve it, and who can authorize an exception are branches in the workflow. A worker’s output might go to a read-only reviewer, back to the worker for revision, or to a person who can approve an external write. Quiet hours add another branch. Routine questions wait for the next decision batch, while an urgent incident needs a path that works when the normal inbox is busy. For the queued alert, I would test the route by leaving an ordinary approval pending and checking whether the urgent message reaches someone who can act on it.
 
-The design we took from that review was simple. Routine decisions can be grouped for the next check-in. Urgent alerts need a route that works even when an approval is pending. That gives us a case we can actually test. Leave a decision open, raise an urgent alert, and check whether it gets through. A faster model might clear other jobs sooner. This job needs a different route. In my predictions retrospective, the gap between fast dispatch and slow coordination showed up across more than this incident. [Nine months later](/blog/nine-months-later-grading-my-2026-ai-agent-predictions)
+In the 24 hours from December 2 at 12:00 UTC to December 3 at 12:00 UTC, our team merged 133 PRs across eight repositories. The 90th-percentile request-to-start wait was 4.66 seconds for workers and 6 minutes 58 seconds for the coordination lead. In other words, nine out of ten requests in each group started within its threshold. In a separate November 17–30 sample across two hosts, 34% of 1,939 interactions I had with the team took place outside our defined work hours, from 18:00 to 08:59 local time. The sample ended at 18:35 on November 30, so its final day was partial. Putting approvals on my phone made them easier to answer and easier to receive at dinner. [9 Months Later: Grading My 2026 AI Agent Predictions](/blog/nine-months-later-grading-my-2026-ai-agent-predictions)
 
-We build and open-source small pieces for that work, including tools to run jobs in separate workspaces, map repositories, and track decisions and goals.
+When I look at that gap, I want to know which decisions can be delegated under a standing rule, which can be grouped, and which really have to interrupt someone. That gives me three places to change the workflow. Adding workers can help when work is waiting to start. When patches are already piling up for approval, it can make the queue longer. [Cheap Code, Scarce Attention](/blog/cheap-code-scarce-attention)
+
+We also saw independent review surface defects after CI had passed. The author agent has already chosen an interpretation of the brief, and its own checks tend to follow that interpretation. A separate reviewer working read-only can compare the patch directly with the request and ask whether a missing case belongs in the tests. When the case matters, adding it to CI means future reviewers can spend their time on requirements the tests still leave open. [Cybernetics and AI Agents: A Forgotten Old Language](/blog/vsm-cybernetics-system-organization)
+
+## Five Practices for Agent Builders
+
+![Five practices for agent builders. Turn production misses into evals, version the workflow in Git, stage the rollout, cap cost and retries, and route reviews and decisions.](/img/blog/agent-systems-are-the-new-programs/engineering-practices.png)
+
+### 1. Turn real misses into eval cases
+
+Start with every defect that got past CI and surfaced in review or production. Save the brief as it was given, the smallest input that reproduces the miss, the observable evidence of failure, and the behavior that would pass. Strip out credentials and customer data. For the configuration example, the case passes if an existing client can still load its saved settings or the workflow stops for an explicit migration decision.
+
+Run the cases against the current workflow and the candidate when you swap a model or prompt. Give both the same starting inputs and run each more than once. Record how often the workflow catches each known defect before release, and where it catches it. If CI catches a bug that used to require a reviewer, that is progress even if the final catch rate stays flat. Keep a small sample of recent misses out of the tuning set so it can show how the change handles cases it has yet to see.
+
+### 2. Version the job and its permissions in Git
+
+Put role specifications, prompts, skills, and tool permissions in Git. Review changes to them in pull requests. A permission change should show which role gained which operation, on which resource, and under whose approval. Have the runner load the permissions from that reviewed revision and enforce them when a tool is called. A worker that can read a repository and propose a patch may need a completely different set of permissions from a release job.
+
+Pin the exact commit SHA for the configuration each run used, along with the model identifier and tool versions the provider exposes. Attach them to the result. When a task starts failing, that record lets you replay it with the previous prompts and permissions or bisect changes to the workflow. A hosted model can change underneath an alias, so log what the provider actually reports and keep that uncertainty visible when comparing old runs. Roll back the reviewed configuration as a unit if a change regresses.
+
+### 3. Move through gates that limit the blast radius
+
+Start in observation-only shadow mode. Let the system see representative inputs and log the action it would take. Compare the proposed actions with what people actually did. Then let it produce reviewable output in an unlisted or private preview. Someone should be able to inspect the complete result, such as a preview page or a patch, before the system gets credentials that let it act externally.
+
+When that holds up, move to a narrow production slice with explicit limits on where the system can write and a person who can turn it off. Write down the condition that stops the rollout, such as a write outside the authorized resource or a repeated failure on a compatibility case. Rehearse how to disable the new route and return work to the previous one. If an action is hard to undo, keep approval in front of that action. A clean preview earns the next bounded step. It gives you evidence to review before making any broader permission change.
+
+### 4. Tie cost to accepted work and stop repeat failures
+
+We use daily spending caps and track cost per merge. For your version, include the cost of retries, reviews, and runs that end without an accepted result. Divide by accepted work in the same period and compare similar jobs alongside a quality measure, such as escaped defects. A one-line edit and a difficult migration each count as a merge. Grouping them separately makes it easier to see whether the cheaper workflow is doing the same job. [9 Months Later: Grading My 2026 AI Agent Predictions](/blog/nine-months-later-grading-my-2026-ai-agent-predictions)
+
+Enforce the daily cap at dispatch and give each run its own budget. Apply the two-failure rule to the task so restarting the agent cannot reset the count. After two consecutive failures, stop automatic attempts and hand over the last evidence and a diagnosis. A human can decide whether to narrow the task, change the design, or authorize a simpler attempt. This gives a retry somewhere to go besides another run of the same instructions. [Running 12 AI Managers: When Should I Step In?](/blog/a-cybernetic-view-of-running-an-agent-team)
+
+### 5. Put the org chart and quiet hours in the workflow
+
+Write down the decision paths in a form the workflow can enforce. The writer can propose a change, the read-only reviewer can accept or return it, and the person with approval authority can make the exceptional call. Route routine approvals to a batch during work hours. Give urgent interrupts a separate destination and a clear owner. Exercise that route with a pending approval, and check that ordinary questions still stay quiet after hours.
+
+For decisions that need a person, send a short card with the decision, a recommended action, the trade-off, and the evidence behind it. Add when the decision is needed and what happens while it waits. For the configuration patch, the card could recommend holding the rollout until the team agrees how to handle existing files, then link to the failing compatibility check. That gives the approver enough to decide. The run can stay paused while workers move on to independent tasks.
+
+We build a few small tools for our own workflow, including isolated jobs, repository navigation, and decision tracking.
+
+If a workflow already runs in your team, take its last missed requirement and trace it from the brief to the release decision. Where could somebody have seen it in time to change the outcome? That tells you whether to add an eval, give the reviewer better evidence, or move a decision ahead of the action it governs. You can make that change and replay the same job before the next release.
 
 <details>
-<summary>
-{"For builders: lifecycle mapping and system checklist"}
-</summary>
+<summary>Agent system release readiness checklist</summary>
 
-| In conventional software | In an agent system |
-| --- | --- |
-| Source and interface spec | A versioned brief, role boundaries, and the evidence each handoff owes the next role |
-| Tests and review | Repeated runs on representative tasks, with independent review and failures grouped by kind |
-| Executable and runtime | A versioned workflow deployed to isolated workspaces with scoped tool access |
-| Rollback and observability | Restore the previous model, prompts, or routing rules and trace each handoff and approval |
-
-- Keep the exact brief and configuration with each run so you can compare a change against the same work.
-- Record what independent review catches alongside pass rates and slow-run times.
-- Try the handoff and escalation paths with a decision already waiting. Give routine requests and urgent alerts distinct destinations.
+- [ ] Save the brief, configuration SHA, model identifier, and tool versions with each run.
+- [ ] Replay known misses and compare catch rates, escaped defects, and slow runs by task type.
+- [ ] Require a read-only review of the original brief, patch, and evidence before approval.
+- [ ] State the allowed production slice, stop condition, approver, and rollback steps.
+- [ ] Enforce the daily and per-run budgets, and stop automatic attempts after two consecutive failures.
+- [ ] Leave an ordinary approval pending and verify that an urgent alert still reaches its owner during quiet hours.
 
 </details>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给智能体开发者的五个做法</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .canvas {
+      width: 728px;
+      max-width: 100%;
+      padding: 20px;
+      background: #f7f5ed;
+      color: #24342f;
+      font-family: "Noto Sans CJK SC", "DejaVu Sans", sans-serif;
+      font-size: 18px;
+      line-height: 1.42;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+    ol {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 12px;
+      border-left: 2px solid #87ad99;
+    }
+    li {
+      position: relative;
+      padding: 5px 10px 6px;
+      border: 1px solid #b3cbbf;
+      border-radius: 6px;
+      background: #e4efe8;
+    }
+    li + li { margin-top: 7px; }
+    li::before {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #36664f;
+      top: 14px;
+      left: -18px;
+    }
+    strong { display: block; color: #174936; }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <h1>给智能体开发者的五个做法</h1>
+    <ol>
+      <li><strong>用真实漏检做评估</strong>重跑曾经漏掉的缺陷。</li>
+      <li><strong>用 Git 管任务规范</strong>固定提示词、角色和权限的版本。</li>
+      <li><strong>分阶段上线</strong>只观察 → 预览 → 限量写入</li>
+      <li><strong>限制成本与失败次数</strong>按验收成果算成本，失败两次就停。</li>
+      <li><strong>安排审查与消息分流</strong>独立审查，日常决定集中处理。</li>
+    </ol>
+  </main>
+</body>
+</html>

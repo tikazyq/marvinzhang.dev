@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five Practices for Agent Builders</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .canvas {
+      width: 728px;
+      max-width: 100%;
+      padding: 20px;
+      background: #f7f5ed;
+      color: #24342f;
+      font-family: "Noto Sans CJK SC", "DejaVu Sans", sans-serif;
+      font-size: 18px;
+      line-height: 1.42;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+    ol {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 12px;
+      border-left: 2px solid #87ad99;
+    }
+    li {
+      position: relative;
+      padding: 5px 10px 6px;
+      border: 1px solid #b3cbbf;
+      border-radius: 6px;
+      background: #e4efe8;
+    }
+    li + li { margin-top: 7px; }
+    li::before {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #36664f;
+      top: 14px;
+      left: -18px;
+    }
+    strong { display: block; color: #174936; }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <h1>Five Practices for Agent Builders</h1>
+    <ol>
+      <li><strong>Turn misses into evals</strong>Replay defects that got through.</li>
+      <li><strong>Version specs in Git</strong>Pin prompts, roles, and permissions.</li>
+      <li><strong>Stage the rollout</strong>Shadow → preview → limited writes</li>
+      <li><strong>Cap cost and failures</strong>Track cost per accepted result. Stop after two failures.</li>
+      <li><strong>Route reviews and decisions</strong>Separate review. Batch routine asks.</li>
+    </ol>
+  </main>
+</body>
+</html>
