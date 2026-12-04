@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全区与固定底部导航</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #182f38; font-family: "Instrument Sans", system-ui, sans-serif; }
+  :lang(zh) { font-family: "Noto Sans CJK SC", sans-serif; }
+  .canvas {
+    width: 390px;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 16px;
+    border: 1px solid #cedad5;
+    border-radius: 16px;
+    background: #f2f6f3;
+    font-size: 9.7px;
+    line-height: 1.4;
+  }
+  h1 { margin: 0 0 12px; font-size: 15px; line-height: 1.25; }
+  h2, h3, p, figure { margin: 0; }
+  h2, h3 { font-size: inherit; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sample { --ink: #245f58; --tint: #e4f1eb; --edge: #a9c9bd; min-width: 0; }
+  .issue { --ink: #82422f; --tint: #f8ebe4; --edge: #d5a991; }
+  .tag {
+    display: block;
+    margin-bottom: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    color: var(--ink);
+    background: var(--tint);
+  }
+  .phone {
+    position: relative;
+    height: 292px;
+    isolation: isolate;
+    overflow: hidden;
+    border: 2px solid #2e4a4c;
+    border-radius: 19px;
+    background: #fff;
+  }
+  .status {
+    min-height: 22px;
+    padding: 4px 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: #263d40;
+    font-weight: 650;
+  }
+  .status::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    left: 50%;
+    width: 37px;
+    height: 11px;
+    border-radius: 7px;
+    background: #182f38;
+    transform: translateX(-50%);
+  }
+  .battery { width: 12px; height: 6px; border: 1px solid; border-radius: 2px; background: #67837d; }
+  .phone::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    bottom: 5px;
+    left: 50%;
+    width: 47px;
+    height: 3px;
+    border-radius: 4px;
+    background: #182f38;
+    transform: translateX(-50%);
+  }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 8px; border-bottom: 1px solid #dbe3de; }
+  .list { display: grid; gap: 6px; padding: 8px; }
+  .item {
+    padding: 8px;
+    border: 1px solid #dbe3de;
+    border-radius: 6px;
+    background: #f6f9f7;
+  }
+  .item b, .item small { display: block; }
+  small { color: #48615e; font-size: inherit; }
+  .action { display: inline-block; padding: 4px 6px; border: 1px solid #a9c9bd; border-radius: 5px; color: #245f58; background: #e4f1eb; font-weight: 650; }
+  .callout {
+    border-left: 2px solid var(--edge);
+    padding-left: 7px;
+    margin-top: 8px;
+    color: #405758;
+    overflow-wrap: anywhere;
+  }
+  .callout b, .callout code { color: var(--ink); }
+  code { font-size: inherit; }
+
+  .safe-screen .status { min-height: 30px; background: var(--tint); }
+  .safe-screen .toolbar { background: #f6f9f7; }
+  .safe-screen .inset { position: absolute; right: 0; left: 0; border-top: 1px dashed var(--edge); }
+  .safe-screen .top { top: 30px; }
+  .safe-screen .bottom { bottom: 17px; }
+  .nav {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 5px 1px 18px;
+    border-top: 1px solid var(--edge);
+    background: var(--tint);
+    color: var(--ink);
+    text-align: center;
+  }
+  .nav span { white-space: nowrap; }
+  .nav b { display: block; line-height: 1.18; }
+  .issue .safe-screen .toolbar { position: relative; margin-top: -24px; justify-content: center; background: var(--tint); }
+  .wrapper { position: absolute; inset: 43px 0 0; transform: translateY(12px); }
+  .wrapper .nav { position: fixed; bottom: 0; }
+  .wrapper .nav::before {
+    content: "↓";
+    position: absolute;
+    right: 8px;
+    bottom: 100%;
+    padding: 1px 4px;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    background: var(--tint);
+    font-weight: bold;
+  }
+</style>
+<main class="canvas">
+  <h1>安全区与固定底部导航</h1>
+  <div class="pair">
+    <section class="sample issue">
+      <h2 class="tag">避免 · 导航跟着滚动</h2>
+      <div class="phone safe-screen">
+        <div class="status"><span>9:41</span><span class="battery"></span></div><div class="toolbar"><h3>任务</h3></div><div class="wrapper"><div class="list"><div class="item"><b>查看行程</b><small>今天 · 行程规划</small></div><div class="item"><b>确认预订</b><small>明天 · 出行</small></div><div class="item"><b>整理随身行李</b><small>周五 · 出行</small></div></div><div class="nav"><span><b>⌂</b>首页</span><span><b>☷</b>任务</span><span><b>☆</b>收藏</span><span><b>○</b>我的</span></div></div>
+      </div>
+      <p class="callout"><b>变换后的容器</b>把导航栏带到主屏幕指示条上。标题也被顶部开孔挡住。</p>
+    </section>
+    <section class="sample">
+      <h2 class="tag">推荐 · 固定导航</h2>
+      <div class="phone safe-screen">
+        <div class="status"><span>9:41</span><span class="battery"></span></div><div class="inset top"></div><div class="toolbar"><h3>任务</h3><small>今天</small></div><div class="list"><div class="item"><b>查看行程</b><small>今天 · 行程规划</small></div><div class="item"><b>确认预订</b><small>明天 · 出行</small></div><div class="item"><b>整理随身行李</b><small>周五 · 出行</small></div></div><div class="nav"><span><b>⌂</b>首页</span><span><b>☷</b>任务</span><span><b>☆</b>收藏</span><span><b>○</b>我的</span></div><div class="inset bottom"></div>
+      </div>
+      <p class="callout">把固定栏直接放在 <code>&lt;body&gt;</code> 下，用 <code>env(safe-area-inset-top)</code> 和 <code>env(safe-area-inset-bottom)</code> 留出上下安全区。</p>
+    </section>
+  </div>
+</main>
+</html>

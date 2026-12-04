@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>触控热区与间距</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #182f38; font-family: "Instrument Sans", system-ui, sans-serif; }
+  :lang(zh) { font-family: "Noto Sans CJK SC", sans-serif; }
+  .canvas {
+    width: 390px;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 16px;
+    border: 1px solid #cedad5;
+    border-radius: 16px;
+    background: #f2f6f3;
+    font-size: 9.7px;
+    line-height: 1.4;
+  }
+  h1 { margin: 0 0 12px; font-size: 15px; line-height: 1.25; }
+  h2, h3, p, figure { margin: 0; }
+  h2, h3 { font-size: inherit; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sample { --ink: #245f58; --tint: #e4f1eb; --edge: #a9c9bd; min-width: 0; }
+  .issue { --ink: #82422f; --tint: #f8ebe4; --edge: #d5a991; }
+  .tag {
+    display: block;
+    margin-bottom: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    color: var(--ink);
+    background: var(--tint);
+  }
+  .phone {
+    position: relative;
+    height: 292px;
+    isolation: isolate;
+    overflow: hidden;
+    border: 2px solid #2e4a4c;
+    border-radius: 19px;
+    background: #fff;
+  }
+  .status {
+    min-height: 22px;
+    padding: 4px 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: #263d40;
+    font-weight: 650;
+  }
+  .status::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 6px;
+    left: 50%;
+    width: 37px;
+    height: 11px;
+    border-radius: 7px;
+    background: #182f38;
+    transform: translateX(-50%);
+  }
+  .battery { width: 12px; height: 6px; border: 1px solid; border-radius: 2px; background: #67837d; }
+  .phone::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    bottom: 5px;
+    left: 50%;
+    width: 47px;
+    height: 3px;
+    border-radius: 4px;
+    background: #182f38;
+    transform: translateX(-50%);
+  }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 8px; border-bottom: 1px solid #dbe3de; }
+  .list { display: grid; gap: 6px; padding: 8px; }
+  .item {
+    padding: 8px;
+    border: 1px solid #dbe3de;
+    border-radius: 6px;
+    background: #f6f9f7;
+  }
+  .item b, .item small { display: block; }
+  small { color: #48615e; font-size: inherit; }
+  .action { display: inline-block; padding: 4px 6px; border: 1px solid #a9c9bd; border-radius: 5px; color: #245f58; background: #e4f1eb; font-weight: 650; }
+  .callout {
+    border-left: 2px solid var(--edge);
+    padding-left: 7px;
+    margin-top: 8px;
+    color: #405758;
+    overflow-wrap: anywhere;
+  }
+  .callout b, .callout code { color: var(--ink); }
+  code { font-size: inherit; }
+
+  .phone { height: 308px; }
+  .target-card { margin: 8px; padding: 8px; border: 1px solid #dbe3de; border-radius: 6px; background: #f6f9f7; }
+  .targets { display: flex; align-items: center; justify-content: center; padding: 12px 0 4px; gap: 8px; }
+  .target {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    border: 1px dashed var(--ink);
+    border-radius: 7px;
+    color: var(--ink);
+    background: var(--tint);
+    line-height: 1.2;
+  }
+  .primary { width: 48px; height: 48px; color: white; background: #28665f; }
+  .issue .targets { gap: 2px; min-height: 64px; }
+  .issue .target { width: 28px; height: 28px; }
+  .measurement { display: flex; margin-inline: auto; width: max-content; max-width: 100%; align-items: center; gap: 5px; color: var(--ink); }
+  .measurement::before, .measurement::after { content: ""; width: 12px; border-top: 1px solid var(--ink); }
+  .standards { margin-top: 10px; padding: 8px; border: 1px solid #dbe3de; border-radius: 6px; color: #405758; background: #fff; }
+</style>
+<main class="canvas">
+  <h1>触控热区与间距</h1>
+  <div class="pair">
+    <section class="sample issue">
+      <h2 class="tag">避免 · 图标挤在一起</h2>
+      <div class="phone ">
+        <div class="status"><span>9:41</span><span class="battery"></span></div><div class="toolbar"><h3>任务详情</h3></div><div class="target-card"><b>查看行程</b><div class="targets"><span class="target"><b>☆</b></span><span class="target"><b>✓</b></span></div><p class="measurement">28 × 28 CSS px</p></div><div class="list"><div class="item"><b>查看行程</b><small>今天 · 行程规划</small></div><div class="item"><b>确认预订</b><small>明天 · 出行</small></div></div>
+      </div>
+      <p class="callout">虚线框是触控热区。热区又小又挤，容易点错。</p>
+    </section>
+    <section class="sample">
+      <h2 class="tag">推荐 · 热区够大、有标签</h2>
+      <div class="phone ">
+        <div class="status"><span>9:41</span><span class="battery"></span></div><div class="toolbar"><h3>任务详情</h3></div><div class="target-card"><b>查看行程</b><div class="targets"><span class="target"><b>☆</b><span>收藏</span></span><span class="target primary"><b>✓</b><span>完成</span></span></div><p class="measurement">间隔 8 CSS px</p></div><div class="list"><div class="item"><b>查看行程</b><small>今天 · 行程规划</small></div><div class="item"><b>确认预订</b><small>明天 · 出行</small></div></div>
+      </div>
+      <p class="callout"><b>至少 44 × 44 CSS px</b>，主要操作用 <b>48 × 48 CSS px</b>，每个按钮配简短标签。</p>
+    </section>
+  </div>
+  <p class="standards"><b>Apple 人机界面指南</b> · 控件最小 28 × 28 pt，默认热区 44 × 44 pt<br><b>Material</b> · 48 × 48 dp</p>
+</main>
+</html>
