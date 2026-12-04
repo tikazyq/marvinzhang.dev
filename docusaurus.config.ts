@@ -62,6 +62,7 @@ const config: Config = {
             }),
           feedOptions: {
             type: ['rss', 'atom'],
+            limit: false,
             xslt: true,
           },
           onInlineTags: 'warn',
