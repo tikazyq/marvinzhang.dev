@@ -3,19 +3,19 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useBlogPost} from '@docusaurus/plugin-content-blog/client';
 import OriginalInfo from '@theme-original/BlogPostItem/Header/Info';
 import type {Props} from '@theme/BlogPostItem/Header/Info';
-import {AudiencePill, isAudience} from '../../../../components/BlogAudience';
+import {CategoryPill, isCategory} from '../../../../components/BlogCategory';
 
 export default function BlogPostItemHeaderInfo(props: Props): ReactNode {
-  const {metadata: {frontMatter: {audience}}} = useBlogPost();
+  const {metadata: {frontMatter: {category}}} = useBlogPost();
   const {i18n} = useDocusaurusContext();
-  if (!isAudience(audience)) {
+  if (!isCategory(category)) {
     return <OriginalInfo {...props} />;
   }
 
   return (
-    <div className="blog-audience-meta margin-vert--md">
+    <div className="blog-category-meta margin-vert--md">
       <OriginalInfo {...props} />
-      <AudiencePill audience={audience} locale={i18n.currentLocale === 'zh' ? 'zh' : 'en'} />
+      <CategoryPill category={category} locale={i18n.currentLocale === 'zh' ? 'zh' : 'en'} />
     </div>
   );
 }

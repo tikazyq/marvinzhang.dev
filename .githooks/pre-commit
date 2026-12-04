@@ -1,7 +1,7 @@
 #!/bin/sh
 #
 # Blocks a commit that adds AI sentence-rhythm drift to a Chinese blog post, or
-# that ships a post with invalid audience metadata or broken internal cross-links.
+# that ships a post with invalid category metadata or broken internal cross-links.
 #
 # Installed automatically by `pnpm install` (the `prepare` script points
 # core.hooksPath here). To skip once: git commit --no-verify
@@ -40,8 +40,8 @@ done
 if ! git diff --cached --quiet -- 'blog/*.md' 'blog/*.mdx' \
     'i18n/zh/docusaurus-plugin-content-blog/*.md' \
     'i18n/zh/docusaurus-plugin-content-blog/*.mdx' \
-    'scripts/blog-audience.js' 'scripts/validate-audience.js'; then
-  node scripts/validate-audience.js || failed=1
+    'scripts/blog-category.js' 'scripts/validate-category.js'; then
+  node scripts/validate-category.js || failed=1
 fi
 
 # --- Figure type sizes -----------------------------------------------------

@@ -9,7 +9,7 @@ const directories = {
   en: path.join(root, 'blog'),
   zh: path.join(root, 'i18n', 'zh', 'docusaurus-plugin-content-blog'),
 };
-const audiences = ['general', 'technical'];
+const categories = ['essays', 'engineering', 'guides'];
 
 function readPosts(locale) {
   const directory = directories[locale];
@@ -45,4 +45,4 @@ function blogPath(locale, slug = '') {
   return normalizeUrl([locale === 'zh' ? '/zh/blog' : '/blog', slug]);
 }
 
-module.exports = {audiences, blogPath, directories, localizedPosts, readPosts, root};
+module.exports = {categories, blogPath, directories, localizedPosts, readPosts, root};

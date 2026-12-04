@@ -3,12 +3,12 @@ import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync}
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {SaxesParser} from 'saxes';
-import blog from './blog-audience.js';
+import blog from './blog-category.js';
 
-const {audiences, blogPath, localizedPosts, readPosts, root} = blog;
+const {categories, blogPath, localizedPosts, readPosts, root} = blog;
 const labels = {
-  en: {general: 'General', technical: 'Technical'},
-  zh: {general: '通俗', technical: '技术'},
+  en: {essays: 'Essays', engineering: 'Engineering', guides: 'Guides'},
+  zh: {essays: '思考', engineering: '工程', guides: '实战'},
 };
 
 function escapeXml(value) {
@@ -23,7 +23,7 @@ function postPath(value) {
 
 // Parse XML for element boundaries and use offsets to preserve the original
 // bytes of each retained item, including any markup inside its CDATA.
-function splitFeed(xml, audienceByPath, locale) {
+function splitFeed(xml, categoryByPath, locale) {
   const parser = new SaxesParser({xmlns: true});
   const stack = [];
   const items = [];
@@ -62,13 +62,13 @@ function splitFeed(xml, audienceByPath, locale) {
 
     if (name === 'item') {
       const identifiers = [children.get('link'), children.get('guid')].filter(Boolean);
-      let audience;
+      let category;
       for (const identifier of identifiers) {
-        audience = audienceByPath.get(postPath(identifier));
-        if (audience) break;
+        category = categoryByPath.get(postPath(identifier));
+        if (category) break;
       }
-      if (!audience) throw new Error(`Unmapped RSS item: ${identifiers.join(' / ') || '(no link or GUID)'}`);
-      items.push({start, end, audience});
+      if (!category) throw new Error(`Unmapped RSS item: ${identifiers.join(' / ') || '(no link or GUID)'}`);
+      items.push({start, end, category});
     } else if (name === 'title' || name === 'description' || name === 'link' ||
         (element.uri === 'http://www.w3.org/2005/Atom' && element.rel === 'self' && element.href)) {
       metadata.set(element.uri === 'http://www.w3.org/2005/Atom' ? 'self' : name, {...element, end});
@@ -83,15 +83,15 @@ function splitFeed(xml, audienceByPath, locale) {
   const channelLink = metadata.get('link');
   if (!self && !channelLink?.text.trim()) throw new Error('RSS channel is missing its link');
 
-  return Object.fromEntries(audiences.map(audience => {
-    const label = labels[locale][audience];
+  return Object.fromEntries(categories.map(category => {
+    const label = labels[locale][category];
     const selfLink = self
       ? {
           start: self.start,
           end: self.end,
           value: xml.slice(self.start, self.end).replace(/(\shref\s*=\s*)(["'])(.*?)\2/s,
             (_, attribute, quote) => {
-              const href = self.href.replace(/rss\.xml(?=$|[?#])/, `rss-${audience}.xml`);
+              const href = self.href.replace(/rss\.xml(?=$|[?#])/, `rss-${category}.xml`);
               if (href === self.href) throw new Error(`Unexpected RSS self link: ${self.href}`);
               return `${attribute}${quote}${escapeXml(href)}${quote}`;
             }),
@@ -101,7 +101,7 @@ function splitFeed(xml, audienceByPath, locale) {
           start: description.end,
           end: description.end,
           value: '\n    <atom:link xmlns:atom="http://www.w3.org/2005/Atom" ' +
-            `href="${escapeXml(new URL(`rss-${audience}.xml`, channelLink.text.trim().replace(/\/?$/, '/')).href)}" ` +
+            `href="${escapeXml(new URL(`rss-${category}.xml`, channelLink.text.trim().replace(/\/?$/, '/')).href)}" ` +
             'rel="self" type="application/rss+xml"/>',
         };
     const edits = [
@@ -112,13 +112,13 @@ function splitFeed(xml, audienceByPath, locale) {
         value: `<description>${escapeXml(`${description.text} · ${label}`)}</description>`,
       },
       selfLink,
-      ...items.filter(item => item.audience !== audience).map(item => ({...item, value: ''})),
+      ...items.filter(item => item.category !== category).map(item => ({...item, value: ''})),
     ];
     let output = xml;
     for (const {start, end, value} of edits.sort((a, b) => b.start - a.start)) {
       output = output.slice(0, start) + value + output.slice(end);
     }
-    return [audience, output];
+    return [category, output];
   }));
 }
 
@@ -129,8 +129,8 @@ function writeSplitFeeds(build, maps) {
     const source = path.join(directory, 'rss.xml');
     if (locale === 'zh' && !existsSync(source)) continue;
     const xml = readFileSync(source, 'utf8');
-    for (const [audience, content] of Object.entries(splitFeed(xml, maps[locale], locale))) {
-      outputs.push([path.join(directory, `rss-${audience}.xml`), content]);
+    for (const [category, content] of Object.entries(splitFeed(xml, maps[locale], locale))) {
+      outputs.push([path.join(directory, `rss-${category}.xml`), content]);
     }
   }
   for (const [file, content] of outputs) writeFileSync(file, content);
@@ -144,12 +144,20 @@ function selfTest() {
     assert.throws(() => writeSplitFeeds(directory, maps), {code: 'ENOENT'});
     for (const locale of ['en', 'zh']) {
       const base = blogPath(locale);
-      const generalPath = `${base}/2026/10/22/${locale === 'zh' ? '通俗文章' : 'general-post'}`;
-      const technicalPath = `${base}/${locale === 'zh' ? '技术文章' : 'nested/technical-post'}`;
-      maps[locale] = new Map([[generalPath, 'general'], [technicalPath, 'technical']]);
+      const essaysPath = `${base}/2026/10/22/${locale === 'zh' ? '思考文章' : 'essay-post'}`;
+      const engineeringPath = `${base}/${locale === 'zh' ? '工程文章' : 'nested/engineering-post'}`;
+      const guidesPath = `${base}/guide-post`;
+      maps[locale] = new Map([
+        [essaysPath, 'essays'],
+        [engineeringPath, 'engineering'],
+        [guidesPath, 'guides'],
+      ]);
       const url = slug => `https://example.test${encodeURI(slug)}`;
-      const generalItem = `<item><link>${url(generalPath)}/</link><description><![CDATA[😀 <item> & </item>]]></description></item>`;
-      const technicalItem = `<item><link>${url('/unknown')}</link><guid>${url(technicalPath)}</guid></item>`;
+      const items = {
+        essays: `<item><link>${url(essaysPath)}/</link><description><![CDATA[😀 <item> & </item>]]></description></item>`,
+        engineering: `<item><link>${url('/unknown')}</link><guid>${url(engineeringPath)}</guid></item>`,
+        guides: `<item><link>${url(guidesPath)}</link></item>`,
+      };
       const header = '<?xml version="1.0"?>\n<?xml-stylesheet type="text/xsl" href="/rss.xsl"?>';
       const xml = `${header}
 <rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
@@ -157,40 +165,39 @@ function selfTest() {
     <title>Blog &amp; Notes</title>
     <description><![CDATA[An update & more]]></description>
     <atom:link href="${url(base)}/rss.xml" rel="self" type="application/rss+xml"/>
-    ${generalItem}
-    ${technicalItem}
+    ${Object.values(items).join('\n    ')}
   </channel>
 </rss>`;
       const folder = path.join(directory, base);
       mkdirSync(folder, {recursive: true});
       writeFileSync(path.join(folder, 'rss.xml'), xml);
-      maps[locale].fixture = {xml, header, generalItem, technicalItem};
+      maps[locale].fixture = {xml, header, items};
     }
-    assert.equal(writeSplitFeeds(directory, maps), 4);
+    assert.equal(writeSplitFeeds(directory, maps), 6);
     for (const locale of ['en', 'zh']) {
-      const {xml, header, generalItem, technicalItem} = maps[locale].fixture;
+      const {xml, header, items} = maps[locale].fixture;
       const folder = path.join(directory, blogPath(locale));
-      assert.equal(readFileSync(path.join(folder, 'rss.xml'), 'utf8'), xml);
-      for (const [audience, retained, removed] of [
-        ['general', generalItem, technicalItem],
-        ['technical', technicalItem, generalItem],
-      ]) {
-        const output = readFileSync(path.join(folder, `rss-${audience}.xml`), 'utf8');
-        assert.ok(output.startsWith(header) && output.includes(retained) && !output.includes(removed));
-        assert.ok(output.includes(`<title>Blog &amp; Notes · ${labels[locale][audience]}</title>`));
-        assert.ok(output.includes(`<description>An update &amp; more · ${labels[locale][audience]}</description>`));
-        assert.ok(output.includes(`href="https://example.test${blogPath(locale)}/rss-${audience}.xml"`));
+      assert.deepEqual(readFileSync(path.join(folder, 'rss.xml')), Buffer.from(xml));
+      for (const category of categories) {
+        const output = readFileSync(path.join(folder, `rss-${category}.xml`), 'utf8');
+        assert.ok(output.startsWith(header));
+        for (const [itemCategory, item] of Object.entries(items)) {
+          assert.equal(output.includes(item), itemCategory === category);
+        }
+        assert.ok(output.includes(`<title>Blog &amp; Notes · ${labels[locale][category]}</title>`));
+        assert.ok(output.includes(`<description>An update &amp; more · ${labels[locale][category]}</description>`));
+        assert.ok(output.includes(`href="https://example.test${blogPath(locale)}/rss-${category}.xml"`));
         new SaxesParser({xmlns: true}).write(output).close();
       }
     }
     const noSelfLink = maps.en.fixture.xml
       .replace(/<atom:link[^>]+\/>/, '<link>https://example.test/blog</link>')
       .replace(' xmlns:atom="http://www.w3.org/2005/Atom"', '');
-    const insertedLink = splitFeed(noSelfLink, maps.en, 'en').general;
-    assert.ok(insertedLink.includes('href="https://example.test/blog/rss-general.xml"'));
+    const insertedLink = splitFeed(noSelfLink, maps.en, 'en').essays;
+    assert.ok(insertedLink.includes('href="https://example.test/blog/rss-essays.xml"'));
     new SaxesParser({xmlns: true}).write(insertedLink).close();
     assert.throws(() => splitFeed(maps.en.fixture.xml, new Map(), 'en'), /Unmapped RSS item/);
-    console.log('RSS self-test passed for both locales, original feed bytes, XML/CDATA and unmapped items.');
+    console.log('RSS self-test passed for all three categories in both locales, original feed bytes, XML/CDATA and unmapped items.');
   } finally {
     rmSync(directory, {recursive: true, force: true});
   }
@@ -204,9 +211,9 @@ if (process.argv.includes('--self-test')) {
   const maps = Object.fromEntries(['en', 'zh'].map(locale => [
     locale,
     new Map(localizedPosts(locale, english, chinese)
-      .filter(({data}) => data.unlisted !== true && data.draft !== true && audiences.includes(data.audience))
-      .map(({slug, data}) => [postPath(blogPath(locale, slug)), data.audience])),
+      .filter(({data}) => data.unlisted !== true && data.draft !== true && categories.includes(data.category))
+      .map(({slug, data}) => [postPath(blogPath(locale, slug)), data.category])),
   ]));
   const count = writeSplitFeeds(path.join(root, 'build'), maps);
-  console.log(`Wrote ${count} audience RSS feeds.`);
+  console.log(`Wrote ${count} category RSS feeds.`);
 }

@@ -11,12 +11,13 @@ metadata:
 
 Writing principles and voice guidelines for marvinzhang.dev.
 
-## Choose the audience while drafting
+## Choose the category while drafting
 
-Every blog post needs `audience: general` or `audience: technical` in frontmatter. Use the same lowercase value in the English and Chinese versions. Run `pnpm run validate:audience` to check both.
+Every blog post needs `category: essays`, `category: engineering`, or `category: guides` in frontmatter. Use the same lowercase value in the English and Chinese versions. Run `pnpm run validate:category` to check both.
 
-- **General (通俗).** Explain why the subject matters to a non-technical or cross-functional reader in the first two or three sentences. Use everyday words, concrete stakes, a familiar analogy, and a takeaway. Keep repository paths, branch names, hooks, schemas, CLI flags, hashes, and internal agent names out of the body. Link to a technical companion when readers need implementation detail.
-- **Technical (技术).** Lead with the engineering problem and the concrete finding. Use code, commands, architecture diagrams, benchmarks, failure counts, and exact versions or constraints where they help the reader.
+- **Essays (思考).** Explain why the subject matters to a non-technical or cross-functional reader in the first two or three sentences. Use everyday words, concrete stakes, a familiar analogy, and a takeaway. Keep repository paths, branch names, hooks, schemas, CLI flags, hashes, and internal agent names out of the body. Link to a technical companion when readers need implementation detail.
+- **Engineering (工程).** Lead with the engineering problem and the concrete finding. Use code, commands, architecture diagrams, benchmarks, failure counts, and exact versions or constraints where they help the reader.
+- **Guides (实战).** Start with the outcome and prerequisites. Put steps in execution order and include runnable examples and ways to verify the result.
 
 ## Five Core Principles
 

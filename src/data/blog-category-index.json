@@ -7,7 +7,7 @@
       "description": "What happened when 12 AI managers ran real projects, and what we learned about spotting trouble, sharing decisions, and making fixes stick.",
       "date": "2026-12-04T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Cybernetics",
@@ -38,7 +38,7 @@
       "description": "Crawlab Pro reported a healthy service while its web page returned 404. Here's what Duhem checked before release and how to try a check on your own app.",
       "date": "2026-12-03T00:00:00.000Z",
       "readingTimeMinutes": 8,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Testing",
@@ -69,7 +69,7 @@
       "description": "Explore your repository by district, follow file imports, and give coding agents the same map from the command line.",
       "date": "2026-12-01T00:00:00.000Z",
       "readingTimeMinutes": 12,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Software Engineering",
@@ -96,7 +96,7 @@
       "description": "How a 12-manager AI org actually runs—its five-layer structure and collaboration protocols, seven lessons from real incidents, first-week telemetry, and what still stays on my desk.",
       "date": "2026-11-30T00:00:00.000Z",
       "readingTimeMinutes": 21,
-      "audience": "technical",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -123,7 +123,7 @@
       "description": "When you ask AI to build a small website or tool, is Cloudflare actually easier to use, cheaper to run, and worth the tradeoffs? A plain-English look at recent UX upgrades, the $0-$5 pricing ladder, VoidZero, real limits, and how it compares to Vercel, Netlify, Supabase, and AWS.",
       "date": "2026-11-28T00:00:00.000Z",
       "readingTimeMinutes": 21,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -154,7 +154,7 @@
       "description": "{/ The Chinese version is the primary draft; this English version restates it. /}",
       "date": "2026-11-24T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -181,7 +181,7 @@
       "description": "{/*",
       "date": "2026-11-21T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -208,7 +208,7 @@
       "description": "For the past two weeks, more than a hundred agents have been working for me, and I haven't managed a single one directly. I only talk to five agents, who divide the work across open source projects and infrastructure.",
       "date": "2026-11-17T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -235,7 +235,7 @@
       "description": "<!--",
       "date": "2026-08-10T00:00:00.000Z",
       "readingTimeMinutes": 20,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -262,7 +262,7 @@
       "description": "<!--",
       "date": "2026-07-27T00:00:00.000Z",
       "readingTimeMinutes": 13,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -293,7 +293,7 @@
       "description": "{/ The Chinese version is the primary draft; this English version restates it. /}",
       "date": "2026-07-17T00:00:00.000Z",
       "readingTimeMinutes": 15,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Testing",
@@ -324,7 +324,7 @@
       "description": "{/ The Chinese version is the primary draft; this English version restates it. /}",
       "date": "2026-07-13T00:00:00.000Z",
       "readingTimeMinutes": 17,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -355,7 +355,7 @@
       "description": "On March 11, 2025, Anders Hejlsberg published a post titled A 10x Faster TypeScript: Microsoft was porting the TypeScript compiler to Go.",
       "date": "2026-07-06T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -382,7 +382,7 @@
       "description": "The AWS Summit in Shanghai",
       "date": "2026-06-25T00:00:00.000Z",
       "readingTimeMinutes": 24,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -421,7 +421,7 @@
       "description": "{/ Section-by-section English draft. Authoritative source for the English version. /}",
       "date": "2026-05-12T00:00:00.000Z",
       "readingTimeMinutes": 23,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Cybernetics",
@@ -452,7 +452,7 @@
       "description": "Every AI keynote in 2026 opens with the same three slides infrastructure.",
       "date": "2026-04-21T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "general",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -491,7 +491,7 @@
       "description": "Six protocols. Six automation levels. Seventeen tools. Twelve predictions. One interactive map that ties them all together.",
       "date": "2026-03-23T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -522,7 +522,7 @@
       "description": "When SWE-bench scores improved 50% in just 14 months—from Claude 3.5 Sonnet's 49% in October 2024 to Claude 4.5 Opus's 74.4% in January 2026—you'd think AI agents had conquered software engineering. Yet companies deploying these agents at scale tell a different story. Triple Whale's CEO described their production journey: \"GPT-5.2 unlocked a complete architecture shift for us. We collapsed a fragile, multi-agent system into a single mega-agent with 20+ tools... The mega-agent is faster, smarter, and 100x easier to maintain.\"",
       "date": "2026-01-24T00:00:00.000Z",
       "readingTimeMinutes": 21,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -553,7 +553,7 @@
       "description": "Earlier this year, I was amazed by agentic AI coding with Claude Sonnet 3.7. The term \"vibe coding\" hadn't been coined yet, but that's exactly what I was doing—letting AI generate code while I steered the conversation. It felt magical. Until it didn't.",
       "date": "2025-11-27T00:00:00.000Z",
       "readingTimeMinutes": 8,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Open Source",
@@ -592,7 +592,7 @@
       "description": "{/*",
       "date": "2025-10-22T00:00:00.000Z",
       "readingTimeMinutes": 21,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Software Engineering",
@@ -635,7 +635,7 @@
       "description": "<!--",
       "date": "2025-10-09T00:00:00.000Z",
       "readingTimeMinutes": 15,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -666,7 +666,7 @@
       "description": "Introduction: From Theory to Practice",
       "date": "2025-10-05T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "computer-science",
@@ -697,7 +697,7 @@
       "description": "Introduction: The Universal Speed Limit of Code",
       "date": "2025-10-04T00:00:00.000Z",
       "readingTimeMinutes": 25,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "computer-science",
@@ -728,7 +728,7 @@
       "description": "Introduction: The Impossible Dream of Perfect Testing",
       "date": "2025-10-02T00:00:00.000Z",
       "readingTimeMinutes": 20,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Software Engineering",
@@ -759,7 +759,7 @@
       "description": "Picture this: It's Monday morning, and you're sitting in yet another meeting about why your company's LLM application can't seem to move beyond the demo stage. Your team has built a sophisticated GPT-4o-powered agent that handles complex customer inquiries, orchestrates with internal systems through function calls, and even manages multi-step workflows with impressive intelligence. Leadership is excited, budget approved. But six months later, you're still trapped in what industry veterans call \"demo purgatory\"—that endless cycle of promising LLM applications that never quite achieve reliable production deployment.",
       "date": "2025-09-24T00:00:00.000Z",
       "readingTimeMinutes": 22,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -798,7 +798,7 @@
       "description": "Introduction: The Challenge of Complex Feature Development",
       "date": "2025-09-16T00:00:00.000Z",
       "readingTimeMinutes": 18,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Software Engineering",
@@ -833,7 +833,7 @@
       "description": "\"Context engineering is building dynamic systems to provide the right information and tools in the right format such that the LLM can plausibly accomplish the task.\" — LangChain",
       "date": "2025-09-14T00:00:00.000Z",
       "readingTimeMinutes": 15,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -864,7 +864,7 @@
       "description": "Introduction",
       "date": "2025-09-10T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "AI",
@@ -895,7 +895,7 @@
       "description": "As a developer, if you want to quickly build AI-driven applications, Vercel AI SDK is an ideal choice. It's an open-source TypeScript toolkit developed by the creators of Next.js, designed to simplify AI integration processes, allowing you to focus on business logic rather than underlying complexity. Through unified APIs, multi-provider support, and streaming responses, it significantly lowers development barriers, helping developers go from concept to production in a short time. In this technical blog post, I will argue from the perspectives of overview, core advantages, practical examples, comparisons with other tools, real-world application cases, community feedback, and potential challenges that we should leverage Vercel AI SDK to accelerate AI application development. Particularly noteworthy is its newly launched AI Elements component library, which serves as an out-of-the-box AI application UI framework, deeply integrated with the AI SDK, providing extremely high extensibility and customization capabilities, further enhancing development efficiency.",
       "date": "2025-08-19T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "AI",
@@ -926,7 +926,7 @@
       "description": "Introduction",
       "date": "2025-08-15T00:00:00.000Z",
       "readingTimeMinutes": 11,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "TypeScript",
@@ -957,7 +957,7 @@
       "description": "This article is based on a presentation by Stanford University researcher Yegor Denisov-Blanch at the AIEWF 2025 conference, which analyzed real data from nearly 100,000 developers across hundreds of companies. Those interested and able can watch the full presentation on YouTube.",
       "date": "2025-08-05T00:00:00.000Z",
       "readingTimeMinutes": 8,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "TypeScript",
@@ -988,7 +988,7 @@
       "description": "Introduction",
       "date": "2025-02-11T00:00:00.000Z",
       "readingTimeMinutes": 9,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -1011,7 +1011,7 @@
       "description": "Introduction",
       "date": "2024-08-31T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -1026,7 +1026,7 @@
       "description": "\"If I had asked people what they wanted, they would have said faster horses\" -- Henry Ford",
       "date": "2024-02-01T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -1057,7 +1057,7 @@
       "description": "Introduction to SRead",
       "date": "2023-10-24T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -1072,7 +1072,7 @@
       "description": "Introduction",
       "date": "2023-10-18T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "AI",
@@ -1087,7 +1087,7 @@
       "description": "Introduction",
       "date": "2023-10-14T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "AI",
@@ -1102,7 +1102,7 @@
       "description": "Introduction",
       "date": "2023-10-10T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "engineering",
       "tags": [
         {
           "label": "Project Management",
@@ -1133,7 +1133,7 @@
       "description": "\"Reading is an adventure of the mind, and knowledge is the fuel for the soul.\"",
       "date": "2023-10-05T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -1148,7 +1148,7 @@
       "description": "Introduction",
       "date": "2023-10-01T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "AI",
@@ -1167,7 +1167,7 @@
       "description": "Introduction",
       "date": "2023-06-03T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "AI",
@@ -1198,7 +1198,7 @@
       "description": "Introduction",
       "date": "2023-05-21T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Frontend",
@@ -1225,7 +1225,7 @@
       "description": "Introduction",
       "date": "2023-04-08T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Algorithms",
@@ -1240,7 +1240,7 @@
       "description": "Introduction",
       "date": "2023-03-25T00:00:00.000Z",
       "readingTimeMinutes": 8,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Algorithms",
@@ -1255,7 +1255,7 @@
       "description": "Introduction",
       "date": "2023-01-18T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "AI",
@@ -1274,7 +1274,7 @@
       "description": "Introduction",
       "date": "2023-01-11T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Frontend",
@@ -1305,7 +1305,7 @@
       "description": "Introduction",
       "date": "2022-12-09T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Architecture",
@@ -1336,7 +1336,7 @@
       "description": "Introduction",
       "date": "2022-11-14T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Architecture",
@@ -1351,7 +1351,7 @@
       "description": "Introduction",
       "date": "2022-11-11T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Backend",
@@ -1366,7 +1366,7 @@
       "description": "Introduction",
       "date": "2022-11-04T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "guides",
       "tags": [
         {
           "label": "Data Analysis",
@@ -1381,7 +1381,7 @@
       "description": "Introduction",
       "date": "2022-10-30T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Data Analysis",
@@ -1396,7 +1396,7 @@
       "description": "Introduction",
       "date": "2022-10-25T00:00:00.000Z",
       "readingTimeMinutes": 9,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Backend",
@@ -1411,7 +1411,7 @@
       "description": "Introduction",
       "date": "2022-10-21T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "DevOps",
@@ -1426,7 +1426,7 @@
       "description": "Introduction",
       "date": "2022-10-18T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Algorithms",
@@ -1441,7 +1441,7 @@
       "description": "Introduction",
       "date": "2022-10-14T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "AI",
@@ -1464,7 +1464,7 @@
       "description": "Introduction",
       "date": "2022-10-11T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "DevOps",
@@ -1479,7 +1479,7 @@
       "description": "Introduction",
       "date": "2022-10-06T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Data Analysis",
@@ -1494,7 +1494,7 @@
       "description": "Introduction",
       "date": "2022-10-02T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Backend",
@@ -1509,7 +1509,7 @@
       "description": "Introduction",
       "date": "2022-09-28T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Project Management",
@@ -1524,7 +1524,7 @@
       "description": "Preface",
       "date": "2021-11-19T00:00:00.000Z",
       "readingTimeMinutes": 10,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Frontend",
@@ -1555,7 +1555,7 @@
       "description": "Introduction",
       "date": "2021-04-05T00:00:00.000Z",
       "readingTimeMinutes": 17,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "Project Management",
@@ -1586,7 +1586,7 @@
       "description": "Introduction",
       "date": "2021-03-24T00:00:00.000Z",
       "readingTimeMinutes": 20,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Frontend",
@@ -1617,7 +1617,7 @@
       "description": "Preface",
       "date": "2021-03-09T00:00:00.000Z",
       "readingTimeMinutes": 22,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Frontend",
@@ -1648,7 +1648,7 @@
       "description": "Introduction",
       "date": "2021-03-02T00:00:00.000Z",
       "readingTimeMinutes": 24,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Frontend",
@@ -1679,7 +1679,7 @@
       "description": "Introduction",
       "date": "2021-02-22T00:00:00.000Z",
       "readingTimeMinutes": 21,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "Frontend",
@@ -1710,7 +1710,7 @@
       "description": "Introduction",
       "date": "2021-02-03T00:00:00.000Z",
       "readingTimeMinutes": 18,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "TypeScript",
@@ -1733,7 +1733,7 @@
       "description": "Background",
       "date": "2019-09-25T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "Open Source",
@@ -1762,7 +1762,7 @@
       "description": "把实际工作交给 12 个 AI 经理之后，我怎么及时发现问题、把日常决定交给团队，又怎么避免同样的事一再发生。",
       "date": "2026-12-04T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "控制论",
@@ -1793,7 +1793,7 @@
       "description": "Crawlab Pro 的健康检查全绿，打开网页却返回 404。说说 Duhem 当时查到了什么，以及怎么给自己的应用加一道发布前检查。",
       "date": "2026-12-03T00:00:00.000Z",
       "readingTimeMinutes": 11,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "测试",
@@ -1824,7 +1824,7 @@
       "description": "在浏览器里看代码分区，顺着导入关系找到源码。编码智能体也能从命令行查同一张图。",
       "date": "2026-12-01T00:00:00.000Z",
       "readingTimeMinutes": 14,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "软件工程",
@@ -1851,7 +1851,7 @@
       "description": "AI 管理团队扩到 12 个项目经理后，我们的五层组织与协作协议怎么运转、实跑两周踩出的 7 条硬教训，以及首周遥测和留权边界。",
       "date": "2026-11-30T00:00:00.000Z",
       "readingTimeMinutes": 25,
-      "audience": "technical",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -1878,7 +1878,7 @@
       "description": "当你用 AI 做出一个小网站或小工具，放到 Cloudflare 上到底省不省心、花多少钱、哪里还会卡壳？从体验变化、0 到 5 美元账单、收购 VoidZero、锁定与国内限制，到横向对比 Vercel、Netlify、Supabase 和 AWS，给个人创作者一份实话实说的判断。",
       "date": "2026-11-28T00:00:00.000Z",
       "readingTimeMinutes": 26,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -1909,7 +1909,7 @@
       "description": "{/ 中文为初稿语言，本文是权威版本；英文版由本文重述而来。 /}",
       "date": "2026-11-24T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -1936,7 +1936,7 @@
       "description": "{/*",
       "date": "2026-11-21T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -1963,7 +1963,7 @@
       "description": "<!--",
       "date": "2026-11-17T00:00:00.000Z",
       "readingTimeMinutes": 18,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -1990,7 +1990,7 @@
       "description": "<!--",
       "date": "2026-08-10T00:00:00.000Z",
       "readingTimeMinutes": 20,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2017,7 +2017,7 @@
       "description": "<!--",
       "date": "2026-07-27T00:00:00.000Z",
       "readingTimeMinutes": 13,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2048,7 +2048,7 @@
       "description": "{/ 中文为初稿语言，本文是权威版本；英文版由本文重述而来。 /}",
       "date": "2026-07-17T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "测试",
@@ -2079,7 +2079,7 @@
       "description": "{/ 中文为初稿语言，本文是权威版本；英文版由本文重述而来。 /}",
       "date": "2026-07-13T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2110,7 +2110,7 @@
       "description": "2025 年 3 月 11 日，Anders Hejlsberg 发表了一篇题为 A 10x Faster TypeScript 的公告：微软要把 TypeScript 编译器移植到 Go。",
       "date": "2026-07-06T00:00:00.000Z",
       "readingTimeMinutes": 22,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2137,7 +2137,7 @@
       "description": "亚马逊云科技中国峰会",
       "date": "2026-06-25T00:00:00.000Z",
       "readingTimeMinutes": 26,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2176,7 +2176,7 @@
       "description": "{/ 中文译稿，逐节翻译。每节英文确认后立即翻译同一节。 /}",
       "date": "2026-05-12T00:00:00.000Z",
       "readingTimeMinutes": 26,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "控制论",
@@ -2207,7 +2207,7 @@
       "description": "2026 年的每一场 AI 发布会都是同样三张幻灯片开场：更大的模型、更快的芯片、更聪明的 Agent。真正缺失的是第四张——这些东西到底怎么送到用户面前。而这张缺失的幻灯片，恰好就是接下来十年价值最集中的地方。它不会靠又一轮模型微调产生，而会靠我们这个技术栈里最不性感的那一层：基础设施（Infrastructure，俗称 Infra）。",
       "date": "2026-04-21T00:00:00.000Z",
       "readingTimeMinutes": 20,
-      "audience": "general",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2246,7 +2246,7 @@
       "description": "六大协议。六个自动化级别。十七款工具。十二项预测。一张交互式全景图将它们串联起来。",
       "date": "2026-03-23T00:00:00.000Z",
       "readingTimeMinutes": 17,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2277,7 +2277,7 @@
       "description": "SWE-bench 评分在短短 14 个月内提升了 50%——从 2024 年 10 月 Claude 3.5 Sonnet 的 49% 跃升至 2026 年 1 月 Claude 4.5 Opus 的 74.4%——你可能会认为 AI 智能体（AI Agents）已经征服了软件工程领域。然而，大规模部署这些智能体的企业却讲述着不同的故事。Triple Whale 的 CEO 描述了他们的生产环境实践：\"GPT-5.2 为我们解锁了一次彻底的架构转型。我们将一个脆弱的多智能体系统简化为单个配备 20 多种工具的超级智能体……这个超级智能体更快、更智能， 维护难度降低了 100 倍 。\"",
       "date": "2026-01-24T00:00:00.000Z",
       "readingTimeMinutes": 24,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2308,7 +2308,7 @@
       "description": "今年年初，我被 Claude Sonnet 3.7 的 AI 编程能力深深震撼。那时 \"Vibe Coding\" 这个词还没流行起来，但我做的正是这件事——让 AI 生成代码，我只负责引导对话。感觉像魔法一样神奇。直到问题开始浮现。",
       "date": "2025-11-27T00:00:00.000Z",
       "readingTimeMinutes": 9,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "开源",
@@ -2347,7 +2347,7 @@
       "description": "{/*",
       "date": "2025-10-22T00:00:00.000Z",
       "readingTimeMinutes": 24,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "软件工程",
@@ -2390,7 +2390,7 @@
       "description": "<!--",
       "date": "2025-10-09T00:00:00.000Z",
       "readingTimeMinutes": 15,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2421,7 +2421,7 @@
       "description": "引言：从理论走向实践",
       "date": "2025-10-05T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "computer-science",
@@ -2452,7 +2452,7 @@
       "description": "引言：代码的宇宙速度限制",
       "date": "2025-10-04T00:00:00.000Z",
       "readingTimeMinutes": 30,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "computer-science",
@@ -2483,7 +2483,7 @@
       "description": "引言：完美测试的不可能之梦",
       "date": "2025-10-02T00:00:00.000Z",
       "readingTimeMinutes": 23,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "软件工程",
@@ -2514,7 +2514,7 @@
       "description": "想象一个再熟悉不过的场景：周一上午，你又坐在会议室里复盘，为什么公司的 LLM 应用始终冲不出展示环境。团队已经搭了一个看起来很“聪明”的、由 GPT-4o 驱动的智能代理：能理解复杂客户咨询、通过函数调用串起内部系统，甚至还能看似自主地编排多步骤流程。那时领导层一度热情高涨，预算批得很快，Roadmap 也写得漂亮。可六个月过去，项目仍困在资深从业者口中的 demo hell（“演示炼狱”）——永远在演示，始终不上真正可承压的生产。",
       "date": "2025-09-24T00:00:00.000Z",
       "readingTimeMinutes": 23,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2553,7 +2553,7 @@
       "description": "引言：复杂功能开发的挑战",
       "date": "2025-09-16T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "软件工程",
@@ -2588,7 +2588,7 @@
       "description": "\"上下文工程是构建动态系统，以正确格式提供正确信息和工具，使 LLM 能够合理完成任务的方法。\"  — LangChain",
       "date": "2025-09-14T00:00:00.000Z",
       "readingTimeMinutes": 15,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2619,7 +2619,7 @@
       "description": "引言",
       "date": "2025-09-10T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "人工智能",
@@ -2650,7 +2650,7 @@
       "description": "作为一名开发者，如果你想快速构建 AI 驱动的应用，Vercel AI SDK 是一个理想的选择。它是一个开源的 TypeScript 工具包，由 Next.js 的创建者开发而成，旨在简化 AI 集成过程，让你专注于业务逻辑而非底层复杂性。 通过统一的 API、多提供商支持和流式响应等特性，它显著降低了开发门槛，帮助开发者在短时间内从概念到上线。 在这篇技术博客中，我将从概述、核心优势、实际示例、与其他工具的比较、真实世界应用案例、社区反馈、潜在挑战等方面主张：我们应该利用 Vercel AI SDK 来加速 AI 应用的构建。特别值得一提的是，其新推出的 AI Elements 组件库，作为开箱即用的 AI 应用 UI 框架，与 AI SDK 深度集成，提供极高的扩展性和自定义能力，进一步提升了开发效率。",
       "date": "2025-08-19T00:00:00.000Z",
       "readingTimeMinutes": 18,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "人工智能",
@@ -2681,7 +2681,7 @@
       "description": "引言",
       "date": "2025-08-15T00:00:00.000Z",
       "readingTimeMinutes": 12,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "TypeScript",
@@ -2712,7 +2712,7 @@
       "description": "本文内容基于斯坦福大学研究员 Yegor Denisov-Blanch 在 AIEWF 2025 大会上的演讲，该研究分析了来自数百家公司的近 10 万名开发者的真实数据。感兴趣并有条件的可以去 YouTube 观看全部演讲内容。",
       "date": "2025-08-05T00:00:00.000Z",
       "readingTimeMinutes": 10,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "TypeScript",
@@ -2743,7 +2743,7 @@
       "description": "引言",
       "date": "2025-02-11T00:00:00.000Z",
       "readingTimeMinutes": 10,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2766,7 +2766,7 @@
       "description": "前言",
       "date": "2024-08-31T00:00:00.000Z",
       "readingTimeMinutes": 16,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2781,7 +2781,7 @@
       "description": "“如果我当年去问顾客他们想要什么，他们肯定会告诉我：一匹更快的马” -- 亨利•福特",
       "date": "2024-02-01T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2812,7 +2812,7 @@
       "description": "Introduction to SRead",
       "date": "2023-10-24T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2827,7 +2827,7 @@
       "description": "引言",
       "date": "2023-10-18T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "人工智能",
@@ -2842,7 +2842,7 @@
       "description": "引言",
       "date": "2023-10-14T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "人工智能",
@@ -2857,7 +2857,7 @@
       "description": "引言",
       "date": "2023-10-10T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "engineering",
       "tags": [
         {
           "label": "项目管理",
@@ -2888,7 +2888,7 @@
       "description": "“阅读是心灵的冒险，知识是灵魂的燃料。”",
       "date": "2023-10-05T00:00:00.000Z",
       "readingTimeMinutes": 3,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -2903,7 +2903,7 @@
       "description": "引言",
       "date": "2023-10-01T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "人工智能",
@@ -2922,7 +2922,7 @@
       "description": "引子",
       "date": "2023-06-03T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "人工智能",
@@ -2953,7 +2953,7 @@
       "description": "引子",
       "date": "2023-05-21T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "前端",
@@ -2980,7 +2980,7 @@
       "description": "引子",
       "date": "2023-04-08T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "算法",
@@ -2995,7 +2995,7 @@
       "description": "浅谈算法：关于智能爬虫的探索",
       "date": "2023-03-25T00:00:00.000Z",
       "readingTimeMinutes": 8,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "算法",
@@ -3010,7 +3010,7 @@
       "description": "引子",
       "date": "2023-01-18T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "人工智能",
@@ -3029,7 +3029,7 @@
       "description": "引子",
       "date": "2023-01-11T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "前端",
@@ -3060,7 +3060,7 @@
       "description": "引子",
       "date": "2022-12-09T00:00:00.000Z",
       "readingTimeMinutes": 8,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "架构",
@@ -3091,7 +3091,7 @@
       "description": "引子",
       "date": "2022-11-14T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "架构",
@@ -3106,7 +3106,7 @@
       "description": "引子",
       "date": "2022-11-11T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "后端",
@@ -3121,7 +3121,7 @@
       "description": "引子",
       "date": "2022-11-04T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "guides",
       "tags": [
         {
           "label": "数据分析",
@@ -3136,7 +3136,7 @@
       "description": "引子",
       "date": "2022-10-30T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "数据分析",
@@ -3151,7 +3151,7 @@
       "description": "引子",
       "date": "2022-10-25T00:00:00.000Z",
       "readingTimeMinutes": 9,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "后端",
@@ -3166,7 +3166,7 @@
       "description": "引子",
       "date": "2022-10-21T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "DevOps",
@@ -3181,7 +3181,7 @@
       "description": "引子",
       "date": "2022-10-18T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "算法",
@@ -3196,7 +3196,7 @@
       "description": "引子",
       "date": "2022-10-14T00:00:00.000Z",
       "readingTimeMinutes": 6,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "人工智能",
@@ -3219,7 +3219,7 @@
       "description": "引子",
       "date": "2022-10-11T00:00:00.000Z",
       "readingTimeMinutes": 4,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "DevOps",
@@ -3234,7 +3234,7 @@
       "description": "引子",
       "date": "2022-10-06T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "数据分析",
@@ -3249,7 +3249,7 @@
       "description": "引子",
       "date": "2022-10-02T00:00:00.000Z",
       "readingTimeMinutes": 5,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "后端",
@@ -3264,7 +3264,7 @@
       "description": "引子",
       "date": "2022-09-28T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "项目管理",
@@ -3279,7 +3279,7 @@
       "description": "前言",
       "date": "2021-11-19T00:00:00.000Z",
       "readingTimeMinutes": 10,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "前端",
@@ -3310,7 +3310,7 @@
       "description": "前言",
       "date": "2021-04-05T00:00:00.000Z",
       "readingTimeMinutes": 18,
-      "audience": "general",
+      "category": "essays",
       "tags": [
         {
           "label": "项目管理",
@@ -3341,7 +3341,7 @@
       "description": "前言",
       "date": "2021-03-24T00:00:00.000Z",
       "readingTimeMinutes": 21,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "前端",
@@ -3372,7 +3372,7 @@
       "description": "前言",
       "date": "2021-03-09T00:00:00.000Z",
       "readingTimeMinutes": 24,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "前端",
@@ -3403,7 +3403,7 @@
       "description": "前言",
       "date": "2021-03-02T00:00:00.000Z",
       "readingTimeMinutes": 27,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "前端",
@@ -3434,7 +3434,7 @@
       "description": "前言",
       "date": "2021-02-22T00:00:00.000Z",
       "readingTimeMinutes": 22,
-      "audience": "technical",
+      "category": "guides",
       "tags": [
         {
           "label": "前端",
@@ -3465,7 +3465,7 @@
       "description": "前言",
       "date": "2021-02-03T00:00:00.000Z",
       "readingTimeMinutes": 19,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "TypeScript",
@@ -3488,7 +3488,7 @@
       "description": "背景",
       "date": "2019-09-25T00:00:00.000Z",
       "readingTimeMinutes": 7,
-      "audience": "technical",
+      "category": "engineering",
       "tags": [
         {
           "label": "开源",

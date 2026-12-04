@@ -2,10 +2,10 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {calculateReadingTime} from '@docusaurus/plugin-content-blog/lib/readingTime.js';
 import docusaurusUtils from '@docusaurus/utils';
-import blog from './blog-audience.js';
+import blog from './blog-category.js';
 
 const {DEFAULT_PARSE_FRONT_MATTER, normalizeTags, parseMarkdownFile, readDataFile} = docusaurusUtils;
-const {audiences, blogPath, directories, localizedPosts, readPosts, root} = blog;
+const {categories, blogPath, directories, localizedPosts, readPosts, root} = blog;
 const english = readPosts('en');
 const chinese = readPosts('zh');
 
@@ -24,8 +24,8 @@ async function generateLocale(locale) {
       removeContentTitle: true,
     });
     if (frontMatter.unlisted === true || frontMatter.draft === true) continue;
-    if (!audiences.includes(frontMatter.audience)) {
-      throw new Error(`${file}: expected audience: general or technical`);
+    if (!categories.includes(frontMatter.category)) {
+      throw new Error(`${file}: expected category: essays, engineering, or guides`);
     }
 
     const rawDate = frontMatter.date;
@@ -51,7 +51,7 @@ async function generateLocale(locale) {
         content.replace(/<details\b[\s\S]*?<\/details>/gi, ''),
         locale,
       )),
-      audience: frontMatter.audience,
+      category: frontMatter.category,
       tags,
     });
   }
@@ -60,7 +60,7 @@ async function generateLocale(locale) {
 
 const en = await generateLocale('en');
 const zh = await generateLocale('zh');
-const destination = path.join(root, 'src', 'data', 'blog-audience-index.json');
+const destination = path.join(root, 'src', 'data', 'blog-category-index.json');
 mkdirSync(path.dirname(destination), {recursive: true});
 writeFileSync(destination, `${JSON.stringify({en, zh}, null, 2)}\n`);
 console.log(`Indexed ${en.length} EN and ${zh.length} ZH blog routes.`);
