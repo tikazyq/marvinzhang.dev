@@ -3,52 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>从传统软件到 Agent 系统</title>
+  <title>交付的东西变了</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; }
     .canvas {
-      width: 760px;
+      width: 728px;
       max-width: 100%;
-      padding: 28px;
+      padding: 20px;
       background: #f7f5ed;
-      color: #1d292a;
+      color: #24342f;
       font-family: "Noto Sans CJK SC", "DejaVu Sans", sans-serif;
+      font-size: 18px;
+      line-height: 1.42;
     }
-    section + section { margin-top: 20px; }
     h1 {
-      margin: 0 0 8px;
-      font-size: 29px;
-      line-height: 1.3;
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+    section + section { margin-top: 16px; }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
     }
     .flow {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      gap: 8px;
-      font-size: 19px;
-      line-height: 1.4;
+      gap: 6px;
     }
     .step {
-      padding: 10px 4px;
-      border: 1px solid #a8b8b9;
-      border-radius: 8px;
-      background: #e7eeed;
+      padding: 8px 2px;
+      border: 1px solid #a9bab5;
+      border-radius: 6px;
+      background: #e9efec;
       text-align: center;
       font-weight: 700;
     }
     .agents .step {
-      border-color: #8fb2a1;
-      background: #cee8d9;
+      border-color: #87ad99;
+      background: #d8ebdf;
       color: #174936;
     }
     aside {
-      margin-top: 18px;
-      padding: 9px 12px;
-      border-left: 3px solid #bd8545;
-      background: #f3e8d7;
-      font-size: 19px;
-      line-height: 1.4;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border-left: 3px solid #a66b30;
+      background: #f1e7d5;
     }
     aside p { margin: 0; }
     aside p + p { margin-top: 4px; }
@@ -56,25 +58,30 @@
 </head>
 <body>
   <main class="canvas">
+    <h1>交付的东西变了</h1>
     <section>
-      <h1>传统软件</h1>
+      <h2>传统软件</h2>
       <div class="flow">
-        <span class="step">编译</span><span aria-hidden="true">→</span>
-        <span class="step">测试</span><span aria-hidden="true">→</span>
+        <span class="step">编译</span>
+        <span aria-hidden="true">→</span>
+        <span class="step">测试</span>
+        <span aria-hidden="true">→</span>
         <span class="step">执行</span>
       </div>
     </section>
     <section class="agents">
-      <h1>Agent 系统</h1>
+      <h2>智能体系统</h2>
       <div class="flow">
-        <span class="step">设计</span><span aria-hidden="true">→</span>
-        <span class="step">评估</span><span aria-hidden="true">→</span>
+        <span class="step">设计</span>
+        <span aria-hidden="true">→</span>
+        <span class="step">评估</span>
+        <span aria-hidden="true">→</span>
         <span class="step">部署</span>
       </div>
     </section>
     <aside>
-      <p>评估要看多次运行的表现</p>
-      <p>团队分工也是程序的一部分</p>
+      <p>评估要看多次运行的结果。</p>
+      <p>组织也是程序的一部分。</p>
     </aside>
   </main>
 </body>
