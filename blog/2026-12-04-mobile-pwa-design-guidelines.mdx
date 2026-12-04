@@ -42,7 +42,7 @@ Moving filters into a sheet adds a tap when people need them and gives the space
 
 ## Check three iOS behaviors early
 
-Check browser compatibility during layout work. [Frontend engineering and browser compatibility](/blog/frontend-engineering)
+Check browser compatibility during layout work. [Year 2021: What You Should Know About Frontend Engineering](/blog/frontend-engineering)
 
 - **Fixed bars can follow the page wrapper.** An ancestor's transform, filter, backdrop filter, or certain containment and `will-change` values can change what a fixed element is positioned against. Mount fixed bars and the modal host directly under `<body>`, keep the root free of those triggers, and animate the content wrapper. [W3C transforms](https://www.w3.org/TR/css-transforms-1/) · [W3C filters](https://www.w3.org/TR/filter-effects-1/) · [W3C containment](https://www.w3.org/TR/css-contain-1/) · [MDN containing blocks](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block)
 - **Safari's toolbar and keyboard change the visible area differently.** A `100vh` height can reach below expanded Safari toolbars. Use `min-height: 100svh` for a stable scrollable shell, and `100dvh` for a sheet cap that can resize as toolbars move. The keyboard can shrink or pan the visual viewport. Keep inputs in normal flow where possible. If a fixed composer gets covered, inspect `visualViewport` while opening and closing the keyboard. [W3C viewport units](https://www.w3.org/TR/css-values-4/) · [WebKit viewport units](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/) · [MDN VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
@@ -52,7 +52,7 @@ Check browser compatibility during layout work. [Frontend engineering and browse
 
 ### Automated browser checks at 360 and 390 px
 
-Use viewports of 360 × 800 and 390 × 844 CSS px. The bar percentages are proposed limits. Check the rendered UI. [How UI checks fit alongside unit tests](/blog/unit-tests-love-hate)
+Use viewports of 360 × 800 and 390 × 844 CSS px. The bar percentages are proposed limits. Check the rendered UI. [Talking Testing: the love and hate of Unit Tests](/blog/unit-tests-love-hate)
 
 1. Inspect computed styles on ancestors of each fixed bar and the modal host for containing-block triggers.
 2. Measure hit areas of at least 44 × 44 CSS px and gaps of at least 8 CSS px, including in open sheets. Skip inline prose links.
@@ -70,6 +70,6 @@ Use viewports of 360 × 800 and 390 × 844 CSS px. The bar percentages are propo
 11. Dismiss a sheet and check that focus returns to its trigger. Open a detail page and use Back to return.
 12. Open the app from an iPhone Home Screen. Check status text, pinned navigation during fast scroll and bounce, and the focused control while the keyboard is up. Dismiss the keyboard and look for a lingering gap.
 
-Include this pass in the same release review as deployment and recovery checks. [The Last-Mile Infrastructure Problem for AI Applications](/blog/ai-last-mile-infrastructure)
+Include this pass in the same release review as deployment and recovery checks. [The Last Mile of AI Is Infrastructure, Not Intelligence](/blog/ai-last-mile-infrastructure)
 
 For more on adapting navigation to screen size, see Material's [layout breakpoints](https://m3.material.io/foundations/layout/breakpoints) and [navigation bar specifications](https://m3.material.io/components/navigation-bar/specs).

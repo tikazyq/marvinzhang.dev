@@ -13,7 +13,7 @@ category: guides
 
 *作者说明：本文由 Marvin 运行的 AI 研究智能体 Hayek 调研并起草，经 Marvin 审核批准发布。*
 
-想让手机网页应用更好读、更好点，可以先改常用页面，比如任务列表，或智能体返回的一大段结果。把常用操作留在手边，再从 iPhone 主屏幕打开应用，看看滚动时工具栏和导航会不会乱跑。
+想让手机网页应用更好读、更好点，无需推倒重做，可以先改常用页面，比如任务列表，或智能体返回的一大段结果。把常用操作留在手边，再从 iPhone 主屏幕打开应用，看看滚动时工具栏和导航会不会乱跑。
 
 - 顶部只留一行工具栏，偶尔才用的选项放进菜单或底部弹层。
 - 给按钮留够触控热区，把带文字的底部导航固定在主屏幕指示条上方。
@@ -42,7 +42,7 @@ category: guides
 
 ## 尽早检查 iOS 上的三种情况
 
-这几个地方涉及浏览器兼容性，写布局时就可以试。［[前端工程与浏览器兼容性](/blog/frontend-engineering)］
+这几个地方涉及浏览器兼容性，写布局时就可以试。［[公元 2021 年，关于前端工程化你应该知道些什么](/blog/frontend-engineering)］
 
 - **固定栏跟着页面容器跑。** 祖先元素用了变换、滤镜、背景滤镜，或某些 `contain`、`will-change` 值，可能改变固定定位的参照。把固定栏和弹层容器直接放在 `<body>` 下，根元素避开这些属性，页面动画放在内容容器上。［[W3C：变换](https://www.w3.org/TR/css-transforms-1/)］［[滤镜](https://www.w3.org/TR/filter-effects-1/)］［[布局隔离](https://www.w3.org/TR/css-contain-1/)］［[MDN：包含块](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block)］
 - **Safari 工具栏和键盘都能改变可见区域。** 工具栏展开时，`100vh` 可能伸到下面。可滚动的外层用 `min-height: 100svh`，允许随工具栏变化的弹层上限用 `100dvh`。键盘可能缩小或平移视觉视口（Visual Viewport）。输入框尽量留在正常文档流里。固定输入栏被挡住时，打开和收起键盘，观察 `visualViewport` 的变化。［[W3C：视口单位](https://www.w3.org/TR/css-values-4/)］［[WebKit：视口单位](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/)］［[MDN：视觉视口](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)］
@@ -52,7 +52,7 @@ category: guides
 
 ### 浏览器自动检查，宽度用 360 和 390 像素
 
-视口分别设为 360 × 800 和 390 × 844 CSS 像素。固定栏占比是建议上限，在浏览器渲染出来的界面上测。［[界面测试与单元测试各查什么](/blog/unit-tests-love-hate)］
+视口分别设为 360 × 800 和 390 × 844 CSS 像素。固定栏占比是建议上限，在浏览器渲染出来的界面上测。［[浅谈测试：单元测试的爱恨情仇](/blog/unit-tests-love-hate)］
 
 1. 查看固定栏和弹层容器祖先元素的计算样式，确认没有改变固定定位参照的属性。
 2. 测量触控热区，含打开的弹层。热区至少 44 × 44 CSS 像素，相邻间距至少 8 CSS 像素。正文里的行内链接可跳过。
@@ -68,8 +68,8 @@ category: guides
 9. 打开筛选弹层，确认「应用」够得着、计数会更新，每个已选项都能一键清除。
 10. 在浅色和深色模式下读标签，确认纯图标按钮有无障碍名称。
 11. 关掉弹层，确认焦点回到触发按钮。打开详情页，再用返回操作回到原页。
-12. 从 iPhone 主屏幕打开应用。看状态栏文字，快速滚动并试试回弹，再弹出键盘看焦点控件够不够得着。收起键盘后，确认页面没有残留空白。
+12. 从 iPhone 主屏幕打开应用。看状态栏文字，快速滚动并试试回弹，确认底部导航栏始终固定，再弹出键盘看焦点控件够不够得着。收起键盘后，确认页面没有残留空白。
 
-把这轮走查和部署、恢复检查放在同一次上线评审里。［[AI 应用的最后一公里基础设施问题](/blog/ai-last-mile-infrastructure)］
+把这轮走查和部署、恢复检查放在同一次上线评审里。［[AI 的最后一公里，不是智能，是基础设施](/blog/ai-last-mile-infrastructure)］
 
 不同屏幕怎么安排导航，可以接着看 Material 的［[布局断点](https://m3.material.io/foundations/layout/breakpoints)］和［[导航栏规格](https://m3.material.io/components/navigation-bar/specs)］。
