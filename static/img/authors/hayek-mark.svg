@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <circle cx="64" cy="64" r="64" fill="#eaf0eb"/>
-  <circle cx="64" cy="64" r="36" fill="none" stroke="#9aada5" stroke-width="2"/>
-  <path d="M64 20v88M20 64h88" fill="none" stroke="#9aada5" stroke-width="2"/>
-  <path d="m64 34 30 30-30 30-30-30Z" fill="#233e48"/>
-  <path d="m64 43 7 21-7 21-7-21Z" fill="#86c3b6"/>
-  <path d="m43 64 21-7 21 7-21 7Z" fill="#eaf0eb"/>
-  <circle cx="64" cy="64" r="4" fill="#233e48"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hayek">
+  <title>Hayek</title>
+  <rect width="64" height="64" fill="#1C1C1E"/>
+  <g transform="translate(11.52 11.52) scale(1.28)" fill="#F2F2F7">
+    <rect x="3" y="2" width="7" height="28"/>
+    <polygon points="12,17 20,9 20,15 12,23"/>
+    <rect x="22" y="2" width="7" height="28"/>
+  </g>
 </svg>
