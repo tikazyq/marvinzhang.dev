@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone screen space</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Instrument Sans", "Noto Sans CJK SC", sans-serif; color: #182f38; }
+  .canvas {
+    width: 390px;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 18px;
+    border: 1px solid #cedad5;
+    border-radius: 16px;
+    background: #f2f6f3;
+    font-size: 1.125rem;
+    line-height: 1.38;
+  }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.015em; }
+  .subtitle { margin: 3px 0 16px; color: #415b5f; }
+  .panel {
+    --bar: #a55a43;
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border: 1px solid #dbe3de;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .panel + .panel { margin-top: 10px; }
+  .compact { --bar: #28665f; }
+  .phone {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 390 / 844;
+    overflow: hidden;
+    border: 2px solid #2e4a4c;
+    border-radius: 13px;
+    background: #e4edeb;
+  }
+  .bar { display: flex; flex-direction: column; flex: var(--height); background: var(--bar); }
+  .bar span { flex: var(--height); }
+  .bar span + span { border-top: 1px solid #fff9; }
+  .reading { flex: var(--height); min-height: 0; position: relative; padding-inline: 8px; display: grid; align-content: start; }
+  .reading i { display: block; height: 3px; margin-bottom: 5px; border-radius: 2px; background: #9ab5af; }
+  .reading i:first-child { margin-top: 8px; }
+  .reading i:nth-child(2n) { width: 78%; }
+  .reading i:nth-child(3n) { width: 90%; }
+  h2 { margin: 0 0 4px; font-size: 1.125rem; }
+  p { margin: 0; }
+  .notes { margin-bottom: 10px; color: #415b5f; }
+  .metric { color: #82422f; }
+  .compact .metric { color: #245f58; }
+</style>
+<main class="canvas">
+  <h1>Phone screen space</h1>
+  <p class="subtitle">390 × 844 px example</p>
+  <section class="panel">
+    <div class="phone" aria-hidden="true">
+      <div class="bar" style="--height: 212"><span style="--height: 106"></span><span style="--height: 52"></span><span style="--height: 54"></span></div>
+      <div class="reading" style="--height: 528"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bar" style="--height: 104"></div>
+    </div>
+    <div>
+      <h2>Crowded layout</h2>
+      <p class="notes">Stacked bars and sticky filters</p>
+      <p class="metric"><strong>316 px for controls (37%)</strong></p>
+      <p>528 px for content</p>
+    </div>
+  </section>
+  <section class="panel compact">
+    <div class="phone" aria-hidden="true">
+      <div class="bar" style="--height: 76"></div>
+      <div class="reading" style="--height: 686"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bar" style="--height: 82"><span style="--height: 48"></span><span style="--height: 34"></span></div>
+    </div>
+    <div>
+      <h2>Compact layout</h2>
+      <p class="notes">One top bar, filter sheet, pinned bottom nav</p>
+      <p class="metric"><strong>686 px for content (81%)</strong></p>
+      <p>158 px for controls</p>
+    </div>
+  </section>
+</main>

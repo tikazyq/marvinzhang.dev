@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手机屏幕空间怎么分</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Instrument Sans", "Noto Sans CJK SC", sans-serif; color: #182f38; }
+  .canvas {
+    width: 390px;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: 18px;
+    border: 1px solid #cedad5;
+    border-radius: 16px;
+    background: #f2f6f3;
+    font-size: 1.125rem;
+    line-height: 1.38;
+  }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -.015em; }
+  .subtitle { margin: 3px 0 16px; color: #415b5f; }
+  .panel {
+    --bar: #a55a43;
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border: 1px solid #dbe3de;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .panel + .panel { margin-top: 10px; }
+  .compact { --bar: #28665f; }
+  .phone {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 390 / 844;
+    overflow: hidden;
+    border: 2px solid #2e4a4c;
+    border-radius: 13px;
+    background: #e4edeb;
+  }
+  .bar { display: flex; flex-direction: column; flex: var(--height); background: var(--bar); }
+  .bar span { flex: var(--height); }
+  .bar span + span { border-top: 1px solid #fff9; }
+  .reading { flex: var(--height); min-height: 0; position: relative; padding-inline: 8px; display: grid; align-content: start; }
+  .reading i { display: block; height: 3px; margin-bottom: 5px; border-radius: 2px; background: #9ab5af; }
+  .reading i:first-child { margin-top: 8px; }
+  .reading i:nth-child(2n) { width: 78%; }
+  .reading i:nth-child(3n) { width: 90%; }
+  h2 { margin: 0 0 4px; font-size: 1.125rem; }
+  p { margin: 0; }
+  .notes { margin-bottom: 10px; color: #415b5f; }
+  .metric { color: #82422f; }
+  .compact .metric { color: #245f58; }
+</style>
+<main class="canvas">
+  <h1>手机屏幕空间怎么分</h1>
+  <p class="subtitle">以 390 × 844 像素为例</p>
+  <section class="panel">
+    <div class="phone" aria-hidden="true">
+      <div class="bar" style="--height: 212"><span style="--height: 106"></span><span style="--height: 52"></span><span style="--height: 54"></span></div>
+      <div class="reading" style="--height: 528"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bar" style="--height: 104"></div>
+    </div>
+    <div>
+      <h2>拥挤布局</h2>
+      <p class="notes">多行工具栏和固定筛选项</p>
+      <p class="metric"><strong>控件占 316 像素（37%）</strong></p>
+      <p>正文可用 528 像素</p>
+    </div>
+  </section>
+  <section class="panel compact">
+    <div class="phone" aria-hidden="true">
+      <div class="bar" style="--height: 76"></div>
+      <div class="reading" style="--height: 686"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bar" style="--height: 82"><span style="--height: 48"></span><span style="--height: 34"></span></div>
+    </div>
+    <div>
+      <h2>紧凑布局</h2>
+      <p class="notes">单行工具栏、筛选弹层<br>固定底栏</p>
+      <p class="metric"><strong>正文可用 686 像素（81%）</strong></p>
+      <p>控件占 158 像素</p>
+    </div>
+  </section>
+</main>
