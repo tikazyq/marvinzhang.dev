@@ -10,7 +10,9 @@ on:
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.mdx'
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.md'
       - 'blog/**/*.mdx'
+      - 'blog/**/*.md'
       - 'scripts/validate-*.js'
+      - 'scripts/blog-audience.js'
       - 'scripts/*-baseline.json'
       - 'drafts/**/figures/*.html'
       - '.github/workflows/validate-zh-formatting.yml'
@@ -21,7 +23,9 @@ on:
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.mdx'
       - 'i18n/zh/docusaurus-plugin-content-blog/**/*.md'
       - 'blog/**/*.mdx'
+      - 'blog/**/*.md'
       - 'scripts/validate-*.js'
+      - 'scripts/blog-audience.js'
       - 'scripts/*-baseline.json'
       - 'drafts/**/figures/*.html'
       - '.github/workflows/validate-zh-formatting.yml'
@@ -88,6 +92,10 @@ jobs:
         if: '!cancelled()'
         run: pnpm run validate:zh-spacing
 
+      - name: Validate blog audience and translation parity
+        if: '!cancelled()'
+        run: pnpm run validate:audience
+
       - name: Comment on PR with results
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v9
@@ -96,7 +104,7 @@ jobs:
             const issue_number = context.issue.number;
             const message = `## ⚠️ Blog Checks Failed
 
-            Five checks run here. The job log says which one failed and points at the
+            Six checks run here. The job log says which one failed and points at the
             exact lines — start there.
 
             **Bold formatting**
@@ -146,6 +154,9 @@ jobs:
             Size per element, not by one multiplier: title 32px on an 860px canvas,
             nothing else above 21px. Cut copy to pay for larger type, and drop
             \`min-height\` with it. Rule: \`.agents/skills/foundation/formatting/SKILL.md\`.
+
+            **Audience** — set \`audience: general\` or \`audience: technical\` on every post
+            and use the same value in both translations. Run \`pnpm run validate:audience\`.
 
             ### Formatting Rules
             

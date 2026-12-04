@@ -9,7 +9,7 @@
     "start": "docusaurus start",
     "dev": "docusaurus start",
     "dev:zh": "docusaurus start --locale zh",
-    "build": "docusaurus build",
+    "build": "node scripts/generate-audience-index.mjs && docusaurus build && node scripts/split-rss-by-audience.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
@@ -38,12 +38,16 @@
     "validate:internal-links": "node scripts/validate-internal-links.js",
     "validate:internal-links:update-baseline": "node scripts/validate-internal-links.js --update-baseline",
     "validate:figure-type": "node scripts/validate-figure-type.js",
-    "validate:figure-type:update-baseline": "node scripts/validate-figure-type.js --update-baseline"
+    "validate:figure-type:update-baseline": "node scripts/validate-figure-type.js --update-baseline",
+    "validate:audience": "node scripts/validate-audience.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.8.1",
+    "@docusaurus/plugin-content-blog": "3.8.1",
     "@docusaurus/preset-classic": "3.8.1",
+    "@docusaurus/theme-common": "3.8.1",
     "@docusaurus/theme-mermaid": "^3.8.1",
+    "@docusaurus/utils": "3.8.1",
     "@mdx-js/react": "^3.0.0",
     "@vercel/analytics": "^1.5.0",
     "clsx": "^2.0.0",
@@ -53,13 +57,16 @@
     "prism-react-renderer": "^2.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-icons": "^5.5.0"
+    "react-icons": "^5.5.0",
+    "saxes": "6.0.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.8.1",
+    "@docusaurus/theme-classic": "3.8.1",
     "@docusaurus/tsconfig": "3.8.1",
     "@docusaurus/types": "3.8.1",
     "@mermaid-js/mermaid-cli": "^11.10.1",
+    "@types/react": "19.1.12",
     "glob": "^11.0.3",
     "playwright": "^1.55.0",
     "postcss": "^8.5.6",
