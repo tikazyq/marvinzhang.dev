@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 年预测回顾</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5efe6; color: #222a34; font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.canvas { width: 738px; padding: 32px 36px; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 22px; }
+p, th, td { font-size: 18px; line-height: 1.45; }
+p { margin: 0; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+th, td { padding: 9px 0; border-bottom: 1px solid #d8cbbd; }
+thead th { color: #4b535d; }
+th:first-child { width: 29%; }
+.result { display: flex; align-items: center; gap: 10px; }
+.value { min-width: 1ch; font-variant-numeric: tabular-nums; }
+.bar { display: inline-block; height: 12px; width: calc(var(--count) * 17px); border-radius: 2px; background: #24615a; }
+.blog { background: #934c35; }
+.callout { margin-top: 20px; padding: 11px 16px; background: #ead9c9; border-left: 4px solid #934c35; }
+</style>
+</head>
+<body>
+  <main class="canvas">
+    <h1>2026 年预测回顾</h1>
+    <table aria-label="三月预测与博客判断的评级统计">
+      <thead><tr><th scope="col">评级</th><th scope="col">三月（12 条）</th><th scope="col">博客（6 条）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">猜对</th><td><span class="result"><strong class="value">3</strong><span class="bar" style="--count: 3"></span></span></td><td><span class="result"><strong class="value">3</strong><span class="bar blog" style="--count: 3"></span></span></td></tr>
+        <tr><th scope="row">部分猜对</th><td><span class="result"><strong class="value">6</strong><span class="bar" style="--count: 6"></span></span></td><td><span class="result"><strong class="value">2</strong><span class="bar blog" style="--count: 2"></span></span></td></tr>
+        <tr><th scope="row">猜错</th><td><strong class="value">0</strong></td><td><strong class="value">0</strong></td></tr>
+        <tr><th scope="row">还太早</th><td><span class="result"><strong class="value">3</strong><span class="bar" style="--count: 3"></span></span></td><td><span class="result"><strong class="value">1</strong><span class="bar blog" style="--count: 1"></span></span></td></tr>
+      </tbody>
+    </table>
+    <p class="callout"><strong>最大的偏差。</strong>原以为 ACP 会让传统编辑器占优，结果胜出的是集成式工作台。</p>
+  </main>
+</body>
+</html>

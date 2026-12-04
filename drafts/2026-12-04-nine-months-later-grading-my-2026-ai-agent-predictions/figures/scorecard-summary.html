@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the 2026 forecasts graded</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5efe6; color: #222a34; font-family: "Inter", system-ui, sans-serif; }
+.canvas { width: 738px; padding: 32px 36px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0 0 22px; }
+p, th, td, .period { font-size: 18px; line-height: 1.35; }
+p { margin: 0; }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+th, td { padding: 9px 0; border-bottom: 1px solid #d8cbbd; }
+thead th { color: #4b535d; }
+th:first-child { width: 29%; }
+.result { display: flex; align-items: center; gap: 10px; }
+.value { min-width: 1ch; font-variant-numeric: tabular-nums; }
+.bar { display: inline-block; height: 12px; width: calc(var(--count) * 17px); border-radius: 2px; background: #24615a; }
+.blog { background: #934c35; }
+.callout { margin-top: 20px; padding: 11px 16px; background: #ead9c9; border-left: 4px solid #934c35; }
+</style>
+</head>
+<body>
+  <main class="canvas">
+    <h1>How the 2026 forecasts graded</h1>
+    <table aria-label="Grade counts for March predictions and blog bets">
+      <thead><tr><th scope="col">Grade</th><th scope="col">March (12)</th><th scope="col">Blog (6)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Right</th><td><span class="result"><strong class="value">3</strong><span class="bar" style="--count: 3"></span></span></td><td><span class="result"><strong class="value">3</strong><span class="bar blog" style="--count: 3"></span></span></td></tr>
+        <tr><th scope="row">Partly</th><td><span class="result"><strong class="value">6</strong><span class="bar" style="--count: 6"></span></span></td><td><span class="result"><strong class="value">2</strong><span class="bar blog" style="--count: 2"></span></span></td></tr>
+        <tr><th scope="row">Wrong</th><td><strong class="value">0</strong></td><td><strong class="value">0</strong></td></tr>
+        <tr><th scope="row">Too early</th><td><span class="result"><strong class="value">3</strong><span class="bar" style="--count: 3"></span></span></td><td><span class="result"><strong class="value">1</strong><span class="bar blog" style="--count: 1"></span></span></td></tr>
+      </tbody>
+    </table>
+    <p class="callout"><strong>Biggest miss.</strong> ACP was expected to favor classic editors; integrated workbenches won instead.</p>
+  </main>
+</body>
+</html>
