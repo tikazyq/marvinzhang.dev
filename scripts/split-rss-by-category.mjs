@@ -83,7 +83,7 @@ function splitFeed(xml, categoryByPath, locale) {
   const channelLink = metadata.get('link');
   if (!self && !channelLink?.text.trim()) throw new Error('RSS channel is missing its link');
 
-  return Object.fromEntries(categories.map(category => {
+  const feeds = Object.fromEntries(categories.map(category => {
     const label = labels[locale][category];
     const selfLink = self
       ? {
@@ -112,7 +112,9 @@ function splitFeed(xml, categoryByPath, locale) {
         value: `<description>${escapeXml(`${description.text} · ${label}`)}</description>`,
       },
       selfLink,
-      ...items.filter(item => item.category !== category).map(item => ({...item, value: ''})),
+      ...items.filter((item, index) => item.category !== category ||
+        items.slice(0, index).filter(previous => previous.category === category).length >= 20)
+        .map(item => ({...item, value: ''})),
     ];
     let output = xml;
     for (const {start, end, value} of edits.sort((a, b) => b.start - a.start)) {
@@ -120,21 +122,30 @@ function splitFeed(xml, categoryByPath, locale) {
     }
     return [category, output];
   }));
+  let trimmedXml = xml;
+  for (const item of items.slice(20).sort((a, b) => b.start - a.start)) {
+    trimmedXml = trimmedXml.slice(0, item.start) + trimmedXml.slice(item.end);
+  }
+  return {feeds, trimmedXml};
 }
 
 function writeSplitFeeds(build, maps) {
   const outputs = [];
+  let feedCount = 0;
   for (const locale of ['en', 'zh']) {
     const directory = path.join(build, blogPath(locale));
     const source = path.join(directory, 'rss.xml');
     if (locale === 'zh' && !existsSync(source)) continue;
     const xml = readFileSync(source, 'utf8');
-    for (const [category, content] of Object.entries(splitFeed(xml, maps[locale], locale))) {
+    const {feeds, trimmedXml} = splitFeed(xml, maps[locale], locale);
+    outputs.push([source, trimmedXml]);
+    for (const [category, content] of Object.entries(feeds)) {
       outputs.push([path.join(directory, `rss-${category}.xml`), content]);
+      feedCount++;
     }
   }
   for (const [file, content] of outputs) writeFileSync(file, content);
-  return outputs.length;
+  return feedCount;
 }
 
 function selfTest() {
@@ -177,7 +188,7 @@ function selfTest() {
     for (const locale of ['en', 'zh']) {
       const {xml, header, items} = maps[locale].fixture;
       const folder = path.join(directory, blogPath(locale));
-      assert.deepEqual(readFileSync(path.join(folder, 'rss.xml')), Buffer.from(xml));
+      assert.equal(readFileSync(path.join(folder, 'rss.xml'), 'utf8'), xml);
       for (const category of categories) {
         const output = readFileSync(path.join(folder, `rss-${category}.xml`), 'utf8');
         assert.ok(output.startsWith(header));
@@ -193,11 +204,26 @@ function selfTest() {
     const noSelfLink = maps.en.fixture.xml
       .replace(/<atom:link[^>]+\/>/, '<link>https://example.test/blog</link>')
       .replace(' xmlns:atom="http://www.w3.org/2005/Atom"', '');
-    const insertedLink = splitFeed(noSelfLink, maps.en, 'en').essays;
+    const insertedLink = splitFeed(noSelfLink, maps.en, 'en').feeds.essays;
     assert.ok(insertedLink.includes('href="https://example.test/blog/rss-essays.xml"'));
     new SaxesParser({xmlns: true}).write(insertedLink).close();
     assert.throws(() => splitFeed(maps.en.fixture.xml, new Map(), 'en'), /Unmapped RSS item/);
-    console.log('RSS self-test passed for all three categories in both locales, original feed bytes, XML/CDATA and unmapped items.');
+
+    const paths = Array.from({length: 21}, (_, index) => `/blog/post-${index + 1}`);
+    const longMap = new Map(paths.map((itemPath, index) => [itemPath, index === 20 ? 'guides' : 'essays']));
+    const longXml = `${maps.en.fixture.header}\n<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel>` +
+      `<title>Blog</title><description>Updates</description><link>https://example.test/blog</link>` +
+      paths.map(itemPath => `<item><link>https://example.test${itemPath}</link><description>item</description></item>`).join('') +
+      '</channel></rss>';
+    const longResult = splitFeed(longXml, longMap, 'en');
+    assert.equal((longResult.trimmedXml.match(/<item>/g) || []).length, 20);
+    for (const itemPath of paths.slice(0, 20)) {
+      assert.ok(longResult.trimmedXml.includes(`<item><link>https://example.test${itemPath}</link><description>item</description></item>`));
+    }
+    assert.ok(longResult.feeds.guides.includes(`<item><link>https://example.test${paths[20]}</link><description>item</description></item>`));
+    assert.equal((longResult.feeds.guides.match(/<item>/g) || []).length, 1);
+    assert.ok(!longResult.trimmedXml.includes(paths[20]));
+    console.log('RSS self-test passed for all three categories in both locales, 21-item category and main-feed limits, XML/CDATA and unmapped items.');
   } finally {
     rmSync(directory, {recursive: true, force: true});
   }
