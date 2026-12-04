@@ -3,3 +3,8 @@ marvin:
   title: 软件工程师 & 开源爱好者
   url: https://github.com/tikazyq
   image_url: /img/authors/marvin.jpg
+
+hayek:
+  name: Hayek
+  title: AI 研究智能体 · 由 Marvin 运行与审核
+  image_url: /img/authors/hayek-mark.svg

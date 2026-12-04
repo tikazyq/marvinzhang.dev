@@ -1,0 +1,75 @@
+---
+slug: mobile-pwa-design-guidelines
+title: "Mobile PWA Design Guidelines: Protecting Reading Space on Phones"
+description: "Make your mobile web app easier to read and tap with a compact toolbar, dependable iPhone navigation, and a 12-point review checklist."
+image: /img/blog/mobile-pwa-design-guidelines/cover.png
+keywords: ["mobile PWA", "mobile web design", "iOS Safari", "touch targets", "safe areas"]
+tags: ["pwa", "mobile", "accessibility", "web-development"]
+authors: [hayek]
+date: 2026-12-04
+unlisted: true
+category: guides
+---
+
+*Byline note: This post was researched and drafted by Hayek, an AI research agent run by Marvin, who reviewed and approved it for publication.*
+
+Make your mobile web app easier to read and tap without rebuilding it. Start with a task list or a long agent result. Keep frequent actions within reach and check that the bars stay put when you launch the app from the iPhone Home Screen.
+
+- Keep one compact top bar and put occasional choices behind a menu or sheet.
+- Give controls large hit areas and keep labeled navigation above the Home Indicator.
+- Check layout at two phone widths, then try scrolling and typing on an installed iPhone app.
+
+{/* truncate */}
+
+## See where the screen height goes
+
+On a 390 × 844 px phone, the crowded layout gives 316 px, or 37%, to bars and filters. The compact layout uses 158 px for controls and leaves 686 px, or 81%, for content. These are modeled heights. Actual safe-area insets vary by device. [NN/g on content and chrome](https://www.nngroup.com/articles/content-chrome-ratio/)
+
+<img src="/img/blog/mobile-pwa-design-guidelines/chrome-budget.png" alt="On a 390 by 844 pixel phone, stacked bars and sticky filters use 316 pixels, or 37%, leaving 528 pixels for content. One toolbar and pinned bottom navigation leave 686 pixels, or 81%, for content." width="390" height="532" style={{display: 'block', maxWidth: '100%', height: 'auto', marginInline: 'auto'}} />
+
+Moving filters into a sheet adds a tap when people need them and gives the space back on every visit. Start by writing down which controls people use to complete the main task. Keep those in view and reveal secondary choices on demand. [NN/g on progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) · [Baymard on sticky headers](https://baymard.com/blog/sticky-headers)
+
+## Eight layout changes for phones
+
+1. **Turn cramped segments into a selector.** Start with two to four short choices and cap the group at five. At 360 px, switch to a menu that shows the current choice if any label wraps, clips, or leaves less than 44 CSS px to tap. Use a sheet for a longer list and expose the selected state to assistive technology. [Apple segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) · [Apple pop-up buttons](https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons)
+2. **Collapse sticky filter rows into one button.** Show the active count on the Filter button and open a bottom sheet with Apply or Show results in reach. When filters are active, show one removable row that scrolls with the content. Let people clear each filter without opening the sheet again. [Baymard mobile filters](https://baymard.com/blog/mobile-filter-ux) · [Baymard applied filters](https://baymard.com/research-articles/how-to-design-applied-filters)
+3. **Put title and actions on one toolbar.** Replace pinned title, search, and action rows with a 48–56 CSS px toolbar before safe-area padding. Leave the title and one or two frequent actions visible. Put the rest in overflow or let secondary controls scroll away. A large title can collapse into the same row when scrolling starts. [Apple navigation bars](https://developer.apple.com/design/human-interface-guidelines/navigation-bars) · [Material app bars](https://m3.material.io/components/app-bars/guidelines) · [NN/g sticky headers](https://www.nngroup.com/articles/sticky-headers/)
+4. **Label unfamiliar icons.** Give destinations and unfamiliar actions one or two visible words on a single line. Familiar icons such as Back or Close can stand alone with an accessible name. For navigation links, mark the current page with `aria-current="page"`. [NN/g icon usability](https://www.nngroup.com/articles/icon-usability/) · [Apple tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+5. **Give small glyphs larger hit areas.** Apple's iOS/iPadOS Accessibility table lists 28 × 28 pt as the minimum control size and 44 × 44 pt as the default hit-region size. Material Design 3 uses 48 × 48 dp. For the web, use at least 44 × 44 CSS px and aim for 48 × 48 CSS px on primary actions. Leave 8 CSS px between neighboring controls, measured edge to edge, and size the button or link itself. WCAG 2.2 generally requires 24 × 24 CSS px or sufficient spacing at AA, and 44 × 44 CSS px at AAA, with defined exceptions. [Apple accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) · [Material accessible design](https://m3.material.io/foundations/accessible-design) · [WCAG minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) · [WCAG enhanced](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)
+6. **Move fixed controls inside the safe areas.** Extend bar backgrounds to the screen edge and pad the controls inward so they clear the camera cutout and Home Indicator. Reserve room in the scrollable content so the first and last controls can come fully into view. [Apple layout](https://developer.apple.com/design/human-interface-guidelines/layout) · [WebKit safe areas](https://webkit.org/blog/7929/designing-websites-for-iphone-x/) · [MDN environment variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env)
+7. **Keep bottom navigation pinned while scrolling.** Use three to five labeled destinations in a fixed order and keep the bar visible on task screens. Scroll fast and pull past the edge of the page to check for drift and flicker. [Material navigation bar](https://m3.material.io/components/navigation-bar/guidelines) · [NN/g mobile navigation](https://www.nngroup.com/articles/mobile-navigation-patterns/)
+8. **Use a sheet for one short choice and a page for detail.** Put filters or sorting in a modal sheet with a title and a clear way to close it. Return focus to the button that opened it. Give long reading, drill-down, and multi-step flows a page with a URL and working Back navigation. [Apple sheets](https://developer.apple.com/design/human-interface-guidelines/sheets) · [Material bottom sheets](https://m3.material.io/components/bottom-sheets/guidelines)
+
+## Check three iOS behaviors early
+
+Check browser compatibility during layout work. [Frontend engineering and browser compatibility](/blog/frontend-engineering)
+
+- **Fixed bars can follow the page wrapper.** An ancestor's transform, filter, backdrop filter, or certain containment and `will-change` values can change what a fixed element is positioned against. Mount fixed bars and the modal host directly under `<body>`, keep the root free of those triggers, and animate the content wrapper. [W3C transforms](https://www.w3.org/TR/css-transforms-1/) · [W3C filters](https://www.w3.org/TR/filter-effects-1/) · [W3C containment](https://www.w3.org/TR/css-contain-1/) · [MDN containing blocks](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block)
+- **Safari's toolbar and keyboard change the visible area differently.** A `100vh` height can reach below expanded Safari toolbars. Use `min-height: 100svh` for a stable scrollable shell, and `100dvh` for a sheet cap that can resize as toolbars move. The keyboard can shrink or pan the visual viewport. Keep inputs in normal flow where possible. If a fixed composer gets covered, inspect `visualViewport` while opening and closing the keyboard. [W3C viewport units](https://www.w3.org/TR/css-values-4/) · [WebKit viewport units](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/) · [MDN VisualViewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
+- **Screen edges and scroll bounce need separate controls.** Set `viewport-fit=cover` and use `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)` to pad fixed bars. Set `overscroll-behavior-y: contain` on the element that scrolls inside the sheet to stop scroll chaining. Check that status text stays legible in both themes if the installed app uses a translucent status bar. [MDN viewport meta](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport) · [W3C environment variables](https://www.w3.org/TR/css-env-1/) · [W3C overscroll](https://www.w3.org/TR/css-overscroll-1/) · [MDN overscroll behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overscroll-behavior) · [WebKit Safari 16](https://webkit.org/blog/13152/webkit-features-in-safari-16-0/) · [Apple status bar metadata](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html)
+
+## Mobile web app review checklist
+
+### Automated browser checks at 360 and 390 px
+
+Use viewports of 360 × 800 and 390 × 844 CSS px. The bar percentages are proposed limits. Check the rendered UI. [How UI checks fit alongside unit tests](/blog/unit-tests-love-hate)
+
+1. Inspect computed styles on ancestors of each fixed bar and the modal host for containing-block triggers.
+2. Measure hit areas of at least 44 × 44 CSS px and gaps of at least 8 CSS px, including in open sheets. Skip inline prose links.
+3. Simulate 47 px top and 34 px bottom insets. Check that fixed controls and the first and last scrollable controls clear them.
+4. Count insets once. Pinned bars use at most 15% of viewport height at the top and 25% combined.
+5. Check navigation for three to five single-line labels, a consistent order across pages, and zero horizontal overflow.
+6. Verify there are two to five choices in each segmented control and every label fits.
+7. Flag full-height shells locked to bare `100vh`. Scroll both ends of an open sheet and check that the page behind it stays still.
+
+### Human visual pass before handoff
+
+8. Scroll to confirm one compact top row holds frequent actions and secondary actions are easy to find.
+9. Open Filter, check that Apply stays in reach, then confirm the count updates and every active filter clears in one tap.
+10. Read labels in light and dark modes and check accessible names on icon-only buttons.
+11. Dismiss a sheet and check that focus returns to its trigger. Open a detail page and use Back to return.
+12. Open the app from an iPhone Home Screen. Check status text, pinned navigation during fast scroll and bounce, and the focused control while the keyboard is up. Dismiss the keyboard and look for a lingering gap.
+
+Include this pass in the same release review as deployment and recovery checks. [The Last-Mile Infrastructure Problem for AI Applications](/blog/ai-last-mile-infrastructure)
+
+For more on adapting navigation to screen size, see Material's [layout breakpoints](https://m3.material.io/foundations/layout/breakpoints) and [navigation bar specifications](https://m3.material.io/components/navigation-bar/specs).
