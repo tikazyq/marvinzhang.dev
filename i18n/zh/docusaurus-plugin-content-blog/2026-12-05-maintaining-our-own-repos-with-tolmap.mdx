@@ -38,9 +38,9 @@ unlisted: false
 
 Tolmap 标出了一处分区循环（district cycle）。沿着分区之间识别到的依赖走一圈，会回到原来的分区。切到 Debt 视图，就能看到这条路线，以及工具建议从哪里断开。
 
-![Semon 的 Debt 视图高亮了一处分区循环，红色线路标出建议断开的位置，侧栏列出导入关系](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png)
+![Semon 的 Debt 视图：蓝线高亮了一处选中的分区循环路线，红线标出全图建议断开的位置，侧栏列出导入关系](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png)
 
-*图上红线是对一处分区循环给出的启发式断开建议。侧栏列出识别到的导入，也标出哪些路段只表示路线在同一分区里继续。*
+*图上蓝线是当前选中的分区循环路线，对应侧栏里的导入步骤；红线是整个 Debt 视图给出的启发式断开建议。侧栏也会标出哪些路段只表示路线在同一分区里继续。*
 
 上方的 Debt 视图截图用 `0.2.3` 重新索引了 #701 评审提交，展示了分区循环路线。11 月 17 日的重构计划记录了构成这条循环的两处依赖：CLI 导入公开的 ASI 读取接口，以及测试夹具使用 `RepoId`。我们顺着这两处关系回到源码，没有找到 Rust crate 循环的证据，就把代码留在了原处。遇到陌生项目时，也可以参考[我以前写的源码阅读方法](/blog/source-code-reading)（[11 月 17 日的 Semon 重构计划](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md#findings-that-should-not-become-cleanup-prs-yet)）。
 
