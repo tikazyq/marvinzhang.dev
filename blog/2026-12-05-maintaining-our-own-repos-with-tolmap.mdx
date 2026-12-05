@@ -38,9 +38,9 @@ We merged three more small splits that same morning (11:21–12:10 UTC). One mov
 
 Tolmap flagged one district cycle. A cycle here means that, if you follow the detected links between groups of files, you can get back to the group you started in. The viewer’s Debt lens highlights that route and suggests links to cut.
 
-![Semon’s Debt lens showing a highlighted district cycle, red suggested cuts, and a panel of import evidence](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png)
+![Semon’s Debt lens with blue lines tracing the selected district cycle, red roads marking suggested cycle cuts across the map, and a sidebar of import evidence](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png)
 
-*Red routes are heuristic cut suggestions for a highlighted district cycle. The panel shows detected imports and marks where the route continues inside a district without claiming a direct import.*
+*Blue lines trace the selected district cycle shown on the map, matching the sidebar’s detected imports (which also mark where the route continues inside a district without claiming a direct import). Red roads are Debt-lens heuristic cycle-cut suggestions across the map.*
 
 The fresh `0.2.3` Debt lens screenshot above shows a cycle route on #701’s review commit. The November 17 refactor plan identifies two closing edges: the command-line tool importing the public ASI reader and a test using `RepoId` to build a fixture. We followed those references into the source and found no evidence of a Rust crate cycle along the retained edges, so we left the code alone. That kind of investigation starts with [reading source to understand an unfamiliar project](/blog/source-code-reading). [Semon’s November 17 debt refactor plan](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md#findings-that-should-not-become-cleanup-prs-yet)
 
