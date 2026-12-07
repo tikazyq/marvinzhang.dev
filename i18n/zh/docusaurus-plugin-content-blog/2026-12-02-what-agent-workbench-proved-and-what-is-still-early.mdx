@@ -27,4 +27,4 @@ AWB 给编程智能体安装和配置钩子（hook）。智能体发起某些操
 
 公开的 `v0.3` 策略契约写的是接下来要实现的行为。按这个设计，智能体的接入层和规则测试命令会共用同一套判断逻辑。给两边同样的输入，应该得到同样的判定。要替换一项现有检查，得先用测试证明新的检查能给出同样的判定，再撤掉旧检查。这套设计还在推进，`v0.2.62` 没有交付这项功能。［[`v0.3` 策略契约](https://github.com/onsager-ai/agent-workbench/blob/main/docs/v0.3-policy-contract.md)］
 
-团队之外有多少人在自己的环境里用 AWB，我们还没有测过。整套智能体工作流程到底省了多少时间，也得拿同类工作在使用 AWB 前后的耗时来比。前两篇也遇到过类似的问题。Duhem 验证了有问题的程序能被一项具体的验收检查拦下来，Tolmap 数了重跑评审查询时返回的字节数。团队做完同样的工作能省多少时间，还得另测。［[Duhem 的 CI 记录](/blog/what-duhem-proved-and-where-the-evidence-stops)］［[Tolmap 的评审查询复盘](/blog/what-tolmap-proved-and-where-it-missed)］
+整套智能体工作流程到底省了多少时间，也得拿同类工作在使用 AWB 前后的耗时来比。前两篇也遇到过类似的问题。Duhem 验证了有问题的程序能被一项具体的验收检查拦下来，Tolmap 数了重跑评审查询时返回的字节数。团队做完同样的工作能省多少时间，还得另测。［[Duhem 的 CI 记录](/blog/what-duhem-proved-and-where-the-evidence-stops)］［[Tolmap 的评审查询复盘](/blog/tolmap-in-practice)］
