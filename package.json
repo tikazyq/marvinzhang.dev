@@ -39,7 +39,8 @@
     "validate:internal-links:update-baseline": "node scripts/validate-internal-links.js --update-baseline",
     "validate:figure-type": "node scripts/validate-figure-type.js",
     "validate:figure-type:update-baseline": "node scripts/validate-figure-type.js --update-baseline",
-    "validate:category": "node scripts/validate-category.js"
+    "validate:category": "node scripts/validate-category.js",
+    "validate:heading-numbering": "node scripts/validate-heading-numbering.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.8.1",
