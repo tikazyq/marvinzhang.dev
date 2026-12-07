@@ -148,19 +148,6 @@ Before undoing the full setup, stop the optional thermal logger if you enabled i
 awb uninstall
 ```
 
-## How AWB saves tokens
-
-Keep the Manager on judgment, scoping, and review. Hand mechanical edits, log reads, and bounded fixes to cheaper L1/L2 Workers, starting with `luna` or `haiku`, then `sol` or `sonnet` when the task needs more capability. Reserve L3 `opus` for work that genuinely needs it, with explicit approval.
-
-Hooks block direct file edits and classified shell writes from an unapproved Manager. They cap counted work calls per turn at five for Claude and Codex (the sixth is blocked) and eight for Antigravity (the ninth is blocked). Add `Manager work approval: <link>` when a turn needs the Manager to do hands-on work.
-
-- **Manager no-edit gate and per-turn work cap:** Hooks block direct file edits and classified shell writes from an unapproved Manager. They cap counted work calls at five per turn for Claude and Codex (the sixth is blocked) and eight for Antigravity (the ninth is blocked). Add `Manager work approval: <link>` when a turn needs hands-on Manager work.
-- **Read-only reviewers:** `haiku-review` and `sonnet-review` use generated Claude profiles restricted to a tool allowlist of read tools and selected read-only T3 tools; `Bash`, `Write`, `Edit`, `NotebookEdit`, and `MultiEdit` are disallowed. Codex `luna` and `sol` reviewers run through `codex exec -s read-only` with apps, plugins, automatic skill dependencies, and user-configured MCP servers disabled. Antigravity restricts configured read-only tiers with a hook that covers matched tools and shell forms.
-- **Stopping after repeated failures:** Shipped `workers.yml` sets `policy.max_auto_rework: 2`, and Manager policy says to stop automatic retries when failures repeat, then narrow the scope or change approach.
-- **Context compaction thresholds:** Setup applies the advisory `policy.context.max_tokens: 300000` target to Claude’s `autoCompactWindow` and Codex’s `model_auto_compact_token_limit`. Optional `worker_window` sets a smaller window for generated Claude subagents. This reduces repeated processing of growing transcripts; it is not a hard request or spend cap.
-
-The Manager–Worker ladder keeps judgment, scoping, and review with the Manager while routing bounded work to a Worker at the lowest suitable tier. See [what AWB’s evidence establishes and what remains unmeasured](/blog/what-agent-workbench-proved-and-what-is-still-early) for the limits of the current evidence.
-
 ## What hooks catch
 
 To see what the hooks block in real use, here is a UTC denial-log snapshot from one installation covering **2026-11-28** (**61** total rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** total rows).
@@ -235,6 +222,28 @@ When a guardrail blocks a real workflow, narrow the exemption to the exact verif
 - Browser and messaging checks cover only configured calls and reply footers; redirects, clicks, message history, and human sends remain outside them.
 - Setup manages its owned files, while uninstall removes only unchanged managed items and preserves manual edits and private backups.
 - `lanes` fetches at most 100 open PRs per GitHub call, omits required-check metadata, and can show local worktrees when offline.
+
+## How AWB saves tokens
+
+The setup and guardrails work together: the Manager keeps judgment, scoping, and review, while routine edits, log reads, and bounded fixes go to lower-cost L1/L2 Workers; L3 stays for approved hard work. The work cap, read-only review gates, `policy.max_auto_rework: 2` stop, and advisory `policy.context.max_tokens: 300000` compaction threshold help keep transcripts and retries from growing without bound.
+
+![Seven-day fleet split for Nov 30–Dec 6, 2026 UTC: 4,735 sessions, with L1 at 53.1% of sessions, 18.3% of tokens, and 1.6% of modeled cost; L2 at 46.3%, 64.8%, and 59.0%; and L3 at 0.6%, 16.9%, and 39.3%.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-3-tier-session-vs-cost-share.en.png)
+
+| Tier | Sessions | Session share | Token share | Modeled cost share |
+| --- | ---: | ---: | ---: | ---: |
+| Fast Worker (L1) | 2,512 | 53.1% | 18.3% | 1.6% |
+| Standard Worker (L2) | 2,192 | 46.3% | 64.8% | 59.0% |
+| Strong tier (L3) | 30 | 0.6% | 16.9% | 39.3% |
+
+One mixed session (`<0.1%`) is allocated by call; displayed cost shares sum to 99.9% because of rounding.
+
+Across the full observed week, including the 806 fixed-plan orchestration sessions and outside the modeled cost denominator, there were 5,621 sessions: L1 had 2,596 sessions (46.2%) and 10.2% of tokens; L2 had 2,227 (39.6%) and 35.0% of tokens; the strong/orchestration tier had 795 (14.1%) and 54.8% of tokens; and other/mixed work had 3 sessions (`<0.1%`).
+
+### Method and caveats
+
+This is one full week of our own multi-repository engineering workload, from 2026-11-30 through 2026-12-06 UTC, valued at constant current public list prices. The exact-priced cohort contains 4,735 positive-usage step sessions (98.3% of step tokens) where every model invocation had both a known catalog rate and a reported prompt-cache split. It excludes 806 fixed-plan orchestration sessions and the remaining 1.7% of step tokens: 1.5% routed through a gateway that does not report prompt-cache splits, plus 0.2% proxy-priced or unpriced. Including all proxy-priced and cache-ambiguous step usage keeps L1’s modeled cost share between 1.3% and 1.6%.
+
+These observations show how work was distributed under our routing policy; they are not a controlled before-and-after comparison or a same-task savings estimate. Harder tasks are routed to stronger tiers by design, and step-level activity labels do not identify equivalent tasks across tiers. Earlier records also lacked comparable repository attribution, billing plans (including a change in billing plan), and telemetry coverage. See [what AWB’s evidence establishes and what remains unmeasured](/blog/what-agent-workbench-proved-and-what-is-still-early).
 
 ## Try it on one repo
 
