@@ -1,0 +1,59 @@
+---
+category: engineering
+slug: tolmap-in-practice
+title: "Using Tolmap in Practice: What It Caught, What It Checked, and Where It Missed"
+description: "How we used Tolmap to pick four Rust refactors, investigate a cycle warning we left alone, shrink review queries to 2,034 bytes, and test where Git history still wins."
+authors: ["marvin"]
+tags: ["software-engineering", "architecture", "development-tools", "open-source"]
+date: 2026-12-06
+image: /img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/cover.en.png
+unlisted: false
+---
+
+In real maintenance, [Tolmap](https://github.com/onsager-ai/tolmap) proved useful for choosing four pre-rewrite Rust refactors in [Semon](https://github.com/onsager-ai/semon), checking that refactor exports stayed byte-identical across 14 configurations, and shrinking a diff-review query to 2,034 bytes. It also exposed its limits: a district cycle warning with no Rust crate cycle in source, a new file left unplaced, a district shift after a cold rebuild, a re-export miss, and a 10-repository file-prediction backtest where raw Git history won. [The introduction](/blog/introducing-tolmap) explains the tool.
+
+{/* truncate */}
+
+## Picking four refactors before a rewrite
+
+On November 17, 2026, we mapped Semon’s Rust code with `tolmap@0.2.3` at the #701 review commit `713d03d9`. The Rust-only map had 179 files in 8 districts. Districts such as `events & store`, `semon-asi`, and `storage & postgres` gave us a starting point; following detected routes back into source showed how the files connected.
+
+![Semon’s Rust code map with named districts including events & store, semon-asi, and storage & postgres](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/01-semon-districts.png)
+
+*The `tolmap@0.2.3` Rust-only map of Semon #701 review commit `713d03d93185df2743483fd4550eaa7cdc7e4f66`: 179 Rust files in 8 districts. The historical before-and-after figures below come from [#701](https://github.com/onsager-ai/semon/pull/701) and [the refactor plan](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md).*
+
+The map helped us choose which crowded files to inspect first. We paired it with the warehouse plan, then checked callers and the interfaces they needed. That ruled out cleanup in the old publication pipeline, which was already slated for retirement. In `events.rs`, native usage records and decoding helpers sat beside event orchestration. Since the new warehouse still needed those records, we moved 182 existing lines into `events/usage.rs`, preserving type paths and `serde` layouts. Weighted fan-in for `events.rs` fell from 96.95 to 85.72. Rust `fmt`, `clippy`, `test`, and the `semon-asi` DuckDB checks passed. The diff check showed 2 changed Rust files in 1 base district; the Markdown plan was outside the graph. [Original file](https://github.com/onsager-ai/semon/blob/fe77ddb157581d818efb5822b6520b5e063391aa/crates/semon-sessions/src/events.rs) · [New module](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/crates/semon-sessions/src/events/usage.rs) · [Merged change](https://github.com/onsager-ai/semon/commit/a872b1c2b1301242207c1a762136cfdcfd2ff777) · [Checks](https://github.com/onsager-ai/semon/pull/701/checks)
+
+That same morning, between 11:21 and 12:10 UTC, we merged three more small splits: text decoding in [#702](https://github.com/onsager-ai/semon/pull/702), SQLite event and usage row I/O in [#703](https://github.com/onsager-ai/semon/pull/703), and native home lookup in [#704](https://github.com/onsager-ai/semon/pull/704). Each included a Tolmap check for review. This was a practical way to narrow the work before a rewrite, while keeping attention on code that would remain. [Cheap Code, Scarce Attention](/blog/cheap-code-scarce-attention)
+
+## Checking warnings and coverage limits before acting
+
+Tolmap’s Debt lens highlighted a district cycle and suggested links to cut. A district cycle is a route through detected links between groups that returns to its starting group.
+
+![Semon’s Debt lens with blue lines tracing the selected district cycle, red roads marking suggested cycle cuts across the map, and a sidebar of import evidence](/img/blog/2026-11-30-maintaining-our-own-repos-with-tolmap/02-semon-debt-lens.png)
+
+*Blue lines trace the selected route and the sidebar’s detected imports; some steps only continue within a district. Red lines show heuristic cut suggestions.*
+
+The November 17 refactor plan named the two closing edges: the CLI imports the public ASI reader, and a test uses `RepoId` to build a fixture. Following both edges into source showed no evidence of a Rust crate cycle along the retained edges, so we left the code alone. This is the kind of question that calls for [reading source to understand an unfamiliar project](/blog/source-code-reading), not treating a map warning as proof.
+
+Coverage also needs checking. Semon #704 left the new `native_homes.rs` in `unplaced_files`; inspect both `unplaced_files` and `outside_graph` when interpreting district counts. The Rust baseline of 178 files and 1,377 retained edges is a lower bound. After #701, 5 god files and 8 hotspots remained, and hidden-coupling pairs rose from 125 to 126. A cold rebuild shifted the map from 6 districts to 7 and cleared a flag on untouched `origin_projection.rs`. These shifts make district counts useful as orientation, not stable measures of progress. [#704](https://github.com/onsager-ai/semon/pull/704) · [#701](https://github.com/onsager-ai/semon/pull/701) · [Refactor plan](https://github.com/onsager-ai/semon/blob/a872b1c2b1301242207c1a762136cfdcfd2ff777/docs/design/debt-refactor-plan.md)
+
+## What CI verified: refactor invariance, review payloads, and query boundaries
+
+On November 11, Tolmap PR [#290](https://github.com/onsager-ai/tolmap/pull/290) moved 325 lines from `src/extract.rs` into a 328-line workspace and `tsconfig` parsing module. CI compared full map and symbol JSON across all 14 fixture/configuration rows: two self-map scopes, pinned repositories, and synthetic fixtures including a TypeScript alias collision. The outputs matched byte for byte across repeated runs and three candidate builds. This verifies export invariance for those 14 configurations; it does not show how maintainers chose the split. [Byte comparison run](https://github.com/onsager-ai/tolmap/actions/runs/42949007285)
+
+![Review replay with a logarithmic byte axis. Full map plus projection returned 433,400 bytes in three calls. The targeted check returned 2,034 bytes in one call. A path-only projection returned 657 bytes in two calls. Latency and tokens were unmeasured.](/img/blog/2026-12-02-what-tolmap-proved-and-where-it-missed/fig1-payload-bytes.en.png)
+
+On November 15, PR [#309](https://github.com/onsager-ai/tolmap/pull/309) replayed review of already-merged #304. Loading a full map and projecting the diff returned 433,400 bytes in 3 calls, about 213 times the targeted `tolmap check`, which returned 2,034 bytes in 1 call with district context and reasons for out-of-graph paths. A schema-aware path-only projection returned 657 bytes in 2 calls and omitted the broader check analysis. All three started from prebuilt artifacts. The replay measured bytes and calls, not latency, model tokens, or human review time. [CI replay](https://github.com/onsager-ai/tolmap/actions/runs/43695836601) · [Cheap Code, Scarce Attention](/blog/cheap-code-scarce-attention)
+
+The dependency boundary audit in PR [#313](https://github.com/onsager-ai/tolmap/pull/313) used explicit `--limit 1000` to return all 12 audited paths; `deps` defaults to 25 per direction and `where` to 25 overall. At one selected boundary per repository, Semon matched 7/7 inbound and 2/2 outbound paths. Duhem matched 4/4 inbound and 0/1 literal outbound paths: Tolmap returned the defining file instead of the re-export file, as source review confirmed. [Boundary audit](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3867) · [Re-export trace](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L3960) · [Query defaults](https://github.com/onsager-ai/tolmap/blob/v0.2.3/docs/QUERY.md)
+
+## Where Tolmap missed
+
+![Mean file precision at ten picks across 50 cutoffs in 10 repositories. Raw Git churn scored 0.708 and the Tolmap ranking scored 0.454 on a zero-to-one scale.](/img/blog/2026-12-02-what-tolmap-proved-and-where-it-missed/fig2-precision-backtest.en.png)
+
+In the November 23 backtest, PR [#383](https://github.com/onsager-ai/tolmap/pull/383), 50 historical cutoffs across 10 repositories ranked up to 10 files against the most-edited tenth over the next 50 first-parent commits. The baseline used raw edit frequency and co-change over the preceding 100 commits. Both Tolmap debt rankings won or tied in 0 of 10 repositories. File `Precision@10` was 0.454 for Tolmap and 0.708 for raw Git churn; file-pair `Precision@10` was 0.222 for Tolmap and 0.594 for raw co-change. Past edit frequency won at predicting which files change next. Tolmap is better suited to structural orientation and scoped, commit-anchored review. [CI backtest](https://github.com/onsager-ai/tolmap/actions/runs/45178407444) · [Results](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L4158)
+
+Independent adoption outside the team remains unverified. Tolmap’s maintainer submitted the Awesome Tree-sitter entry, merged November 29. [Directory PR](https://github.com/HerringtonDarkholme/awesome-tree-sitter/pull/12)
+
+For setup and platform requirements, see [the Tolmap introduction](/blog/introducing-tolmap) and [onsager-ai/tolmap](https://github.com/onsager-ai/tolmap).

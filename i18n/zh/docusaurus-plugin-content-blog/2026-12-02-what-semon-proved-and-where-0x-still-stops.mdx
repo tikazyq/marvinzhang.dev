@@ -15,7 +15,7 @@ unlisted: true
 
 ## 这 14 天合并了什么？
 
-我们逐个查了公开仓库 `onsager-ai/semon` 中编号 #705 到 #808 的 PR，只统计 2026 年 11 月 19 日至 12 月 2 日（UTC）合并的记录。从打开到合并，耗时中位数是 63 分钟。把本机运行数据接进分析库的 #807 用了 30 分钟，补录历史费率的 #806 用了 67 分钟，处理缓存数据缺失的 #805 用了 54 分钟。打开 PR 之前花的时间没算进去。［[公开仓库的合并记录](https://github.com/onsager-ai/semon/pulls?q=is%3Apr+is%3Amerged)］［[此前怎么整理 Semon 的数据仓库代码](/blog/maintaining-our-own-repos-with-tolmap)］
+我们逐个查了公开仓库 `onsager-ai/semon` 中编号 #705 到 #808 的 PR，只统计 2026 年 11 月 19 日至 12 月 2 日（UTC）合并的记录。从打开到合并，耗时中位数是 63 分钟。把本机运行数据接进分析库的 #807 用了 30 分钟，补录历史费率的 #806 用了 67 分钟，处理缓存数据缺失的 #805 用了 54 分钟。打开 PR 之前花的时间没算进去。［[公开仓库的合并记录](https://github.com/onsager-ai/semon/pulls?q=is%3Apr+is%3Amerged)］［[此前怎么整理 Semon 的数据仓库代码](/blog/tolmap-in-practice)］［[Tolmap 介绍](/blog/introducing-tolmap)］
 
 ## 原始会话留在记录它的机器上
 
@@ -29,4 +29,4 @@ Semon 用来查智能体的运行记录。要搜会话里的原文，就用 SQLi
 
 ## 还有哪些数据没测？
 
-Semon 还在 `0.x`。团队之外有多少人在自己的环境里用，我们还没测。长期用它来做决策，能不能省钱、能省多少，也还没有数据。前两篇谈到过类似的问题。Tolmap 那次数的是查询返回的字节，Duhem 那次查的是验收能不能拦住一个已知有问题的程序。想知道这两款工具能省多少时间，还得跟踪一段时间，拿同类工作来比较。［[Tolmap 的评审查询复盘](/blog/what-tolmap-proved-and-where-it-missed)］［[Duhem 的验收检查](/blog/what-duhem-proved-and-where-the-evidence-stops)］
+Semon 还在 `0.x`。团队之外有多少人在自己的环境里用，我们还没测。长期用它来做决策，能不能省钱、能省多少，也还没有数据。前两篇谈到过类似的问题。Tolmap 那次数的是查询返回的字节，Duhem 那次查的是验收能不能拦住一个已知有问题的程序。想知道这两款工具能省多少时间，还得跟踪一段时间，拿同类工作来比较。［[Tolmap 的评审查询复盘](/blog/tolmap-in-practice)］［[Duhem 的验收检查](/blog/what-duhem-proved-and-where-the-evidence-stops)］
