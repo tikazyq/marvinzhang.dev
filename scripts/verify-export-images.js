@@ -5,7 +5,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { parse } = require('parse5');
 
-const isUrl = value => value.startsWith('https://');
+const isUrl = value => /^[a-z][a-z\d+.-]*:\/\//i.test(value);
 const SITE = 'https://www.marvinzhang.dev';
 
 function attr(node, name) {
@@ -97,8 +97,11 @@ function httpsUrl(ref, base) {
   return url;
 }
 
-async function readUrl(url) {
-  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+async function readUrl(url, { direct = false } = {}) {
+  const response = await fetch(url, {
+    cache: 'no-store', redirect: direct ? 'error' : 'follow', signal: AbortSignal.timeout(20_000),
+  });
+  if (direct && response.redirected) throw new Error('unexpected redirect');
   if (response.status !== 200) throw new Error(`HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }
@@ -140,18 +143,29 @@ async function verifyBytes(slot, expectedDigest, read) {
   if (digest !== expectedDigest) throw new Error(`mismatch: ${slot} SHA-256 differs from the approved original`);
 }
 
-async function verifyArticle(html, channel, edition, locale, { plan = process.env.APPROVED_EXPORT_IMAGES, pageUrl, attachments = [] } = {}) {
-  const expected = await approval(plan, channel, edition, locale);
+async function verifyArticle(html, channel, edition, locale, { assets = new Map() } = {}) {
+  const expected = await approval(process.env.APPROVED_EXPORT_IMAGES, channel, edition, locale);
+  return verifyArticleImages(html, channel, edition, locale, expected, { assets });
+}
+
+async function verifyArticleImages(html, channel, edition, locale, expected, {
+  pageUrl, assets = new Map(), attachments = [],
+} = {}) {
   const images = articleImages(html, channel, edition, locale);
-  const resolve = ref => httpsUrl(ref, pageUrl || SITE);
+  const resolve = ref => {
+    if (channel === 'wechat' && !/^https:\/\//i.test(ref)) {
+      throw new Error('WeChat requires an absolute HTTPS image URL');
+    }
+    return httpsUrl(ref, pageUrl || SITE);
+  };
   const count = await verifyImages(expected, images, ref => resolve(ref).href, ref => {
     const url = resolve(ref);
     if (!pageUrl && url.origin === SITE && url.pathname.startsWith('/img/')) {
       const file = path.resolve('static', '.' + decodeURIComponent(url.pathname));
       if (!file.startsWith(path.resolve('static/img') + path.sep)) throw new Error('image path leaves static/img');
-      return fs.readFile(file);
+      return fs.readFile(assets.get(file) || file);
     }
-    return readUrl(url);
+    return readUrl(url, { direct: channel === 'wechat' });
   });
   const claimed = new Set();
   for (const attachment of attachments) {
@@ -164,6 +178,17 @@ async function verifyArticle(html, channel, edition, locale, { plan = process.en
     await verifyBytes(`attachment ${slot}`, pin.sha256, () => fs.readFile(file));
   }
   return count;
+}
+
+async function readCanonicalPage(candidate, channel, approved) {
+  if (!approved.page) throw new Error('hosted handoff requires the approved canonical helper URL in page');
+  const url = new URL(candidate);
+  if (url.origin !== SITE || url.username || url.password || url.search || url.hash ||
+      !url.pathname.startsWith(`/${channel}/`) || !url.pathname.endsWith('.html') ||
+      url.href !== approved.page) {
+    throw new Error('helper URL differs from the approved canonical page');
+  }
+  return (await readUrl(url, { direct: true })).toString('utf8');
 }
 
 async function main() {
@@ -183,13 +208,14 @@ async function main() {
   } else {
     const [file, ...attachments] = candidates;
     const remote = isUrl(file);
+    const expected = await approval(process.env.APPROVED_EXPORT_IMAGES, channel, edition, locale);
     let html;
     try {
-      html = remote ? (await readUrl(httpsUrl(file))).toString('utf8') : await fs.readFile(file, 'utf8');
+      html = remote ? await readCanonicalPage(file, channel, expected) : await fs.readFile(file, 'utf8');
     } catch (error) {
       throw new Error(`unverified: export HTML unavailable: ${error.message}`);
     }
-    count = await verifyArticle(html, channel, edition, locale, { pageUrl: remote ? file : SITE, attachments });
+    count = await verifyArticleImages(html, channel, edition, locale, expected, { pageUrl: remote ? file : SITE, attachments });
     console.log(`matched: ${count} referenced image file(s) and ${attachments.length} separate attachment(s) for ${edition} (${locale})`);
   }
   if (channel === 'standalone') console.log(`matched: ${count} standalone PNG(s) for ${edition} (${locale})`);

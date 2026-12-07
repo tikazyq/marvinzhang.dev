@@ -92,15 +92,27 @@ pnpm wechat:html <slug> --zh
 pnpm x <slug> --en
 ```
 
-`wechat:html` is also the completion step after editing WeChat Markdown.
-The export checks cover selection, image order and the raw bytes in the working
-tree for site images. Off-site images are checked at their HTTPS URLs. A
-missing plan, inaccessible image or mismatch exits nonzero before writing the
-affected HTML.
+`wechat:html` is also the completion step after editing WeChat Markdown. Use
+the full dated edition if multiple sources or drafts share a slug. Incremental
+WeChat runs reuse cached Markdown and diagrams and recheck the current approval
+and image bytes.
+
+All selected helpers must pass before the command writes the batch. The export
+checks cover selection, image order and the raw bytes in the working tree for
+site images. Off-site images are checked at their HTTPS URLs. WeChat requires
+absolute HTTPS image URLs that serve the image directly.
+
+Use the zero exit status and the current run's `Export verified:` JSON receipt
+together. Each entry gives the edition, locale, helper path, helper SHA-256 and
+matched image count. A nonzero exit clears no handoff. A helper left on disk by
+an earlier run carries no receipt for the current run.
 
 Immediately before sending or using the handoff, run the same comparison on
 the exact HTML attachment or served helper and the exact PNG files being sent.
-For HTML, the verifier reads the referenced image URLs over HTTPS, so a local
+For a hosted helper, add `page` to its approval entry with the exact canonical
+`https://www.marvinzhang.dev/wechat/…html` or
+`https://www.marvinzhang.dev/x/…html` URL. The verifier requires that URL to serve
+the helper directly. For HTML, it reads the referenced image URLs over HTTPS, so a local
 export can pass while a stale deployment at the same URL fails. For separately
 attached article images, append `cover=PATH` or `N=PATH` for each actual file,
 where N is the one-based body position. The standalone

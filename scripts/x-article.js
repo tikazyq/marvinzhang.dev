@@ -28,11 +28,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { execFileSync } = require('child_process');
 const matter = require('gray-matter');
 const glob = require('glob');
 const { Marked } = require('marked');
 const { verifyArticle } = require('./verify-export-images');
+const { undatedSlug, selectEditions, checkOutputPaths, completeExports, exportFailed } = require('./export-edition');
 
 const BLOG_DIRS = { en: 'blog', zh: 'i18n/zh/docusaurus-plugin-content-blog' };
 const OUT_DIR = 'static/x';
@@ -51,13 +53,14 @@ if (!slugArg || args.includes('--help') || args.includes('-h')) {
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function findPost(locale) {
-  const files = glob.sync(`${BLOG_DIRS[locale]}/*.{md,mdx}`);
-  return files.find((f) => {
-    const name = path.parse(f).name;
-    const { data } = matter(fs.readFileSync(f, 'utf8'));
-    return data.slug === slugArg || name === slugArg || name.endsWith(`-${slugArg}`);
-  });
+function findPosts() {
+  return Object.entries(BLOG_DIRS).flatMap(([locale, dir]) =>
+    glob.sync(`${dir}/*.{md,mdx}`).map(file => {
+      const edition = path.parse(file).name;
+      const { data, content } = matter.read(file);
+      return { edition, locale, data, content, slug: data.slug || undatedSlug(edition) };
+    })
+  );
 }
 
 // Headless Chromium renders SVG → PNG. The browser build in the Playwright
@@ -99,14 +102,7 @@ function preprocess(md, locale) {
     .replace(/\]\(\/blog\//g, `](${base}/blog/`);
 }
 
-async function exportPost(locale) {
-  const file = findPost(locale);
-  if (!file) {
-    console.error(`❌ ${locale}: no post matching "${slugArg}"`);
-    return false;
-  }
-  const postName = path.parse(file).name;
-  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+function preparePost({ edition: postName, locale, data, content, slug }, stage, assets) {
   const images = [];
   const warnings = [];
 
@@ -119,9 +115,10 @@ async function exportPost(locale) {
       let local = href.startsWith('/') ? path.join('static', href) : null;
       if (local && local.endsWith('.svg')) {
         const pngDir = path.join('static/img/blog', postName, 'x');
-        fs.mkdirSync(pngDir, { recursive: true });
         const png = path.join(pngDir, path.basename(local, '.svg') + '.png');
-        svgToPng(local, png);
+        const stagedPng = path.join(stage, `${assets.size}-${locale}-${path.basename(png)}`);
+        svgToPng(local, stagedPng);
+        assets.set(path.resolve(png), stagedPng);
         local = png;
       }
       images.push({ n: images.length + 1, url: local ? '/' + path.relative('static', local) : href, alt: text });
@@ -161,7 +158,7 @@ async function exportPost(locale) {
     .replace(/<p>\s*<\/p>/g, '')
     .replace(/>\s*\n\s*</g, '><');
 
-  const postUrl = `${locale === 'zh' ? `${BASE_URL}/zh` : BASE_URL}/blog/${data.slug}`;
+  const postUrl = `${locale === 'zh' ? `${BASE_URL}/zh` : BASE_URL}/blog/${slug}`;
   const footer = locale === 'zh'
     ? repoUrl
       ? `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>，源码与文档见 <a href="${escapeHtml(repoUrl)}">GitHub</a>。</p>`
@@ -223,22 +220,39 @@ document.getElementById('copy').onclick = (ev) => {
 </body></html>
 `;
 
-  const count = await verifyArticle(page, 'x', postName, locale);
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  const out = path.join(OUT_DIR, `${data.slug}-${locale}.html`);
-  fs.writeFileSync(out, page);
-  console.log(`✅ ${locale}: ${out} (${count} approved image files matched at export)`);
-  warnings.forEach((w) => console.log(`   ⚠️  ${w}`));
-  return true;
+  return { html: page, edition: postName, locale, warnings };
 }
 
 async function main() {
+  const posts = selectEditions(findPosts(), slugArg, locales);
   for (const locale of locales) {
-    if (!await exportPost(locale)) process.exitCode = 1;
+    if (posts.filter(post => post.locale === locale).length !== 1) {
+      throw new Error(`Expected exactly one ${locale} post for "${slugArg}"`);
+    }
+  }
+  const paths = posts.map(post => path.join(OUT_DIR, `${post.slug}-${post.locale}.html`));
+  checkOutputPaths(paths);
+
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'x-article-'));
+  try {
+    const assets = new Map();
+    const exports = posts.map((post, i) => ({
+      ...preparePost(post, stage, assets), outputPath: paths[i],
+    }));
+    for (const entry of exports) {
+      entry.count = await verifyArticle(entry.html, 'x', entry.edition, entry.locale, { assets });
+    }
+    for (const [outputPath, stagedPath] of assets) {
+      fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+      fs.copyFileSync(stagedPath, outputPath);
+    }
+    for (const { locale, warnings } of exports) {
+      warnings.forEach(warning => console.log(`⚠️  ${locale}: ${warning}`));
+    }
+    completeExports(exports);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
   }
 }
 
-main().catch(error => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+main().catch(exportFailed);

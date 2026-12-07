@@ -5,6 +5,8 @@ const path = require('path');
 const { execSync, execFileSync } = require('child_process');
 const matter = require('gray-matter');
 const glob = require('glob');
+const { prepareWechatHTML, wechatOutputPath } = require('./generate-wechat-html');
+const { undatedSlug, selectEditions, checkOutputPaths, completeExports, exportFailed } = require('./export-edition');
 
 /**
  * Streamlined WeChat Publishing Tool
@@ -122,7 +124,6 @@ Output:
 // Logging helpers
 const log = (msg) => !options.quiet && console.log(msg);
 const verbose = (msg) => options.verbose && console.log(msg);
-const success = (msg) => console.log(`✅ ${msg}`);
 const error = (msg) => console.error(`❌ ${msg}`);
 const info = (msg) => console.log(`ℹ️  ${msg}`);
 
@@ -277,65 +278,53 @@ const processArticles = async () => {
   // so the incremental-cache mode doesn't churn through unchanged content.
   const articles = options.article ? findAllArticles() : findArticlesWithDiagrams();
 
-  if (articles.length === 0) {
-    info(options.article
-      ? 'No blog articles found.'
-      : 'No articles with Mermaid diagrams found.');
+  const toProcess = selectEditions(
+    articles.map(article => ({ ...article, edition: article.fileName })),
+    options.article, localeFilter ? [localeFilter] : ['en', 'zh'], { partial: true }
+  ).map(article => {
+    const draftFolder = findDraftFolder(article.edition);
+    const tempOutputPath = `${WECHAT_DIR}/${article.edition}-${article.locale}-wechat.md`;
+    const outputPath = draftFolder ? `${draftFolder}/wechat-${article.locale}.md` : tempOutputPath;
+    return { ...article, slug: undatedSlug(article.edition), canonicalSlug: article.slug,
+      draftFolder, tempOutputPath, outputPath };
+  });
+
+  if (!toProcess.length) {
+    info('No articles with Mermaid diagrams or JSX components matched.');
     return;
   }
-  
-  // Filter articles based on options
-  let toProcess = articles;
-  
-  // Filter by article name
-  if (options.article) {
-    toProcess = toProcess.filter(a => 
-      a.fileName.toLowerCase().includes(options.article.toLowerCase()) ||
-      a.slug.toLowerCase().includes(options.article.toLowerCase())
-    );
-    
-    if (toProcess.length === 0) {
-      error(`No articles matching "${options.article}" found.`);
-      console.log('\nAvailable articles:');
-      articles.forEach(a => console.log(`   ${a.fileName}`));
-      process.exit(1);
-    }
+  checkOutputPaths(toProcess.map(wechatOutputPath));
+
+  const stage = fs.mkdtempSync(path.join(TEMP_DIR, 'export-'));
+  try {
+    await prepareBatch(toProcess, cache, stage);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
   }
-  
-  // Filter by locale
-  if (localeFilter) {
-    toProcess = toProcess.filter(a => a.locale === localeFilter);
-  }
-  
-  // Filter by cache (incremental mode)
-  if (!options.force && !options.article) {
-    toProcess = toProcess.filter(a => {
-      const cached = cache[a.filePath];
-      return !cached || cached.mtime !== a.mtime;
-    });
-    
-    if (toProcess.length === 0 && !options.article) {
-      success('All articles up to date. Use --force to rebuild.');
-      return;
-    }
-  }
-  
-  log(`📊 Processing ${toProcess.length} article(s)...`);
-  
+};
+
+async function prepareBatch(toProcess, cache, stage) {
   const results = [];
+  const prepared = [];
+  const assets = new Map();
+  const markdown = new Map();
   const newCache = { ...cache };
-  
   for (const article of toProcess) {
+    const { draftFolder, outputPath, tempOutputPath } = article;
+    if (!options.force && !options.article && cache[article.filePath]?.mtime === article.mtime &&
+        fs.existsSync(outputPath)) {
+      verbose(`Verifying cached markdown: ${outputPath}`);
+      prepared.push({ article, content: fs.readFileSync(outputPath, 'utf8') });
+      continue;
+    }
+
     verbose(`\n📄 ${article.title}`);
     verbose(`   File: ${article.filePath}`);
     verbose(`   Diagrams: ${article.diagramCount}`);
-    
-    // Determine output locations
-    const staticImageDir = getStaticImageDir(article.fileName);
-    const draftFolder = findDraftFolder(article.fileName);
-
+    const staticImageDir = getStaticImageDir(article.edition);
+    const stagedImages = path.join(stage, article.edition, article.locale);
     // Ensure directories exist
-    ensureDir(staticImageDir);
+    ensureDir(stagedImages);
 
     verbose(`   📁 Images: ${staticImageDir}`);
     if (draftFolder) {
@@ -348,7 +337,7 @@ const processArticles = async () => {
     for (let i = 0; i < article.diagrams.length; i++) {
       const diagramFileName = `diagram-${article.locale}-${i + 1}`;
       const mmdPath = `${TEMP_DIR}/${article.fileName}-${article.locale}-${i + 1}.mmd`;
-      const pngPath = `${staticImageDir}/${diagramFileName}.png`;
+      const pngPath = path.join(stagedImages, `${diagramFileName}.png`);
       
       // Save .mmd file (temporary)
       fs.writeFileSync(mmdPath, article.diagrams[i]);
@@ -363,6 +352,7 @@ const processArticles = async () => {
         // Path relative to WeChat markdown location
         const relativePath = `/${staticImageDir.replace(/^static\//, '')}/${diagramFileName}.png`;
         
+        assets.set(path.resolve(staticImageDir, `${diagramFileName}.png`), pngPath);
         diagramFiles.push({
           index: i + 1,
           name: diagramFileName,
@@ -381,19 +371,20 @@ const processArticles = async () => {
     if (article.jsxComponents.length > 0) {
       verbose(`   🖼️  Screenshotting ${article.jsxComponents.length} JSX component(s)...`);
       try {
-        execSync(
-          `node scripts/screenshot-jsx-components.js ${article.slug} --locale ${article.locale}`,
-          { stdio: options.verbose ? 'inherit' : 'pipe' }
-        );
+        execFileSync(process.execPath, [path.join(__dirname, 'screenshot-jsx-components.js'),
+          article.canonicalSlug, '--locale', article.locale, '--output-dir', stagedImages],
+        { stdio: options.verbose ? 'inherit' : 'pipe' });
       } catch (err) {
         // Script may exit non-zero due to server cleanup — check if PNGs were created
         verbose(`   ⚠️  Screenshot script exited with error (checking if PNGs exist...)`);
       }
       // Collect generated screenshots (regardless of exit code)
       for (const compName of article.jsxComponents) {
-        const pngPath = `${staticImageDir}/${compName}-${article.locale}.png`;
+        const fileName = `${compName}-${article.locale}.png`;
+        const pngPath = path.join(stagedImages, fileName);
         if (fs.existsSync(pngPath)) {
           const relativePath = `/${staticImageDir.replace(/^static\//, '')}/${compName}-${article.locale}.png`;
+          assets.set(path.resolve(staticImageDir, fileName), pngPath);
           jsxImageFiles.push({ name: compName, staticPath: pngPath, relativePath });
           verbose(`   ✅ ${compName} → ${pngPath}`);
         } else {
@@ -545,32 +536,17 @@ const processArticles = async () => {
     }
 
     // Add footer
-    const postUrl = `${baseUrl}/blog/${article.slug}`;
+    const postUrl = `${baseUrl}/blog/${article.canonicalSlug}`;
     const footer = article.locale === 'zh'
       ? `\n\n---\n\n📝 **本文同步发布于我的个人技术博客** marvinzhang.dev\n\n🔗 **完整文章链接：** ${postUrl}\n\n💬 **欢迎访问我的博客了解更多技术文章！**`
       : `\n\n---\n\n📝 **Originally published on my personal blog** marvinzhang.dev\n\n🔗 **Full article link:** ${postUrl}\n\n💬 **Visit my blog for more tech articles!**`;
 
     processedContent += footer;
     
-    // Determine output path: draft folder if exists, otherwise .temp/wechat
-    let outputPath;
-    let outputLocation;
-
-    if (draftFolder) {
-      outputPath = `${draftFolder}/wechat-${article.locale}.md`;
-      outputLocation = 'draft';
-    } else {
-      outputPath = `${WECHAT_DIR}/${article.fileName}-${article.locale}-wechat.md`;
-      outputLocation = 'temp';
-    }
-
-    fs.writeFileSync(outputPath, processedContent);
-
-    // Also save to temp for easy access
-    const tempOutputPath = `${WECHAT_DIR}/${article.fileName}-${article.locale}-wechat.md`;
-    if (outputLocation === 'draft') {
-      fs.writeFileSync(tempOutputPath, processedContent);
-    }
+    const outputLocation = draftFolder ? 'draft' : 'temp';
+    markdown.set(outputPath, processedContent);
+    markdown.set(tempOutputPath, processedContent);
+    prepared.push({ article, content: processedContent });
 
     // Update cache
     newCache[article.filePath] = {
@@ -584,7 +560,6 @@ const processArticles = async () => {
     results.push({
       title: article.title,
       locale: article.locale,
-      slug: article.fileName.replace(/^\d{4}-\d{2}-\d{2}-/, ''),
       output: outputPath,
       outputLocation,
       draftFolder,
@@ -601,10 +576,18 @@ const processArticles = async () => {
     verbose(`Prepared ${article.locale.toUpperCase()}: ${article.fileName} (${parts.join(', ')}) ${locationEmoji}`);
   }
   
-  // Finish image verification before reporting a completed export or opening it.
-  for (const result of results) {
-    execFileSync(process.execPath, [path.join(__dirname, 'generate-wechat-html.js'), result.slug, `--${result.locale}`], { stdio: 'inherit' });
+  const exports = [];
+  for (const { article, content } of prepared) {
+    exports.push(await prepareWechatHTML(article, content, assets));
   }
+
+  // All selected helpers have matched. Keep previously written files intact on
+  // verification failure, including manually edited cached drafts.
+  for (const [outputPath, stagedPath] of assets) {
+    ensureDir(path.dirname(outputPath));
+    fs.copyFileSync(stagedPath, outputPath);
+  }
+  for (const [outputPath, content] of markdown) fs.writeFileSync(outputPath, content);
 
   // Save cache
   saveCache(newCache);
@@ -616,7 +599,7 @@ const processArticles = async () => {
   const tempResults = results.filter(r => r.outputLocation === 'temp');
 
   console.log(`📦 Static Images: ${path.resolve(STATIC_IMG_DIR)}`);
-  console.log(`📄 Files: ${results.length}`);
+  console.log(`📄 Markdown rebuilt: ${results.length}; helpers verified: ${exports.length}`);
   console.log(`🖼️  Diagrams: ${results.reduce((sum, r) => sum + r.diagrams, 0)}, JSX Screenshots: ${results.reduce((sum, r) => sum + r.jsxScreenshots, 0)}`);
 
   if (draftResults.length > 0) {
@@ -642,11 +625,13 @@ const processArticles = async () => {
   }
   
   // Open output directory if requested
-  if (options.open && results.length > 0) {
+  completeExports(exports);
+
+  if (options.open) {
     // Open the first draft folder if available, otherwise temp
     const openDir = draftResults.length > 0
       ? path.resolve(draftResults[0].draftFolder)
-      : path.resolve(WECHAT_DIR);
+      : path.resolve(toProcess[0].draftFolder || WECHAT_DIR);
     
     console.log(`\n📂 Opening ${openDir}...`);
     
@@ -663,12 +648,6 @@ const processArticles = async () => {
       info(`Could not open directory automatically. Path: ${openDir}`);
     }
   }
-  
-  console.log('🎉 Done!\n');
-};
+}
 
-// Run
-processArticles().catch(err => {
-  error(err.message);
-  process.exit(1);
-});
+processArticles().catch(exportFailed);
