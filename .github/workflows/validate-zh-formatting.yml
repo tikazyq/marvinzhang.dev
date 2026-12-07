@@ -96,6 +96,10 @@ jobs:
         if: '!cancelled()'
         run: pnpm run validate:category
 
+      - name: Validate heading numbering (both locales)
+        if: '!cancelled()'
+        run: pnpm run validate:heading-numbering
+
       - name: Comment on PR with results
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v9
@@ -104,7 +108,7 @@ jobs:
             const issue_number = context.issue.number;
             const message = `## ⚠️ Blog Checks Failed
 
-            Six checks run here. The job log says which one failed and points at the
+            Seven checks run here. The job log says which one failed and points at the
             exact lines — start there.
 
             **Bold formatting**
@@ -157,6 +161,9 @@ jobs:
 
             **Category** — set \`category: essays\`, \`category: engineering\`, or \`category: guides\` on every post
             and use the same value in both translations. Run \`pnpm run validate:category\`.
+
+            **Heading numbering** — section numbers must follow their numbered parent and
+            remain in sequence. Run \`pnpm run validate:heading-numbering\`.
 
             ### Formatting Rules
             

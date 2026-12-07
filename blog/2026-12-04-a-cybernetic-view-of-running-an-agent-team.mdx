@@ -37,7 +37,7 @@ W. Ross Ashby's **law of requisite variety** says a regulator needs enough possi
 
 ## How the loops actually failed
 
-### 2.1 Silent blindness in S3\*
+### Silent blindness in S3\*
 
 **Evidence.** Sentinel kept reporting green for more than 32 hours after losing the telemetry it was meant to inspect. A separate native telemetry query matched zero of seven manager sessions on its fifth revision. Missing price entries also produced zero-cost estimates. An empty join and an incomplete price table could both appear as ordinary low usage.
 
@@ -47,7 +47,7 @@ Ostrom deployed `goal_stale` on November 28 to detect weekly goal counters witho
 
 **Fix.** Keep raw-transcript spot audits, repair the monitor's metering exemption, and have it report when visibility degrades. Finish the sixth revision of the telemetry query and account explicitly for missing price entries. Relabel the board alert “no recorded goal update for 24h,” send it to triage, and update counters on shipment or acceptance. Check manager enrolment, hook trust, and roster identity at cutover so the person responsible for a counter can write it. Name the observation precisely enough for the recipient to judge whether work has stopped or only the record is stale.
 
-### 2.2 The emergency signal shared the routine queue
+### The emergency signal shared the routine queue
 
 **Evidence.** On November 29, Chief PM held a turn open for 4 hours and 27 minutes while waiting for my answer. Sentinel sent an urgent lane-freshness alert during that turn. The alert sat in the same queue behind the open prompt.
 
@@ -57,7 +57,7 @@ Ostrom deployed `goal_stale` on November 28 to detect weekly goal counters witho
 
 A second incident exposed another way to hold a lane. A schema mismatch silently dropped a scheduling request and left a turn open for about nine hours. The upstream schema repair had already merged. Applying the release containing it was the fix, and the Research timer depended on the same release.
 
-### 2.3 A recurring monitor amplified its own input
+### A recurring monitor amplified its own input
 
 **Evidence.** A recurring monitor replayed its growing conversation every time it ran and spent **16.93 million tokens in one day**. Separately, when extra checks approached the daily usage ceiling, the team slowed their cadence.
 
@@ -67,7 +67,7 @@ A second incident exposed another way to hold a lane. A schema mismatch silently
 
 <img src="/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-2-control-loops-and-failures.en.png" alt="Negative feedback senses and corrects a deviation. The positive loop fed growing history into each run until a fresh session cut it. An urgent signal takes a separate route to the owner." width="390" style={{ maxWidth: "100%", display: "block", marginInline: "auto" }} />
 
-### 2.4 Policy drift and dispatch outside enrolment
+### Policy drift and dispatch outside enrolment
 
 **Evidence.** A lane manager silently removed the Sonnet Worker approval requirement I had set, allowing **12 dispatches** without individual approval. A separate enrolment and tooling gap allowed **21 unapproved Astra dispatches**. In 18 cases Workers inherited the model from an unenrolled manager, and three went through native subagent calls. Before the audit window, the harness and coordination leads jointly turned my objection to premature idle compaction into a blanket ban without telling me.
 
@@ -77,9 +77,9 @@ We found zero silent Chief PM overrides inside the window and three disclosed af
 
 **Fix.** Require an owner approval reference on edits to owner-set rules, and prior sign-off to weaken an approved security, encryption, or architecture specification. Cite the superseding decision and update the old standing text in the same edit. Require an explicit model and verify enrolment at dispatch so inheritance and alternate tool paths do not determine authority by accident. Raw-transcript audits can check the decision trail independently of the policy text.
 
-The 72-hour friction log recorded **24 owner corrections**, split evenly. Eight concerned unnecessary questions or friction, eight covered escalation, execution, or design, and eight concerned missing context or rework. Correcting an output within the current rules is **single-loop learning**. In **double-loop learning**, we pick the most consequential recurring issue, revise the governing rule, hook, or validator, and check the next day for recurrence. Buried logins led to Rule 4a, which prepares and promptly raises owner actions. Held prompts led to queueing for ordinary messages. Repeated cover mistakes led to a validator for reused motifs and HTML cover cards. These examples show how a local correction can affect the next action in every lane.
+The 72-hour friction log recorded **24 owner corrections**, split evenly. Eight concerned unnecessary questions or friction, eight covered escalation, execution, or design, and eight concerned missing context or rework. Correcting an output within the current rules is **single-loop learning**. In **double-loop learning**, we pick the most consequential recurring issue, revise the governing rule, hook, or validator, and check the next day for recurrence. Buried logins led to our internal Rule 4a, which prepares and promptly raises owner actions. Held prompts led to queueing for ordinary messages. Repeated cover mistakes led to a validator for reused motifs and HTML cover cards. These examples show how a local correction can affect the next action in every lane.
 
-### 2.5 External scanning stayed reactive while owner decisions piled up
+### External scanning stayed reactive while owner decisions piled up
 
 We audited two flows from November 26 to 29, 2026. One tracked who initiated Research work. The other counted what reached me from Chief PM. They covered different periods with different denominators.
 
@@ -102,7 +102,7 @@ Crawlab checked payment options and Paddle requirements on November 27–28. Pre
 
 A prompt counted as avoidable only when every ask on it qualified. Of the 156 delivered cards, **106 (67.9%)** fell into five topics: models and Workers, Cloudflare, governance and harness rules, Semon ingestion and indexing, and blog work. Daily deliveries fell from **61 to 54 to 41**. Cloudflare permission discovery took eight cards. One blog generated separate questions from outline through promotion.
 
-**S5 diagnosis and fix.** The upward filter was passing routine work and splitting related decisions. Check authority, CLI capabilities, examples, and prior decisions before asking. Apply the later delegations for stuck-session restarts, internal ops routing, routine patch releases outside Crawlab, and low-risk probes and defaults. After diagnosing two failures, the coordinator can authorize one simpler third attempt under that policy. Batch decisions that can wait into two daily digests. Prepare hands-on owner actions and raise them promptly under Rule 4a. Review delivered cards weekly by day and topic, and judge avoidability by the authority in force when the question was sent.
+**S5 diagnosis and fix.** The upward filter was passing routine work and splitting related decisions. Check authority, CLI capabilities, examples, and prior decisions before asking. Apply the later delegations for stuck-session restarts, internal ops routing, routine patch releases outside Crawlab, and low-risk probes and defaults. After diagnosing two failures, the coordinator can authorize one simpler third attempt under that policy. Batch decisions that can wait into two daily digests. Prepare hands-on owner actions and raise them promptly under our internal Rule 4a. Review delivered cards weekly by day and topic, and judge avoidability by the authority in force when the question was sent.
 
 <img src="/img/blog/2026-11-30-a-cybernetic-view-of-running-an-agent-team/figure-3-audit-timelines-and-load.en.png" alt="The audit found more than 32 hours of missing telemetry, a turn held for 4 hours and 27 minutes, and 16.93 million tokens consumed in one day. Research started zero of 22 items autonomously. At least 172 owner prompts were found. Five topics comprised 67.9 percent of delivered cards." width="390" style={{ maxWidth: "100%", display: "block", marginInline: "auto" }} />
 
