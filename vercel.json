@@ -2,27 +2,5 @@
   "buildCommand": "pnpm run build",
   "outputDirectory": "build",
   "installCommand": "pnpm install",
-  "framework": "docusaurus",
-  "redirects": [
-    {
-      "source": "/blog/what-tolmap-proved-and-where-it-missed",
-      "destination": "/blog/tolmap-in-practice",
-      "permanent": true
-    },
-    {
-      "source": "/blog/maintaining-our-own-repos-with-tolmap",
-      "destination": "/blog/tolmap-in-practice",
-      "permanent": true
-    },
-    {
-      "source": "/zh/blog/what-tolmap-proved-and-where-it-missed",
-      "destination": "/zh/blog/tolmap-in-practice",
-      "permanent": true
-    },
-    {
-      "source": "/zh/blog/maintaining-our-own-repos-with-tolmap",
-      "destination": "/zh/blog/tolmap-in-practice",
-      "permanent": true
-    }
-  ]
+  "framework": "docusaurus"
 }
