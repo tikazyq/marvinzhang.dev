@@ -51,33 +51,33 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 <main class="canvas">
   <div class="figno">FIGURE 2 / 2 · PRODUCTION TUNING &amp; SETUP FLOW</div>
   <h1>Tuning the Gate Live &amp; Setting Up AWB</h1>
-  <div class="subtitle">How <span class="nowrap">v0.2.49–v0.2.50</span> unblocked hourly metering, followed by the four-step team setup.</div>
+  <div class="subtitle">How the monitor’s usage check recovered, followed by the four-step team setup.</div>
 
   <section class="panel">
     <div class="panel-head">
       <div class="panel-title">Guardrail Tuning Timeline</div>
-      <div class="panel-tag copper">v0.2.49 → v0.2.50</div>
+      <div class="panel-tag copper">Narrow gate updates</div>
     </div>
     <div class="grid2">
       <article class="tcard alert">
         <div class="tmeta">11-28 11:19Z → 11-29 08:19Z</div>
         <div class="thead"><span class="nowrap">14/14</span> monitor denials</div>
-        <div class="tbody">Fresh sessions reading skills ate the <span class="nowrap">5-call</span> cap before the metering read (<span class="nowrap">PR #211</span>).</div>
+        <div class="tbody">Fresh sessions reading skills used the <span class="nowrap">5-call</span> cap before the monitor’s usage check.</div>
       </article>
       <article class="tcard">
-        <div class="tmeta">v0.2.49 · 11-29 UTC</div>
+        <div class="tmeta">11-29 · narrow exemption</div>
         <div class="thead">Exempt skill-dir reads</div>
         <div class="tbody">Claude <span class="nowrap">Skill</span> (not <span class="nowrap">loop</span>) and skill-dir reads exempted; project reads and edit gate stay on.</div>
       </article>
       <article class="tcard">
         <div class="tmeta">11-29 09:08–09:10Z</div>
-        <div class="thead">Metering back, <span class="nowrap">0</span> denials</div>
-        <div class="tbody">First verified check after rollout returned metering data with zero monitor denials.</div>
+        <div class="thead">Usage check back, <span class="nowrap">0</span> denials</div>
+        <div class="tbody">First verified check after rollout returned the monitor’s own usage data with zero denials.</div>
       </article>
       <article class="tcard">
-        <div class="tmeta">v0.2.50 · 15:38Z verified</div>
+        <div class="tmeta">11-29 · 15:38Z verified</div>
         <div class="thead">In-place schedule update</div>
-        <div class="tbody">Exact <span class="nowrap">scheduledTaskId</span> + <span class="nowrap">schedule</span> moved cadence <span class="nowrap">1h → 2h</span> (<span class="nowrap">7,200,000 ms</span>, <span class="nowrap">PR #213</span>).</div>
+        <div class="tbody">Exact <span class="nowrap">scheduledTaskId</span> + <span class="nowrap">schedule</span> moved cadence <span class="nowrap">1h → 2h</span> (<span class="nowrap">7,200,000 ms</span>).</div>
       </article>
     </div>
   </section>
@@ -90,13 +90,13 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
     <div class="grid2">
       <article class="scard">
         <div class="shead"><span class="snum">01</span><span class="stitle">Install skills &amp; hooks</span></div>
-        <div class="scmd">npm install -g @onsager/awb<br/>awb setup</div>
+        <div class="scmd">npx @onsager/awb@0.2.72 setup</div>
         <div class="sdesc">Installs skills, hooks, shared instructions, and Worker configuration.</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">02</span><span class="stitle">Trust &amp; verify status</span></div>
         <div class="scmd">awb trust + status</div>
-        <div class="sdesc">Approve Codex hooks (<span class="nowrap">/hooks</span>), check <span class="nowrap">setup: applied &amp; trusted</span>, then restart sessions.</div>
+        <div class="sdesc">Default <span class="nowrap">awb status</span> is compact; <span class="nowrap">--verbose</span> lists checks. Untrusted Codex hooks show <span class="nowrap">action needed</span>.</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">03</span><span class="stitle">Pick ladder &amp; install</span></div>
@@ -112,7 +112,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
   </section>
 
   <footer class="footer">
-    <span>AWB v0.2.52 · T3 Code optional</span>
+    <span>AWB · T3 Code optional</span>
     <span class="nowrap">Figure 2 / 2</span>
   </footer>
 </main>
