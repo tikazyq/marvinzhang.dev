@@ -42,17 +42,43 @@ const OUT_DIR = 'static/x';
 const BASE_URL = 'https://www.marvinzhang.dev';
 
 const args = process.argv.slice(2);
-const slugArg = args.find((a) => !a.startsWith('-'));
+const helpRequested = args.includes('--help') || args.includes('-h');
+const slugArg = args.find((a, i) => {
+  if (a.startsWith('-')) return false;
+  return args[i - 1] !== '--repo' && args[i - 1] !== '--site';
+});
 const repoIdx = args.indexOf('--repo');
 const repoUrl = repoIdx !== -1 ? args[repoIdx + 1] : null;
 const siteIdx = args.indexOf('--site');
 const siteUrl = siteIdx !== -1 ? args[siteIdx + 1] : null;
-const siteLabel = siteUrl ? new URL(siteUrl).hostname : null;
 const locales = args.includes('--en') ? ['en'] : args.includes('--zh') ? ['zh'] : ['en', 'zh'];
 
-if (!slugArg || args.includes('--help') || args.includes('-h')) {
+if (helpRequested) {
   console.log('Usage: pnpm x <slug> [--en|--zh] [--repo <url>|--site <url>]');
-  process.exit(slugArg ? 0 : 1);
+  process.exit(0);
+}
+
+if (!slugArg) {
+  console.error('Error: missing required <slug>.');
+  process.exit(1);
+}
+
+let siteLabel = null;
+if (siteIdx !== -1) {
+  if (!siteUrl || siteUrl.startsWith('-')) {
+    console.error('Error: --site requires a valid http(s) URL.');
+    process.exit(1);
+  }
+  try {
+    const parsed = new URL(siteUrl);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
+      throw new Error('invalid site URL');
+    }
+    siteLabel = parsed.hostname;
+  } catch {
+    console.error('Error: --site requires a valid http(s) URL.');
+    process.exit(1);
+  }
 }
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
