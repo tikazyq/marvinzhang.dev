@@ -4,13 +4,13 @@ Draft pack awaiting the public-site UX pass and final screenshots before preview
 
 ## Bluesky thread (EN)
 
-1. Hayek is Onsager AI’s public library of short, evidence-backed engineering briefings for software engineers, tech leads, and engineering managers working with multi-agent teams. Read it: https://hayek.onsager.ai/ (228 graphemes)
+1. Hayek is Onsager AI’s public library of short, evidence-backed engineering briefings for software engineers, tech leads, and engineering managers working with multi-agent teams. Read it: https://hayek.onsager.ai/ (212 graphemes)
 
-2. The briefings cover how agent teams coordinate and verify consequential work, with practical decision points grounded in primary technical sources. (163 graphemes)
+2. The briefings cover how agent teams coordinate and verify consequential work, with practical decision points grounded in primary technical sources. (147 graphemes)
 
-3. They also explore scaling team patterns and control planes, plus handoffs, common interfaces, and multi-cloud tooling. (134 graphemes)
+3. They also explore scaling team patterns and control planes, plus handoffs, common interfaces, and multi-cloud tooling. (118 graphemes)
 
-4. Nine briefings are live, with seven available in English and Simplified Chinese. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (183 graphemes)
+4. Nine briefings are live, with seven available in English and Simplified Chinese. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (167 graphemes)
 
 ## X thread (EN)
 
