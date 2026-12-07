@@ -22,6 +22,8 @@ AWB supports Linux, macOS, and Windows. Setup preserves existing Codex hook regi
 
 You’ll need **Linux, macOS, or Windows**, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in. Codex hooks require CLI **0.141 or newer**. On Windows, Claude Code needs exec-form hook support, and Codex uses the built-in Windows PowerShell to run its hooks. `awb ops thermal`, `awb ops run-once`, and automatic worktree removal by `awb prune` require Linux. [Platform limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#platform-specific-limits)
 
+![Four-step AWB setup flow: install skills and hooks, trust and verify status, choose a Worker ladder with optional Antigravity, then delegate and track lanes.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-setup-flow.en.png)
+
 ### 1. Install skills and hooks
 
 For skills only, run:
@@ -150,24 +152,24 @@ awb uninstall
 
 ## What hooks catch
 
-To see what the hooks block in real use, here is a UTC denial-log snapshot from one installation covering **2026-11-28** (**61** total rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** total rows).
+Here is a two-day UTC denial-log snapshot from one installation: **148** total denial rows, with the ten main rules below accounting for **108** rows.
 
-A run can emit several denials; logs omit command text, tool arguments, and message content. Stop-hook blocks follow a separate path and are absent from those totals. See the [denial log format](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#hook-denial-log) and [`policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs).
+A run can emit several denials; logs omit command text, tool arguments, and message content. Stop-hook blocks use a separate path and are excluded from the 148 total rows. See the [denial log format](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#hook-denial-log) and [`policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs).
 
-![Paired horizontal bar chart showing ten logged policy-hook rules in AWB across 2026-11-28 UTC (61 total rows) and 2026-11-29 UTC through 16:29:26Z (87 total rows), led by read-only-worker (10 and 23), manager-work-limit (10 and 14), and codex-shell-approval (9 and 11).](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-denial-log-breakdown.en.png)
+![Total denials by rule across ten policy-hook rules in one installation’s two-day UTC snapshot, with no date split: read-only-worker 33, manager-work-limit 24, codex-shell-approval 20, manager-shell-write 11, github-polling 6, protected-branch 4, manager-edit 3, dispatch-approval 3, schedule 3, and sleep-loop 1.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-denial-totals.en.png)
 
-| Logged rule | 2026-11-28 UTC | 2026-11-29 UTC | What it protects |
-| --- | ---: | ---: | --- |
-| `read-only-worker` | 10 | 23 | Stops read-only Workers from editing files or running mutating shell commands |
-| `manager-work-limit` | 10 | 14 | Caps counted work calls at 5 for Claude/Codex and 8 for Antigravity |
-| `codex-shell-approval` | 9 | 11 | Converts interactive Codex shell hook approvals into retryable denials |
-| `manager-shell-write` | 5 | 6 | Blocks classified shell writes from a Manager |
-| `github-polling` | 2 | 4 | Blocks `gh run watch`, `gh pr checks --watch`, and `gh` + `sleep` loops |
-| `protected-branch` | 1 | 3 | Blocks switching to, mutating, or pushing local `main`/`master` |
-| `manager-edit` | 2 | 1 | Blocks native file edits directly from a Manager |
-| `dispatch-approval` | 1 | 2 | Requires explicit approval for L3 Opus or off-ladder dispatches |
-| `schedule` | 2 | 1 | Enforces registered schedule rules |
-| `sleep-loop` | 1 | 0 | Blocks `while`/`until` sleep loops |
+| Logged rule | Denials | What it protects |
+| --- | ---: | --- |
+| `read-only-worker` | 33 | Stops read-only Workers from editing files or running mutating shell commands |
+| `manager-work-limit` | 24 | Caps counted work calls at 5 for Claude/Codex and 8 for Antigravity |
+| `codex-shell-approval` | 20 | Converts interactive Codex shell hook approvals into retryable denials |
+| `manager-shell-write` | 11 | Blocks classified shell writes from a Manager |
+| `github-polling` | 6 | Blocks `gh run watch`, `gh pr checks --watch`, and `gh` + `sleep` loops |
+| `protected-branch` | 4 | Blocks switching to, mutating, or pushing local `main`/`master` |
+| `manager-edit` | 3 | Blocks native file edits directly from a Manager |
+| `dispatch-approval` | 3 | Requires explicit approval for L3 Opus or off-ladder dispatches |
+| `schedule` | 3 | Enforces registered schedule rules |
+| `sleep-loop` | 1 | Blocks `while`/`until` sleep loops |
 
 ### 1. Keep Managers on decisions
 
@@ -205,7 +207,7 @@ The `v0.2.72` `PreToolUse` dry-run for `git push origin main` returns this real 
 
 From **2026-11-28 11:19:41.450 UTC** through **2026-11-29 08:19:55.029 UTC**, **14 of 14** denials for an hourly health-check monitor were `manager-work-limit`. Each fresh session read installed skills and policy files before its metering command, using up the five-call allowance. The monitor still reported basic health, but its own usage check was missing. Running that usage check as the first counted call succeeded, identifying the work-limit counter as the cause. This was the monitor’s own usage check.
 
-![Two-part diagram: top panel tracks the monitor's blocked usage check, the narrow skill-directory read exemption, its recovery with zero denials, and an in-place schedule update; bottom panel summarizes the four-step AWB team setup.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.en.png)
+![Four-step timeline showing 14 of 14 monitor denials, the narrow skill-directory read exemption, the usage check returning with zero denials, and a verified in-place schedule update.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-3-guardrail-tuning-timeline.en.png)
 
 The exemption stayed narrow: Claude `Skill` calls (except `loop`) and Claude `Read` / Antigravity `read_file` calls whose resolved paths are strictly inside installed skill directories. Ordinary project reads still count, and the per-turn work cap and edit gate stay in place. The next verified monitor check returned its usage data with **0** denials. Later, changing the monitor schedule from 1 hour to 2 hours used an in-place update path requiring exact `scheduledTaskId` and `schedule` fields plus matching Manager binding, task ID, and schedule. Codex supports only `fixed_time` and `once` on this path; read-back confirmed the task remained enabled at **7,200,000 ms** with its prompt, thread binding, and fresh-session setting preserved.
 
@@ -227,7 +229,7 @@ When a guardrail blocks a real workflow, narrow the exemption to the exact verif
 
 The setup and guardrails work together: the Manager keeps judgment, scoping, and review, while routine edits, log reads, and bounded fixes go to lower-cost L1/L2 Workers; L3 stays for approved hard work. The work cap, read-only review gates, `policy.max_auto_rework: 2` stop, and advisory `policy.context.max_tokens: 300000` compaction threshold help keep transcripts and retries from growing without bound.
 
-![Seven-day fleet split for Nov 30–Dec 6, 2026 UTC: 4,735 sessions, with L1 at 53.1% of sessions, 18.3% of tokens, and 1.6% of modeled cost; L2 at 46.3%, 64.8%, and 59.0%; and L3 at 0.6%, 16.9%, and 39.3%.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-3-tier-session-vs-cost-share.en.png)
+![Seven-day fleet split for Nov 30–Dec 6, 2026 UTC: 4,735 sessions, with L1 at 53.1% of sessions, 18.3% of tokens, and 1.6% of modeled cost; L2 at 46.3%, 64.8%, and 59.0%; and L3 at 0.6%, 16.9%, and 39.3%.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-4-tier-session-vs-cost-share.en.png)
 
 | Tier | Sessions | Session share | Token share | Modeled cost share |
 | --- | ---: | ---: | ---: | ---: |
@@ -237,13 +239,15 @@ The setup and guardrails work together: the Manager keeps judgment, scoping, and
 
 One mixed session (`<0.1%`) is allocated by call; displayed cost shares sum to 99.9% because of rounding.
 
+Our reading of this distribution, and the next thing to tune, is to push more token-heavy work down to L1/L2 Workers instead of having L3 do it. L3 accounts for just 0.6% of exact-priced sessions (30 sessions) yet consumes 16.9% of tokens and 39.3% of modeled cost, which suggests we may be hitting the coordination-cost limit. This is an interpretation of the distribution, not a measured causal result, and it connects to the [Universal Scalability Law (USL) argument](/blog/a-cybernetic-view-of-running-an-agent-team).
+
 Across the full observed week, including the 806 fixed-plan orchestration sessions and outside the modeled cost denominator, there were 5,621 sessions: L1 had 2,596 sessions (46.2%) and 10.2% of tokens; L2 had 2,227 (39.6%) and 35.0% of tokens; the strong/orchestration tier had 795 (14.1%) and 54.8% of tokens; and other/mixed work had 3 sessions (`<0.1%`).
 
 ### Method and caveats
 
-This is one full week of our own multi-repository engineering workload, from 2026-11-30 through 2026-12-06 UTC, valued at constant current public list prices. The exact-priced cohort contains 4,735 positive-usage step sessions (98.3% of step tokens) where every model invocation had both a known catalog rate and a reported prompt-cache split. It excludes 806 fixed-plan orchestration sessions and the remaining 1.7% of step tokens: 1.5% routed through a gateway that does not report prompt-cache splits, plus 0.2% proxy-priced or unpriced. Including all proxy-priced and cache-ambiguous step usage keeps L1’s modeled cost share between 1.3% and 1.6%.
+This is one full week of our own multi-repository engineering workload, from 2026-11-30 through 2026-12-06 UTC, valued at constant current public list prices. The exact-priced cohort contains 4,735 positive-usage step sessions (98.3% of step tokens) where every model invocation had both a known catalog rate and a reported prompt-cache split. It excludes 806 fixed-plan orchestration sessions and the remaining 1.7% of step tokens: 1.5% routed through a service that does not report prompt-cache splits, plus 0.2% proxy-priced or unpriced. Including all proxy-priced and cache-ambiguous step usage keeps L1’s modeled cost share between 1.3% and 1.6%.
 
-These observations show how work was distributed under our routing policy; they are not a controlled before-and-after comparison or a same-task savings estimate. Harder tasks are routed to stronger tiers by design, and step-level activity labels do not identify equivalent tasks across tiers. Earlier records also lacked comparable repository attribution, billing plans (including a change in billing plan), and telemetry coverage. See [what AWB’s evidence establishes and what remains unmeasured](/blog/what-agent-workbench-proved-and-what-is-still-early).
+These observations show how work was distributed under our routing policy; they are not a controlled before-and-after comparison or a same-task savings estimate. Harder tasks are routed to stronger tiers by design, and step-level activity labels do not identify equivalent tasks across tiers. What our evidence verifies so far is concrete tool behavior on our own machines: hooks catch rule drift, and routing keeps routine sessions on lower-cost tiers. Outside adoption, and a controlled measure of total engineering time or cost saved, still require comparing comparable work with and without AWB.
 
 ## Try it on one repo
 
