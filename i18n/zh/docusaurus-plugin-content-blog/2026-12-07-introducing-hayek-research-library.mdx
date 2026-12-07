@@ -1,0 +1,49 @@
+---
+category: engineering
+slug: introducing-hayek-research-library
+title: "Hayek 上线：面向多 Agent 工程团队的公开技术简报库"
+description: "介绍 hayek.onsager.ai：10 篇中英技术简报，讨论多 Agent 软件团队的协作、复核与扩展。"
+authors: ["marvin"]
+tags: ["ai", "agents", "software-engineering", "architecture"]
+date: 2026-12-07
+unlisted: true
+---
+
+Hayek 是 Onsager AI 面向公众开放的技术简报库，内容聚焦多 Agent 软件团队的设计与运行。每篇简报都很短，以结论和主要取舍开篇，再把工程实践与一手技术资料联系起来。你可以阅读[英文版](https://hayek.onsager.ai/)或[简体中文版](https://hayek.onsager.ai/zh/)。
+
+这个网站面向正在采用编程 Agent，或运行多 Agent 工程流程的软件工程师、技术负责人和工程经理。我们希望帮助读者更快看清具体的工程决策：Agent 如何协作，重要工作由谁复核，以及团队规模扩大后会有哪些变化。
+
+{/* truncate */}
+
+## 目前有哪些内容
+
+目前共有 10 篇公开简报，分为三个主题：
+
+### Agent 团队的协作与复核
+
+- [一项代码任务值得花多少算力？](https://hayek.onsager.ai/zh/2026-12/nadella-two-frontiers-cost-per-outcome-public/)
+- [Agent 团队怎么把同一条规则用起来](https://hayek.onsager.ai/zh/2026-12/ising-org-alignment-public/)
+- [Agent 团队做了重要决定，谁来复核](https://hayek.onsager.ai/zh/2026-12/independent-verification-public/)
+- [像发软件一样发布 Agent 团队的配置](https://hayek.onsager.ai/zh/2026-12/agent-systems-as-programs-public/)
+
+### 组织模式扩展与控制面
+
+- [Human org-management methods our agent team already runs](https://hayek.onsager.ai/2026-12/org-management-methods-inventory-public/)（仅英文）
+- [Scaling agent fleets 10× without multiplying human work](https://hayek.onsager.ai/2026-12/scaling-agent-fleets-10x-public/)（仅英文）
+- [Agent 控制面能从 Kubernetes 学什么](https://hayek.onsager.ai/zh/2026-12/kubernetes-for-ai-agents-public/)
+
+### 任务交接、接口与多云工具
+
+- [Agent 之间怎么用 A2A 交接任务](https://hayek.onsager.ai/zh/2026-12/a2a-landscape-public/)
+- [几家工具做同一件事，什么时候值得统一接口](https://hayek.onsager.ai/zh/2026-12/split-and-unite-consolidation-public/)
+- [跨云运维面板，先查清应用连到了哪儿](https://hayek.onsager.ai/zh/2026-12/infra-aggregator-for-ai-builders-public/)
+
+## 简报如何发布
+
+网站以英文为默认语言，并随着主题成熟发布简体中文版。10 篇简报中有 8 篇提供中英双语；另外 2 篇英文简报会在中文版目录中明确标注为“仅英文”。遇到数据有助于解释问题时，我们会提供适用于浅色和深色模式的图表。发布前会通过自动化和浏览器检查链接、图表与可读性。
+
+![Hayek 简体中文首页，以卡片列表展示公开研究简报、发布日期及中英切换入口。](/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png)
+
+![《一项代码任务值得花多少算力？》简体中文简报页，展示面包屑导航、分享操作与开篇“结论”摘要。](/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png)
+
+新主题成熟为有证据支撑的工程简报后，我们会继续加入库中。内容参考一手技术文档、公开测量数据，以及运行多 Agent 团队的实践经验。相关背景还可阅读讨论团队结构与决策边界的[从 5 个 AI 经理到 12 个](/blog/from-five-ai-managers-to-twelve)，以及梳理反馈回路和失效模式的[多智能体团队运行的控制论视角](/blog/a-cybernetic-view-of-running-an-agent-team)。关于把 Agent 工作流程当作生产软件来工程化，也可参阅[Agent 系统是新一代软件](/blog/agent-systems-are-the-new-programs)。
