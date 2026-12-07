@@ -17,11 +17,14 @@ const allow = [
   /^\.github\/workflows\/validate-zh-formatting\.yml$/,
 ]
 
+const exportTool = /^scripts\/(wechat|generate-wechat-html|screenshot-jsx-components|x-article|export-edition|verify-export-images|test-export-images)\.js$/
+
 function classify(files) {
-  if (!files.length) return { required: true, reason: 'empty-fail-closed', triggering: [] }
+  if (!files.length) return { required: true, exportRequired: true, reason: 'empty-fail-closed', triggering: [] }
   const triggering = files.filter(file => !allow.some(pattern => pattern.test(file)))
   return {
     required: triggering.length > 0,
+    exportRequired: triggering.length > 0 || files.some(file => exportTool.test(file)),
     reason: triggering.length ? 'site-surface-changed' : 'content-only',
     triggering,
   }
@@ -61,6 +64,10 @@ if (args.includes('--self-test')) {
     'middleware.ts',
   ]) check([file], true)
   check(['blog/post.mdx', 'src/css/custom.css'], true)
+  for (const file of ['wechat', 'generate-wechat-html', 'x-article', 'screenshot-jsx-components', 'export-edition', 'verify-export-images', 'test-export-images']) {
+    if (!classify([`scripts/${file}.js`]).exportRequired) throw new Error(`export tests skipped for ${file}`)
+  }
+  if (classify(['blog/post.mdx']).exportRequired) throw new Error('export tests triggered for content-only PR')
   if (!classify([]).required) throw new Error('empty input must fail closed')
   console.log('PASS classify-paths: content-only, site-surface, mixed, and empty cases')
 } else {
@@ -72,7 +79,7 @@ if (args.includes('--self-test')) {
   let result
 
   if (event === 'workflow_dispatch') {
-    result = { required: true, reason: 'workflow_dispatch', triggering: [] }
+    result = { required: true, exportRequired: true, reason: 'workflow_dispatch', triggering: [] }
   } else if (event === 'pull_request') {
     try {
       const baseSha = value('--base-sha')
@@ -94,17 +101,17 @@ if (args.includes('--self-test')) {
       if (!files.length) throw new Error('diff returned no changed paths')
       result = classify(files)
     } catch (error) {
-      result = { required: true, reason: `diff-unavailable: ${error.message}`, triggering: [] }
+      result = { required: true, exportRequired: true, reason: `diff-unavailable: ${error.message}`, triggering: [] }
     }
   } else {
-    result = { required: true, reason: `unknown-event:${event ?? 'missing'}`, triggering: [] }
+    result = { required: true, exportRequired: true, reason: `unknown-event:${event ?? 'missing'}`, triggering: [] }
   }
 
   if (process.env.GITHUB_OUTPUT) {
     const reason = result.reason.replace(/[\r\n]/g, ' ').trim()
-    appendFileSync(process.env.GITHUB_OUTPUT, `gate_required=${result.required}\nreason=${reason}\n`)
+    appendFileSync(process.env.GITHUB_OUTPUT, `gate_required=${result.required}\nexport_required=${result.exportRequired}\nreason=${reason}\n`)
   }
-  console.log(`gate_required=${result.required} reason=${result.reason}`)
+  console.log(`gate_required=${result.required} export_required=${result.exportRequired} reason=${result.reason}`)
   if (result.triggering?.length) {
     console.log(`Triggering paths (first 20):\n${result.triggering.slice(0, 20).map(file => `- ${file}`).join('\n')}`)
   }
