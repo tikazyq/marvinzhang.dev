@@ -64,7 +64,7 @@ https://agent-landscape.vercel.app
 
 ## Preflight
 
-- Rules 2593 / 2624: no personal currency amounts, private repository links, private host or team names, or defeat language; no claim of outside adoption.
+- Rules 2593 / 2624: no personal currency amounts, private repository links, or private host or team names; constructive framing throughout and no unsupported adoption claims.
 - Rule 2651: one long English X post; key figures are in the opening two lines; final link points to the X Article.
 - Rule 2652: English X Article title, paste-ready URL, and ordered media list with exact digests included.
 - Blog source remains unlisted with its date unchanged; no post has been published.
