@@ -30,14 +30,17 @@ jobs:
           node scripts/duhem-gate/verify-vercel-preview.mjs --self-test
           node scripts/duhem-gate/check-vercel-config.mjs --github-output
       - uses: pnpm/action-setup@v6
-        if: steps.scope.outputs.gate_required == 'true'
+        if: steps.scope.outputs.export_required == 'true'
         with: { version: 10 }
       - uses: actions/setup-node@v7
-        if: steps.scope.outputs.gate_required == 'true'
+        if: steps.scope.outputs.export_required == 'true'
         with: { node-version: '24', cache: 'pnpm' }
       - name: Install dependencies
-        if: steps.scope.outputs.gate_required == 'true'
+        if: steps.scope.outputs.export_required == 'true'
         run: pnpm install --frozen-lockfile
+      - name: Test export image identity
+        if: steps.scope.outputs.export_required == 'true'
+        run: node scripts/test-export-images.js
       - name: Build site
         if: steps.scope.outputs.gate_required == 'true'
         env:

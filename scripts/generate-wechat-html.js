@@ -6,6 +6,8 @@ const { Marked } = require('marked');
 const matter = require('gray-matter');
 const glob = require('glob');
 const { Prism, themes } = require('prism-react-renderer');
+const { verifyArticle } = require('./verify-export-images');
+const { undatedSlug, selectEditions, checkOutputPaths, completeExports, exportFailed } = require('./export-edition');
 
 /**
  * Generate WeChat-compatible HTML from WeChat markdown files.
@@ -203,7 +205,7 @@ function createRenderer() {
       // terminate the attribute and break WeChat/browser parsing. escapeHtml
       // covers &<>; add " → &quot; for the attribute context.
       const alt = escapeAttribute(text || '');
-      return `<img style="${S.img}" src="${href}" alt="${alt}" />\n`;
+      return `<img style="${S.img}" src="${escapeAttribute(href)}" alt="${alt}" />\n`;
     },
     blockquote({ tokens }) {
       const body = this.parser.parse(tokens);
@@ -273,47 +275,41 @@ function createRenderer() {
   return renderer;
 }
 
-function findWeChatMarkdownFiles(slugFilter) {
-  const files = [];
-
-  // Check .temp/wechat/
-  const tempFiles = glob.sync(`${WECHAT_DIR}/*-wechat.md`);
-  for (const f of tempFiles) {
-    const basename = path.basename(f);
-    // Extract slug: 2026-03-23-agent-landscape-zh-wechat.md → agent-landscape
-    const match = basename.match(/^\d{4}-\d{2}-\d{2}-(.+?)-(zh|en)-wechat\.md$/);
-    if (match) {
-      const slug = match[1];
-      const locale = match[2];
-      if (!slugFilter || slug.includes(slugFilter)) {
-        files.push({ path: f, slug, locale });
-      }
-    }
+function findWeChatMarkdownFiles() {
+  const files = new Map();
+  for (const file of glob.sync(`${WECHAT_DIR}/*-wechat.md`)) {
+    const match = path.basename(file).match(/^(.+)-(zh|en)-wechat\.md$/);
+    if (!match) continue;
+    const [, edition, locale] = match;
+    files.set(`${edition}/${locale}`, { path: file, edition, slug: undatedSlug(edition), locale });
   }
 
-  // Check drafts/*/wechat-*.md
-  const draftFiles = glob.sync(`${DRAFTS_DIR}/*/wechat-*.md`);
-  for (const f of draftFiles) {
-    const basename = path.basename(f);
-    const match = basename.match(/^wechat-(zh|en)\.md$/);
-    if (match) {
-      const locale = match[1];
-      // Derive slug from draft folder name (strip date prefix like 2025-11-27-)
-      const draftFolder = path.basename(path.dirname(f));
-      const slug = draftFolder.replace(/^\d{4}-\d{2}-\d{2}-/, '');
-      if (!slugFilter || slug.includes(slugFilter)) {
-        // Avoid duplicates (prefer draft version)
-        const existing = files.findIndex(e => e.slug === slug && e.locale === locale);
-        if (existing >= 0) {
-          files[existing] = { path: f, slug, locale };
-        } else {
-          files.push({ path: f, slug, locale });
-        }
-      }
+  // A manually edited draft wins only over the cache for the same edition and locale.
+  for (const file of glob.sync(`${DRAFTS_DIR}/*/wechat-*.md`)) {
+    const match = path.basename(file).match(/^wechat-(zh|en)\.md$/);
+    if (!match) continue;
+    const [, locale] = match;
+    const edition = path.basename(path.dirname(file));
+    files.set(`${edition}/${locale}`, { path: file, edition, slug: undatedSlug(edition), locale });
+  }
+  return [...files.values()];
+}
+
+function selectMarkdown(query, locales) {
+  const files = findWeChatMarkdownFiles();
+  if (!query) return selectEditions(files, query, locales);
+  // Include source editions that have no Markdown export yet. A short slug
+  // must not silently select an older draft when the source was redated.
+  const candidates = new Map(files.map(file => [`${file.edition}/${file.locale}`, file]));
+  for (const [locale, dir] of Object.entries(BLOG_DIRS)) {
+    for (const source of glob.sync(`${dir}/**/*.{md,mdx}`)) {
+      const edition = path.parse(source).name;
+      const key = `${edition}/${locale}`;
+      if (!candidates.has(key)) candidates.set(key, { edition, locale, slug: undatedSlug(edition) });
     }
   }
-
-  return files;
+  const selected = selectEditions([...candidates.values()], query, locales);
+  return selected.filter(file => file.path);
 }
 
 function fixBoldMarkers(md) {
@@ -359,19 +355,11 @@ function assertWellFormedTags(html, label) {
   }
 }
 
-function readPostFrontmatter({ slug, locale }) {
-  const files = glob.sync(`${BLOG_DIRS[locale]}/**/*.{md,mdx}`);
-  const byFilename = files.find((file) => {
-    const name = path.parse(file).name;
-    return name === slug || name.endsWith(`-${slug}`);
-  });
-  if (byFilename) return matter.read(byFilename).data;
-
-  for (const file of files) {
-    const { data } = matter.read(file);
-    if (data.slug === slug || data.slug === `/${slug}`) return data;
-  }
-  return {};
+function readPostFrontmatter({ locale, edition }) {
+  const files = glob.sync(`${BLOG_DIRS[locale]}/**/*.{md,mdx}`)
+    .filter(file => path.parse(file).name === edition);
+  if (files.length > 1) throw new Error(`Multiple ${locale} sources for "${edition}"`);
+  return files.length ? matter.read(files[0]).data : {};
 }
 
 function readMetadata(wechatFile) {
@@ -388,10 +376,17 @@ function readMetadata(wechatFile) {
   const configuredCover = frontmatter.wechat_cover
     ? new URL(frontmatter.wechat_cover.replace(/^static\//, '/'), BASE_URL)
     : null;
-  const coverFile = glob.sync(`static/img/blog/*-${glob.escape(slug)}/cover-wechat*.png`).sort()[0];
   const imageCover = frontmatter.image
     ? new URL(frontmatter.image.replace(/^static\//, '/'), BASE_URL)
     : null;
+  // An edition can retain its image directory after the source filename is redated.
+  const imageDir = imageCover?.origin === BASE_URL && imageCover.pathname.startsWith('/img/blog/')
+    ? path.dirname(imageCover.pathname)
+    : null;
+  const coverDirs = [`/img/blog/${wechatFile.edition}`];
+  if (imageDir && undatedSlug(path.basename(imageDir)) === slug) coverDirs.push(imageDir);
+  const coverFile = coverDirs.flatMap(dir =>
+    glob.sync(`static${glob.escape(dir)}/cover-wechat*.png`).sort()).at(0);
   const cover = configuredCover?.origin === BASE_URL && configuredCover.pathname.startsWith('/img/')
     ? configuredCover.href
     : coverFile
@@ -423,10 +418,10 @@ function renderMetadata({ title, author, summary, original, cover }, slug) {
     <dd>
       <img class="wx-cover-thumb" src="${coverUrl}" alt="封面图预览" />
       <span class="wx-field-actions">
-        <a class="wx-btn-secondary" href="${coverUrl}" download="${escapeAttribute(slug)}-cover.png">Download</a>
+        <a class="wx-btn-secondary" data-export-cover href="${coverUrl}" download="${escapeAttribute(slug)}-cover.png">Download</a>
         <button type="button" class="wx-copy-image" data-src="${coverUrl}" aria-live="polite">Copy Image</button>
         <a class="wx-link-action" href="${coverUrl}" target="_blank" rel="noopener">Open</a>
-        <button type="button" class="wx-copy-field" data-copy-text="${coverUrl}" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+        <button type="button" class="wx-copy-field wx-cover-url" data-copy-text="${coverUrl}" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
       </span>
     </dd>
   </div>` : '';
@@ -682,24 +677,23 @@ for (const button of document.querySelectorAll('.wx-copy-image')) {
 }
 `;
 
-function generateHTMLFile(wechatFile) {
-  const content = fs.readFileSync(wechatFile.path, 'utf-8');
+function wechatOutputPath({ slug, locale }) {
+  return path.join(OUTPUT_DIR, locale === 'zh' ? `${slug}.html` : `${slug}-${locale}.html`);
+}
+
+async function prepareWechatHTML(wechatFile, content, assets) {
   // Strip frontmatter if present
   const { content: mdContent } = matter(content);
   const htmlBody = convertMarkdownToWeChatHTML(mdContent.trim());
 
-  const outputName = wechatFile.locale === 'zh'
-    ? `${wechatFile.slug}.html`
-    : `${wechatFile.slug}-${wechatFile.locale}.html`;
-  const outputPath = path.join(OUTPUT_DIR, outputName);
-
-  assertWellFormedTags(htmlBody, outputName);
+  const outputPath = wechatOutputPath(wechatFile);
+  assertWellFormedTags(htmlBody, outputPath);
 
   // Keep the preview controls outside the inline-styled section copied to WeChat.
   const metadata = readMetadata(wechatFile);
   const lang = wechatFile.locale === 'zh' ? 'zh-CN' : 'en';
   const fullDoc = `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang}" data-export-edition="${escapeAttribute(wechatFile.edition)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -721,32 +715,26 @@ function generateHTMLFile(wechatFile) {
 </html>
 `;
 
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  fs.writeFileSync(outputPath, fullDoc, 'utf-8');
-
-  return outputPath;
+  const { edition, locale } = wechatFile;
+  const count = await verifyArticle(fullDoc, 'wechat', edition, locale, { assets });
+  const cached = fs.existsSync(outputPath) && fs.readFileSync(outputPath, 'utf8') === fullDoc;
+  return { outputPath, count, html: fullDoc, edition, locale, cached };
 }
 
-// Main
-const slugFilter = process.argv.find((a, i) => i >= 2 && !a.startsWith('-')) || null;
-const files = findWeChatMarkdownFiles(slugFilter);
+async function main() {
+  const args = process.argv.slice(2);
+  const query = args.find(arg => !arg.startsWith('-'));
+  const locales = args.includes('--zh') ? ['zh'] : args.includes('--en') ? ['en'] : ['en', 'zh'];
+  const files = selectMarkdown(query, locales).sort((a, b) => a.locale.localeCompare(b.locale));
+  if (!files.length) throw new Error('No matching WeChat markdown files found.');
+  checkOutputPaths(files.map(wechatOutputPath));
 
-if (files.length === 0) {
-  console.log('No WeChat markdown files found.');
-  process.exit(0);
-}
-
-console.log(`\n🔄 Generating WeChat HTML for ${files.length} file(s)...\n`);
-
-const results = [];
-for (const f of files) {
-  try {
-    const outputPath = generateHTMLFile(f);
-    results.push(outputPath);
-    console.log(`  ✅ ${f.slug} (${f.locale}) → ${outputPath}`);
-  } catch (err) {
-    console.error(`  ❌ ${f.slug} (${f.locale}): ${err.message}`);
+  const exports = [];
+  for (const file of files) {
+    exports.push(await prepareWechatHTML(file, fs.readFileSync(file.path, 'utf8')));
   }
+  completeExports(exports);
 }
 
-console.log(`\n📦 Generated ${results.length} HTML file(s) in ${OUTPUT_DIR}/\n`);
+if (require.main === module) main().catch(exportFailed);
+module.exports = { prepareWechatHTML, wechatOutputPath };

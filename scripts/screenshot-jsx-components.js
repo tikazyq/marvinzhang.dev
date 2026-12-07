@@ -87,6 +87,8 @@ async function main() {
   const articleSlug = args.find(a => !a.startsWith('-')) || null;
   const localeIdx = args.indexOf('--locale');
   const locale = localeIdx !== -1 ? args[localeIdx + 1] : null;
+  const outputIndex = args.indexOf('--output-dir');
+  const stagedOutput = outputIndex === -1 ? null : args[outputIndex + 1];
 
   if (!articleSlug) {
     console.error('Usage: node scripts/screenshot-jsx-components.js <article-slug> [--locale en|zh]');
@@ -182,7 +184,7 @@ async function main() {
       const files = glob.sync(pattern);
       const articleFileName = files.length > 0 ? path.parse(files[0]).name : articleSlug;
 
-      const outputDir = path.join(STATIC_IMG_DIR, articleFileName, 'wechat');
+      const outputDir = stagedOutput || path.join(STATIC_IMG_DIR, articleFileName, 'wechat');
       if (!fs.existsSync(outputDir)) {
         fs.mkdirSync(outputDir, { recursive: true });
       }
