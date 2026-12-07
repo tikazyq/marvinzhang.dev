@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" data-export-edition="2026-12-07-nadella-two-frontiers-cost-per-outcome"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Article: What should a coding agent spend on a task?</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:24px auto;padding:0 16px}
+#checklist{background:#f4f4f4;padding:12px 16px;border-radius:8px;margin-bottom:24px;word-break:break-all}
+#body{border:1px dashed #bbb;padding:16px}
+button{font-size:16px;padding:8px 14px}
+</style></head><body>
+<section id="checklist"><strong>X Article checklist</strong>
+<ol><li>Title: <code>What should a coding agent spend on a task?</code></li>
+<li>Cover: none required</li>
+<li>[IMAGE 1]: <a data-export-image="1" href="/img/x/nadella-two-frontiers-cost-per-outcome/aa-coding-index-frontier-public.png" download>aa-coding-index-frontier-public.png</a></li>
+<li>[IMAGE 2]: <a data-export-image="2" href="/img/x/nadella-two-frontiers-cost-per-outcome/worker-tier-share-public.png" download>worker-tier-share-public.png</a></li></ol>
+<p>Click <em>Copy body</em>, paste into the article body, then upload each image at its marker (Insert → Media) and delete the marker.</p>
+<button id="copy">Copy body</button>
+</section>
+<article id="body">
+<p>Date: 2026-12-07</p><h2>The answer</h2><p>Route work by difficulty and by what happens if the result is wrong. Measure cost per accepted change, including retries and review. In Artificial Analysis’s December comparison, Copilot Fusion max led the Coding Agent Index with a score of 60.1 and an API list cost of $4.13 per attempt. That is 67.2% below Claude Code with Claude Opus 5.5 max and about 40% below the runner-up, Gemini 4 Neon xhigh. <a href="https://artificialanalysis.ai/agents/coding-agents">Coding Agent Index</a></p><p><strong data-export-marker="1">[IMAGE 1]</strong></p><h2>What Nadella argues</h2><p>In <em>The Two Frontiers of Intelligence</em>, Satya Nadella pairs improving model capability with getting results worth paying for. He draws on George Stigler’s work on the economics of information to ask how much intelligence a task is worth. A system can vary how much compute it uses with the stakes of the decision. Nadella’s test for control is whether a team can swap models and keep improving against its own evaluations and feedback. <a href="https://snscratchpad.com/posts/two-frontiers-of-intelligence/">Dec 6 essay</a> · <a href="https://x.com/satyanadella/status/2129601701812592963">Dec 6 X post</a> · <a href="https://x.com/i/article/2129600843364339713">X Article (sign-in required)</a> · <a href="https://home.uchicago.edu/~vlima/courses/econ200/spring01/stigler.pdf">Stigler</a></p><h2>What the benchmark measured</h2><p>Nadella’s Dec 4 comparison draws on version 2.1 of the index. Each setup ran 322 tasks three times for 966 scored attempts. The index weights FrontierCode (132 tasks), Terminal-Bench (66) and SWE-Atlas (124) equally. <a href="https://x.com/satyanadella/status/2128913324612219128">Dec 4 post</a> · <a href="https://x.com/ArtificialAnlys/status/2128897423720202341">Index announcement</a> · <a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking">Methodology</a></p><p>The mean API list cost includes all scored attempts, successful or otherwise, and uses observed cache usage. The calculation excludes subscription payments, subsequent rework, CI and human review. Fusion’s model mix by task is undisclosed. The index measures each setup as a whole, so it leaves the contribution of routing unresolved. <a href="https://artificialanalysis.ai/agents/coding-agents">Coding Agent Index</a> · <a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking">Methodology</a></p><h2>What this means for teams running agents</h2><p>Start small on reversible work with clear acceptance checks. Escalate when a task is harder to verify or a mistake would be costly. In our pilot, an accepted repo change on L1 cost about 1/40 as much as one on L2. The tiers handled work assigned to them, so the ratio describes that workload.</p><p><strong data-export-marker="2">[IMAGE 2]</strong></p><p>The same workload split shows why session counts alone tell you little about cost. Over seven days, L1 handled 53.1% of sessions and 18.3% of tokens for 1.6% of modeled cost. L2 handled 46.3% of sessions and 64.8% of tokens for 59.0% of cost. L3 handled 0.6% of sessions and 16.9% of tokens for 39.3% of cost. The guide applies constant public list prices, so these shares describe modeled cost. <a href="https://www.marvinzhang.dev/blog/run-your-own-agent-team-with-agent-workbench">Agent Workbench guide</a> · <a href="https://github.com/onsager-ai/agent-workbench">Agent Workbench repo</a></p><p>Originally published on <a href="https://hayek.onsager.ai/2026-12/nadella-two-frontiers-cost-per-outcome-public/">hayek.onsager.ai</a>. More public research notes at <a href="https://hayek.onsager.ai/">Hayek</a>.</p></article>
+<script>
+document.getElementById('copy').onclick = (ev) => {
+  const onCopy = (e) => {
+    const article = document.getElementById('body');
+    e.clipboardData.setData('text/html', article.innerHTML.trim());
+    e.clipboardData.setData('text/plain', article.innerText);
+    e.preventDefault();
+  };
+  document.addEventListener('copy', onCopy, { once: true });
+  document.execCommand('copy');
+  ev.target.textContent = 'Copied';
+};
+</script>
+</body></html>
