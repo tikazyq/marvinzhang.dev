@@ -12,16 +12,20 @@ Draft pack awaiting the public-site UX pass and final screenshots before preview
 
 4. Nine briefings are live, with seven available in English and Simplified Chinese. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (167 graphemes)
 
-## X thread (EN)
+## X Premium long post (EN) — 481 characters (Python `len`; includes spaces and punctuation)
 
-1. Hayek is Onsager AI’s public library of short, evidence-backed engineering briefings for teams building with coding agents. https://hayek.onsager.ai/ (149 raw chars; 147 X-counted chars)
+Running coding agents as a team? Start here.
+9 public engineering briefings on coordinating, verifying, and scaling multi-agent teams—in English and Chinese.
 
-2. Nine briefings cover agent-team coordination, verification, production practices, scaling patterns, and control planes. (119 raw chars; 119 X-counted chars)
+For engineers, tech leads, and engineering managers running coding agents, the briefings cover:
 
-3. Explore practical guidance on Agent-to-Agent handoffs, common interfaces, and multi-cloud tooling. Briefings link to primary sources and public measurements. (157 raw chars; 157 X-counted chars)
+- Coordinating and verifying teams
+- Scaling org patterns and control planes
+- A2A handoffs and multi-cloud tooling
 
-4. Read the answer and main tradeoff first. Seven briefings are bilingual in English and Simplified Chinese; two are marked English-only. https://hayek.onsager.ai/ (160 raw chars; 158 X-counted chars)
+Each briefing opens with the answer and main tradeoff, backed by primary sources.
 
+https://hayek.onsager.ai/
 ## WeChat（中文）
 
 标题：Hayek 上线：面向多 Agent 工程团队的公开技术简报库
