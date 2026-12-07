@@ -33,7 +33,7 @@ Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
 
 Paste-ready URL once merged: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
 
-The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. Cover and screenshot media placements remain pending Hayek + Duhem's UX pass.
+The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. Cover and screenshot media placements remain pending the public-site UX pass.
 
 ## WeChat（中文）
 
