@@ -47,29 +47,24 @@ The standardized ending links the blog post as the original and the public libra
 
 Hayek 是 Onsager AI 面向公众开放的技术简报库，面向正在采用编程 Agent，或运行多 Agent 工程流程的软件工程师、技术负责人和工程经理。
 
-目前已有 9 篇简报，分为三个主题：Agent 团队的协作与复核；组织模式扩展与控制面；任务交接、接口与多云工具。每篇简报以结论和主要取舍开篇，并结合一手技术资料与公开测量数据。
+目前已有 10 篇简报，分为三个主题：Agent 团队的协作与复核；组织模式扩展与控制面；任务交接、接口与多云工具。每篇简报以结论和主要取舍开篇，并结合一手技术资料与公开测量数据。
 
-其中 7 篇已有简体中文版，另外 2 篇会在中文目录中标注为“仅英文”。遇到数据有助于解释问题时，简报会配有适用于浅色和深色模式的图表。发布前会检查链接、图表和可读性。
+其中 8 篇已有简体中文版，另外 2 篇会在中文目录中标注为“仅英文”。遇到数据有助于解释问题时，简报会配有适用于浅色和深色模式的图表。发布前会检查链接、图表和可读性。
 
 欢迎访问 [Hayek 简体中文站](https://hayek.onsager.ai/zh/)，也可点击“阅读原文”查看完整内容。
-
-截图文件（均为 1200 × 850）：
-
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png`
-
-博客封面待 Magpie 选定后再列出。
-
-SHA-256：
-
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png` — SHA-256 `a6098ed3820fbfe8600ba2a262f68c01ab9ef11728700cabde3b8ac886598722`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png` — SHA-256 `4434567f6d32ea57e899be047bb691e3a3c77607b74891963c82ad5e7b222671`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png` — SHA-256 `36d857ea95e7a54d4f389eb906597af60beca5039ff2d025ff8e7aad2d54184c`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png` — SHA-256 `23dd73976c41f8a92c01542a8eb6f7eb7cce4a5982029d6e78b53d29d9cc865c`
 
 
 ## Live inventory
 
 Ten briefings are live: eight have English and Simplified Chinese editions, and two are English-only. The new bilingual entry is [What should a coding agent spend on a task?](https://hayek.onsager.ai/2026-12/nadella-two-frontiers-cost-per-outcome-public/) / [一项代码任务值得花多少算力？](https://hayek.onsager.ai/zh/2026-12/nadella-two-frontiers-cost-per-outcome-public/). The English-only entries are [Human org-management methods our agent team already runs](https://hayek.onsager.ai/2026-12/org-management-methods-inventory-public/) and [Scaling agent fleets 10× without multiplying human work](https://hayek.onsager.ai/2026-12/scaling-agent-fleets-10x-public/).
+
+## Media & verification notes
+
+The four light-mode screenshots were captured at 1200 CSS pixels wide with device scale factor 2. Pixel dimensions and SHA-256 digests:
+
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png` — 2400 × 1644; SHA-256 `2b55ab897db2778e5873cb59490fb9cb58fa92e5483a285027ada38d65830abb`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png` — 2400 × 1520; SHA-256 `8e51b69eebf771d5878560505d2c4ba676b7d1e36a5bc50af2f110b0c0c382a9`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png` — 2400 × 1102; SHA-256 `dbe2e03e823259ccf0087c72ce954b00be67f9e0d2a832000d19df3ba142a344`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png` — 2400 × 1086; SHA-256 `ebc5621a3f0b6a3071c1076e5afca4ee1f556a2d4a00c29cb3b5a3e538102f4f`
+
+The blog cover remains pending Magpie cover selection before listing.
