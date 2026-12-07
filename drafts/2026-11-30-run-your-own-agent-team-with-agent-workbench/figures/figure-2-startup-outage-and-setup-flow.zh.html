@@ -90,13 +90,13 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
     <div class="grid2">
       <article class="scard">
         <div class="shead"><span class="snum">01</span><span class="stitle">安装技能与钩子</span></div>
-        <div class="scmd">npm install -g @onsager/awb<br/>awb setup</div>
+        <div class="scmd">npx @onsager/awb@0.2.72 setup</div>
         <div class="sdesc">安装技能、钩子、共享指令和 Worker 配置。</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">02</span><span class="stitle">信任钩子并查状态</span></div>
         <div class="scmd">awb trust + status</div>
-        <div class="sdesc">在 Codex 批过钩子（<span class="nowrap">/hooks</span>），核对 <span class="nowrap">setup: applied 与 trusted</span> 后重启会话。</div>
+        <div class="sdesc">默认 <span class="nowrap">awb status</span> 是精简摘要；<span class="nowrap">--verbose</span> 列出检查项。Codex 钩子未受信任时会显示 <span class="nowrap">action needed</span>。</div>
       </article>
       <article class="scard">
         <div class="shead"><span class="snum">03</span><span class="stitle">选模型梯队并生效</span></div>

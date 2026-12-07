@@ -18,9 +18,9 @@ unlisted: false
 
 ## 安装和配置 AWB
 
-AWB 原生支持 Linux、macOS 和 Windows。setup 会保留已有的 Codex 钩子注册和信任状态；用 `/hooks` 或 `awb trust` 检查钩子。跨主机文件传输为可选功能，可用 `awb share put` 和 `awb share get`。[中文 README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/README.zh-CN.md) · [v0.2.72 发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.72)
+AWB 原生支持 Linux、macOS 和 Windows。setup 会保留已有的 Codex 钩子注册和信任状态；用 `/hooks` 或 `awb trust` 检查钩子。`awb share put` 和 `awb share get` 支持 Linux 与 macOS。[中文 README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/README.zh-CN.md) · [v0.2.72 发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.72)
 
-在 Linux、macOS 或 Windows 上准备好 **Node.js 22.20 及以上版本** 和 Git，再安装并登录 Claude Code 或 Codex CLI。Codex 钩子要求 CLI 版本为 0.141 或更高。在 Windows 上，Claude Code 需要支持 exec 形式的钩子，Codex 则用系统自带的 Windows PowerShell 运行钩子。温度日志和单次任务功能只支持 Linux。[各平台的限制](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#platform-specific-limits)
+在 Linux、macOS 或 Windows 上准备好 **Node.js 22.20 及以上版本** 和 Git，再安装并登录 Claude Code 或 Codex CLI。Codex 钩子要求 CLI 版本为 0.141 或更高。在 Windows 上，Claude Code 需要支持 exec 形式的钩子，Codex 则用系统自带的 Windows PowerShell 运行钩子。`awb ops thermal`、`awb ops run-once` 以及 `awb prune` 自动删除 worktree 都要求 Linux。[各平台的限制](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#platform-specific-limits)
 
 ### 1. 安装技能和钩子
 
@@ -40,27 +40,17 @@ npx skills add onsager-ai/agent-workbench -g -a codex -a claude-code --skill "*"
 awb status
 ```
 
-确认出现 `setup: applied`，再检查对应的钩子状态。用 Codex 的话，钩子还应显示为 `trusted`。下面这段 沙盒实录截取于确认信任之前，当时 Bash 钩子已经装好。
+默认输出是精简摘要，加上 `--verbose` 才会显示逐项检查，例如 `Setup: v0.2.72 is current`。用 Codex 时确认钩子已受信任；未信任时会显示 `action needed  Codex hook trust: ... hooks are untrusted`。
 
 ```text
-$ awb status
-ok  setup: applied
-ok  resolved Worker configuration: applied
-ok  claude setting autoCompactWindow: applied
-ok  codex setting model_auto_compact_token_limit: applied
-ok  Claude hook .*: applied
-ok  Claude hook UserPromptSubmit: applied
-ok  Claude hook PostToolUse:Agent|Task: applied
-ok  Claude hook Stop: applied
-ok  Codex hook Agent|spawn_agent: applied
-ok  Codex hook Bash: applied
+$ awb status --verbose
+ok  Setup: v0.2.72 is current
 ...
-missing  Codex hook trust: 19/19 untrusted; run awb trust (or /hooks in Codex)
+action needed  Codex hook trust: ... hooks are untrusted
 ...
-ok  Claude agent sonnet: applied
 ```
 
-*干净沙盒中的真实状态输出，重复的逐工具行已省略。*
+*已脱敏的 `awb status --verbose` 节选；省略了其他逐项检查。*
 
 想要启用完整的 Codex Manager 轮次门禁，还需要把顶层 T3 线程或本地原生会话登记到钩子状态目录（状态根目录依次取 `AGENT_WORKBENCH_STATE_HOME`、`XDG_STATE_HOME` 或 `~/.local/state`）下的 `agent-workbench/codex-managers.json`。该文件由操作者维护，setup 不会创建。登记格式和映射要求可以看[Codex 登记说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#enrol-a-native-codex-manager)和[`workbench-setup` 技能](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/workbench-setup/SKILL.md)。
 
@@ -77,7 +67,7 @@ profile: null
 在项目目录里运行下面的命令，就能看到实际生效的梯队。
 
 ```sh
-awb workers
+awb workers --cwd "$PWD"
 ```
 
 输出里的 `ladder` 会列出各档位和 L3 的审批要求。下面摘的是沙盒实录。
@@ -88,7 +78,8 @@ awb workers
       "level": "L1",
       "tiers": [
         "luna",
-        "haiku"
+        "haiku",
+        "haiku-review"
       ]
     },
 ...
@@ -96,7 +87,8 @@ awb workers
       "level": "L2",
       "tiers": [
         "sol",
-        "sonnet"
+        "sonnet",
+        "sonnet-review"
       ],
       "start_for": [
         "spike",
@@ -163,11 +155,11 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 几道护栏能让这套分工落地：
 
 - **限制 Manager 动手：** 未单独授权时，钩子会拦截 Manager 直接改文件和被识别为写入的 shell 命令，也限制每轮计入额度的工作调用次数。Claude 和 Codex 是 5 次，第 6 次会被拦；Antigravity 是 8 次，第 9 次会被拦。确实要让 Manager 亲自处理时，在提示里写 `Manager work approval: <link>`。
-- **只读评审：** `haiku-review` 和 `sonnet-review` 可检查 diff。Claude 用工具允许列表限制工具；Codex 用 `codex exec -s read-only` 沙箱；Antigravity 由钩子检查只读档位。它们不会改动被评审的文件。
+- **只读评审：** `haiku-review` 和 `sonnet-review` 是生成的 Claude profile，只允许读取工具和选定的只读 T3 工具，并禁用 `Bash`、`Write`、`Edit`、`NotebookEdit`、`MultiEdit`。Codex 的 `luna` 和 `sol` 通过 `codex exec -s read-only` 运行，并禁用 apps、plugins、自动技能依赖和用户配置的 MCP servers。Antigravity 则用钩子限制已配置的只读档位，覆盖匹配到的工具和 shell 形式。
 - **重复失败就停：** 随包的 `workers.yml` 将 `policy.max_auto_rework` 设为 `2`。Manager 策略要求重复失败后停止自动重试，先缩小范围或换种办法，避免在相同循环里继续花 token。
 - **控制变长上下文：** `awb setup` 会把建议目标 `policy.context.max_tokens: 300000` 应用到 Claude 的 `autoCompactWindow` 和 Codex 的 `model_auto_compact_token_limit`。可选的 `worker_window` 还能为 Claude 子 agent 设置更小的窗口，减少反复处理不断变长的对话记录；它不是硬性的请求或费用上限。
 
-一小组内部简单改动样本中，验收通过的 L1 `luna` 每项平均约 **3¢** ，L2 `sol` 约 **$1.32** 。这只是简单任务的小样本，不能推广到复杂或探索性工作；从过弱的档位开始可能因返工花得更多。[AWB 现有证据能说明什么、哪些问题还没有测量](/blog/what-agent-workbench-proved-and-what-is-still-early)也讨论了类似的结论边界。
+Manager–Worker 梯队让 Manager 负责判断、拆解和复核，把范围明确的工作交给合适的低档位 Worker。[AWB 现有证据能说明什么、哪些问题还没有测量](/blog/what-agent-workbench-proved-and-what-is-still-early)说明了目前证据能支持哪些结论，以及仍未测量的部分。
 
 ## 策略钩子拦截了什么
 
@@ -198,12 +190,12 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 
 两天日志里有 **4** 次分支保护拦截、 **6** 次 GitHub 轮询拦截和 **1** 次 `sleep-loop` 拦截。使用单次查询，需要等待时交给 T3 的 [`watch_pull_request`](https://github.com/pingdotgg/t3code)。分支和轮询规则的基本说明见[发布介绍](/blog/introducing-agent-workbench)。
 
-**2026-11-28 UTC**，[PR #171](https://github.com/onsager-ai/agent-workbench/pull/171) 修复了 Stop 钩子的误报：agent 汇报已把决定交给协调者时，不应被判成向用户提问。更新后的测试会区分直接提问、转述请求、引用文本和代码块。
+Stop 钩子会区分直接向用户提问、汇报已转交协调者处理的决定、引用文字和代码。详见 [`tests/policy-hook.test.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/tests/policy-hook.test.mjs)。
 
 ### 3. 门禁 L3 与评审修改
 
 - **L3 审批与显式模型：** 曾有一次 L3 演练在全权限会话里直接启动 Opus Worker，没有弹出确认。现在审批和阶梯外派单必须在简报里带上 `L3 approval: <link to the approval>`，并对原生派单、T3 派单和可识别的 `codex exec` 命令执行显式模型校验。快照记录了 **3** 次 `dispatch-approval` 拦截，覆盖 Claude、Codex 和 Antigravity。
-- **只读 Worker：** 两天共记下 **33** 次拦截，全部来自 Antigravity。只读评审档位可以检查 diff，钩子会拦截覆盖范围内的编辑和写盘命令（[只读 Worker 覆盖说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#read-only-worker-hooks)）。Claude 评审使用工具允许列表；Codex 使用 `codex exec -s read-only`；Antigravity shell 调用仍由钩子检查。AWB 也加强符号链接检查，并通过 MCP 处理升级：`awb escalate --json` 准备消息，再交由 `t3_thread_send` 发送。
+- **只读 Worker：** 两天共记下 **33** 次拦截，全部来自 Antigravity。只读评审档位可以检查 diff，钩子会拦截覆盖范围内的编辑和写盘命令（[只读 Worker 覆盖说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#read-only-worker-hooks)）。Claude 的 `haiku-review` 和 `sonnet-review` 是生成的 profile，只允许读取工具和选定的只读 T3 工具，并禁用 `Bash`、`Write`、`Edit`、`NotebookEdit`、`MultiEdit`。Codex 的 `luna` 和 `sol` 通过 `codex exec -s read-only` 运行，并禁用 apps、plugins、自动技能依赖和用户配置的 MCP servers。Antigravity 用钩子限制已配置的只读档位，覆盖匹配到的工具和 shell 形式。AWB 也加强符号链接检查，并通过 MCP 处理升级：`awb escalate --json` 准备消息，再交由 `t3_thread_send` 发送。
 
 ### 钩子拦截时的提示
 
@@ -211,7 +203,7 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 
 | 触发门禁 | 钩子返回的原始提示 |
 | --- | --- |
-| 工作调用上限 | `The sixth counted work call (Read) is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
+| 工作调用上限 | `The sixth counted work call (Read) is blocked. Batch small reads before reaching the limit. Send this step to an L1/L2 Worker (luna first, then sol).` |
 | 禁止直接编辑 | `apply_patch to a file is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
 | 只读 Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | 定时任务守卫 | `This schedule_task call does not meet the registered schedule rules.` |
@@ -228,7 +220,7 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 
 ![两段式结构图：上半部分展示监控用量检查被拦、收窄技能目录读取豁免、零拦截恢复及原地调整任务周期；下半部分概括四步搭起 AWB 团队的命令流。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.zh.png)
 
-豁免范围很窄：Claude `Skill` 调用（排除 `loop`），以及解析路径严格位于已安装技能目录中的 Claude `Read` 和 Antigravity `read_file`。普通项目文件读取仍计数，每轮工作调用上限和直接编辑门禁也继续生效。下一次核验取回了用量数据，监控拦截归零。后来把周期从 **1 小时** 改为 **2 小时** 时，原地更新要求精确的 `scheduledTaskId` 和 `schedule` 字段，以及匹配的 Manager 绑定、任务 ID 和周期。Codex 只支持 `fixed_time` 和 `once`；回读确认任务仍以 **7,200,000 ms** 启用，提示词、线程绑定和新会话设置均保留。
+豁免范围很窄：Claude `Skill` 调用（排除 `loop`），以及解析路径严格位于已安装技能目录中的 Claude `Read` 和 Antigravity `read_file`。普通项目文件读取仍计数，每轮工作调用上限和直接编辑门禁也继续生效。下一次核验取回了用量数据，监控拦截归零。后来把周期从 1 小时改为 2 小时时，原地更新要求精确的 `scheduledTaskId` 和 `schedule` 字段，以及匹配的 Manager 绑定、任务 ID 和周期。Codex 只支持 `fixed_time` 和 `once`；回读确认任务仍以 **7,200,000 ms** 启用，提示词、线程绑定和新会话设置均保留。
 
 :::tip 收窄钩子豁免的经验
 钩子误拦正常流程时，把豁免限定在经过核实的路径，再确认下一次运行没有拦截。

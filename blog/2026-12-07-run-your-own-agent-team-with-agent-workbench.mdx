@@ -18,9 +18,9 @@ For what [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench) 
 
 ## Set up AWB
 
-AWB supports Linux, macOS, and Windows. Setup preserves existing Codex hook registrations and trust; review hooks with `/hooks` or `awb trust`. Optional cross-host file transfer is available through `awb share put` and `awb share get`. [README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/README.md) · [v0.2.72 release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.72)
+AWB supports Linux, macOS, and Windows. Setup preserves existing Codex hook registrations and trust; review hooks with `/hooks` or `awb trust`. `awb share put` and `awb share get` support Linux and macOS. [README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/README.md) · [v0.2.72 release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.72)
 
-You’ll need **Linux, macOS, or Windows**, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in. Codex hooks require CLI **0.141 or newer**. On Windows, Claude Code needs exec-form hook support, and Codex uses the built-in Windows PowerShell to run its hooks. Thermal logging and one-shot jobs require Linux. [Platform limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#platform-specific-limits)
+You’ll need **Linux, macOS, or Windows**, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in. Codex hooks require CLI **0.141 or newer**. On Windows, Claude Code needs exec-form hook support, and Codex uses the built-in Windows PowerShell to run its hooks. `awb ops thermal`, `awb ops run-once`, and automatic worktree removal by `awb prune` require Linux. [Platform limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#platform-specific-limits)
 
 ### 1. Install skills and hooks
 
@@ -40,27 +40,17 @@ If you use Codex, run `awb trust` and review the trust prompt. For a custom Code
 awb status
 ```
 
-Look for `setup: applied` and the hook status for your tool. In Codex, confirm the hooks show as `trusted`. The clean capture below shows the Bash hook applied before trust was granted.
+The default command prints a compact summary. Add `--verbose` for per-check lines such as `Setup: v0.2.72 is current`. In Codex, confirm the hooks show as trusted; an untrusted installation reports an `action needed  Codex hook trust: ... hooks are untrusted` line.
 
 ```text
-$ awb status
-ok  setup: applied
-ok  resolved Worker configuration: applied
-ok  claude setting autoCompactWindow: applied
-ok  codex setting model_auto_compact_token_limit: applied
-ok  Claude hook .*: applied
-ok  Claude hook UserPromptSubmit: applied
-ok  Claude hook PostToolUse:Agent|Task: applied
-ok  Claude hook Stop: applied
-ok  Codex hook Agent|spawn_agent: applied
-ok  Codex hook Bash: applied
+$ awb status --verbose
+ok  Setup: v0.2.72 is current
 ...
-missing  Codex hook trust: 19/19 untrusted; run awb trust (or /hooks in Codex)
+action needed  Codex hook trust: ... hooks are untrusted
 ...
-ok  Claude agent sonnet: applied
 ```
 
-*Verbatim `awb status` capture from the clean sandbox; repeated Codex hook lines are elided.*
+*Sanitized `awb status --verbose` excerpt; per-check lines are elided.*
 
 For the full Codex Manager turn gate, register your top-level T3 thread or native Codex session in `agent-workbench/codex-managers.json` under the hook's state root. The precedence is `AGENT_WORKBENCH_STATE_HOME`, then `XDG_STATE_HOME`, then `~/.local/state`; the operator maintains `codex-managers.json`, and setup does not create it. See the [Codex enrolment reference](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#enrol-a-native-codex-manager) and [`workbench-setup` skill](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/workbench-setup/SKILL.md) for the exact format and mapping fields.
 
@@ -77,7 +67,7 @@ profile: null
 From your repository directory, inspect the resolved ladder.
 
 ```sh
-awb workers
+awb workers --cwd "$PWD"
 ```
 
 The output includes the resolved `ladder` and the approval requirement for L3. The excerpt below comes from a sandbox capture.
@@ -88,7 +78,8 @@ The output includes the resolved `ladder` and the approval requirement for L3. T
       "level": "L1",
       "tiers": [
         "luna",
-        "haiku"
+        "haiku",
+        "haiku-review"
       ]
     },
 ...
@@ -96,7 +87,8 @@ The output includes the resolved `ladder` and the approval requirement for L3. T
       "level": "L2",
       "tiers": [
         "sol",
-        "sonnet"
+        "sonnet",
+        "sonnet-review"
       ],
       "start_for": [
         "spike",
@@ -163,11 +155,11 @@ Keep the Manager on judgment, scoping, and review. Hand mechanical edits, log re
 Hooks block direct file edits and classified shell writes from an unapproved Manager. They cap counted work calls per turn at five for Claude and Codex (the sixth is blocked) and eight for Antigravity (the ninth is blocked). Add `Manager work approval: <link>` when a turn needs the Manager to do hands-on work.
 
 - **Manager no-edit gate and per-turn work cap:** Hooks block direct file edits and classified shell writes from an unapproved Manager. They cap counted work calls at five per turn for Claude and Codex (the sixth is blocked) and eight for Antigravity (the ninth is blocked). Add `Manager work approval: <link>` when a turn needs hands-on Manager work.
-- **Read-only reviewers:** `haiku-review` and `sonnet-review` inspect diffs through Claude’s tool allowlist, Codex’s `codex exec -s read-only` sandbox, or Antigravity’s hook-checked read-only mode; they cannot edit reviewed files.
+- **Read-only reviewers:** `haiku-review` and `sonnet-review` use generated Claude profiles restricted to a tool allowlist of read tools and selected read-only T3 tools; `Bash`, `Write`, `Edit`, `NotebookEdit`, and `MultiEdit` are disallowed. Codex `luna` and `sol` reviewers run through `codex exec -s read-only` with apps, plugins, automatic skill dependencies, and user-configured MCP servers disabled. Antigravity restricts configured read-only tiers with a hook that covers matched tools and shell forms.
 - **Stopping after repeated failures:** Shipped `workers.yml` sets `policy.max_auto_rework: 2`, and Manager policy says to stop automatic retries when failures repeat, then narrow the scope or change approach.
 - **Context compaction thresholds:** Setup applies the advisory `policy.context.max_tokens: 300000` target to Claude’s `autoCompactWindow` and Codex’s `model_auto_compact_token_limit`. Optional `worker_window` sets a smaller window for generated Claude subagents. This reduces repeated processing of growing transcripts; it is not a hard request or spend cap.
 
-In a small internal sample of easy changes, accepted L1 `luna` runs averaged about **3¢** per accepted change, compared with **$1.32** for L2 `sol`. This small sample should not be generalized to complex or exploratory tasks, where starting too low can cause rework. A separate [review of what AWB’s evidence establishes and what remains unmeasured](/blog/what-agent-workbench-proved-and-what-is-still-early) sets similar limits on broader claims.
+The Manager–Worker ladder keeps judgment, scoping, and review with the Manager while routing bounded work to a Worker at the lowest suitable tier. See [what AWB’s evidence establishes and what remains unmeasured](/blog/what-agent-workbench-proved-and-what-is-still-early) for the limits of the current evidence.
 
 ## What hooks catch
 
@@ -198,12 +190,12 @@ The snapshot recorded **24** work-limit denials, **3** native direct-edit denial
 
 The two-day snapshot recorded **4** protected-branch denials, **6** GitHub-polling denials, and **1** `sleep-loop` denial. Use one-shot reads and hand waits to T3’s [`watch_pull_request`](https://github.com/pingdotgg/t3code) when available. For the underlying branch and polling rules, see [the launch post](/blog/introducing-agent-workbench).
 
-On **2026-11-28 UTC**, [PR #171](https://github.com/onsager-ai/agent-workbench/pull/171) fixed a Stop-hook false positive that treated reports of coordinator-routed decisions as questions to the user. Updated tests distinguish direct asks from reported requests, quotes, and code.
+The Stop hook distinguishes direct asks from reported coordinator-routed decisions, quoted text, and code. See [`tests/policy-hook.test.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/tests/policy-hook.test.mjs).
 
 ### 3. Gate L3 and review edits
 
 - **L3 approval and explicit models:** A dry L3 dispatch once started an Opus Worker in a full-access session without a prompt. Approval-required and off-ladder routes now require `L3 approval: <link to the approval>` in the dispatch brief, with explicit-model enforcement across native dispatch, T3 delegation, and recognized `codex exec` commands. The snapshot records **3** `dispatch-approval` denials across Claude, Codex, and Antigravity.
-- **Read-only Workers:** The gate accounted for **33** denials over those two days, all from Antigravity. A read-only review tier can inspect diffs while the hook blocks covered edits and classified shell writes ([read-only coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#read-only-worker-hooks)). Claude reviewers use an exact tool allowlist; Codex reviewers use `codex exec -s read-only`; Antigravity shell calls remain hook-checked. AWB also hardens symlink checks and routes escalation through MCP: `awb escalate --json` prepares a message for `t3_thread_send`.
+- **Read-only Workers:** The gate accounted for **33** denials over those two days, all from Antigravity. A read-only review tier can inspect diffs while the hook blocks covered edits and classified shell writes ([read-only coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#read-only-worker-hooks)). Claude `haiku-review` and `sonnet-review` are generated profiles restricted to read tools and selected read-only T3 tools; `Bash`, `Write`, `Edit`, `NotebookEdit`, and `MultiEdit` are disallowed. Codex `luna` and `sol` run through `codex exec -s read-only` with apps, plugins, automatic skill dependencies, and user-configured MCP servers disabled. Antigravity restricts configured read-only tiers with a hook covering matched tools and shell forms. AWB also hardens symlink checks and routes escalation through MCP: `awb escalate --json` prepares a message for `t3_thread_send`.
 
 ### What denials look like
 
@@ -211,7 +203,7 @@ The hook returns explicit recovery instructions. The current [policy hook](https
 
 | Gate | Hook excerpt |
 | --- | --- |
-| Work limit | `The sixth counted work call (Read) is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
+| Work limit | `The sixth counted work call (Read) is blocked. Batch small reads before reaching the limit. Send this step to an L1/L2 Worker (luna first, then sol).` |
 | Direct edit | `apply_patch to a file is blocked. Send this step to an L1/L2 Worker (luna first, then sol).` |
 | Read-only Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | Schedule guard | `This schedule_task call does not meet the registered schedule rules.` |
@@ -228,7 +220,7 @@ From **2026-11-28 11:19:41.450 UTC** through **2026-11-29 08:19:55.029 UTC**, **
 
 ![Two-part diagram: top panel tracks the monitor's blocked usage check, the narrow skill-directory read exemption, its recovery with zero denials, and an in-place schedule update; bottom panel summarizes the four-step AWB team setup.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.en.png)
 
-The exemption stayed narrow: Claude `Skill` calls (except `loop`) and Claude `Read` / Antigravity `read_file` calls whose resolved paths are strictly inside installed skill directories. Ordinary project reads still count, and the per-turn work cap and edit gate stay in place. The next verified monitor check returned its usage data with **0** denials. Later, changing the monitor schedule from **1 hour** to **2 hours** used an in-place update path requiring exact `scheduledTaskId` and `schedule` fields plus matching Manager binding, task ID, and schedule. Codex supports only `fixed_time` and `once` on this path; read-back confirmed the task remained enabled at **7,200,000 ms** with its prompt, thread binding, and fresh-session setting preserved.
+The exemption stayed narrow: Claude `Skill` calls (except `loop`) and Claude `Read` / Antigravity `read_file` calls whose resolved paths are strictly inside installed skill directories. Ordinary project reads still count, and the per-turn work cap and edit gate stay in place. The next verified monitor check returned its usage data with **0** denials. Later, changing the monitor schedule from 1 hour to 2 hours used an in-place update path requiring exact `scheduledTaskId` and `schedule` fields plus matching Manager binding, task ID, and schedule. Codex supports only `fixed_time` and `once` on this path; read-back confirmed the task remained enabled at **7,200,000 ms** with its prompt, thread binding, and fresh-session setting preserved.
 
 :::tip Rule of thumb for tightening hooks
 When a guardrail blocks a real workflow, narrow the exemption to the exact verified path, then check that the next run has no denials.
