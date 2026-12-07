@@ -2,7 +2,7 @@
 category: guides
 slug: run-your-own-agent-team-with-agent-workbench
 title: "Run Your Own Agent Team with Agent Workbench (AWB)"
-description: "Install Agent Workbench (AWB) v0.2.67 on Linux, macOS, or Windows, run a Manager and Worker team with Claude Code or Codex, and learn from real policy-hook denials."
+description: "Install Agent Workbench (AWB) v0.2.72 on Linux, macOS, or Windows, run a Manager and Worker team with Claude Code or Codex, and learn from real policy-hook denials."
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
 date: 2026-12-07
@@ -16,9 +16,9 @@ For what [Agent Workbench (AWB)](https://github.com/onsager-ai/agent-workbench) 
 
 {/* truncate */}
 
-## Set up AWB (`v0.2.67`)
+## Set up AWB (`v0.2.72`)
 
-This walkthrough follows AWB `v0.2.67`, released on **2026-12-03 UTC**. Native macOS and Windows support arrived in `v0.2.57`; `v0.2.66` preserved existing Codex hook registrations and trust during setup and directed users to review hooks in `/hooks` or with `awb trust`; `v0.2.67` adds opt-in private file transfers between hosts with `awb share put` and `awb share get`. [README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/README.md) · [Release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.67)
+This walkthrough follows AWB `v0.2.72`. Native macOS and Windows support arrived in `v0.2.57`; `v0.2.66` preserved existing Codex hook registrations and trust during setup and directed users to review hooks in `/hooks` or with `awb trust`; `v0.2.67` adds opt-in private file transfers between hosts with `awb share put` and `awb share get`. [README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/README.md) · [Release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.67)
 
 You’ll need **Linux, macOS, or Windows**, **Node.js 22.20 or newer**, Git, and Claude Code or Codex CLI already installed and signed in. Codex hooks require CLI **0.141 or newer**. On Windows, Claude Code needs exec-form hook support, and Codex uses the built-in Windows PowerShell to run its hooks. Thermal logging and one-shot jobs require Linux. [Platform limits](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#platform-specific-limits) · [macOS support in PR #241](https://github.com/onsager-ai/agent-workbench/pull/241) · [Windows support in PR #243](https://github.com/onsager-ai/agent-workbench/pull/243)
 
@@ -33,11 +33,11 @@ npx skills add onsager-ai/agent-workbench -g -a codex -a claude-code --skill "*"
 This copies the skills. To apply the shared instructions and hooks as well, install the CLI globally and run setup.
 
 ```sh
-npm install -g @onsager/awb@0.2.67
+npm install -g @onsager/awb@0.2.72
 awb setup
 ```
 
-To skip the global npm install, run `npx @onsager/awb@0.2.67 setup` and follow any `PATH` hint it prints. Full setup installs the skills, hooks, shared instructions, and the resolved Worker configuration. On Windows, it creates `awb.cmd` and the compatibility alias `agent-workbench.cmd`. [Launcher paths](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#apply-shared-global-instructions)
+To skip the global npm install, run `npx @onsager/awb@0.2.72 setup` and follow any `PATH` hint it prints. Full setup installs the skills, hooks, shared instructions, and the resolved Worker configuration. On Windows, it creates `awb.cmd` and the compatibility alias `agent-workbench.cmd`. [Launcher paths](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#apply-shared-global-instructions)
 
 ### 2. Trust hooks and check status
 
