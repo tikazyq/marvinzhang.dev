@@ -1,6 +1,6 @@
 # Hayek announcement pack
 
-The live library has 10 public briefing routes: 8 bilingual briefings and 2 English-only briefings. The four screenshots below show the live English and Chinese library homepages and the new Nadella briefing in both languages. The blog cover remains pending Magpie cover selection before listing.
+The live library has 10 public briefing routes: 8 bilingual briefings and 2 English-only briefings. The four screenshots below show the live English and Chinese library homepages and the new Nadella briefing in both languages. Cover status: pending blog cover selection before listing.
 
 ## Bluesky thread (EN)
 
@@ -33,7 +33,7 @@ Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
 
 Paste-ready URL: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
 
-The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. The article includes the two English screenshots listed below. The blog cover remains pending Magpie cover selection before listing.
+The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. The article includes the two English screenshots listed below. Cover status: pending blog cover selection before listing.
 
 ## WeChat（中文）
 
@@ -62,9 +62,9 @@ Ten briefings are live: eight have English and Simplified Chinese editions, and 
 
 The four light-mode screenshots were captured at 1200 CSS pixels wide with device scale factor 2. Pixel dimensions and SHA-256 digests:
 
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png` — 2400 × 1644; SHA-256 `2b55ab897db2778e5873cb59490fb9cb58fa92e5483a285027ada38d65830abb`
-- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png` — 2400 × 1520; SHA-256 `8e51b69eebf771d5878560505d2c4ba676b7d1e36a5bc50af2f110b0c0c382a9`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png` — 2400 × 1738; SHA-256 `13569ad245577c1da8bdbbee823ea6bdbca61778c952624817af49ae0d104ea4`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png` — 2400 × 1614; SHA-256 `bb8f11f32bd35f1facab97423c56f07c17b4eee1cea8d5e3ff81862d7b97b662`
 - `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png` — 2400 × 1102; SHA-256 `dbe2e03e823259ccf0087c72ce954b00be67f9e0d2a832000d19df3ba142a344`
 - `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png` — 2400 × 1086; SHA-256 `ebc5621a3f0b6a3071c1076e5afca4ee1f556a2d4a00c29cb3b5a3e538102f4f`
 
-The blog cover remains pending Magpie cover selection before listing.
+Cover status: pending blog cover selection before listing.
