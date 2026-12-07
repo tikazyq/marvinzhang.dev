@@ -184,7 +184,7 @@ A run can emit several denials; logs omit command text, tool arguments, and mess
 
 ### 1. Keep Managers on decisions
 
-The snapshot recorded **24** work-limit denials, **3** native direct-edit denials, and **11** classified shell-write denials. Today, an unapproved Manager gets five counted work calls per turn in Claude and Codex, with the sixth blocked; Antigravity allows eight, with the ninth blocked. Dedicated read-only reviewers use Claude’s tool allowlist, Codex’s `codex exec -s read-only` sandbox, or Antigravity’s hook-checked mode. The symlink checks and MCP escalation path are also active: `awb escalate --json` prepares a message for `t3_thread_send`, where the policy hook can check it.
+The snapshot recorded **24** work-limit denials, **3** native direct-edit denials, and **11** classified shell-write denials. Today, an unapproved Manager gets five counted work calls per turn in Claude and Codex, with the sixth blocked; Antigravity allows eight, with the ninth blocked. One-shot GitHub status and CI log reads count toward the cap; dispatch, lifecycle, and T3 observation calls are exempt. The symlink checks and MCP escalation path are also active: `awb escalate --json` prepares a message for `t3_thread_send`, where the policy hook can check it.
 
 ### 2. Protect branches and route work
 
