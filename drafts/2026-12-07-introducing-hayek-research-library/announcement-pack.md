@@ -12,10 +12,10 @@ Draft pack awaiting the public-site UX pass and final screenshots before preview
 
 4. Nine briefings are live, with seven available in English and Simplified Chinese. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (167 graphemes)
 
-## X Premium long post (EN) — 481 characters (Python `len`; includes spaces and punctuation)
+## X (one long post, 2651 format) (EN)
 
-Running coding agents as a team? Start here.
-9 public engineering briefings on coordinating, verifying, and scaling multi-agent teams—in English and Chinese.
+Running coding agents as a team? Start with 9 public engineering briefings.
+Explore practical guidance for coordinating, verifying, and scaling multi-agent teams—in English and Chinese.
 
 For engineers, tech leads, and engineering managers running coding agents, the briefings cover:
 
@@ -25,7 +25,16 @@ For engineers, tech leads, and engineering managers running coding agents, the b
 
 Each briefing opens with the answer and main tradeoff, backed by primary sources.
 
-https://hayek.onsager.ai/
+Read the X Article: <X_ARTICLE_URL>
+
+## X Article (2652 format — EN)
+
+Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
+
+Paste-ready URL once merged: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
+
+The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. Cover and screenshot media placements remain pending Hayek + Duhem's UX pass.
+
 ## WeChat（中文）
 
 标题：Hayek 上线：面向多 Agent 工程团队的公开技术简报库

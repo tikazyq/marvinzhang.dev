@@ -20,6 +20,7 @@
  *   pnpm x <slug>          # both languages
  *   pnpm x <slug> --en     # English only
  *   pnpm x <slug> --zh     # Chinese only
+ *   pnpm x <slug> --en --site <url> # link a public site in the footer
  *
  * Output: static/x/{slug}-{locale}.html, served at marvinzhang.dev/x/... after
  * deploy. Open it in a normal desktop browser (an in-app file viewer may hand
@@ -41,10 +42,13 @@ const args = process.argv.slice(2);
 const slugArg = args.find((a) => !a.startsWith('-'));
 const repoIdx = args.indexOf('--repo');
 const repoUrl = repoIdx !== -1 ? args[repoIdx + 1] : null;
+const siteIdx = args.indexOf('--site');
+const siteUrl = siteIdx !== -1 ? args[siteIdx + 1] : null;
+const siteLabel = siteUrl ? new URL(siteUrl).hostname : null;
 const locales = args.includes('--en') ? ['en'] : args.includes('--zh') ? ['zh'] : ['en', 'zh'];
 
 if (!slugArg || args.includes('--help') || args.includes('-h')) {
-  console.log('Usage: pnpm x <slug> [--en|--zh]');
+  console.log('Usage: pnpm x <slug> [--en|--zh] [--repo <url>|--site <url>]');
   process.exit(slugArg ? 0 : 1);
 }
 
@@ -164,10 +168,14 @@ function exportPost(locale) {
   const footer = locale === 'zh'
     ? repoUrl
       ? `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>，源码与文档见 <a href="${escapeHtml(repoUrl)}">GitHub</a>。</p>`
-      : `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>。</p>`
+      : siteUrl
+        ? `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>，公开研究库见 <a href="${escapeHtml(siteUrl)}">${escapeHtml(siteLabel)}</a>。</p>`
+        : `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>。</p>`
     : repoUrl
       ? `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>. Code and documentation on <a href="${escapeHtml(repoUrl)}">GitHub</a>.</p>`
-      : `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>.</p>`;
+      : siteUrl
+        ? `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>. Public library at <a href="${escapeHtml(siteUrl)}">${escapeHtml(siteLabel)}</a>.</p>`
+        : `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>.</p>`;
 
   const cover = ['x/cover.png', 'wechat/cover.png']
     .map((p) => path.join('static/img/blog', postName, p))
