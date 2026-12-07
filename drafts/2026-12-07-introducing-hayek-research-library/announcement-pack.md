@@ -1,6 +1,6 @@
 # Hayek announcement pack
 
-Draft pack awaiting the public-site UX pass and final screenshots before preview or publication. All copy follows the public-content and privacy rules; the screenshots will be placed after that pass.
+The live library has 10 public briefing routes: 8 bilingual briefings and 2 English-only briefings. The four screenshots below show the live English and Chinese library homepages and the new Nadella briefing in both languages. The blog cover remains pending Magpie cover selection before listing.
 
 ## Bluesky thread (EN)
 
@@ -10,12 +10,12 @@ Draft pack awaiting the public-site UX pass and final screenshots before preview
 
 3. They also explore scaling team patterns and control planes, plus handoffs, common interfaces, and multi-cloud tooling. (118 graphemes)
 
-4. Nine briefings are live, with seven available in English and Simplified Chinese. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (167 graphemes)
+4. Ten briefings are live; eight are available in English and Simplified Chinese, and two are English-only. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (191 graphemes)
 
 ## X (one long post, 2651 format) (EN)
 
-Running coding agents as a team? Start with 9 public engineering briefings.
-Explore practical guidance for coordinating, verifying, and scaling multi-agent teams—in English and Chinese.
+Running coding agents as a team? Explore 10 public engineering briefings.
+Eight are available in English and Chinese, with two English-only.
 
 For engineers, tech leads, and engineering managers running coding agents, the briefings cover:
 
@@ -31,15 +31,15 @@ Read the X Article: <X_ARTICLE_URL>
 
 Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
 
-Paste-ready URL once merged: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
+Paste-ready URL: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
 
-The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. Cover and screenshot media placements remain pending the public-site UX pass.
+The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. The article includes the two English screenshots listed below. The blog cover remains pending Magpie cover selection before listing.
 
 ## WeChat（中文）
 
 标题：Hayek 上线：面向多 Agent 工程团队的公开技术简报库
 
-摘要：Hayek 公开发布 9 篇工程简报，讨论多 Agent 团队的协作、复核、扩展与工具。7 篇提供中英双语，内容以结论和主要取舍开篇。（67 字符）
+摘要：Hayek 公开发布 10 篇工程简报，讨论多 Agent 团队的协作、复核、扩展与工具。8 篇提供中英双语，内容以结论和主要取舍开篇。（68 字符）
 
 原文链接：https://hayek.onsager.ai/zh/
 
@@ -53,4 +53,23 @@ Hayek 是 Onsager AI 面向公众开放的技术简报库，面向正在采用�
 
 欢迎访问 [Hayek 简体中文站](https://hayek.onsager.ai/zh/)，也可点击“阅读原文”查看完整内容。
 
-【此处待 UX 检查完成后补入最终页面截图】
+截图文件（均为 1200 × 850）：
+
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png`
+
+博客封面待 Magpie 选定后再列出。
+
+SHA-256：
+
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-en.png` — SHA-256 `a6098ed3820fbfe8600ba2a262f68c01ab9ef11728700cabde3b8ac886598722`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png` — SHA-256 `4434567f6d32ea57e899be047bb691e3a3c77607b74891963c82ad5e7b222671`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png` — SHA-256 `36d857ea95e7a54d4f389eb906597af60beca5039ff2d025ff8e7aad2d54184c`
+- `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png` — SHA-256 `23dd73976c41f8a92c01542a8eb6f7eb7cce4a5982029d6e78b53d29d9cc865c`
+
+
+## Live inventory
+
+Ten briefings are live: eight have English and Simplified Chinese editions, and two are English-only. The new bilingual entry is [What should a coding agent spend on a task?](https://hayek.onsager.ai/2026-12/nadella-two-frontiers-cost-per-outcome-public/) / [一项代码任务值得花多少算力？](https://hayek.onsager.ai/zh/2026-12/nadella-two-frontiers-cost-per-outcome-public/). The English-only entries are [Human org-management methods our agent team already runs](https://hayek.onsager.ai/2026-12/org-management-methods-inventory-public/) and [Scaling agent fleets 10× without multiplying human work](https://hayek.onsager.ai/2026-12/scaling-agent-fleets-10x-public/).
