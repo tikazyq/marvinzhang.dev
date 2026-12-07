@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>Guardrail Tuning and Four-Step Setup</title>
+<title>Tuning the Work-Limit Gate Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
 <style>
 :root{
   --sheet:#f4f7f5;
@@ -49,10 +49,8 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
 </head>
 <body>
 <main class="canvas">
-  <div class="figno">FIGURE 2 / 2 · PRODUCTION TUNING &amp; SETUP FLOW</div>
-  <h1>Tuning the Gate Live &amp; Setting Up AWB</h1>
-  <div class="subtitle">How the monitor’s usage check recovered, followed by the four-step team setup.</div>
-
+  <div class="figno">FIGURE 3 / 4 · GUARDRAIL TUNING</div>
+  <h1>Tuning the Work-Limit Gate Live</h1>
   <section class="panel">
     <div class="panel-head">
       <div class="panel-title">Guardrail Tuning Timeline</div>
@@ -81,40 +79,7 @@ h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing
       </article>
     </div>
   </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <div class="panel-title">Four-Step AWB Team Setup</div>
-      <div class="panel-tag">Node.js 22.20+</div>
-    </div>
-    <div class="grid2">
-      <article class="scard">
-        <div class="shead"><span class="snum">01</span><span class="stitle">Install skills &amp; hooks</span></div>
-        <div class="scmd">npx @onsager/awb@0.2.72 setup</div>
-        <div class="sdesc">Installs skills, hooks, shared instructions, and Worker configuration.</div>
-      </article>
-      <article class="scard">
-        <div class="shead"><span class="snum">02</span><span class="stitle">Trust &amp; verify status</span></div>
-        <div class="scmd">awb trust + status</div>
-        <div class="sdesc">Default <span class="nowrap">awb status</span> is compact; <span class="nowrap">--verbose</span> lists checks. Untrusted Codex hooks show <span class="nowrap">action needed</span>.</div>
-      </article>
-      <article class="scard">
-        <div class="shead"><span class="snum">03</span><span class="stitle">Pick ladder &amp; install</span></div>
-        <div class="scmd">workers.yml + awb install</div>
-        <div class="sdesc">Optional <span class="nowrap">profile: null</span> for Claude-only; run <span class="nowrap">--antigravity</span> to opt in.</div>
-      </article>
-      <article class="scard">
-        <div class="shead"><span class="snum">04</span><span class="stitle">Delegate &amp; track lanes</span></div>
-        <div class="scmd">Manager → L1/L2 + awb lanes</div>
-        <div class="sdesc">Manager hands fixes to Workers, checks diffs/CI, lists PRs via <span class="nowrap">lanes</span>.</div>
-      </article>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <span>AWB · T3 Code optional</span>
-    <span class="nowrap">Figure 2 / 2</span>
-  </footer>
+  <footer class="footer"><span>AWB · Narrow gate updates</span><span class="nowrap">Figure 3 / 4</span></footer>
 </main>
 </body>
 </html>
