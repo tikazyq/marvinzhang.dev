@@ -6,6 +6,7 @@ const { Marked } = require('marked');
 const matter = require('gray-matter');
 const glob = require('glob');
 const { Prism, themes } = require('prism-react-renderer');
+const { verifyArticle } = require('./verify-export-images');
 
 /**
  * Generate WeChat-compatible HTML from WeChat markdown files.
@@ -286,7 +287,7 @@ function findWeChatMarkdownFiles(slugFilter) {
       const slug = match[1];
       const locale = match[2];
       if (!slugFilter || slug.includes(slugFilter)) {
-        files.push({ path: f, slug, locale });
+        files.push({ path: f, slug, locale, edition: basename.slice(0, -`-${locale}-wechat.md`.length) });
       }
     }
   }
@@ -305,9 +306,9 @@ function findWeChatMarkdownFiles(slugFilter) {
         // Avoid duplicates (prefer draft version)
         const existing = files.findIndex(e => e.slug === slug && e.locale === locale);
         if (existing >= 0) {
-          files[existing] = { path: f, slug, locale };
+          files[existing] = { path: f, slug, locale, edition: draftFolder };
         } else {
-          files.push({ path: f, slug, locale });
+          files.push({ path: f, slug, locale, edition: draftFolder });
         }
       }
     }
@@ -359,8 +360,10 @@ function assertWellFormedTags(html, label) {
   }
 }
 
-function readPostFrontmatter({ slug, locale }) {
+function readPostFrontmatter({ slug, locale, edition }) {
   const files = glob.sync(`${BLOG_DIRS[locale]}/**/*.{md,mdx}`);
+  const editionFile = files.find(file => path.parse(file).name === edition);
+  if (editionFile) return matter.read(editionFile).data;
   const byFilename = files.find((file) => {
     const name = path.parse(file).name;
     return name === slug || name.endsWith(`-${slug}`);
@@ -423,10 +426,10 @@ function renderMetadata({ title, author, summary, original, cover }, slug) {
     <dd>
       <img class="wx-cover-thumb" src="${coverUrl}" alt="封面图预览" />
       <span class="wx-field-actions">
-        <a class="wx-btn-secondary" href="${coverUrl}" download="${escapeAttribute(slug)}-cover.png">Download</a>
+        <a class="wx-btn-secondary" data-export-cover href="${coverUrl}" download="${escapeAttribute(slug)}-cover.png">Download</a>
         <button type="button" class="wx-copy-image" data-src="${coverUrl}" aria-live="polite">Copy Image</button>
         <a class="wx-link-action" href="${coverUrl}" target="_blank" rel="noopener">Open</a>
-        <button type="button" class="wx-copy-field" data-copy-text="${coverUrl}" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+        <button type="button" class="wx-copy-field wx-cover-url" data-copy-text="${coverUrl}" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
       </span>
     </dd>
   </div>` : '';
@@ -682,7 +685,7 @@ for (const button of document.querySelectorAll('.wx-copy-image')) {
 }
 `;
 
-function generateHTMLFile(wechatFile) {
+async function generateHTMLFile(wechatFile) {
   const content = fs.readFileSync(wechatFile.path, 'utf-8');
   // Strip frontmatter if present
   const { content: mdContent } = matter(content);
@@ -699,7 +702,7 @@ function generateHTMLFile(wechatFile) {
   const metadata = readMetadata(wechatFile);
   const lang = wechatFile.locale === 'zh' ? 'zh-CN' : 'en';
   const fullDoc = `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang}" data-export-edition="${escapeAttribute(wechatFile.edition)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -721,32 +724,27 @@ function generateHTMLFile(wechatFile) {
 </html>
 `;
 
+  const count = await verifyArticle(fullDoc, 'wechat', wechatFile.edition, wechatFile.locale);
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   fs.writeFileSync(outputPath, fullDoc, 'utf-8');
 
-  return outputPath;
+  return { outputPath, count };
 }
 
-// Main
-const slugFilter = process.argv.find((a, i) => i >= 2 && !a.startsWith('-')) || null;
-const files = findWeChatMarkdownFiles(slugFilter);
+async function main() {
+  const args = process.argv.slice(2);
+  const slug = args.find(arg => !arg.startsWith('-'));
+  const locale = args.includes('--zh') ? 'zh' : args.includes('--en') ? 'en' : null;
+  const files = findWeChatMarkdownFiles(slug).filter(file => (!slug || file.slug === slug) && (!locale || file.locale === locale));
+  if (!files.length) throw new Error('No matching WeChat markdown files found.');
 
-if (files.length === 0) {
-  console.log('No WeChat markdown files found.');
-  process.exit(0);
-}
-
-console.log(`\n🔄 Generating WeChat HTML for ${files.length} file(s)...\n`);
-
-const results = [];
-for (const f of files) {
-  try {
-    const outputPath = generateHTMLFile(f);
-    results.push(outputPath);
-    console.log(`  ✅ ${f.slug} (${f.locale}) → ${outputPath}`);
-  } catch (err) {
-    console.error(`  ❌ ${f.slug} (${f.locale}): ${err.message}`);
+  for (const file of files) {
+    const { outputPath, count } = await generateHTMLFile(file);
+    console.log(`✅ ${file.slug} (${file.locale}) → ${outputPath} (${count} approved image files matched at export)`);
   }
 }
 
-console.log(`\n📦 Generated ${results.length} HTML file(s) in ${OUTPUT_DIR}/\n`);
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

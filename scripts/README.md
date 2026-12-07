@@ -66,3 +66,57 @@ One-time migration scripts and superseded utilities are preserved in `archived/`
 - `extract-blog-mermaid.js` / `process-blog-for-wechat.js` - Legacy two-step WeChat flow (superseded by `wechat.js`)
 - `validate-zh-bold-formatting.js` - Rendered-output validator (superseded by the source validator)
 - Others - Various one-time utilities
+
+## Verify approved image bytes
+
+Growth supplies the approved image inventory for each edition. Keep plans in
+the existing private approval workspace and set `APPROVED_EXPORT_IMAGES` to
+the plan file. Use SHA-256 from an independently approved original or its
+immutable Git blob. Record the approved revision and image paths with the
+approval. Creating the plan from a fresh export would make the comparison
+circular.
+
+Each plan key is `channel/edition/locale`. For WeChat and X, the edition is
+the dated source filename without its extension. For a standalone handoff, use
+the edition identifier from its approval. `cover` is an approved image entry or
+explicitly `null`. `body` lists approved images in article or handoff order.
+Each entry has `ref` and `sha256` fields. Use the exact absolute HTTPS image
+URL, including any query string, for article entries. Use the approved PNG
+filename for standalone entries, with `cover: null`.
+
+Run the normal export commands with the plan set.
+
+```sh
+pnpm wechat <slug> --zh
+pnpm wechat:html <slug> --zh
+pnpm x <slug> --en
+```
+
+`wechat:html` is also the completion step after editing WeChat Markdown.
+The export checks cover selection, image order and the raw bytes in the working
+tree for site images. Off-site images are checked at their HTTPS URLs. A
+missing plan, inaccessible image or mismatch exits nonzero before writing the
+affected HTML.
+
+Immediately before sending or using the handoff, run the same comparison on
+the exact HTML attachment or served helper and the exact PNG files being sent.
+For HTML, the verifier reads the referenced image URLs over HTTPS, so a local
+export can pass while a stale deployment at the same URL fails. For separately
+attached article images, append `cover=PATH` or `N=PATH` for each actual file,
+where N is the one-based body position. The standalone
+form checks the actual files selected for attachment or retrieved from the pinned
+handoff. For commit-pinned links, pass the raw HTTPS URLs in place of the
+local paths. Preserve the approved order on the command line.
+
+```sh
+node scripts/verify-export-images.js wechat <edition> zh <HTML-path-or-URL> cover=<cover-path>
+node scripts/verify-export-images.js x <edition> en <HTML-path-or-URL>
+node scripts/verify-export-images.js standalone <edition> en <first.png> <second.png>
+```
+
+Only hand off the verified files or helper when the command succeeds. The
+verification covers the bytes at the handoff boundary. The WeChat clipboard,
+WeChat importer and X editor can process images themselves. Their resulting
+bytes and audience visibility require evidence from the platform. An
+unavailable image is unverified, and a changed encoding is a mismatch even
+when the image looks identical.

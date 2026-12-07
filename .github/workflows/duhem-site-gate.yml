@@ -38,6 +38,9 @@ jobs:
       - name: Install dependencies
         if: steps.scope.outputs.gate_required == 'true'
         run: pnpm install --frozen-lockfile
+      - name: Test export image identity
+        if: steps.scope.outputs.gate_required == 'true'
+        run: node scripts/test-export-images.js
       - name: Build site
         if: steps.scope.outputs.gate_required == 'true'
         env:

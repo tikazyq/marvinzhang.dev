@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync, spawnSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const matter = require('gray-matter');
 const glob = require('glob');
 
@@ -308,7 +308,7 @@ const processArticles = async () => {
   }
   
   // Filter by cache (incremental mode)
-  if (!options.force) {
+  if (!options.force && !options.article) {
     toProcess = toProcess.filter(a => {
       const cached = cache[a.filePath];
       return !cached || cached.mtime !== a.mtime;
@@ -584,6 +584,7 @@ const processArticles = async () => {
     results.push({
       title: article.title,
       locale: article.locale,
+      slug: article.fileName.replace(/^\d{4}-\d{2}-\d{2}-/, ''),
       output: outputPath,
       outputLocation,
       draftFolder,
@@ -597,9 +598,14 @@ const processArticles = async () => {
     if (jsxImageFiles.length > 0) parts.push(`${jsxImageFiles.length} JSX`);
     if (parts.length === 0) parts.push('text + static images');
     const locationEmoji = outputLocation === 'draft' ? '📋' : '📁';
-    log(`✅ ${article.locale.toUpperCase()}: ${article.fileName} (${parts.join(', ')}) ${locationEmoji}`);
+    verbose(`Prepared ${article.locale.toUpperCase()}: ${article.fileName} (${parts.join(', ')}) ${locationEmoji}`);
   }
   
+  // Finish image verification before reporting a completed export or opening it.
+  for (const result of results) {
+    execFileSync(process.execPath, [path.join(__dirname, 'generate-wechat-html.js'), result.slug, `--${result.locale}`], { stdio: 'inherit' });
+  }
+
   // Save cache
   saveCache(newCache);
   
@@ -658,15 +664,6 @@ const processArticles = async () => {
     }
   }
   
-  // Generate WeChat HTML files
-  console.log('');
-  try {
-    const slugArg = options.article || '';
-    execSync(`node scripts/generate-wechat-html.js ${slugArg}`, { stdio: 'inherit' });
-  } catch {
-    console.error('⚠️  WeChat HTML generation had errors (non-fatal)');
-  }
-
   console.log('🎉 Done!\n');
 };
 

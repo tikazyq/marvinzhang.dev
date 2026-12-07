@@ -32,6 +32,7 @@ const { execFileSync } = require('child_process');
 const matter = require('gray-matter');
 const glob = require('glob');
 const { Marked } = require('marked');
+const { verifyArticle } = require('./verify-export-images');
 
 const BLOG_DIRS = { en: 'blog', zh: 'i18n/zh/docusaurus-plugin-content-blog' };
 const OUT_DIR = 'static/x';
@@ -98,7 +99,7 @@ function preprocess(md, locale) {
     .replace(/\]\(\/blog\//g, `](${base}/blog/`);
 }
 
-function exportPost(locale) {
+async function exportPost(locale) {
   const file = findPost(locale);
   if (!file) {
     console.error(`❌ ${locale}: no post matching "${slugArg}"`);
@@ -124,7 +125,7 @@ function exportPost(locale) {
         local = png;
       }
       images.push({ n: images.length + 1, url: local ? '/' + path.relative('static', local) : href, alt: text });
-      return `</p><p><strong>[IMAGE ${images.length}]</strong></p><p>`;
+      return `</p><p><strong data-export-marker="${images.length}">[IMAGE ${images.length}]</strong></p><p>`;
     },
     code({ text, lang }) {
       if (lang === 'mermaid') warnings.push('Mermaid block found: render it to PNG and upload it as an image.');
@@ -177,16 +178,16 @@ function exportPost(locale) {
       : null);
   const existingCover = cover && fs.existsSync(cover) ? cover : null;
 
-  const link = (u) => `<a href="${escapeHtml(u)}" download>${escapeHtml(path.basename(u))}</a>`;
+  const link = (u, placement) => `<a ${placement} href="${escapeHtml(u)}" download>${escapeHtml(path.basename(u))}</a>`;
   const checklist = [
     `<li>Title: <code>${escapeHtml(data.title)}</code></li>`,
-    `<li>Cover (5:2): ${existingCover ? link('/' + path.relative('static', existingCover)) : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
-    ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url)}</li>`),
+    `<li>Cover (5:2): ${existingCover ? link('/' + path.relative('static', existingCover), 'data-export-cover') : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
+    ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url, `data-export-image="${im.n}"`)}</li>`),
     ...warnings.map((w) => `<li>⚠️ ${escapeHtml(w)}</li>`),
   ].join('\n');
 
   const page = `<!DOCTYPE html>
-<html lang="${locale === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8">
+<html lang="${locale === 'zh' ? 'zh-CN' : 'en'}" data-export-edition="${escapeHtml(postName)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>X Article: ${escapeHtml(data.title)}</title>
 <style>
@@ -207,11 +208,11 @@ ${body}${footer}
 // Put the article HTML on the clipboard explicitly. Copying a selection
 // carries the page's computed styles, and some viewers hand over plain text
 // only; either way X drops headings, bold and links.
-const html = ${JSON.stringify(body + footer).replace(/</g, '\\u003c')};
 document.getElementById('copy').onclick = (ev) => {
   const onCopy = (e) => {
-    e.clipboardData.setData('text/html', html);
-    e.clipboardData.setData('text/plain', document.getElementById('body').innerText);
+    const article = document.getElementById('body');
+    e.clipboardData.setData('text/html', article.innerHTML.trim());
+    e.clipboardData.setData('text/plain', article.innerText);
     e.preventDefault();
   };
   document.addEventListener('copy', onCopy, { once: true });
@@ -222,13 +223,22 @@ document.getElementById('copy').onclick = (ev) => {
 </body></html>
 `;
 
+  const count = await verifyArticle(page, 'x', postName, locale);
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const out = path.join(OUT_DIR, `${data.slug}-${locale}.html`);
   fs.writeFileSync(out, page);
-  console.log(`✅ ${locale}: ${out} (${images.length} images)`);
+  console.log(`✅ ${locale}: ${out} (${count} approved image files matched at export)`);
   warnings.forEach((w) => console.log(`   ⚠️  ${w}`));
   return true;
 }
 
-const ok = locales.map(exportPost).every(Boolean);
-process.exit(ok ? 0 : 1);
+async function main() {
+  for (const locale of locales) {
+    if (!await exportPost(locale)) process.exitCode = 1;
+  }
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
