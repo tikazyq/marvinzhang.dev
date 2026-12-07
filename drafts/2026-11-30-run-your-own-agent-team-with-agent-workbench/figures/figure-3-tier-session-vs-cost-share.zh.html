@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<title>一周会话与牌价折算费用分布</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--paper:#faf7f2;--card:#ffffff;--ink:#1f2937;--muted:#4b5563;--teal:#0d9488;--slate:#64748b;--amber:#d97706;--amber-soft:#fef3e2;--line:#e5dfd4;--track:#f2ece2}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ffffff}
+body{font-family:Inter,'Noto Sans SC','WenQuanYi Zen Hei',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.canvas{width:860px;padding:30px 36px 24px;background:var(--paper)}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+h1{font-size:30px;line-height:1.22;margin:6px 0 0;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.subtitle{font-size:19px;line-height:1.4;color:var(--muted);margin-top:6px}
+.legend{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px}
+.legend-item{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;color:var(--ink)}
+.swatch{width:14px;height:14px;border-radius:3px;display:inline-block;flex-shrink:0}
+.teal{background:var(--teal)}.slate{background:var(--slate)}.amber{background:var(--amber)}
+.chart{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px 20px}
+.head,.row{display:grid;grid-template-columns:240px minmax(180px,1fr) 190px;gap:14px;align-items:center}
+.head{padding-bottom:10px;border-bottom:1.5px solid var(--line);font-size:18px;font-weight:700;color:var(--muted)}
+.scale{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:18px}
+.scale-title{font-size:18px}
+.row{padding:12px 0;border-bottom:1px solid #f0ebe2}
+.row:last-child{border-bottom:none;padding-bottom:2px}
+.tier{font-size:19px;font-weight:700;line-height:1.25}
+.sessions{font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--muted);margin-top:4px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.track{height:12px;background:var(--track);border-radius:6px;overflow:visible;position:relative}
+.fill{height:100%;border-radius:6px;min-width:3px}
+.fill.teal{background:var(--teal)}.fill.slate{background:var(--slate)}.fill.amber{background:var(--amber)}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;white-space:nowrap}
+.vteal{color:var(--teal)}.vslate{color:var(--slate)}.vamber{color:var(--amber)}
+.note{margin-top:14px;padding:13px 16px;background:var(--amber-soft);border-left:5px solid var(--amber);border-radius:8px;font-size:18px;line-height:1.4;color:var(--ink)}
+.footer{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="kicker">一周实测分布 · 2026-11-30 至 12-06 UTC</div>
+  <h1>会话跑在轻量档位，费用集中在高档位</h1>
+  <div class="subtitle">4,735 次可精确计价会话（占步骤 token 的 98.3%），按当前公开牌价折算。</div>
+  <div class="legend">
+    <div class="legend-item"><span class="swatch teal"></span><span>会话占比</span></div>
+    <div class="legend-item"><span class="swatch slate"></span><span>Token 占比</span></div>
+    <div class="legend-item"><span class="swatch amber"></span><span>牌价折算费用占比</span></div>
+  </div>
+  <section class="chart">
+    <div class="head"><div>Worker 档位</div><div class="scale-title">精确计价队列占比<div class="scale"><span>0%</span><span>50%</span><span>100%</span></div></div><div class="values"><span class="vteal">会话</span><span class="vslate">Token</span><span class="vamber">费用</span></div></div>
+    <div class="row"><div><div class="tier">轻量 Worker（L1）</div><div class="sessions">2,512 次会话</div></div><div class="bars"><div class="track"><div class="fill teal" style="width:53.1%"></div></div><div class="track"><div class="fill slate" style="width:18.3%"></div></div><div class="track"><div class="fill amber" style="width:1.6%"></div></div></div><div class="values"><span class="vteal">53.1%</span><span class="vslate">18.3%</span><span class="vamber">1.6%</span></div></div>
+    <div class="row"><div><div class="tier">标准 Worker（L2）</div><div class="sessions">2,192 次会话</div></div><div class="bars"><div class="track"><div class="fill teal" style="width:46.3%"></div></div><div class="track"><div class="fill slate" style="width:64.8%"></div></div><div class="track"><div class="fill amber" style="width:59.0%"></div></div></div><div class="values"><span class="vteal">46.3%</span><span class="vslate">64.8%</span><span class="vamber">59.0%</span></div></div>
+    <div class="row"><div><div class="tier">强模型档位（L3）</div><div class="sessions">30 次会话</div></div><div class="bars"><div class="track"><div class="fill teal" style="width:0.6%"></div></div><div class="track"><div class="fill slate" style="width:16.9%"></div></div><div class="track"><div class="fill amber" style="width:39.3%"></div></div></div><div class="values"><span class="vteal">0.6%</span><span class="vslate">16.9%</span><span class="vamber">39.3%</span></div></div>
+  </section>
+  <div class="note">口径：数据来自我们自己的多仓库工程负载（观察数据），复杂任务本就有意路由到更高档位。不含 806 次固定套餐编排会话和 1.7% 步骤 token（计入后 L1 费用占比仍在 1.3%–1.6%）；1 次混合会话（<0.1%）按调用分摊。</div>
+  <footer class="footer"><span>按当前统一公开牌价折算</span><span>2026-11-30 至 12-06 UTC</span></footer>
+</main>
+</body>
+</html>

@@ -148,19 +148,6 @@ awb uninstall --antigravity --workspace "$PWD"
 awb uninstall
 ```
 
-## AWB 如何省 token
-
-Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和范围明确的小修复交给成本更低的 L1/L2 Worker。先用 `luna` 或 `haiku`，需要更强能力时再升到 `sol` 或 `sonnet`。只有工作确实需要时才考虑 L3 `opus`，而且必须先明确批准。
-
-几道护栏能让这套分工落地：
-
-- **限制 Manager 动手：** 未单独授权时，钩子会拦截 Manager 直接改文件和被识别为写入的 shell 命令，也限制每轮计入额度的工作调用次数。Claude 和 Codex 是 5 次，第 6 次会被拦；Antigravity 是 8 次，第 9 次会被拦。确实要让 Manager 亲自处理时，在提示里写 `Manager work approval: <link>`。
-- **只读评审：** `haiku-review` 和 `sonnet-review` 是生成的 Claude profile，只允许读取工具和选定的只读 T3 工具，并禁用 `Bash`、`Write`、`Edit`、`NotebookEdit`、`MultiEdit`。Codex 的 `luna` 和 `sol` 通过 `codex exec -s read-only` 运行，并禁用 apps、plugins、自动技能依赖和用户配置的 MCP servers。Antigravity 则用钩子限制已配置的只读档位，覆盖匹配到的工具和 shell 形式。
-- **重复失败就停：** 随包的 `workers.yml` 将 `policy.max_auto_rework` 设为 `2`。Manager 策略要求重复失败后停止自动重试，先缩小范围或换种办法，避免在相同循环里继续花 token。
-- **控制变长上下文：** `awb setup` 会把建议目标 `policy.context.max_tokens: 300000` 应用到 Claude 的 `autoCompactWindow` 和 Codex 的 `model_auto_compact_token_limit`。可选的 `worker_window` 还能为 Claude 子 agent 设置更小的窗口，减少反复处理不断变长的对话记录；它不是硬性的请求或费用上限。
-
-Manager–Worker 梯队让 Manager 负责判断、拆解和复核，把范围明确的工作交给合适的低档位 Worker。[AWB 现有证据能说明什么、哪些问题还没有测量](/blog/what-agent-workbench-proved-and-what-is-still-early)说明了目前证据能支持哪些结论，以及仍未测量的部分。
-
 ## 策略钩子拦截了什么
 
 为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照： **2026-11-28** 总计 **61** 条， **2026-11-29** 截至 **16:29:26.843 UTC** 总计 **87** 条。
@@ -235,6 +222,28 @@ Stop 钩子会区分直接向用户提问、汇报已转交协调者处理的决
 - 浏览器和消息检查只覆盖已配置调用及回复尾标；页面跳转、点击、消息历史和人工发送不在检查范围内。
 - setup 只管理托管文件；uninstall 仅删除未改动的托管项，并保留手动编辑和私有备份。
 - `lanes` 每次最多读取 100 个打开的 PR，不显示必需检查元数据；离线时仍可列出本地 worktree。
+
+## AWB 如何省 token
+
+前面的配置和护栏共同发挥作用：Manager 负责判断、拆解和复核，常规编辑、日志读取和范围明确的修复交给成本更低的 L1/L2 Worker；L3 留给获批的高难度工作。工作量上限、只读评审门禁、`policy.max_auto_rework: 2` 重做停止规则，以及建议性的 `policy.context.max_tokens: 300000` 压缩阈值，有助于避免对话记录和重试不断膨胀。
+
+![2026-11-30 至 12-06 UTC 七天团队分布：共 4,735 次会话；L1 占会话 53.1%、token 18.3%、牌价折算费用 1.6%；L2 分别为 46.3%、64.8%、59.0%；L3 分别为 0.6%、16.9%、39.3%。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-3-tier-session-vs-cost-share.zh.png)
+
+| 档位 | 会话数 | 会话占比 | Token 占比 | 牌价折算费用占比 |
+| --- | ---: | ---: | ---: | ---: |
+| 轻量 Worker（L1） | 2,512 | 53.1% | 18.3% | 1.6% |
+| 标准 Worker（L2） | 2,192 | 46.3% | 64.8% | 59.0% |
+| 强模型档位（L3） | 30 | 0.6% | 16.9% | 39.3% |
+
+另有 1 次混合会话（低于 0.1%），按调用分摊；费用占比因四舍五入合计为 99.9%。
+
+完整观察周还包括 806 次固定套餐编排会话，这些会话不在牌价折算费用分母内；全部共 5,621 次会话：L1 有 2,596 次（46.2%），占 token 的 10.2%；L2 有 2,227 次（39.6%），占 token 的 35.0%；强模型／编排档位有 795 次（14.1%），占 token 的 54.8%；其他／混合有 3 次（低于 0.1%）。
+
+### 方法与局限
+
+数据来自我们自己的多仓库工程负载，覆盖 2026-11-30 至 2026-12-06 UTC 的完整一周，按当前统一公开牌价折算。精确计价队列有 4,735 次有正用量记录的步骤会话，占步骤 token 的 98.3%；其中每次模型调用都有已知目录牌价和已报告的 prompt-cache 拆分。分母不含 806 次固定套餐编排会话，以及其余 1.7% 的步骤 token：其中 1.5% 经由不报告 prompt-cache 拆分的网关，另有 0.2% 按代理价格估算或未计价。计入所有代理计价和缓存拆分不明确的步骤用量后，L1 的牌价折算费用占比仍在 1.3% 至 1.6% 之间。
+
+这些观察呈现的是我们在当前路由策略下如何分配工作，并非受控的前后对比，也不是同任务节省比例。较难的任务本来就会路由到更强档位；步骤级活动标签无法识别不同档位之间的等价任务。更早的记录也缺少可比的仓库归属、计费套餐（期间还发生过套餐变化）和遥测覆盖。[AWB 现有证据能说明什么、哪些问题还没有测量](/blog/what-agent-workbench-proved-and-what-is-still-early)进一步说明了证据范围。
 
 ## 挑一个仓库试一轮
 
