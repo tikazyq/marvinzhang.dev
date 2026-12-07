@@ -389,9 +389,16 @@ function readMetadata(wechatFile) {
     ? new URL(frontmatter.wechat_cover.replace(/^static\//, '/'), BASE_URL)
     : null;
   const coverFile = glob.sync(`static/img/blog/*-${glob.escape(slug)}/cover-wechat*.png`).sort()[0];
+  const imageCover = frontmatter.image
+    ? new URL(frontmatter.image.replace(/^static\//, '/'), BASE_URL)
+    : null;
   const cover = configuredCover?.origin === BASE_URL && configuredCover.pathname.startsWith('/img/')
     ? configuredCover.href
-    : coverFile && new URL(coverFile.slice('static'.length), BASE_URL).href;
+    : coverFile
+      ? new URL(coverFile.slice('static'.length), BASE_URL).href
+      : imageCover?.origin === BASE_URL && imageCover.pathname.startsWith('/img/')
+        ? imageCover.href
+        : null;
 
   return {
     title: frontmatter.title || slug,
