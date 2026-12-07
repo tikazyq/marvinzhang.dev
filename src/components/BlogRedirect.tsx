@@ -8,9 +8,8 @@ interface BlogRedirectProps {
 }
 
 export default function BlogRedirect({slug}: BlogRedirectProps): React.JSX.Element {
-  const {i18n, siteConfig} = useDocusaurusContext();
-  const localePrefix = i18n.currentLocale === i18n.defaultLocale ? '' : `/${i18n.currentLocale}`;
-  const targetPath = useBaseUrl(`${localePrefix}/blog/${slug}`);
+  const {siteConfig} = useDocusaurusContext();
+  const targetPath = useBaseUrl(`/blog/${slug}`);
   const canonicalUrl = `${siteConfig.url}${targetPath}`;
 
   useEffect(() => {

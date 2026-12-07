@@ -52,7 +52,7 @@ Tolmap 的 [#313](https://github.com/onsager-ai/tolmap/pull/313) 依赖边界审
 
 ![10 个仓库、50 个历史切点的回测结果。按 0 到 1 的刻度比较文件前十命中率，Git 改动频次得分 0.708，Tolmap 排序得分 0.454。](/img/blog/2026-12-02-what-tolmap-proved-and-where-it-missed/fig2-precision-backtest.zh.png)
 
-11 月 23 日的 Tolmap [#383](https://github.com/onsager-ai/tolmap/pull/383) 回测覆盖 10 个仓库的 50 个历史切点。每个切点最多选 10 个文件，与随后 50 次第一父提交中改动最多的十分之一比较；基线依据此前 100 次提交的原始改动频次和共同改动。两种 Tolmap 债务排序在 10 个仓库中获胜或打平的次数都是 0。文件 `Precision@10` 得分为 Tolmap 0.454、原始 Git 改动频次 0.708；文件对 `Precision@10` 得分为 Tolmap 0.222、原始共同改动 0.594。预测接下来哪些文件会改动时，过去的改动频次更准。Tolmap 更适合帮助理解当前结构，以及围绕某个提交缩小评审范围。[CI 回测](https://github.com/onsager-ai/tolmap/actions/runs/45178407444) · [结果](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L4158)
+11 月 23 日的 Tolmap [#383](https://github.com/onsager-ai/tolmap/pull/383) 回测覆盖 10 个仓库的 50 个历史切点。每个切点最多选 10 个文件，与随后 50 次第一父提交中改动最多的十分之一比较；基线依据此前 100 次提交的原始改动频次和共同改动。两种 Tolmap 债务排序在 10 个仓库中获胜或打平的次数都是 0。文件 `Precision@10` 得分为 Tolmap 0.454、原始 Git 改动频次 0.708；文件对 `Precision@10` 得分为 Tolmap 0.222、原始共同改动 0.594。预测接下来哪些文件会改动时，过去的改动频次更准。我们则用 Tolmap 来辅助理解结构，并围绕特定提交缩小评审范围。[CI 回测](https://github.com/onsager-ai/tolmap/actions/runs/45178407444) · [结果](https://github.com/onsager-ai/tolmap/blob/255af32e73d3729fb7449825c969ea7b023aaee6/docs/FINDINGS.md#L4158)
 
 团队之外是否有人独立采用，仍无证据确认。Tolmap 维护者提交的 Awesome Tree-sitter 目录条目于 11 月 29 日合入。[目录 PR](https://github.com/HerringtonDarkholme/awesome-tree-sitter/pull/12)
 
