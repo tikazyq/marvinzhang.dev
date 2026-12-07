@@ -58,11 +58,6 @@ if (helpRequested) {
   process.exit(0);
 }
 
-if (!slugArg) {
-  console.error('Error: missing required <slug>.');
-  process.exit(1);
-}
-
 let siteLabel = null;
 if (siteIdx !== -1) {
   if (!siteUrl || siteUrl.startsWith('-')) {
@@ -79,6 +74,11 @@ if (siteIdx !== -1) {
     console.error('Error: --site requires a valid http(s) URL.');
     process.exit(1);
   }
+}
+
+if (!slugArg) {
+  console.error('Usage: pnpm x <slug> [--en|--zh] [--repo <url>|--site <url>]');
+  process.exit(1);
 }
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
