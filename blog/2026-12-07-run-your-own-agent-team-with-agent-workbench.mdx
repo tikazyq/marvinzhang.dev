@@ -162,9 +162,10 @@ Keep the Manager on judgment, scoping, and review. Hand mechanical edits, log re
 
 Hooks block direct file edits and classified shell writes from an unapproved Manager. They cap counted work calls per turn at five for Claude and Codex (the sixth is blocked) and eight for Antigravity (the ninth is blocked). Add `Manager work approval: <link>` when a turn needs the Manager to do hands-on work.
 
-Dedicated reviewers `haiku-review` and `sonnet-review` inspect diffs through Claude’s tool allowlist, Codex’s `codex exec -s read-only` sandbox, or Antigravity’s hook-checked read-only mode; they cannot edit reviewed files. Shipped `workers.yml` sets `policy.max_auto_rework: 2`, and Manager policy says to stop automatic retries when failures repeat, then narrow the scope or change approach.
-
-Setup applies the advisory `policy.context.max_tokens: 300000` target to Claude’s `autoCompactWindow` and Codex’s `model_auto_compact_token_limit`. Optional `worker_window` sets a smaller window for generated Claude subagents. This reduces repeated processing of growing transcripts; it is not a hard request or spend cap.
+- **Manager no-edit gate and per-turn work cap:** Hooks block direct file edits and classified shell writes from an unapproved Manager. They cap counted work calls at five per turn for Claude and Codex (the sixth is blocked) and eight for Antigravity (the ninth is blocked). Add `Manager work approval: <link>` when a turn needs hands-on Manager work.
+- **Read-only reviewers:** `haiku-review` and `sonnet-review` inspect diffs through Claude’s tool allowlist, Codex’s `codex exec -s read-only` sandbox, or Antigravity’s hook-checked read-only mode; they cannot edit reviewed files.
+- **Stopping after repeated failures:** Shipped `workers.yml` sets `policy.max_auto_rework: 2`, and Manager policy says to stop automatic retries when failures repeat, then narrow the scope or change approach.
+- **Context compaction thresholds:** Setup applies the advisory `policy.context.max_tokens: 300000` target to Claude’s `autoCompactWindow` and Codex’s `model_auto_compact_token_limit`. Optional `worker_window` sets a smaller window for generated Claude subagents. This reduces repeated processing of growing transcripts; it is not a hard request or spend cap.
 
 In a small internal sample of easy changes, accepted L1 `luna` runs averaged about **3¢** per accepted change, compared with **$1.32** for L2 `sol`. This small sample should not be generalized to complex or exploratory tasks, where starting too low can cause rework. A separate [review of what AWB’s evidence establishes and what remains unmeasured](/blog/what-agent-workbench-proved-and-what-is-still-early) sets similar limits on broader claims.
 
@@ -172,7 +173,7 @@ In a small internal sample of easy changes, accepted L1 `luna` runs averaged abo
 
 To see what the hooks block in real use, here is a UTC denial-log snapshot from one installation covering **2026-11-28** (**61** total rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** total rows).
 
-A UTC denial-log snapshot from one installation covers **2026-11-28** (**61** rows) and **2026-11-29** through **16:29:26.843 UTC** (**87** rows). A run can emit several denials; logs omit command text, tool arguments, and message content. Stop-hook blocks follow a separate path and are absent from those totals. See the [denial log format](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#hook-denial-log) and [`policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs).
+A run can emit several denials; logs omit command text, tool arguments, and message content. Stop-hook blocks follow a separate path and are absent from those totals. See the [denial log format](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#hook-denial-log) and [`policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs).
 
 ![Paired horizontal bar chart showing ten logged policy-hook rules in AWB across 2026-11-28 UTC (61 total rows) and 2026-11-29 UTC through 16:29:26Z (87 total rows), led by read-only-worker (10 and 23), manager-work-limit (10 and 14), and codex-shell-approval (9 and 11).](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-1-denial-log-breakdown.en.png)
 
@@ -193,6 +194,17 @@ A UTC denial-log snapshot from one installation covers **2026-11-28** (**61** ro
 
 The snapshot recorded **24** work-limit denials, **3** native direct-edit denials, and **11** classified shell-write denials. Today, an unapproved Manager gets five counted work calls per turn in Claude and Codex, with the sixth blocked; Antigravity allows eight, with the ninth blocked. Dedicated read-only reviewers use Claude’s tool allowlist, Codex’s `codex exec -s read-only` sandbox, or Antigravity’s hook-checked mode. The symlink checks and MCP escalation path are also active: `awb escalate --json` prepares a message for `t3_thread_send`, where the policy hook can check it.
 
+### 2. Protect branches and route work
+
+The two-day snapshot recorded **4** protected-branch denials, **6** GitHub-polling denials, and **1** `sleep-loop` denial. Use one-shot reads and hand waits to T3’s [`watch_pull_request`](https://github.com/pingdotgg/t3code) when available. For the underlying branch and polling rules, see [the launch post](/blog/introducing-agent-workbench).
+
+On **2026-11-28 UTC**, [PR #171](https://github.com/onsager-ai/agent-workbench/pull/171) fixed a Stop-hook false positive that treated reports of coordinator-routed decisions as questions to the user. Updated tests distinguish direct asks from reported requests, quotes, and code.
+
+### 3. Gate L3 and review edits
+
+- **L3 approval and explicit models:** A dry L3 dispatch once started an Opus Worker in a full-access session without a prompt. Approval-required and off-ladder routes now require `L3 approval: <link to the approval>` in the dispatch brief, with explicit-model enforcement across native dispatch, T3 delegation, and recognized `codex exec` commands. The snapshot records **3** `dispatch-approval` denials across Claude, Codex, and Antigravity.
+- **Read-only Workers:** The gate accounted for **33** denials over those two days, all from Antigravity. A read-only review tier can inspect diffs while the hook blocks covered edits and classified shell writes ([read-only coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#read-only-worker-hooks)). Claude reviewers use an exact tool allowlist; Codex reviewers use `codex exec -s read-only`; Antigravity shell calls remain hook-checked. AWB also hardens symlink checks and routes escalation through MCP: `awb escalate --json` prepares a message for `t3_thread_send`.
+
 ### What denials look like
 
 The hook returns explicit recovery instructions. The current [policy hook](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs) includes:
@@ -204,13 +216,19 @@ The hook returns explicit recovery instructions. The current [policy hook](https
 | Read-only Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | Schedule guard | `This schedule_task call does not meet the registered schedule rules.` |
 
-### When guardrails cause outages
+The `v0.2.72` `PreToolUse` dry-run for `git push origin main` returns this real denial:
 
-From **2026-11-28 11:19:41.450 UTC** through **2026-11-29 08:19:55.029 UTC**, **14 of 14** denials for an hourly health-check monitor were `manager-work-limit`. Each fresh session read installed skills and policy files before its metering command, using up the five-call allowance. The monitor still reported basic health, but its own usage check was missing. Running that usage check as the first counted call succeeded, identifying the work-limit counter as the cause. This was the monitor’s own usage check, not retired Worker pilot telemetry.
+```json
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main."}}
+```
+
+## When guardrails cause outages
+
+From **2026-11-28 11:19:41.450 UTC** through **2026-11-29 08:19:55.029 UTC**, **14 of 14** denials for an hourly health-check monitor were `manager-work-limit`. Each fresh session read installed skills and policy files before its metering command, using up the five-call allowance. The monitor still reported basic health, but its own usage check was missing. Running that usage check as the first counted call succeeded, identifying the work-limit counter as the cause. This was the monitor’s own usage check.
 
 ![Two-part diagram: top panel tracks the monitor's blocked usage check, the narrow skill-directory read exemption, its recovery with zero denials, and an in-place schedule update; bottom panel summarizes the four-step AWB team setup.](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.en.png)
 
-The exemption stayed narrow: Claude `Skill` calls (except `loop`) and Claude `Read` / Antigravity `read_file` calls whose resolved paths are strictly inside installed skill directories. Ordinary project reads still count, and the five-call cap and edit gate stay in place. The next verified monitor check returned its usage data with **0** denials. Later, changing the monitor schedule from **1 hour** to **2 hours** used an in-place update path requiring exact `scheduledTaskId` and `schedule` fields plus matching Manager binding, task ID, and schedule. Codex supports only `fixed_time` and `once` on this path; read-back confirmed the task remained enabled at **7,200,000 ms** with its prompt, thread binding, and fresh-session setting preserved.
+The exemption stayed narrow: Claude `Skill` calls (except `loop`) and Claude `Read` / Antigravity `read_file` calls whose resolved paths are strictly inside installed skill directories. Ordinary project reads still count, and the per-turn work cap and edit gate stay in place. The next verified monitor check returned its usage data with **0** denials. Later, changing the monitor schedule from **1 hour** to **2 hours** used an in-place update path requiring exact `scheduledTaskId` and `schedule` fields plus matching Manager binding, task ID, and schedule. Codex supports only `fixed_time` and `once` on this path; read-back confirmed the task remained enabled at **7,200,000 ms** with its prompt, thread binding, and fresh-session setting preserved.
 
 :::tip Rule of thumb for tightening hooks
 When a guardrail blocks a real workflow, narrow the exemption to the exact verified path, then check that the next run has no denials.

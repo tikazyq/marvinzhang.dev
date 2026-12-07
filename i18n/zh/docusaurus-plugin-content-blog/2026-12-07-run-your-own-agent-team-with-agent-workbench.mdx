@@ -167,11 +167,11 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 - **重复失败就停：** 随包的 `workers.yml` 将 `policy.max_auto_rework` 设为 `2`。Manager 策略要求重复失败后停止自动重试，先缩小范围或换种办法，避免在相同循环里继续花 token。
 - **控制变长上下文：** `awb setup` 会把建议目标 `policy.context.max_tokens: 300000` 应用到 Claude 的 `autoCompactWindow` 和 Codex 的 `model_auto_compact_token_limit`。可选的 `worker_window` 还能为 Claude 子 agent 设置更小的窗口，减少反复处理不断变长的对话记录；它不是硬性的请求或费用上限。
 
-一小组内部简单改动样本中，验收通过的 L1 `luna` 每项平均约 **3¢**，L2 `sol` 约 **$1.32**。这只是简单任务的小样本，不能推广到复杂或探索性工作；从过弱的档位开始可能因返工花得更多。[AWB 现有证据能说明什么、哪些问题还没有测量](/blog/what-agent-workbench-proved-and-what-is-still-early)也讨论了类似的结论边界。
+一小组内部简单改动样本中，验收通过的 L1 `luna` 每项平均约 **3¢** ，L2 `sol` 约 **$1.32** 。这只是简单任务的小样本，不能推广到复杂或探索性工作；从过弱的档位开始可能因返工花得更多。[AWB 现有证据能说明什么、哪些问题还没有测量](/blog/what-agent-workbench-proved-and-what-is-still-early)也讨论了类似的结论边界。
 
 ## 策略钩子拦截了什么
 
-为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照：**2026-11-28** 总计 **61** 条，**2026-11-29** 截至 **16:29:26.843 UTC** 总计 **87** 条。
+为了看清钩子到底在挡什么，下面是一份来自单个实例的 UTC 拦截日志快照： **2026-11-28** 总计 **61** 条， **2026-11-29** 截至 **16:29:26.843 UTC** 总计 **87** 条。
 
 一次运行可能触发多条拦截；日志不记命令原文、参数和消息内容。Stop 钩子拦截走独立路径，不计入这两组总数。详见[拦截日志格式](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#hook-denial-log)和[`policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs)。
 
@@ -194,6 +194,17 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 
 这份快照里，工作调用上限拦了 **24** 次，直接编辑门禁拦了 **3** 次原生写入，`manager-shell-write` 拦了 **11** 次。当前 Claude 和 Codex 的 Manager 每轮最多有 5 次计入额度的工作调用，第 6 次会被拦；Antigravity 最多 8 次，第 9 次会被拦。单次读取 GitHub 状态和 CI 日志会计入额度；派单、生命周期管理和 T3 观察调用则豁免。AWB 也会加强符号链接检查，并通过 MCP 处理升级：`awb escalate --json` 准备消息，再由 `t3_thread_send` 发送，策略钩子可以检查。
 
+### 2. 保护分支与路由工作
+
+两天日志里有 **4** 次分支保护拦截、 **6** 次 GitHub 轮询拦截和 **1** 次 `sleep-loop` 拦截。使用单次查询，需要等待时交给 T3 的 [`watch_pull_request`](https://github.com/pingdotgg/t3code)。分支和轮询规则的基本说明见[发布介绍](/blog/introducing-agent-workbench)。
+
+**2026-11-28 UTC**，[PR #171](https://github.com/onsager-ai/agent-workbench/pull/171) 修复了 Stop 钩子的误报：agent 汇报已把决定交给协调者时，不应被判成向用户提问。更新后的测试会区分直接提问、转述请求、引用文本和代码块。
+
+### 3. 门禁 L3 与评审修改
+
+- **L3 审批与显式模型：** 曾有一次 L3 演练在全权限会话里直接启动 Opus Worker，没有弹出确认。现在审批和阶梯外派单必须在简报里带上 `L3 approval: <link to the approval>`，并对原生派单、T3 派单和可识别的 `codex exec` 命令执行显式模型校验。快照记录了 **3** 次 `dispatch-approval` 拦截，覆盖 Claude、Codex 和 Antigravity。
+- **只读 Worker：** 两天共记下 **33** 次拦截，全部来自 Antigravity。只读评审档位可以检查 diff，钩子会拦截覆盖范围内的编辑和写盘命令（[只读 Worker 覆盖说明](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/docs/reference.md#read-only-worker-hooks)）。Claude 评审使用工具允许列表；Codex 使用 `codex exec -s read-only`；Antigravity shell 调用仍由钩子检查。AWB 也加强符号链接检查，并通过 MCP 处理升级：`awb escalate --json` 准备消息，再交由 `t3_thread_send` 发送。
+
 ### 钩子拦截时的提示
 
 每次拦截都会返回明确提示，告诉 agent 下一步怎么处理。当前[`policy-hook.mjs`](https://github.com/onsager-ai/agent-workbench/blob/v0.2.72/skills/orchestrate-harnesses/scripts/policy-hook.mjs)包含这些例子：
@@ -205,13 +216,19 @@ Manager 负责判断、拆解任务和复核结果；机械编辑、读日志和
 | 只读 Worker | `Read-only Workers cannot edit files or run shell commands that change files or state.` |
 | 定时任务守卫 | `This schedule_task call does not meet the registered schedule rules.` |
 
-### 护栏误伤监控时
+下面是 AWB `v0.2.72` 对 `git push origin main` 的试运行（dry-run）真实 `PreToolUse` 拦截输出：
 
-**2026-11-28 11:19:41.450 UTC** 到 **2026-11-29 08:19:55.029 UTC** 之间，一个每小时运行的健康监控记录了 **14** 次拦截，全部是 `manager-work-limit`。每个新会话先读取技能和策略文件，耗尽 5 次调用额度，后续的计量读取因此被拦。监控仍能报告基本健康状态，但缺少它自己的用量检查。把用量检查放到第一个计入额度的调用后便通过了，也确认问题来自工作调用计数器。这是监控自身的用量检查，并非已停止的 Worker 试点遥测。
+```json
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The local main branch is protected. Use a task branch, origin/main, or git switch -c <task> origin/main."}}
+```
+
+## 护栏误伤监控时
+
+**2026-11-28 11:19:41.450 UTC** 到 **2026-11-29 08:19:55.029 UTC** 之间，一个每小时运行的健康监控记录了 **14** 次拦截，全部是 `manager-work-limit`。每个新会话先读取技能和策略文件，耗尽 5 次调用额度，后续的计量读取因此被拦。监控仍能报告基本健康状态，但缺少它自己的用量检查。把用量检查放到第一个计入额度的调用后便通过了，也确认问题来自工作调用计数器。这是监控自身的用量检查。
 
 ![两段式结构图：上半部分展示监控用量检查被拦、收窄技能目录读取豁免、零拦截恢复及原地调整任务周期；下半部分概括四步搭起 AWB 团队的命令流。](/img/blog/2026-11-30-run-your-own-agent-team-with-agent-workbench/figure-2-startup-outage-and-setup-flow.zh.png)
 
-豁免范围很窄：Claude `Skill` 调用（排除 `loop`），以及解析路径严格位于已安装技能目录中的 Claude `Read` 和 Antigravity `read_file`。普通项目文件读取仍计数，5 次上限和直接编辑门禁也继续生效。下一次核验取回了用量数据，监控拦截归零。后来把周期从 **1 小时**改为 **2 小时**时，原地更新要求精确的 `scheduledTaskId` 和 `schedule` 字段，以及匹配的 Manager 绑定、任务 ID 和周期。Codex 只支持 `fixed_time` 和 `once`；回读确认任务仍以 **7,200,000 ms** 启用，提示词、线程绑定和新会话设置均保留。
+豁免范围很窄：Claude `Skill` 调用（排除 `loop`），以及解析路径严格位于已安装技能目录中的 Claude `Read` 和 Antigravity `read_file`。普通项目文件读取仍计数，每轮工作调用上限和直接编辑门禁也继续生效。下一次核验取回了用量数据，监控拦截归零。后来把周期从 **1 小时** 改为 **2 小时** 时，原地更新要求精确的 `scheduledTaskId` 和 `schedule` 字段，以及匹配的 Manager 绑定、任务 ID 和周期。Codex 只支持 `fixed_time` 和 `once`；回读确认任务仍以 **7,200,000 ms** 启用，提示词、线程绑定和新会话设置均保留。
 
 :::tip 收窄钩子豁免的经验
 钩子误拦正常流程时，把豁免限定在经过核实的路径，再确认下一次运行没有拦截。
