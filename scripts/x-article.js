@@ -35,10 +35,12 @@ const { Marked } = require('marked');
 
 const BLOG_DIRS = { en: 'blog', zh: 'i18n/zh/docusaurus-plugin-content-blog' };
 const OUT_DIR = 'static/x';
-const BASE_URL = 'https://marvinzhang.dev';
+const BASE_URL = 'https://www.marvinzhang.dev';
 
 const args = process.argv.slice(2);
 const slugArg = args.find((a) => !a.startsWith('-'));
+const repoIdx = args.indexOf('--repo');
+const repoUrl = repoIdx !== -1 ? args[repoIdx + 1] : null;
 const locales = args.includes('--en') ? ['en'] : args.includes('--zh') ? ['zh'] : ['en', 'zh'];
 
 if (!slugArg || args.includes('--help') || args.includes('-h')) {
@@ -160,17 +162,25 @@ function exportPost(locale) {
 
   const postUrl = `${locale === 'zh' ? `${BASE_URL}/zh` : BASE_URL}/blog/${data.slug}`;
   const footer = locale === 'zh'
-    ? `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>。</p>`
-    : `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>.</p>`;
+    ? repoUrl
+      ? `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>，源码与文档见 <a href="${escapeHtml(repoUrl)}">GitHub</a>。</p>`
+      : `<p>本文首发于 <a href="${postUrl}">marvinzhang.dev</a>。</p>`
+    : repoUrl
+      ? `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>. Code and documentation on <a href="${escapeHtml(repoUrl)}">GitHub</a>.</p>`
+      : `<p>Originally published on <a href="${postUrl}">marvinzhang.dev</a>.</p>`;
 
   const cover = ['x/cover.png', 'wechat/cover.png']
     .map((p) => path.join('static/img/blog', postName, p))
-    .find((p) => fs.existsSync(p));
+    .find((p) => fs.existsSync(p))
+    || (data.image
+      ? (data.image.startsWith('/') ? path.join('static', data.image) : data.image)
+      : null);
+  const existingCover = cover && fs.existsSync(cover) ? cover : null;
 
   const link = (u) => `<a href="${escapeHtml(u)}" download>${escapeHtml(path.basename(u))}</a>`;
   const checklist = [
     `<li>Title: <code>${escapeHtml(data.title)}</code></li>`,
-    `<li>Cover (5:2): ${cover ? link('/' + path.relative('static', cover)) : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
+    `<li>Cover (5:2): ${existingCover ? link('/' + path.relative('static', existingCover)) : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
     ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url)}</li>`),
     ...warnings.map((w) => `<li>⚠️ ${escapeHtml(w)}</li>`),
   ].join('\n');
