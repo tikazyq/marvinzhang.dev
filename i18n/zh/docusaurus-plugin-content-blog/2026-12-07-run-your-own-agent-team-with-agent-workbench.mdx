@@ -2,7 +2,7 @@
 category: guides
 slug: run-your-own-agent-team-with-agent-workbench
 title: "用 Agent Workbench（AWB）搭起你自己的 Agent 团队"
-description: "在 Linux、macOS 或 Windows 上安装 Agent Workbench（AWB）v0.2.67，用 Claude Code 或 Codex 搭起 Manager 和 Worker 团队，再结合真实日志看看钩子会拦哪些操作。"
+description: "在 Linux、macOS 或 Windows 上安装 Agent Workbench（AWB）v0.2.72，用 Claude Code 或 Codex 搭起 Manager 和 Worker 团队，再结合真实日志看看钩子会拦哪些操作。"
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "open-source", "workflow"]
 date: 2026-12-07
@@ -16,9 +16,9 @@ unlisted: false
 
 {/* truncate */}
 
-## 安装和配置 AWB（`v0.2.67`）
+## 安装和配置 AWB（`v0.2.72`）
 
-下面的步骤按 AWB `v0.2.67` 编写。这个版本于 **2026-12-03 UTC** 发布。原生 macOS 和 Windows 支持从 `v0.2.57` 起提供；`v0.2.66` 会保留已有的 Codex 钩子注册和信任状态，并提示你用 `/hooks` 或 `awb trust` 检查钩子；`v0.2.67` 新增了可选的跨主机私有文件传输命令 `awb share put` 和 `awb share get`。[中文 README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/README.zh-CN.md) · [发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.67)
+下面的步骤按 AWB `v0.2.72` 编写。原生 macOS 和 Windows 支持从 `v0.2.57` 起提供；`v0.2.66` 会保留已有的 Codex 钩子注册和信任状态，并提示你用 `/hooks` 或 `awb trust` 检查钩子；`v0.2.67` 新增了可选的跨主机私有文件传输命令 `awb share put` 和 `awb share get`。[中文 README](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/README.zh-CN.md) · [发布说明](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.2.67)
 
 在 Linux、macOS 或 Windows 上准备好 **Node.js 22.20 及以上版本** 和 Git，再安装并登录 Claude Code 或 Codex CLI。Codex 钩子要求 CLI 版本为 0.141 或更高。在 Windows 上，Claude Code 需要支持 exec 形式的钩子，Codex 则用系统自带的 Windows PowerShell 运行钩子。温度日志和单次任务功能只支持 Linux。[各平台的限制](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#platform-specific-limits) · [macOS 支持（PR #241）](https://github.com/onsager-ai/agent-workbench/pull/241) · [Windows 支持（PR #243）](https://github.com/onsager-ai/agent-workbench/pull/243)
 
@@ -33,11 +33,11 @@ npx skills add onsager-ai/agent-workbench -g -a codex -a claude-code --skill "*"
 这一步只复制技能。要一起装上共享指令和钩子，可以先全局安装 CLI，再运行 setup。
 
 ```sh
-npm install -g @onsager/awb@0.2.67
+npm install -g @onsager/awb@0.2.72
 awb setup
 ```
 
-想省去全局安装这一步，可以直接运行 `npx @onsager/awb@0.2.67 setup`。如果命令提示设置 `PATH`，照提示操作即可。完整安装会添加技能、钩子、共享指令和解析后的 Worker 配置。Windows 上会生成 `awb.cmd` 和兼容旧命令的 `agent-workbench.cmd`。[启动器路径](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#apply-shared-global-instructions)
+想省去全局安装这一步，可以直接运行 `npx @onsager/awb@0.2.72 setup`。如果命令提示设置 `PATH`，照提示操作即可。完整安装会添加技能、钩子、共享指令和解析后的 Worker 配置。Windows 上会生成 `awb.cmd` 和兼容旧命令的 `agent-workbench.cmd`。[启动器路径](https://github.com/onsager-ai/agent-workbench/blob/v0.2.67/docs/reference.md#apply-shared-global-instructions)
 
 ### 2. 信任钩子并检查状态
 
