@@ -51,33 +51,33 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
 <main class="canvas">
   <div class="figno">图 2 / 2 · 护栏调优与团队搭建</div>
   <h1>修好拦截误伤，四步搭起 AWB 团队</h1>
-  <div class="subtitle"><span class="nowrap">v0.2.49</span> 与 <span class="nowrap">v0.2.50</span> 解决监控计量被拦的经过，以及本地四步上手路径。</div>
+  <div class="subtitle">监控用量检查如何恢复，以及本地四步上手路径。</div>
 
   <section class="panel">
     <div class="panel-head">
       <div class="panel-title">护栏调优时间线</div>
-      <div class="panel-tag copper">v0.2.49 → v0.2.50</div>
+      <div class="panel-tag copper">收窄护栏</div>
     </div>
     <div class="grid2">
       <article class="tcard alert">
         <div class="tmeta">11-28 11:19Z → 11-29 08:19Z</div>
         <div class="thead">监控 <span class="nowrap">14/14</span> 全撞调用上限</div>
-        <div class="tbody">新会话读技能文件吃光 <span class="nowrap">5 次</span>额度，计量命令排不上队（<span class="nowrap">PR #211</span>）。</div>
+        <div class="tbody">新会话读取技能文件耗尽 <span class="nowrap">5 次</span>额度，监控自身的用量检查排不上队。</div>
       </article>
       <article class="tcard">
-        <div class="tmeta">v0.2.49 · 11-29 UTC</div>
+        <div class="tmeta">11-29 · 收窄豁免</div>
         <div class="thead">豁免技能目录只读</div>
         <div class="tbody">放行 Claude <span class="nowrap">Skill</span>（不含 <span class="nowrap">loop</span>）与技能目录读取，项目读取照常计数，编辑门禁不变。</div>
       </article>
       <article class="tcard">
         <div class="tmeta">11-29 09:08–09:10Z</div>
-        <div class="thead">计量恢复，<span class="nowrap">0</span> 次拦截</div>
-        <div class="tbody">升级后首次巡检顺利拿回计量数据，该监控日志无拦截记录。</div>
+        <div class="thead">用量检查恢复，<span class="nowrap">0</span> 次拦截</div>
+        <div class="tbody">调整后首次核验取回监控自身的用量数据，未再触发拦截。</div>
       </article>
       <article class="tcard">
-        <div class="tmeta">v0.2.50 · 15:38Z 复核</div>
+        <div class="tmeta">11-29 · 15:38Z 复核</div>
         <div class="thead">原地调慢定时频率</div>
-        <div class="tbody">按精确任务 ID 与周期把巡检从 <span class="nowrap">1h</span> 改为 <span class="nowrap">2h</span>（<span class="nowrap">7,200,000 ms</span>，<span class="nowrap">PR #213</span>）。</div>
+        <div class="tbody">按精确任务 ID 与周期把巡检从 <span class="nowrap">1h</span> 改为 <span class="nowrap">2h</span>（<span class="nowrap">7,200,000 ms</span>）。</div>
       </article>
     </div>
   </section>
@@ -106,13 +106,13 @@ h1{font-size:30px;line-height:1.25;margin:6px 0 0;font-weight:700;letter-spacing
       <article class="scard">
         <div class="shead"><span class="snum">04</span><span class="stitle">派单验收与看进度</span></div>
         <div class="scmd">Manager → L1/L2 + awb lanes</div>
-        <div class="sdesc">Manager（限 <span class="nowrap">5 次</span>调用）派给 Worker，复核 diff 与 CI，用 <span class="nowrap">lanes</span> 看 PR。</div>
+        <div class="sdesc">Manager 按各宿主的轮次限制派给 Worker，复核 diff 与 CI，用 <span class="nowrap">lanes</span> 看 PR。</div>
       </article>
     </div>
   </section>
 
   <footer class="footer">
-    <span>AWB v0.2.52 · T3 Code 可选</span>
+    <span>AWB · T3 Code 可选</span>
     <span class="nowrap">图 2 / 2</span>
   </footer>
 </main>
