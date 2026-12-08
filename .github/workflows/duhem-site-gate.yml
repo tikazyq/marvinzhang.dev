@@ -63,7 +63,7 @@ jobs:
           if [[ -n "$BASE_SHA" ]]; then
             git diff --check "$BASE_SHA..HEAD"
           fi
-      - name: Test WeChat fixtures and the published Post #4 export
+      - name: "Test WeChat fixtures and the published Post #4 export"
         if: steps.scope.outputs.export_required == 'true'
         run: |
           node scripts/duhem-gate/check-wechat-export.mjs --self-test \

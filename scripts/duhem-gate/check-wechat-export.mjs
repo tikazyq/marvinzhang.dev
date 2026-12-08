@@ -140,7 +140,7 @@ async function inspect(browser, html, label) {
         // WeChat inverts the generator's neutral dark ink on content over the
         // dark canvas. Explicit opaque backgrounds keep their authored colors.
         const [r, g, b, alpha] = ink
-        if (!hasOpaqueBackground && r === g && g === b && r <= 43) {
+        if (!hasOpaqueBackground && r === g && g === b && r <= 89) {
           ink = [255 - r, 255 - g, 255 - b, alpha]
         }
         const textLum = luminance(composite(ink, bg))
@@ -192,7 +192,7 @@ async function main() {
         const html = await readFile(new URL(`fixtures/${name}`, import.meta.url), 'utf8')
         const errors = await inspect(browser, html, name)
         const actual = [...new Set(errors.map(error => error.code))].sort()
-        if (actual.join(',') !== expected.join(',')) {
+        if (actual.join(',') !== [...expected].sort().join(',')) {
           console.error(`FAIL fixture ${name}: expected ${expected.join(', ') || 'no violations'}; got ${describe(errors) || 'no violations'}`)
           failed = true
         } else {

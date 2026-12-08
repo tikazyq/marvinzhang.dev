@@ -146,5 +146,5 @@ node scripts/duhem-gate/check-wechat-export.mjs static/wechat/<export>.html
 ```
 
 The Duhem Site Gate runs the fixtures for export-tool changes and checks only
-WeChat HTML files changed by a PR. This avoids treating legacy exports as new
-regressions while Post #4 and other existing exports are being corrected.
+WeChat HTML files changed by a PR. Post #4 is corrected and smoke-tested in CI,
+while other existing exports remain outside the changed-file gate.
