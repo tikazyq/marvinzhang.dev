@@ -10,7 +10,7 @@ The live library has 10 public briefing routes: 8 bilingual briefings and 2 Engl
 
 3. They also explore scaling team patterns and control planes, plus handoffs, common interfaces, and multi-cloud tooling. (118 graphemes)
 
-4. Ten briefings are live; eight are available in English and Simplified Chinese, and two are English-only. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (191 graphemes)
+4. Ten briefings are live; eight are available in English and Simplified Chinese, and two are English-only. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ Explore the interactive AI Agent Landscape: https://agent-landscape.vercel.app (270 graphemes)
 
 ## X (one long post — EN)
 
@@ -24,6 +24,8 @@ For engineers, tech leads, and engineering managers running coding agents, the b
 - A2A handoffs and multi-cloud tooling
 
 Each briefing opens with the answer and main tradeoff, backed by primary sources.
+
+Explore the interactive AI Agent Landscape: https://agent-landscape.vercel.app
 
 Read the X Article: <X_ARTICLE_URL>
 
