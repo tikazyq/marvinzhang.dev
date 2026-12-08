@@ -266,18 +266,23 @@ if (options.list) {
 function stripHeadingIdsOutsideFences(content) {
   let fence = null;
   return content.split('\n').map((line) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (marker) {
-      const run = marker[1][0];
-      if (!fence) fence = { character: run, length: marker[1].length };
-      else if (
-        run === fence.character &&
-        marker[1].length >= fence.length &&
-        marker[2].trim() === ''
-      ) fence = null;
+    const quotePrefix = '(?:[ \t]*>(?:[ \t]?))*';
+    if (fence) {
+      const closing = line.match(new RegExp(`^${quotePrefix}[ \t]*([\\x60]+|~+)[ \t]*$`));
+      if (closing && closing[1][0] === fence.character && closing[1].length >= fence.length) {
+        fence = null;
+      }
       return line;
     }
-    if (fence) return line;
+    const opening = line.match(new RegExp(`^${quotePrefix}[ \t]*(?:(?:[-+*]|\\d+[.)])[ \t]+)?(\\x60{3,}|~{3,})(.*)$`));
+    if (opening) {
+      const character = opening[1][0];
+      const info = opening[2];
+      if (character !== '`' || !info.includes('`')) {
+        fence = { character, length: opening[1].length };
+        return line;
+      }
+    }
     return line.replace(/^(#{1,6}[ \t]+.*?)[ \t]*\{#[a-zA-Z0-9_-]+\}[ \t]*$/, '$1');
   }).join('\n');
 }
