@@ -1,0 +1,27 @@
+verification: WeChat export presentation gate
+inputs:
+  export_url: { type: string }
+criteria:
+  - id: wechat-article-phone-dark
+    description: WeChat article is visible at phone width in dark mode and fits without tables or horizontal overflow.
+    checks:
+      - id: wechat-article-phone-dark
+        steps:
+          - id: viewport
+            uses: ui/emulate
+            with: { viewport: { width: 390, height: 844 }, color_scheme: dark }
+          - id: export
+            uses: ui/navigate
+            with: { url: '$inputs.export_url' }
+          - uses: ui/assert-element
+            with: { locator: { css: '#wx-article' }, expected: visible }
+          - uses: ui/assert-element
+            with: { locator: { css: '#wx-article table' }, expected: not_exists }
+          - id: width
+            uses: ui/extract
+            with: { locator: { css: '#wx-article' }, property: scrollWidth }
+          - id: client
+            uses: ui/extract
+            with: { locator: { css: '#wx-article' }, property: clientWidth }
+        assertions:
+          - $steps.width.outputs.value <= $steps.client.outputs.value
