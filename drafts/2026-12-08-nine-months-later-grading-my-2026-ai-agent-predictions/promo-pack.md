@@ -42,4 +42,4 @@ https://www.marvinzhang.dev/zh/blog/nine-months-later-grading-my-2026-ai-agent-p
 
 ## Media notes
 
-The 1536×864 cover is unchanged. The merged article uses the available EN/ZH Landscape captures and the EN assessment capture. The live site did not expose Tools or assessment views during this update, so those missing screenshots were not recreated.
+The 1536×864 cover is unchanged. The merged article uses the EN/ZH Landscape captures, EN/ZH Tools captures, and EN/ZH assessment captures.

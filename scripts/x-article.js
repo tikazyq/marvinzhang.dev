@@ -182,7 +182,8 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
   const renderer = {
     heading({ tokens, depth }) {
       const tag = depth <= 2 ? 'h2' : 'h3';
-      return `<${tag}>${this.parser.parseInline(tokens)}</${tag}>\n`;
+      const text = this.parser.parseInline(tokens).replace(/\s*\{#[^}]+\}\s*$/, '');
+      return `<${tag}>${text}</${tag}>\n`;
     },
     image({ href, text }) {
       let local = href.startsWith('/') ? path.join('static', href) : null;
