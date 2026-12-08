@@ -197,7 +197,7 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
         assets.set(path.resolve(png), stagedPng);
         local = png;
       }
-      images.push({ n: images.length + 1, url: local ? '/' + path.relative('static', local) : href, alt: text });
+      images.push({ n: images.length + 1, url: local ? `${BASE_URL}/${path.relative('static', local)}` : href, alt: text });
       return `</p><p><strong data-export-marker="${images.length}">[IMAGE ${images.length}]</strong></p><p>`;
     },
     code({ text, lang }) {
@@ -265,7 +265,7 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
   const link = (u, placement) => `<a ${placement} href="${escapeHtml(u)}" download>${escapeHtml(path.basename(u))}</a>`;
   const checklist = [
     `<li>Title: <code>${escapeHtml(data.title)}</code></li>`,
-    `<li>Cover${coverDimensions ? ` (${coverDimensions})` : ''}: ${existingCover ? link('/' + path.relative('static', existingCover), 'data-export-cover') : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
+    `<li>Cover${coverDimensions ? ` (${coverDimensions})` : ''}: ${existingCover ? link(`${BASE_URL}/${path.relative('static', existingCover)}`, 'data-export-cover') : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
     ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url, `data-export-image="${im.n}"`)}${im.alt ? ` — alt: ${escapeHtml(im.alt)}` : ''}</li>`),
     ...warnings.map((w) => `<li>⚠️ ${escapeHtml(w)}</li>`),
   ].join('\n');
