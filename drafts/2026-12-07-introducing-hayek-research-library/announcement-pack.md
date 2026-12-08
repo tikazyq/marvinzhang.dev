@@ -12,7 +12,7 @@ The live library has 10 public briefing routes: 8 bilingual briefings and 2 Engl
 
 4. Ten briefings are live; eight are available in English and Simplified Chinese, and two are English-only. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (191 graphemes)
 
-## X (one long post, 2651 format) (EN)
+## X (one long post — EN)
 
 Running coding agents as a team? Explore 10 public engineering briefings.
 Eight are available in English and Chinese, with two English-only.
@@ -27,7 +27,7 @@ Each briefing opens with the answer and main tradeoff, backed by primary sources
 
 Read the X Article: <X_ARTICLE_URL>
 
-## X Article (2652 format — EN)
+## X Article (EN)
 
 Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
 
