@@ -12,7 +12,7 @@ Cover slot: awaiting owner selection from the three generated candidates. No cov
 
 4. The three-question setup guide recommends an L2, L3, or L4 setup based on your role, work, and risk tolerance. Try it: https://agent-landscape.vercel.app — full guide: https://www.marvinzhang.dev/blog/explore-ai-agent-landscape
 
-Grapheme counts (Node `Intl.Segmenter`, grapheme granularity): 1) 197; 2) 185; 3) 166; 4) 227.
+Grapheme counts (Node `Intl.Segmenter`, grapheme granularity): 1) 197; 2) 185; 3) 177; 4) 227.
 
 ## X — one long post (EN)
 
