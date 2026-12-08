@@ -2,7 +2,8 @@
 
 ## X single long post (EN)
 
-Publishing takes more than writing. Kirzner 0.1.0 keeps the decisions around it in one local-first workspace.
+Every post and reply waits for your approval. Kirzner v0.1.0 keeps publishing decisions in one local workspace.
+One local Rust binary and a SQLite queue put human approval before every post or reply; external agents handle drafting and execution.
 
 Keep business records, approvals, and publishing history together while external AI agents handle drafting and execution. Prepare manual handoffs for publishing platforms, or use approval-first workflows for Bluesky and GitHub Releases. Kirzner runs on your machine by default; its web service listens on `127.0.0.1`, so add authentication before exposing it beyond your machine.
 
@@ -36,5 +37,5 @@ Kirzner 延续了 ArtiPub 项目。核心代码采用 MIT 许可，移植的发�
 
 ## Notes
 
-- The four-post Bluesky launch thread was published on Dec 8. It included the [release notes](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0) and [self-hosting guide](https://github.com/onsager-ai/kirzner/blob/a6fb14e43f1c52cac1c0c888a596a618c9b82621/docs/self-hosting.md); this pack does not duplicate it.
+- The four-post Bluesky launch thread was published on Dec 8 and directly links to the [Kirzner v0.1.0 GitHub Release notes](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0). Post 3 mentions the self-hosting guide, which readers can reach from the release notes; this pack does not duplicate the thread.
 - The blog cover slot is waiting for the owner's selection from the three generated candidates. No cover image is included yet.
