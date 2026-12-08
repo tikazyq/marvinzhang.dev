@@ -7,7 +7,7 @@ One local Rust binary and a SQLite queue put human approval before every post or
 
 Keep business records, approvals, and publishing history together while external AI agents handle drafting and execution. Prepare manual handoffs for publishing platforms, or use approval-first workflows for Bluesky and GitHub Releases. Kirzner runs on your machine by default; its web service listens on `127.0.0.1`, so add authentication before exposing it beyond your machine.
 
-Read the X Article: https://www.marvinzhang.dev/x/kirzner-v0-1-0-en.html
+Read the X Article: <X_ARTICLE_URL>
 
 ## WeChat Official Account bundle (ZH)
 

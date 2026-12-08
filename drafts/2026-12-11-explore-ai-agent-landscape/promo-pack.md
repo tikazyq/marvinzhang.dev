@@ -24,7 +24,7 @@ The December scorecard grades 12 March predictions: 3 Right, 6 Partly, 0 Wrong, 
 Move through a five-layer landscape, compare automation from L0 to L5, and filter 18 tools across seven groups. The assessment scores your current workflow from 0 to 24; a separate three-question guide suggests an L2, L3, or L4 setup.
 
 Explore the interactive site: https://agent-landscape.vercel.app
-Read the X Article: https://www.marvinzhang.dev/x/explore-ai-agent-landscape-en.html
+Read the X Article: <X_ARTICLE_URL>
 
 ## WeChat Official Account bundle（微信公众号）
 
