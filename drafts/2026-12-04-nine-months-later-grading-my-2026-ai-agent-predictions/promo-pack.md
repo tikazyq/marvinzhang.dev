@@ -10,7 +10,7 @@ The surprise was how quickly writing code could stop being the bottleneck. Start
 
 I revisit the forecasts, explain what changed, and make five bets we can check in December 2027.
 
-Read the X Article: https://www.marvinzhang.dev/x/nine-months-later-grading-my-2026-ai-agent-predictions-en.html
+Read the X Article: <X_ARTICLE_URL>
 
 ## X Article (2652 format — EN)
 
@@ -46,7 +46,7 @@ https://www.marvinzhang.dev/zh/blog/nine-months-later-grading-my-2026-ai-agent-p
 
 今年 3 月，请 AI 帮忙改代码，我一般先打开要改的文件。到了 12 月，我可以先把要做的事写清楚，交给智能体去跑，等它改完再回来看。看起来只是换了一个入口。可等你同时交出去几件事，就会发现，坐回电脑前最想看的东西已经变了。
 
-我回头给 18 条预测打分，也翻出了博客里另外六条相关判断。AI 编辑器确实变了样，但它们没有回到传统编辑器的路上，而是变成了能同时管理多项任务的工作台。
+我回头给 3 月的 12 条预测和博客里另外 6 条相关判断打了分（共 18 条）。AI 编辑器确实变了样，但它们没有回到传统编辑器的路上，而是变成了能同时管理多项任务的工作台。
 
 团队一天合并了 133 项代码改动。派工大约只等 5 秒，需要协调的请求却几乎要等 7 分钟。写代码很快，决定接下来做什么反而更慢。智能体可以在我离开时继续工作，但过去两周，34% 的团队互动发生在规定工作时间之外。方便随时审批，也意味着消息更容易打断下班后的生活。
 
