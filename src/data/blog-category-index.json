@@ -1,13 +1,98 @@
 {
   "en": [
     {
+      "slug": "nine-months-later-grading-my-2026-ai-agent-predictions",
+      "permalink": "/blog/nine-months-later-grading-my-2026-ai-agent-predictions",
+      "title": "9 Months Later: Grading My 2026 AI Agent Predictions",
+      "description": "I revisit 18 AI agent predictions, explain why I misread the fate of AI code editors, and make five bets we can check in December 2027.",
+      "date": "2026-12-08T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "category": "essays",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        }
+      ]
+    },
+    {
+      "slug": "run-your-own-agent-team-with-agent-workbench",
+      "permalink": "/blog/run-your-own-agent-team-with-agent-workbench",
+      "title": "Run Your Own Agent Team with Agent Workbench (AWB)",
+      "description": "Install Agent Workbench (AWB) on Linux, macOS, or Windows, run a Manager and Worker team with Claude Code or Codex, and learn from real policy-hook denials.",
+      "date": "2026-12-07T00:00:00.000Z",
+      "readingTimeMinutes": 15,
+      "category": "guides",
+      "tags": [
+        {
+          "label": "AI",
+          "permalink": "/blog/tags/ai"
+        },
+        {
+          "label": "Agents",
+          "permalink": "/blog/tags/agents"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        },
+        {
+          "label": "Workflow",
+          "permalink": "/blog/tags/workflow"
+        }
+      ]
+    },
+    {
+      "slug": "tolmap-in-practice",
+      "permalink": "/blog/tolmap-in-practice",
+      "title": "Using Tolmap in Practice: What It Caught, What It Checked, and What to Improve Next",
+      "description": "How we used Tolmap to pick four Rust refactors, check a cycle warning we left alone, shrink review queries to 2,034 bytes, and identify the gaps to improve next.",
+      "date": "2026-12-06T00:00:00.000Z",
+      "readingTimeMinutes": 8,
+      "category": "engineering",
+      "tags": [
+        {
+          "label": "Software Engineering",
+          "permalink": "/blog/tags/software-engineering"
+        },
+        {
+          "label": "Architecture",
+          "permalink": "/blog/tags/architecture"
+        },
+        {
+          "label": "Development Tools",
+          "permalink": "/blog/tags/development-tools"
+        },
+        {
+          "label": "Open Source",
+          "permalink": "/blog/tags/open-source"
+        }
+      ]
+    },
+    {
       "slug": "a-cybernetic-view-of-running-an-agent-team",
       "permalink": "/blog/a-cybernetic-view-of-running-an-agent-team",
-      "title": "Running 12 AI Managers: When Should I Step In?",
-      "description": "What happened when 12 AI managers ran real projects, and what we learned about spotting trouble, sharing decisions, and making fixes stick.",
+      "title": "Auditing a 12-Agent Team with Cybernetics: Feedback Loops, Failure Modes, and Fixes",
+      "description": "An engineering audit of a 12-lane agent team, covering blind monitoring, blocked alarms, runaway context, policy drift, and decision overload.",
       "date": "2026-12-04T00:00:00.000Z",
-      "readingTimeMinutes": 4,
-      "category": "essays",
+      "readingTimeMinutes": 17,
+      "category": "engineering",
       "tags": [
         {
           "label": "Cybernetics",
@@ -488,7 +573,7 @@
       "slug": "agent-landscape",
       "permalink": "/blog/agent-landscape",
       "title": "Mapping the 2026 AI Agent Landscape: From Protocols to Predictions",
-      "description": "Six protocols. Six automation levels. Seventeen tools. Twelve predictions. One interactive map that ties them all together.",
+      "description": "The original March 2026 baseline below is preserved unchanged. Nine months on, the 12 predictions grade 3 Right · 6 Partly · 0 Wrong · 3 Too early. This reconciles P12 — always-on agents blurring work hours — which was omitted from the original March Tracker summary count. The biggest surprise: instead of ACP pulling advantage back to incumbent editors, Cursor and Windsurf became integrated workbenches inside SpaceX's Grok Build and Cognition's Devin Desktop. See the live scorecard.",
       "date": "2026-03-23T00:00:00.000Z",
       "readingTimeMinutes": 16,
       "category": "engineering",
@@ -1756,13 +1841,98 @@
   ],
   "zh": [
     {
+      "slug": "nine-months-later-grading-my-2026-ai-agent-predictions",
+      "permalink": "/zh/blog/nine-months-later-grading-my-2026-ai-agent-predictions",
+      "title": "九个月后回头看，我对 AI 智能体的预测准吗？",
+      "description": "回头给 18 条 AI 智能体预测打分，看看我为什么看错了代码编辑器的走向，再留五个问题给 2027 年 12 月。",
+      "date": "2026-12-08T00:00:00.000Z",
+      "readingTimeMinutes": 9,
+      "category": "essays",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        }
+      ]
+    },
+    {
+      "slug": "run-your-own-agent-team-with-agent-workbench",
+      "permalink": "/zh/blog/run-your-own-agent-team-with-agent-workbench",
+      "title": "用 Agent Workbench（AWB）搭起你自己的 Agent 团队",
+      "description": "在 Linux、macOS 或 Windows 上安装 Agent Workbench（AWB），用 Claude Code 或 Codex 搭起 Manager 和 Worker 团队，再结合真实日志看看钩子会拦哪些操作。",
+      "date": "2026-12-07T00:00:00.000Z",
+      "readingTimeMinutes": 17,
+      "category": "guides",
+      "tags": [
+        {
+          "label": "人工智能",
+          "permalink": "/zh/blog/tags/ai"
+        },
+        {
+          "label": "智能代理",
+          "permalink": "/zh/blog/tags/agents"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        },
+        {
+          "label": "工作流",
+          "permalink": "/zh/blog/tags/workflow"
+        }
+      ]
+    },
+    {
+      "slug": "tolmap-in-practice",
+      "permalink": "/zh/blog/tolmap-in-practice",
+      "title": "Tolmap 实战复盘：怎么选重构、能验证什么，以及下一步的改进方向",
+      "description": "我们如何用 Tolmap 挑出四处 Rust 拆分、核查并放过一条依赖循环告警、把评审查询压到 2,034 字节，以及实测中暴露出的改进空间。",
+      "date": "2026-12-06T00:00:00.000Z",
+      "readingTimeMinutes": 9,
+      "category": "engineering",
+      "tags": [
+        {
+          "label": "软件工程",
+          "permalink": "/zh/blog/tags/software-engineering"
+        },
+        {
+          "label": "架构",
+          "permalink": "/zh/blog/tags/architecture"
+        },
+        {
+          "label": "开发工具",
+          "permalink": "/zh/blog/tags/development-tools"
+        },
+        {
+          "label": "开源",
+          "permalink": "/zh/blog/tags/open-source"
+        }
+      ]
+    },
+    {
       "slug": "a-cybernetic-view-of-running-an-agent-team",
       "permalink": "/zh/blog/a-cybernetic-view-of-running-an-agent-team",
-      "title": "管 12 个 AI 经理，什么时候该插手？",
-      "description": "把实际工作交给 12 个 AI 经理之后，我怎么及时发现问题、把日常决定交给团队，又怎么避免同样的事一再发生。",
+      "title": "用控制论审计 12 个智能体团队：反馈回路、失效模式与修复",
+      "description": "一次 12 条项目线的工程审计，复盘监控失明、告警堵塞、上下文失控、规则漂移和人工决策过载，以及我们怎么修。",
       "date": "2026-12-04T00:00:00.000Z",
-      "readingTimeMinutes": 4,
-      "category": "essays",
+      "readingTimeMinutes": 18,
+      "category": "engineering",
       "tags": [
         {
           "label": "控制论",
@@ -2243,7 +2413,7 @@
       "slug": "agent-landscape",
       "permalink": "/zh/blog/agent-landscape",
       "title": "绘制 2026 AI Agent 全景图：从协议到预测",
-      "description": "六大协议。六个自动化级别。十七款工具。十二项预测。一张交互式全景图将它们串联起来。",
+      "description": "下文保留 2026 年 3 月的原始基线，内容未作改动。九个月后，12 项预测的结果为：3 项正确 · 6 项部分正确 · 0 项错误 · 3 项尚待验证。其中补计了原始 March Tracker 汇总时遗漏的 P12，全天候 Agent 模糊工作时间的预测。最大的意外是，ACP 并未让优势回到传统编辑器；Cursor 和 Windsurf 反而分别融入 SpaceX 的 Grok Build 与 Cognition 的 Devin Desktop，成为一体化工作台。查看实时预测评分表。",
       "date": "2026-03-23T00:00:00.000Z",
       "readingTimeMinutes": 17,
       "category": "engineering",
