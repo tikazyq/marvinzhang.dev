@@ -442,6 +442,9 @@ async function prepareBatch(toProcess, cache, stage) {
     // `{/* ... */}` was stripped until 2026-08, so the two posts whose ZH source
     // uses `<!-- -->` shipped their entire header into the paste source.
     processedContent = processedContent.replace(/<!--[\s\S]*?-->/g, '');
+    // Explicit heading IDs are useful to the website but should not appear in
+    // WeChat's paste-ready Markdown.
+    processedContent = processedContent.replace(/^(#{1,6}[ \t]+.*?)[ \t]*\{#[a-zA-Z0-9_-]+\}[ \t]*$/gm, '$1');
     
     // Convert admonitions
     processedContent = processedContent.replace(
