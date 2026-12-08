@@ -1,6 +1,6 @@
 # Hayek announcement pack
 
-The live library has 10 public briefing routes: 8 bilingual briefings and 2 English-only briefings. The four screenshots below show the live English and Chinese library homepages and the new Nadella briefing in both languages. Cover status: pending blog cover selection before listing.
+The live library has 10 public briefing routes: 8 bilingual briefings and 2 English-only briefings. The four screenshots below show the live English and Chinese library homepages and the new Nadella briefing in both languages. Cover status: committed at `static/img/blog/2026-12-07-introducing-hayek-research-library/cover.png` — 1672 × 941, SHA-256 `ee17e97b5a86c0fe61d4306ea7e59064ff1db1fde08de014c02ea1726d432c0c`; zero internal names.
 
 ## Bluesky thread (EN)
 
@@ -12,7 +12,7 @@ The live library has 10 public briefing routes: 8 bilingual briefings and 2 Engl
 
 4. Ten briefings are live; eight are available in English and Simplified Chinese, and two are English-only. Each opens with the answer and main tradeoff. Explore Hayek: https://hayek.onsager.ai/ (191 graphemes)
 
-## X (one long post, 2651 format) (EN)
+## X (one long post — EN)
 
 Running coding agents as a team? Explore 10 public engineering briefings.
 Eight are available in English and Chinese, with two English-only.
@@ -27,13 +27,13 @@ Each briefing opens with the answer and main tradeoff, backed by primary sources
 
 Read the X Article: <X_ARTICLE_URL>
 
-## X Article (2652 format — EN)
+## X Article (EN)
 
 Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
 
 Paste-ready URL: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
 
-The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. The article includes the two English screenshots listed below. Cover status: pending blog cover selection before listing.
+The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. The article includes the two English screenshots listed below. Cover status: committed at `static/img/blog/2026-12-07-introducing-hayek-research-library/cover.png` — 1672 × 941, SHA-256 `ee17e97b5a86c0fe61d4306ea7e59064ff1db1fde08de014c02ea1726d432c0c`; zero internal names.
 
 ## WeChat（中文）
 
@@ -67,4 +67,4 @@ The four light-mode screenshots were captured at 1200 CSS pixels wide with devic
 - `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-en.png` — 2400 × 1102; SHA-256 `dbe2e03e823259ccf0087c72ce954b00be67f9e0d2a832000d19df3ba142a344`
 - `static/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png` — 2400 × 1086; SHA-256 `ebc5621a3f0b6a3071c1076e5afca4ee1f556a2d4a00c29cb3b5a3e538102f4f`
 
-Cover status: pending blog cover selection before listing.
+Cover status: committed at `static/img/blog/2026-12-07-introducing-hayek-research-library/cover.png` — 1672 × 941, SHA-256 `ee17e97b5a86c0fe61d4306ea7e59064ff1db1fde08de014c02ea1726d432c0c`; zero internal names.
