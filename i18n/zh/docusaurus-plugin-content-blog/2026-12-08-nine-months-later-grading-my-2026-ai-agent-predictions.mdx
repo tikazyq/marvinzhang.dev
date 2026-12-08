@@ -11,6 +11,8 @@ unlisted: false
 category: essays
 ---
 
+import FigureZoomLink from '@site/src/components/FigureZoomLink';
+
 三月时，我想让 AI 帮我改代码，通常会先打开文件。到了十二月，我可以先写下任务交给智能体，等它有改动时再回来检查。看上去只是点开的地方变了，实际改变的是坐到桌前时需要看到什么。
 
 - 我看对了 AI 编辑器变化的方向，却看错了终点：它们变成了能同时运行多个任务的工作台。
@@ -29,6 +31,7 @@ category: essays
 “猜对”是指：在预测期限内，有来源和分母覆盖所描述的群体，且证据达到核心判断的门槛。存在性或实际运行判断需要生产证据；描述整个市场的判断不能靠一个团队或暗示性指标。“部分猜对”是指：期限内证实了重要组成部分，但范围、幅度或机制与原判断不同。“猜错”是指：充分证据与核心判断相矛盾，或没有达到预测门槛。“还太早”是指：预测期限未到，或结果尚不可测；暗示性指标不计分。
 
 ![更严格的标准下，三月预测从猜对 3 条、部分猜对 6 条、猜错 0 条、还太早 3 条，变为 0、4、0、8。博客判断从 3、2、0、1 变为 1、3、0、2。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png" alt="更严格的标准下，三月预测从猜对 3 条、部分猜对 6 条、猜错 0 条、还太早 3 条，变为 0、4、0、8。博客判断从 3、2、0、1 变为 1、3、0、2。" locale="zh" />
 
 故事因此变了。界面确实开始围绕任务交办来设计，但关于就业市场和整个行业的结论，证据还不够。我最大的错误，是以为通用连接协议会让优势回到熟悉的编辑器。协议统一了传输方式，产品真正竞争的地方变成了任务运行时的控制能力。
 
@@ -39,8 +42,10 @@ category: essays
 工作方式从一个人盯着一个文件，变成先把边界清楚的任务交出去，再回来查看多个结果。三月编辑器优先的图是风格化合成示意图：左边一个源码文件，右边一个同步内嵌的 AI 聊天与差异面板，只有一个活跃会话。十二月工作台图是配对的风格化合成示意图，展示并行任务和审批队列。两张图都不是产品截图，也不代表市场采用情况。
 
 ![三月：风格化合成的编辑器优先流程示意图，显示一个打开的源码文件、同步内嵌的 AI 聊天与差异面板，以及一个活跃会话。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-before-editor.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-before-editor.png" alt="三月：风格化合成的编辑器优先流程示意图，显示一个打开的源码文件、同步内嵌的 AI 聊天与差异面板，以及一个活跃会话。" locale="zh" />
 
 ![十二月：带并行任务和审批队列的合成工作台示意图，并非产品截图。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-after-workbench.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-after-workbench.png" alt="十二月：带并行任务和审批队列的合成工作台示意图，并非产品截图。" locale="zh" />
 
 这支持 P1 和 P9 的一部分，却不能证明整个市场都已经改变。编辑器和协议仍然有用；现有证据只说明了产品方向，不能说明每个开发者或团队都转向了工作台。
 
@@ -51,6 +56,7 @@ category: essays
 一个团队在 12 月 2–3 日的 24 小时记录里，工作者请求到启动的 p90 是 4.66 秒，协调角色是 6 分 58 秒，约为 90 比 1。这两个角色处理的请求群体不同，因此它比较的是两类队列，不是同一工作在两种方式下的公平对照。[关于注意力的旧文](https://www.marvinzhang.dev/blog/cheap-code-scarce-attention)
 
 ![单团队数据，2026 年 12 月 2–3 日：工作者请求到启动的 p90 为 4.66 秒，协调角色为 6 分 58 秒，约 90 比 1。两个角色处理的请求群体不同。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/dispatch-vs-coordination-latency-zh.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/dispatch-vs-coordination-latency-zh.png" alt="单团队数据，2026 年 12 月 2–3 日：工作者请求到启动的 p90 为 4.66 秒，协调角色为 6 分 58 秒，约 90 比 1。两个角色处理的请求群体不同。" locale="zh" />
 
 ### 判断偏差的真实代价
 
@@ -63,6 +69,7 @@ category: essays
 三月时，我认为全天运行的智能体会改变整个行业的工作时间。一个团队在 11 月 17–30 日的记录中有 1,939 次互动，11 月 30 日只统计到部分时段。其中 34.0% 不在当地时间 09:00–17:59 内：25.9% 来自 18:00–22:59 与 07:00–08:59 两个时段，8.1% 来自深夜时段（23:00–06:59）。这是一个团队的互动模式，不是整个行业劳动力变化的证据。Ranganathan 和 Ye 于 2026 年 2 月在《哈佛商业评论》发表的研究，跟踪了一家约 200 人的美国科技公司 8 个月：任务变多，“再写一个提示词”的想法把工作拖进晚上，工作日边界也变模糊。这是对一般 AI 使用机制的补充证据，并不能证明整个行业发生变化。[文章](https://hbr.org/2026/02/ai-doesnt-reduce-work-it-intensifies-it)
 
 ![单团队数据，2026 年 11 月 17–30 日（30 日仅部分时段）：1,939 次互动中，66.0% 发生在 09:00–17:59；25.9% 来自 18:00–22:59 与 07:00–08:59 两个时段，8.1% 来自深夜时段。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/after-hours-interaction-share-zh.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/after-hours-interaction-share-zh.png" alt="单团队数据，2026 年 11 月 17–30 日（30 日仅部分时段）：1,939 次互动中，66.0% 发生在 09:00–17:59；25.9% 来自 18:00–22:59 与 07:00–08:59 两个时段，8.1% 来自深夜时段。" locale="zh" />
 
 ## 外部证据能说明什么
 
@@ -99,11 +106,11 @@ Stripe 的 Payment Method Factory 是生产案例，不是受控实验。[Stripe
 | P4 · 提示词成为普通技能，提示词岗位消失 | 2026 下半年 | 还太早 | 三月还提到提示词工程岗位招聘下降 60%，但没有来源。Stack Overflow 2026 调查中，使用编程助手的受访者中，有 73% 每天使用；这测量的是采用率，不是职业消失，且 2026 下半年尚未结束。[Stack Overflow AI 调查](https://survey.stackoverflow.co/2026/ai) |
 | P5 · 一位架构师带出更大团队的产能 | 2027 | 还太早 | 三月假设并行智能体能把一位架构师的产出放大 100 倍。Amdahl 定律说明瓶颈会移到串行的人类评审与集成。一个团队在 24 小时内跨 8 个代码仓库合并了 133 个拉取请求。没有匹配的人类基线，所以这只说明并行吞吐量确实发生，不能证明生产力提升 100 倍。[GitHub Octoverse](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
 | P6 · 软件工程分成两种职业 | 2028 年起 | 还太早 | 智能体基础设施已是一个专业方向，但两条职业路径的劳动力市场证据尚不可测。[Stack Overflow 工作调查](https://survey.stackoverflow.co/2026/work) |
-| P7 · 团队结构随智能体自主性变化 | 2026 下半年 | 部分猜对 | 三月假设能力提升会很快改变整个行业的组织结构。一个前沿团队已将执行、协调和独立复查拆成不同角色；但验证仍受人工把关，并涉及责任归属和法律责任，MAST 也记录了悄无声息的验证失败。GitHub 的智能体发起拉取请求数据和 Stack Overflow 对工具使用的调查能说明采用情况，但不能证明全自动模式已广泛使用。[GitHub Octoverse](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) · [Stack Overflow AI 调查](https://survey.stackoverflow.co/2026/ai) · [MAST](https://arxiv.org/abs/2503.13657) |
+| P7 · 团队结构随智能体自主性变化 | 2026 下半年 | 部分猜对 | 三月假设能力提升会很快改变整个行业的组织结构。一个前沿团队已将执行、协调和独立复查拆成不同角色；但验证仍受人工把关，并涉及责任归属和法律责任，MAST 也记录了悄无声息的验证失败。GitHub 关于开发者借助智能体发起拉取请求的数据，以及 Stack Overflow 对工具使用的调查能说明采用情况，但不能证明全自动模式已广泛使用。[GitHub Octoverse](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) · [Stack Overflow AI 调查](https://survey.stackoverflow.co/2026/ai) · [MAST](https://arxiv.org/abs/2503.13657) |
 | P8 · 智能体支出有独立预算 | 2027 | 部分猜对 | 三月假设智能体支出会成为市场普遍的独立预算项目。按 token 和算力计量的支出让 AI 使用变成经常性预算项目，但 FinOps 统计的是一般 AI 支出，不是智能体专属预算：1,192 名受访者中 98% 在管理 AI 支出（两年前为 31%）。日常额度仍只是一个团队的做法（n=1）。[FinOps Foundation，2026-02-19](https://data.finops.org/) |
 | P9 · AI 编辑器优势转向工作台 | 2026 下半年 | 部分猜对 | 三月假设 ACP 会让编辑器差异回归传统产品。传输标准化了，集成工作台则靠隔离、权限、审查、队列和恢复形成差异。[Grok Build](https://grok.com/product/build) · [Devin Desktop](https://cognition.com/blog/introducing-devin-desktop) |
 | P10 · 智能体市场出现 | 2027 | 还太早 | 三月把可搜索目录等同于商业市场。发现和支付通道已有进展，但可移植身份、委托授权、信誉、服务承诺和失败追责仍不成熟。[MIT NandaIndex](https://www.media.mit.edu/articles/nandaindex-making-ai-agents-discoverable-without-owning-a-domain/) · [IETF 身份草案](https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/) |
-| P11 · 写代码会像开车一样普及 | 2027 | 还太早 | 三月假设更便宜的代码生成会让编程普及到大众。原型开发更便宜了，但生产部署、安全和维护仍需要专业判断。GitHub 报告称，9 月超过 40% 的拉取请求由智能体发起，3 月为 17%（2026-10-28）；代码仓库活动不等于大众都会编程。[Stack Overflow AI 数据](https://survey.stackoverflow.co/2026/ai/data) · [GitHub Octoverse，2026-10-28](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
+| P11 · 写代码会像开车一样普及 | 2027 | 还太早 | 三月假设更便宜的代码生成会让编程普及到大众。原型开发更便宜了，但生产部署、安全和维护仍需要专业判断。GitHub 报告称，9 月超过 40% 的拉取请求由开发者借助智能体发起，3 月为 17%（2026-10-28）；代码仓库活动不等于大众都会编程。[Stack Overflow AI 数据](https://survey.stackoverflow.co/2026/ai/data) · [GitHub Octoverse，2026-10-28](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
 | P12 · 全天运行的智能体改变工作时间 | 2028 年起 | 还太早 | 一个团队的记录（n=1）显示，1,939 次互动中 34.0% 在工作时间外，8.1% 在深夜。一家公司的定性研究也支持晚间工作扩张的机制，但两者都无法证明整个行业变化；预测期限是 2028 年起。[HBR，2026-02](https://hbr.org/2026/02/ai-doesnt-reduce-work-it-intensifies-it) |
 
 | 博客判断 | 原定期限 | 评分 | 证据说明 |

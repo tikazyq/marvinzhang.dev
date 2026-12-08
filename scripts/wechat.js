@@ -60,7 +60,7 @@ function loadWechatArticleMap() {
 }
 const CACHE_FILE = '.temp/mermaid/.extraction-cache.json';
 const DIAGRAM_PATTERN = /```mermaid\n([\s\S]*?)```/g;
-const JSX_COMPONENT_PATTERN = /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget)[^>]*\/>/g;
+const JSX_COMPONENT_PATTERN = /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget|FigureZoomLink)[^>]*\/>/g;
 const JSX_EXPORT_PATTERN = /^export const (C|ProtocolStack|AutomationSpectrum|ToolEcosystem)\b[\s\S]*?^};?\s*$/gm;
 const JSX_IMPORT_PATTERN = /^import React from 'react';\s*$/gm;
 
@@ -415,7 +415,7 @@ async function prepareBatch(toProcess, cache, stage) {
 
     // Replace JSX component tags with image references
     processedContent = processedContent.replace(
-      /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget)[^>]*\/>/g,
+      /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget|FigureZoomLink)[^>]*\/>/g,
       (match, compName) => {
         const img = jsxImageFiles.find(f => f.name === compName);
         if (img) {

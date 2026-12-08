@@ -164,6 +164,7 @@ function preprocess(md, locale) {
   unwrapped = unwrapped
     .replace(/^import\s+.*$/gm, '')
     .replace(/^export\s+.*$/gm, '')
+    .replace(/<FigureZoomLink\b[^>]*\/>/g, '')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     .replace(/:::(\w+)(?:[ \t]+(.+))?\n([\s\S]*?)\n:::/g, (m, type, title, body) =>
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
