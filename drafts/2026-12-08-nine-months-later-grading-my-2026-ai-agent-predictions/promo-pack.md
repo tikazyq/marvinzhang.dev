@@ -19,7 +19,7 @@ Read the X Article: <X_ARTICLE_URL>
   1. Cover — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
   2. Scorecard summary — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png` — SHA-256 `c8021ff7d12526aa1cb5a83f163dbdefd0b8725dbe2437ccc371c8bcd10acf14`
   3. Autonomy and interface shift — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/autonomy-interface-shift.png` — SHA-256 `c641a3b0021373c679800ef7f15f901e3c02a22e84c61f6503cd4fa8780c61ac`
-  4. Prediction ledger — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/prediction-ledger-en.png` — SHA-256 `289d639be45426c47617da9ab83ed972b6765e3acbde39443b91a0519bdf62d7`
+  4. Prediction ledger — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/prediction-ledger-en.png` — SHA-256 `493c1514bd5743c81671e3b087e904b3dac357aa6a6e1c63d0a5fed33fb66603`
   5. 2027 checks — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/bets-2027-checks-en.png` — SHA-256 `f1308936a6dc141fef8cf62022a9b515d0f02731777ff2919de81a4cd4025f58`
   6. Landscape — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/landscape-en-1280.png` — SHA-256 `a354c02f8c2e986dd8e54ad106befcd71d0526c45945e4f14d298d1880ab4a82`
   7. Tools — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/tools-en-1280.png` — SHA-256 `153f0c02f50608ae1c13bacf371eb07e15cbf84394d81aa499afa8049c0b14fa`
@@ -29,7 +29,7 @@ Read the X Article: <X_ARTICLE_URL>
 
 - Scorecard summary — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png` — SHA-256 `56e6ae8489943260bfa557253f49a4d8c71114713e3459e1c6fd550271f37347`
 - Autonomy and interface shift — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/autonomy-interface-shift-zh.png` — SHA-256 `94057cad64c0e65469b578ed97fd5a3ddd54ff688f9f26d0b6e056c62d81cfb2`
-- Prediction ledger — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/prediction-ledger-zh.png` — SHA-256 `c2dadc4048d3f569b327462d08ffebcf948a90a603390cd4e1cc6324edc080a3`
+- Prediction ledger — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/prediction-ledger-zh.png` — SHA-256 `8996bbb94a02daeb497b2dcf735b05e46bdea6291ef2648243febe7d0579a371`
 - 2027 checks — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/bets-2027-checks-zh.png` — SHA-256 `2e92177867478e8f06627c647104b64f95048719907db0775e01f2722d5cb87b`
 - Landscape — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/landscape-zh-1280.png` — SHA-256 `f1025e3d70b985ffce98a2ce3f4dfbcad69a2135eb9c0a4b6dfc8b9bb51e8cbd`
 - Tools — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/tools-zh-1280.png` — SHA-256 `ca7fad203f1f22aa3b6a168ce80fce2f177ebb919e70054af3dad57714f44323`
