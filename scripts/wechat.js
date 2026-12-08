@@ -60,7 +60,7 @@ function loadWechatArticleMap() {
 }
 const CACHE_FILE = '.temp/mermaid/.extraction-cache.json';
 const DIAGRAM_PATTERN = /```mermaid\n([\s\S]*?)```/g;
-const JSX_COMPONENT_PATTERN = /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget)[^>]*\/>/g;
+const JSX_COMPONENT_PATTERN = /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget|FigureZoomLink)[^>]*\/>/g;
 const JSX_EXPORT_PATTERN = /^export const (C|ProtocolStack|AutomationSpectrum|ToolEcosystem)\b[\s\S]*?^};?\s*$/gm;
 const JSX_IMPORT_PATTERN = /^import React from 'react';\s*$/gm;
 
@@ -263,6 +263,30 @@ if (options.list) {
   process.exit(0);
 }
 
+function stripHeadingIdsOutsideFences(content) {
+  let fence = null;
+  return content.split('\n').map((line) => {
+    const quotePrefix = '(?:[ \t]*>(?:[ \t]?))*';
+    if (fence) {
+      const closing = line.match(new RegExp(`^${quotePrefix}[ \t]*([\\x60]+|~+)[ \t]*$`));
+      if (closing && closing[1][0] === fence.character && closing[1].length >= fence.length) {
+        fence = null;
+      }
+      return line;
+    }
+    const opening = line.match(new RegExp(`^${quotePrefix}[ \t]*(?:(?:[-+*]|\\d+[.)])[ \t]+)?(\\x60{3,}|~{3,})(.*)$`));
+    if (opening) {
+      const character = opening[1][0];
+      const info = opening[2];
+      if (character !== '`' || !info.includes('`')) {
+        fence = { character, length: opening[1].length };
+        return line;
+      }
+    }
+    return line.replace(/^(#{1,6}[ \t]+.*?)[ \t]*\{#[a-zA-Z0-9_-]+\}[ \t]*$/, '$1');
+  }).join('\n');
+}
+
 // Main processing function
 const processArticles = async () => {
   log('\n📱 WeChat Blog Publishing Tool\n');
@@ -415,7 +439,7 @@ async function prepareBatch(toProcess, cache, stage) {
 
     // Replace JSX component tags with image references
     processedContent = processedContent.replace(
-      /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget)[^>]*\/>/g,
+      /<(ProtocolStack|AutomationSpectrum|ToolEcosystem|ScaleCurveWidget|FigureZoomLink)[^>]*\/>/g,
       (match, compName) => {
         const img = jsxImageFiles.find(f => f.name === compName);
         if (img) {
@@ -442,9 +466,7 @@ async function prepareBatch(toProcess, cache, stage) {
     // `{/* ... */}` was stripped until 2026-08, so the two posts whose ZH source
     // uses `<!-- -->` shipped their entire header into the paste source.
     processedContent = processedContent.replace(/<!--[\s\S]*?-->/g, '');
-    // Explicit heading IDs are useful to the website but should not appear in
-    // WeChat's paste-ready Markdown.
-    processedContent = processedContent.replace(/^(#{1,6}[ \t]+.*?)[ \t]*\{#[a-zA-Z0-9_-]+\}[ \t]*$/gm, '$1');
+    processedContent = stripHeadingIdsOutsideFences(processedContent);
     
     // Convert admonitions
     processedContent = processedContent.replace(
@@ -653,4 +675,6 @@ async function prepareBatch(toProcess, cache, stage) {
   }
 }
 
-processArticles().catch(exportFailed);
+if (require.main === module) processArticles().catch(exportFailed);
+
+module.exports = { stripHeadingIdsOutsideFences };
