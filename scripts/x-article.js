@@ -122,10 +122,20 @@ function svgToPng(svgPath, pngPath) {
 function preprocess(md, locale) {
   const base = locale === 'zh' ? `${BASE_URL}/zh` : BASE_URL;
   const withoutFences = [];
+  let outsideFence = '';
   let fence = null;
+  const flushOutsideFence = () => {
+    withoutFences.push(outsideFence.replace(
+      /<details(?:\s+open)?>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>([\s\S]*?)<\/details>/gi,
+      (match, doubleQuoted, singleQuoted, plainText, body) =>
+        `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n\n${body.trim()}\n`
+    ));
+    outsideFence = '';
+  };
   for (const line of md.split(/(?<=\n)/)) {
     const marker = line.match(/^\s{0,3}(`{3,}|~{3,})/);
     if (!fence && marker) {
+      flushOutsideFence();
       fence = { char: marker[1][0], length: marker[1].length };
       withoutFences.push(line);
     } else if (fence) {
@@ -133,12 +143,10 @@ function preprocess(md, locale) {
       const close = line.match(/^\s{0,3}(`+|~+)[ \t]*\r?\n?$/);
       if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null;
     } else {
-      withoutFences.push(line
-        .replace(/<details(?:\s+open)?>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>([\s\S]*?)<\/details>/gi,
-          (match, doubleQuoted, singleQuoted, plainText, body) =>
-            `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n\n${body.trim()}\n`));
+      outsideFence += line;
     }
   }
+  flushOutsideFence();
   return withoutFences.join('')
     .replace(/^import\s+.*$/gm, '')
     .replace(/^export\s+.*$/gm, '')
