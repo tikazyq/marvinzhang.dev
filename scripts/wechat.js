@@ -263,6 +263,21 @@ if (options.list) {
   process.exit(0);
 }
 
+function stripHeadingIdsOutsideFences(content) {
+  let fence = null;
+  return content.split('\n').map((line) => {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (marker) {
+      const run = marker[1][0];
+      if (!fence) fence = { character: run, length: marker[1].length };
+      else if (run === fence.character && marker[1].length >= fence.length) fence = null;
+      return line;
+    }
+    if (fence) return line;
+    return line.replace(/^(#{1,6}[ \t]+.*?)[ \t]*\{#[a-zA-Z0-9_-]+\}[ \t]*$/, '$1');
+  }).join('\n');
+}
+
 // Main processing function
 const processArticles = async () => {
   log('\n📱 WeChat Blog Publishing Tool\n');
@@ -442,10 +457,7 @@ async function prepareBatch(toProcess, cache, stage) {
     // `{/* ... */}` was stripped until 2026-08, so the two posts whose ZH source
     // uses `<!-- -->` shipped their entire header into the paste source.
     processedContent = processedContent.replace(/<!--[\s\S]*?-->/g, '');
-
-    // Explicit heading IDs are useful to the website but should not appear in
-    // WeChat's paste-ready Markdown.
-    processedContent = processedContent.replace(/^(#{1,6}[ \t]+.*?)[ \t]*\{#[a-zA-Z0-9_-]+\}[ \t]*$/gm, '$1');
+    processedContent = stripHeadingIdsOutsideFences(processedContent);
     
     // Convert admonitions
     processedContent = processedContent.replace(
@@ -654,4 +666,6 @@ async function prepareBatch(toProcess, cache, stage) {
   }
 }
 
-processArticles().catch(exportFailed);
+if (require.main === module) processArticles().catch(exportFailed);
+
+module.exports = { stripHeadingIdsOutsideFences };
