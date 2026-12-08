@@ -218,8 +218,12 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
     },
     table({ header, rows }) {
       const heads = header.map((c) => this.parser.parseInline(c.tokens));
-      const cells = row => row.map(cell => `<td>${this.parser.parseInline(cell.tokens)}</td>`).join('');
-      return `<table><thead><tr>${heads.map(cell => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${cells(row)}</tr>`).join('')}</tbody></table>\n`;
+      const items = rows.map((row) => {
+        const cells = row.map((c) => this.parser.parseInline(c.tokens));
+        const rest = cells.slice(1).map((c, i) => `${heads[i + 1]}: ${c}`).join('; ');
+        return `<li><strong>${cells[0].replace(/<\/?strong>/g, '')}</strong>: ${rest}</li>`;
+      });
+      return `<ul>\n${items.join('\n')}\n</ul>\n`;
     },
   };
 
