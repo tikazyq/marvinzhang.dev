@@ -8,7 +8,7 @@ Cover slot: awaiting owner selection from the three generated candidates. No cov
 
 2. The interactive landscape maps five layers, from human endpoints and protocols to execution infrastructure. Compare the December view with March, then explore progression from L0 to L5.
 
-3. Browse 18 tools across seven groups, filter by layer, and review the site's security notes. Then try the eight-question workflow self-assessment, scored from 0 to 24.
+3. Browse 18 tools across seven groups, filter by automation level, and review the site's security notes. Then try the eight-question workflow self-assessment, scored from 0 to 24.
 
 4. The three-question setup guide recommends an L2, L3, or L4 setup based on your role, work, and risk tolerance. Try it: https://agent-landscape.vercel.app — full guide: https://www.marvinzhang.dev/blog/explore-ai-agent-landscape
 
@@ -40,7 +40,7 @@ Agent 工具发展得很快。哪些早先的判断已经得到印证？现在�
 
 预测成绩单回顾了 3 月的 12 项判断：3 项正确、6 项部分正确、0 项错误、3 项尚早。点开每项，还能查看背后的证据；页面也收录了 6 项来自旧博客文章的预测。
 
-全景图把系统分成五层，从人使用的终端与交互协议，一直延伸到执行基础设施。Progression 页面展示 L0 到 L5 的自动化进程。Tools 页面收录 7 组共 18 种工具，可以按层级筛选，Security 页面则聚焦安全信息。
+全景图把系统分成五层，从人使用的终端与交互协议，一直延伸到执行基础设施。Progression 页面展示 L0 到 L5 的自动化进程。Tools 页面收录 7 组共 18 种工具，可以按自动化级别筛选，Security 页面则聚焦安全信息。
 
 如果你想对照自己的工作方式，可以先做 8 道自测题，得到 0 到 24 分的结果。三道题的配置指南会根据你的角色、工作类型和风险偏好，给出 L2、L3 或 L4 的配置建议。分数只是参考，具体选择还要看你的工作需要哪些审核与验证。
 
