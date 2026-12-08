@@ -1,6 +1,6 @@
 # December 11 promo pack — Explore the AI Agent Landscape
 
-Cover slot: awaiting owner selection from the three generated candidates. No cover image is committed with this draft.
+Cover: `static/img/blog/explore-ai-agent-landscape/cover.png` (1672×941, SHA-256 `2b2622645f2b4c61ee846005d8a81f39b6ecd0efb0f76b404ef0b6937d053da4`, zero internal names).
 
 ## Bluesky — four-post thread (EN)
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-export-edition="2026-12-08-kirzner-v0-1-0"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Article: Kirzner 0.1.0: A Workspace for the Decisions Around Publishing</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:24px auto;padding:0 16px}
+#checklist{background:#f4f4f4;padding:12px 16px;border-radius:8px;margin-bottom:24px;word-break:break-all}
+#body{border:1px dashed #bbb;padding:16px}
+button{font-size:16px;padding:8px 14px}
+</style></head><body>
+<section id="checklist"><strong>X Article checklist</strong>
+<ol><li>Title: <code>Kirzner 0.1.0: A Workspace for the Decisions Around Publishing</code></li>
+<li>Cover (5:2): <a data-export-cover href="/img/blog/kirzner-v0-1-0/cover.png" download>cover.png</a></li>
+<li>[IMAGE 1]: <a data-export-image="1" href="/img/blog/kirzner-v0-1-0/queue-390-dark.png" download>queue-390-dark.png</a></li>
+<li>[IMAGE 2]: <a data-export-image="2" href="/img/blog/kirzner-v0-1-0/queue-1280-dark.png" download>queue-1280-dark.png</a></li>
+<li>[IMAGE 3]: <a data-export-image="3" href="/img/blog/kirzner-v0-1-0/settings-390-light.png" download>settings-390-light.png</a></li>
+<li>[IMAGE 4]: <a data-export-image="4" href="/img/blog/kirzner-v0-1-0/settings-1280-dark.png" download>settings-1280-dark.png</a></li></ol>
+<p>Click <em>Copy body</em>, paste into the article body, then upload each image at its marker (Insert → Media) and delete the marker.</p>
+<button id="copy">Copy body</button>
+</section>
+<article id="body">
+<p><strong>A workspace for the decisions around publishing</strong></p><p>A publishing workflow includes more than writing. Someone has to decide what to say, check what an outside tool prepared, approve what goes out, and remember what happened afterward. For solo founders and small teams using AI agents, those steps can end up scattered across drafts, chats, and platform dashboards. Kirzner is a local-first workspace designed to keep that record together.</p><p>Kirzner stores business records, approvals, and publishing history on your own machine by default. Its local web interface and command line help prepare work, review returned material, and record outcomes. Outside AI agents remain responsible for their own drafting and execution; Kirzner does not run those agents or automatically retry external writes. This division between a written workflow and the agent that carries it out echoes the distinction in <a href="https://www.marvinzhang.dev/blog/agent-systems-are-the-new-programs">agent systems are the new programs</a>.</p><p>A <strong>manual handoff package</strong> is a prepared draft that a person can take to a publishing site. Kirzner can create these packages for Juejin, Zhihu, CSDN, SegmentFault, CNBlogs, V2EX, Jianshu, and OSChina. For Bluesky publishing and GitHub Releases, it provides a tracked publishing workflow that asks for approval first and checks that the published post is publicly visible afterward. Keeping approval with a person also reflects the attention limits discussed in <a href="https://www.marvinzhang.dev/blog/cheap-code-scarce-attention">Cheap Code, Scarce Attention</a>. X and WeChat Official Account are optional channels that can be connected later.</p><p><strong data-export-marker="1">[IMAGE 1]</strong></p><p><strong data-export-marker="2">[IMAGE 2]</strong></p><p>The workspace uses SQLite, a small database stored locally, and encrypts saved provider credentials with AES-256-GCM. By default, the web service binds to <code>127.0.0.1</code>, an address reachable only from the same machine. That boundary is not authentication: do not expose the service to the public internet without adding authentication. The <a href="https://github.com/onsager-ai/kirzner/blob/a6fb14e43f1c52cac1c0c888a596a618c9b82621/docs/self-hosting.md">self-hosting guide</a> explains installation, backups, deployment, and rollback.</p><p><strong data-export-marker="3">[IMAGE 3]</strong></p><p><strong data-export-marker="4">[IMAGE 4]</strong></p><p>Kirzner continues the ArtiPub project, with the core under MIT and ported publishing logic carrying its BSD-3-Clause notice. Read the <a href="https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0">Kirzner 0.1.0 release</a>, along with <a href="https://www.marvinzhang.dev/blog/run-your-own-agent-team-with-agent-workbench">a guide to running your own agent team</a> and <a href="https://www.marvinzhang.dev/blog/agent-systems-are-the-new-programs">a field report on agent systems as programs</a>.</p>
+<p>Originally published on <a href="https://www.marvinzhang.dev/blog/kirzner-v0-1-0">marvinzhang.dev</a>.</p>
+</article>
+<script>
+// Put the article HTML on the clipboard explicitly. Copying a selection
+// carries the page's computed styles, and some viewers hand over plain text
+// only; either way X drops headings, bold and links.
+document.getElementById('copy').onclick = (ev) => {
+  const onCopy = (e) => {
+    const article = document.getElementById('body');
+    e.clipboardData.setData('text/html', article.innerHTML.trim());
+    e.clipboardData.setData('text/plain', article.innerText);
+    e.preventDefault();
+  };
+  document.addEventListener('copy', onCopy, { once: true });
+  document.execCommand('copy');
+  ev.target.textContent = 'Copied';
+};
+</script>
+</body></html>
