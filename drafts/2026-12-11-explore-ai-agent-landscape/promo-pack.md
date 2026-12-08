@@ -1,6 +1,6 @@
 # December 11 promo pack — Explore the AI Agent Landscape
 
-Cover slot: awaiting owner selection from the three generated candidates. No cover image is committed with this draft.
+Cover: `static/img/blog/explore-ai-agent-landscape/cover.png` (1672×941, SHA-256 `2b2622645f2b4c61ee846005d8a81f39b6ecd0efb0f76b404ef0b6937d053da4`, zero internal names).
 
 ## Bluesky — four-post thread (EN)
 
@@ -24,7 +24,7 @@ The December scorecard grades 12 March predictions: 3 Right, 6 Partly, 0 Wrong, 
 Move through a five-layer landscape, compare automation from L0 to L5, and filter 18 tools across seven groups. The assessment scores your current workflow from 0 to 24; a separate three-question guide suggests an L2, L3, or L4 setup.
 
 Explore the interactive site: https://agent-landscape.vercel.app
-Read the X Article: <X_ARTICLE_URL>
+Read the X Article: https://www.marvinzhang.dev/x/explore-ai-agent-landscape-en.html
 
 ## WeChat Official Account bundle（微信公众号）
 

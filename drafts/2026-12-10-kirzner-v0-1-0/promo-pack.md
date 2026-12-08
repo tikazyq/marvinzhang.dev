@@ -7,7 +7,7 @@ One local Rust binary and a SQLite queue put human approval before every post or
 
 Keep business records, approvals, and publishing history together while external AI agents handle drafting and execution. Prepare manual handoffs for publishing platforms, or use approval-first workflows for Bluesky and GitHub Releases. Kirzner runs on your machine by default; its web service listens on `127.0.0.1`, so add authentication before exposing it beyond your machine.
 
-Read the X Article: <X_ARTICLE_URL>
+Read the X Article: https://www.marvinzhang.dev/x/kirzner-v0-1-0-en.html
 
 ## WeChat Official Account bundle (ZH)
 
@@ -38,4 +38,4 @@ Kirzner 延续了 ArtiPub 项目。核心代码采用 MIT 许可，移植的发�
 ## Notes
 
 - The four-post Bluesky launch thread was published on Dec 8 and directly links to the [Kirzner v0.1.0 GitHub Release notes](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0). Post 3 mentions the self-hosting guide, which readers can reach from the release notes; this pack does not duplicate the thread.
-- The blog cover slot is waiting for the owner's selection from the three generated candidates. No cover image is included yet.
+- Cover: `static/img/blog/kirzner-v0-1-0/cover.png` (1672×941, SHA-256 `38ee021f960386791ed809c515bab62f516733c5b1c90232c41c47aa9e253a7f`, zero internal names).
