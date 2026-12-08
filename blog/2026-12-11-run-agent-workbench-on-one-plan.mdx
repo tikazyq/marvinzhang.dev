@@ -1,8 +1,8 @@
 ---
 category: guides
 slug: run-agent-workbench-on-one-plan
-title: "Running Agent Workbench on One Plan (or DeepSeek)"
-description: "Set up Agent Workbench and delegate local tasks with Claude Pro or Max, ChatGPT Plus or Pro, or the DeepSeek API."
+title: "Run Agent Workbench on One Plan: A Hands-On Walkthrough"
+description: "Follow a real ChatGPT and Codex run from Worker delegation to a tested Git commit, with setup recipes for Claude Code and OpenRouter."
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "deepseek", "workflow"]
 date: 2026-12-11
@@ -10,56 +10,381 @@ unlisted: true
 image: /img/blog/run-agent-workbench-on-one-plan/cover.png
 ---
 
-Run Agent Workbench (AWB) with the Claude Pro or Max plan you already use, your ChatGPT Plus or Pro plan with Codex, or a DeepSeek API account through Claude Code. One account is enough. Your local Claude Code or Codex session runs Workers through its built-in subagent tools. T3 is optional and comes into play if you later want to delegate to Workers across providers. [AWB Worker setup guide](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+Use one account to run Agent Workbench (AWB) from a bug report to a Git commit. You’ll give a Manager a small Node.js fix, watch it hand the edit to a Worker, then check the patch it commits. This walkthrough verifies the full loop on an existing ChatGPT subscription with Codex. Claude Pro or Max and OpenRouter are two more ways to run the same task with Claude Code. Their live results are pending.
 
 {/* truncate */}
 
-You’ll need Node.js 22.20 or newer, Git, and either Claude Code or the Codex CLI installed on Linux, macOS, or Windows. Codex hooks require CLI 0.141 or newer. [AWB prerequisites](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
+I chose OpenRouter for the third path in place of a direct DeepSeek API account. A single key gives Claude Code an Anthropic-compatible endpoint at `https://openrouter.ai/api` and access to the tool-calling DeepSeek V4 Flash and Pro models in AWB’s `openrouter-claude-code.yml` preset. [AWB’s OpenRouter setup guide](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code)
 
-The session you talk to is the Manager. It breaks down the job, gives a Worker subagent a specific task, and checks the result. For a small bug fix, it might ask a Worker to edit the code, then review the diff and test results. [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench)
+The Manager is the session you prompt. It assigns the edit to a Worker subagent, reviews the diff, and commits the result. Codex and Claude Code each have native subagents for this workflow. For the broader setup, see [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). For cross-provider delegation, see [T3 Code: The VS Code of the AI Agent Era](/blog/t3-code-the-vs-code-of-the-ai-agent-era).
 
-## 1. Pick the preset for your account
+## The shared benchmark task in `slugcheck`
 
-Use L1 for small, well-defined tasks. Start at L2 for technical spikes, research, or architecture work.
+You’ll need Git, Node.js 22.20 or newer, and the CLI for your chosen path. The commands use a POSIX shell. Start in a scratch directory and create the synthetic fixture. It has three files, 2,022 bytes, and zero dependencies. `src/slug.mjs` generates slugs and checks the `slug` field in opening MDX frontmatter. `test/slug.test.mjs` has the three baseline tests, and `package.json` defines the test command.
 
-- **Claude Pro or Max.** Run `claude` and sign in with your Claude account. The preset uses Claude Code’s native Haiku, Sonnet, and Opus tiers for L1, L2, and L3 respectively. L3 requires your approval for each task. [Claude preset](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/claude-pro-max.yml)
-- **ChatGPT Plus or Pro.** Run `codex` and sign in with your ChatGPT account. Codex uses Luna (`gpt-6-luna`) for L1 and Sol (`gpt-6.2-sol`) for L2. Terra (`gpt-6.1-terra`) is opt-in. [Codex preset](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/chatgpt-codex.yml)
-- **DeepSeek API.** Use your DeepSeek API account with Claude Code. The preset assigns `deepseek-v4-flash` to L1 and `deepseek-v4-pro` to L2. Claude Code also needs the API endpoint and key from step 3. [DeepSeek preset](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/deepseek-claude-code.yml)
+```sh
+mkdir slugcheck
+cd slugcheck
+mkdir src test
+cat > package.json <<'EOF'
+{
+  "name": "slugcheck",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
+EOF
+cat > src/slug.mjs <<'EOF'
+// Convert a page title into the slug used in its URL.
+export function toSlug(title) {
+  return title
+    .toLowerCase()
+    .replace(/\./g, "-")
+    .replace(/[^a-z\s-]/g, "")
+    .trim()
+    .replace(/[\s-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
-## 2. Set up AWB and apply the preset
+// Read the top-level slug field from an MDX document's opening frontmatter.
+// The demo accepts plain and quoted scalars, with no YAML dependency.
+export function validateFrontmatter(mdx) {
+  const lines = mdx.split(/\r?\n/);
 
-If you’re setting up AWB for the first time, run this command.
+  if (lines[0]?.trim() !== "---") {
+    return { ok: false, error: "Missing opening frontmatter delimiter" };
+  }
+
+  const closingLine = lines.findIndex(
+    (line, index) => index > 0 && line.trim() === "---",
+  );
+  if (closingLine === -1) {
+    return { ok: false, error: "Missing closing frontmatter delimiter" };
+  }
+
+  for (let index = 1; index < closingLine; index += 1) {
+    const match = /^slug:[ \t]*(.*)$/.exec(lines[index]);
+    if (!match) {
+      continue;
+    }
+
+    const value = match[1].trim();
+    const slug = value.replace(/^(["'])(.*)\1$/, "$2");
+
+    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+      return { ok: false, error: "Invalid slug" };
+    }
+
+    return { ok: true, slug };
+  }
+
+  return { ok: false, error: "Missing slug field" };
+}
+EOF
+cat > test/slug.test.mjs <<'EOF'
+import assert from "node:assert/strict";
+import test from "node:test";
+import { toSlug, validateFrontmatter } from "../src/slug.mjs";
+
+test("converts an ASCII title to lowercase words separated by hyphens", () => {
+  assert.equal(toSlug("  Hello   World  "), "hello-world");
+});
+
+test("accepts a letter-only slug in opening frontmatter", () => {
+  assert.deepEqual(validateFrontmatter("---\nslug: hello-world\n---\n# Hello"), {
+    ok: true,
+    slug: "hello-world",
+  });
+});
+
+test("rejects a slug with an empty segment", () => {
+  const result = validateFrontmatter("---\nslug: hello--world\n---");
+  assert.equal(result.ok, false);
+  assert.equal(result.error, "Invalid slug");
+});
+EOF
+```
+
+Run the baseline tests, then record the three files in Git. The last command gives the scratch repository an `origin/main` reference for reviewing the patch.
+
+```sh
+git init -b demo-base
+node --test
+git add package.json src/slug.mjs test/slug.test.mjs
+git commit -m "Add baseline slugcheck fixture"
+git update-ref refs/remotes/origin/main HEAD
+```
+
+The recorded baseline passed all three tests. The tests covered a plain title, a letter-only slug, and rejection of an empty segment. The fixture already converted dots to hyphens. The edit needed to preserve digits through the filter, accept digits in frontmatter slugs, and report the line when a slug was invalid.
+
+Use the same Manager prompt for all three paths. This copyable version reconstructs the task from the run record, which omits the original prompt body. In your shell, set `manager_prompt` to the text between the `PROMPT` markers using this block.
+
+```sh
+manager_prompt=$(cat <<'PROMPT'
+Fix the slug edge cases in this repository. Make toSlug keep digits so
+"v0.1.0 Release" produces "v0-1-0-release". Make validateFrontmatter
+accept digits, including digit-only segments, and return the one-based
+line number when the slug is invalid. Keep rejecting empty segments.
+Delegate the edit and regression tests to an L1 Worker. Review the
+Worker's diff, verify the result with node --test, and commit on
+fix/slug-edge-cases.
+PROMPT
+)
+```
+
+## Run 1 · ChatGPT Plus or Pro with the Codex CLI
+
+### Install the preset and launch the Manager
+
+Sign in to the Codex CLI with your ChatGPT account (`codex login`). The recorded run used Codex CLI 0.174.0, reported “Logged in using ChatGPT,” and used no API key. Install AWB and apply the pinned [`chatgpt-codex.yml` preset](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/docs/examples/workers/chatgpt-codex.yml).
 
 ```sh
 npx @onsager/awb setup
+
+# Back up any existing workers.yml before replacing it.
+awb_config="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workbench"
+mkdir -p "$awb_config"
+curl -fLsS https://raw.githubusercontent.com/onsager-ai/agent-workbench/f9956ee4513526e74f483d9ded867529d5420da9/docs/examples/workers/chatgpt-codex.yml \
+  -o "$awb_config/workers.yml"
+
+awb install
+awb workers
+awb trust
 ```
 
-Open the preset you chose and save its full raw YAML as `~/.config/agent-workbench/workers.yml`. If `XDG_CONFIG_HOME` is set to an absolute path, use `$XDG_CONFIG_HOME/agent-workbench/workers.yml`. Back up any existing `workers.yml` before replacing it.
+Use `XDG_CONFIG_HOME` here only if it is an absolute path. In `awb workers`, check that Luna (`gpt-6-luna`) is L1 and Sol (`gpt-6.2-sol`) is L2. For this run, the CLI selected `gpt-6.2-sol` as the Manager and AWB routed the edit to a `gpt-6-luna` L1 Worker. Both used medium reasoning effort.
+
+From inside `slugcheck`, pass the prompt as a positional argument.
 
 ```sh
-npx @onsager/awb install
-npx @onsager/awb workers
+codex exec --json -s workspace-write --enable multi_agent_v2 \
+  -m gpt-6.2-sol -c model_reasoning_effort=medium "$manager_prompt"
 ```
 
-The first command applies the settings. The second shows the selected profile and its models. Check them against the preset you chose. If you’re using DeepSeek, configure the launch environment in step 3. Then start a new coding session to pick up the settings. In Codex, use `/hooks` in the new session to review and approve the AWB hooks. [Installation and hook setup](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
+The measured invocation also included `--add-dir /tmp/awb-codex-demo/fixture-git` immediately after `workspace-write` because the fixture’s Git metadata lived outside the checkout. For a linked worktree or a separate Git directory, use the corresponding writable Git metadata path for your checkout.
 
-## 3. Set the Claude Code launch environment for DeepSeek
+### Check the delegation and commit
 
-The preset selects the Worker models. Claude Code reads the DeepSeek endpoint, credentials, and main session model from its launch environment.
+The following four JSONL records are selected fields from the saved Codex sessions. The child session’s parent matched the Manager’s session, and `depth: 1` records one level of native `spawn_agent` delegation.
 
-- Set `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`.
-- Supply your DeepSeek API key through `ANTHROPIC_AUTH_TOKEN`. Keep the key in your local secret store or launch environment.
-- Set `ANTHROPIC_MODEL=deepseek-v4-pro`.
-- Clear any global `CLAUDE_CODE_SUBAGENT_MODEL` setting that could override the preset’s Worker models.
+```jsonl
+{"event":"manager turn_context","model":"gpt-6.2-sol","effort":"medium"}
+{"event":"manager function_call","namespace":"collaboration","name":"spawn_agent","arguments":{"task_name":"slug_luna","model":"gpt-6-luna","reasoning_effort":"medium","fork_turns":"none"}}
+{"event":"worker session_meta","source":{"subagent":{"thread_spawn":{"parent_thread_id":"[manager]","depth":1}}}}
+{"event":"worker turn_context","model":"gpt-6-luna","effort":"medium"}
+```
 
-Launch `claude` from that environment. [DeepSeek’s Claude Code guide](https://github.com/deepseek-ai/awesome-deepseek-agent/blob/9546b8f5c3ed668ec12fce083e32c5b16f1523cb/docs/claude_code.md#configuring-claude-code)
+The Worker finished in **28.4 seconds** from creation of its session record. The Manager reviewed the diff and committed it on `fix/slug-edge-cases` at `7b01e472`. The foreground Codex invocation took **62.47 seconds**, including the Worker, review, and commit, and exited with status 0.
 
-## 4. Try a small delegation
+After your own run, use `git show --stat HEAD` and `git diff origin/main..HEAD` to inspect the commit. The recorded patch widened both character classes to include digits and added a one-based line number to the invalid-slug error.
 
-In a repository you know, ask the Manager to delegate finding where a particular setting is read, then have it check the file location the Worker reports. You can try a live delegation on your own account before asking a Worker to edit code.
+```diff
+diff --git a/src/slug.mjs b/src/slug.mjs
+index c3781fb..e99941e 100644
+--- a/src/slug.mjs
++++ b/src/slug.mjs
+@@ -3,7 +3,7 @@ export function toSlug(title) {
+   return title
+     .toLowerCase()
+     .replace(/\./g, "-")
+-    .replace(/[^a-z\s-]/g, "")
++    .replace(/[^a-z0-9\s-]/g, "")
+     .trim()
+     .replace(/[\s-]+/g, "-")
+     .replace(/^-+|-+$/g, "");
+@@ -34,8 +34,8 @@ export function validateFrontmatter(mdx) {
+     const value = match[1].trim();
+     const slug = value.replace(/^(["'])(.*)\1$/, "$2");
 
-AWB v0.3.0 resolved all three presets in fresh home directories and generated the expected Claude agent files. Provider sign-in and live model calls remain unverified. [AWB verification notes](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+-    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+-      return { ok: false, error: "Invalid slug" };
++    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
++      return { ok: false, error: "Invalid slug", line: index + 1 };
+     }
 
-The same roles can work across several sessions. [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve)
+     return { ok: true, slug };
+diff --git a/test/slug.test.mjs b/test/slug.test.mjs
+index d2668af..24eaf8d 100644
+--- a/test/slug.test.mjs
++++ b/test/slug.test.mjs
+@@ -6,6 +6,10 @@ test("converts an ASCII title to lowercase words separated by hyphens", () => {
+   assert.equal(toSlug("  Hello   World  "), "hello-world");
+ });
 
-T3 Code shows what cross-provider delegation looks like. [T3 Code: The VS Code of the AI Agent Era](/blog/t3-code-the-vs-code-of-the-ai-agent-era)
++test("preserves version digits when converting a title to a slug", () => {
++  assert.equal(toSlug("v0.1.0 Release"), "v0-1-0-release");
++});
++
+ test("accepts a letter-only slug in opening frontmatter", () => {
+   assert.deepEqual(validateFrontmatter("---\nslug: hello-world\n---\n# Hello"), {
+     ok: true,
+@@ -13,8 +17,16 @@ test("accepts a letter-only slug in opening frontmatter", () => {
+   });
+ });
+
++test("accepts digits, including digit-only slug segments", () => {
++  assert.deepEqual(validateFrontmatter("---\nslug: v0-1-0-42\n---"), {
++    ok: true,
++    slug: "v0-1-0-42",
++  });
++});
++
+ test("rejects a slug with an empty segment", () => {
+-  const result = validateFrontmatter("---\nslug: hello--world\n---");
++  const result = validateFrontmatter("---\ntitle: Example\nslug: hello--world\n---");
+   assert.equal(result.ok, false);
+   assert.equal(result.error, "Invalid slug");
++  assert.equal(result.line, 3);
+ });
+```
+
+### Verify the tests and check usage
+
+The recorded `node --test` output went from 3 of 3 at baseline to 5 of 5 on the committed files. The new tests cover digits in titles and slugs, and the existing invalid-slug test now checks the reported line.
+
+Baseline output
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.063554ms)
+✔ accepts a letter-only slug in opening frontmatter (0.910094ms)
+✔ rejects a slug with an empty segment (0.226474ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.081391
+```
+
+Output for the committed files
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.274049ms)
+✔ preserves version digits when converting a title to a slug (0.199434ms)
+✔ accepts a letter-only slug in opening frontmatter (1.160287ms)
+✔ accepts digits, including digit-only slug segments (0.256459ms)
+✔ rejects a slug with an empty segment (0.166763ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.642192
+```
+
+| Session | Input tokens | Cached input | Uncached input | Output tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Manager | 373,840 | 352,000 | 21,840 | 1,318 |
+| Worker | 138,290 | 113,152 | 25,138 | 1,201 |
+| Total | 512,130 | 465,152 | 46,978 | 2,519 |
+
+Cached tokens accounted for about **90.8%** of the input. The Manager counts came from the completed turn and the Worker counts came from the child session’s cumulative usage. The run incurred **$0 in marginal API spend** because both sessions used the existing ChatGPT subscription. Plan usage still applies.
+
+### Setup hitches I hit
+
+1. An older `awb` on `PATH` collided with `npx @onsager/awb setup`. Update the existing launcher first, or put the clean launcher first on `PATH` and rerun setup.
+2. On the Codex-only setup, `awb install` printed `no Claude agents generated: orchestrate-harnesses is not installed`. The Codex skills installed successfully, and the Manager used them.
+3. `awb trust` printed `Run /hooks in Codex once to trust awb's Codex hooks.` The headless session verified native delegation. To enable hook enforcement, open an interactive Codex session and approve the hooks once through `/hooks`.
+4. A wrapper script dropped the piped prompt and Codex exited with `No prompt provided via stdin.` Passing the prompt as a positional argument fixed the launch.
+5. The sandbox needed write access to the fixture’s external Git metadata for the commit. Use `--add-dir` for that Git directory if it lives outside your workspace.
+
+## Run 2 · Claude Pro or Max with Claude Code (pending)
+
+### Install the preset and sign in
+
+Start with a fresh copy of `slugcheck`. Save any existing `workers.yml` before switching presets. The [`claude-pro-max.yml` preset](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/claude-pro-max.yml) uses AWB’s native Claude ladder. The Claude Code Manager delegates to Haiku (`haiku`) at L1 and Sonnet (`sonnet`) at L2. Use `claude` to sign in with the Claude account for the subscription path.
+
+```sh
+npx @onsager/awb setup
+
+awb_config="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workbench"
+mkdir -p "$awb_config"
+curl -fLsS https://raw.githubusercontent.com/onsager-ai/agent-workbench/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/claude-pro-max.yml \
+  -o "$awb_config/workers.yml"
+
+awb install
+awb workers
+claude
+```
+
+After signing in, paste the shared Manager prompt into Claude Code from the fixture directory.
+
+### Live evidence
+
+{/* <!-- TODO: Run #2 live evidence --> */}
+
+:::note
+
+[Pending live run #2]
+
+- Verified authentication and billing path (Claude Pro or Max login or Anthropic-compatible gateway).
+- Exact CLI command and native delegation trace.
+- Committed diff and `node --test` output.
+- Elapsed time and Manager and Worker token breakdown.
+- Rough single-run cost and billing basis.
+- Setup or execution hitches observed.
+
+:::
+
+## Run 3 · OpenRouter with Claude Code (pending)
+
+### Install the preset and configure the endpoint
+
+Start from a fresh copy of `slugcheck`. AWB’s merged OpenRouter preset maps L1 (`fast`) to `deepseek/deepseek-v4-flash-0731` and L2 (`standard`) to `deepseek/deepseek-v4-pro-0813`. Choose the Manager’s model separately in Claude Code’s `/model` picker. [Pinned AWB guide](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code) · [`openrouter-claude-code.yml` preset](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml)
+
+Back up any existing `workers.yml` and load `OPENROUTER_API_KEY` from your local secret store into the shell that launches Claude Code. Clear a global `CLAUDE_CODE_SUBAGENT_MODEL` so the generated Worker agents use the preset’s model IDs. OpenRouter charges for model usage.
+
+```sh
+npx @onsager/awb setup
+
+awb_config="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workbench"
+mkdir -p "$awb_config"
+curl -fLsS https://raw.githubusercontent.com/onsager-ai/agent-workbench/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml \
+  -o "$awb_config/workers.yml"
+
+awb install
+awb workers
+
+unset CLAUDE_CODE_SUBAGENT_MODEL
+ANTHROPIC_BASE_URL=https://openrouter.ai/api \
+ANTHROPIC_AUTH_TOKEN="$OPENROUTER_API_KEY" \
+ANTHROPIC_API_KEY= \
+CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1 \
+claude
+```
+
+After choosing a Manager model, paste the shared prompt into Claude Code from the fixture directory.
+
+### Live evidence
+
+{/* <!-- TODO: Run #3 live evidence --> */}
+
+:::note
+
+[Pending live run #3]
+
+- Connection route (direct to OpenRouter or through an additional proxy).
+- Exact CLI command and native delegation trace.
+- Committed diff and `node --test` output.
+- Elapsed time and Manager and Worker token breakdown.
+- Rough single-run cost and billing basis.
+- Setup or execution hitches observed.
+
+:::
+
+## Which plan should I pick?
+
+| Plan and billing | Manager → Worker tiers | Measured time on `slugcheck` | Tokens and rough cost | Best fit | Main tradeoff |
+| --- | --- | --- | --- | --- | --- |
+| ChatGPT Plus or Pro subscription | Codex `gpt-6.2-sol` → L1 `gpt-6-luna`, L2 `gpt-6.2-sol` | 62.47 s total, 28.4 s for the L1 Worker | 512,130 input, 2,519 output, $0 marginal API spend | Existing ChatGPT subscribers | Work draws on plan usage |
+| Claude Pro or Max subscription | Claude Code → L1 Haiku, L2 Sonnet | Pending live run | Pending live run | Existing Claude subscribers | Work draws on plan usage |
+| OpenRouter pay-as-you-go | Claude Code with a selected Manager model → DeepSeek V4 Flash (L1), DeepSeek V4 Pro (L2) | Pending live run | Pending live run | Occasional runs or a choice of models | Per-token charges and endpoint configuration |
+
+If you already pay for ChatGPT, start with Codex. You have a working command and a patch to compare against. If you already work in Claude Code on Pro or Max, start with that preset and check the login and billing path before comparing runs. Pick OpenRouter if you want usage-based billing or want to try the DeepSeek V4 Worker tiers. A single Codex run gives you a reproduction target. Comparing speed or cost across the three paths needs the two remaining runs.
+
+For a look at how the same Manager and Worker roles work across more sessions, see [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve).
