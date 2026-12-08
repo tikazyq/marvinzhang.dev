@@ -2,5 +2,22 @@
   "buildCommand": "pnpm run build",
   "outputDirectory": "build",
   "installCommand": "pnpm install",
-  "framework": "docusaurus"
+  "framework": "docusaurus",
+  "redirects": [
+    {
+      "source": "/blog/explore-ai-agent-landscape",
+      "destination": "/blog/nine-months-later-grading-my-2026-ai-agent-predictions#explore-it-yourself",
+      "permanent": true
+    },
+    {
+      "source": "/zh/blog/explore-ai-agent-landscape",
+      "destination": "/zh/blog/nine-months-later-grading-my-2026-ai-agent-predictions#explore-it-yourself",
+      "permanent": true
+    },
+    {
+      "source": "/x/explore-ai-agent-landscape-en.html",
+      "destination": "/x/nine-months-later-grading-my-2026-ai-agent-predictions-en.html",
+      "permanent": true
+    }
+  ]
 }
