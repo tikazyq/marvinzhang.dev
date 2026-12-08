@@ -268,7 +268,7 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
   const checklist = [
     `<li>Title: <code>${escapeHtml(data.title)}</code></li>`,
     `<li>Cover${coverDimensions ? ` (${coverDimensions})` : ''}: ${existingCover ? link('/' + path.relative('static', existingCover), 'data-export-cover') : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
-    ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url, `data-export-image="${im.n}"`)}</li>`),
+    ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url, `data-export-image="${im.n}"`)}${im.alt ? ` — alt: ${escapeHtml(im.alt)}` : ''}</li>`),
     ...warnings.map((w) => `<li>⚠️ ${escapeHtml(w)}</li>`),
   ].join('\n');
 
