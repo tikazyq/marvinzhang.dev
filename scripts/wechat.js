@@ -6,6 +6,7 @@ const { execSync, execFileSync } = require('child_process');
 const matter = require('gray-matter');
 const glob = require('glob');
 const { prepareWechatHTML, wechatOutputPath } = require('./generate-wechat-html');
+const { figureTables } = require('./export-table-figures');
 const { undatedSlug, selectEditions, checkOutputPaths, completeExports, exportFailed } = require('./export-edition');
 
 /**
@@ -455,6 +456,13 @@ async function prepareBatch(toProcess, cache, stage) {
     processedContent = processedContent.replace(/^import .* from '@site\/[^']*';\s*\n/gm, '');
     processedContent = processedContent.replace(/^export const (?:C|ProtocolStack|AutomationSpectrum|ToolEcosystem)\b[\s\S]*?^};\s*\n/gm, '');
 
+    // Save table links before replacing export figures; they belong in References.
+    const figureSourceLinks = [];
+    markdownContent.replace(/\{\/\* export-table-figures: [^\n]+ \*\/\}\n((?:\|[^\n]*\|\n)+)/g, (_, table) => {
+      for (const match of table.matchAll(/(?<!!)\[([^\]]+)\]\(([^)]+)\)/g)) figureSourceLinks.push([match[1], match[2]]);
+    });
+    processedContent = figureTables(processedContent, BASE_URL);
+
     // Remove truncate markers and any other MDX/JSX comments. WeChat copy-paste
     // surfaces these literally if they survive — `{/* ... */}` is treated as
     // text once the file leaves the MDX renderer.
@@ -542,6 +550,13 @@ async function prepareBatch(toProcess, cache, stage) {
       if (!url || url.startsWith('#') || /^https?:\/\/mp\.weixin\.qq\.com\//.test(url) || seenUrls.has(url)) continue;
       seenUrls.add(url);
       refs.push({ text, url });
+    }
+    for (const [label, rawUrl] of figureSourceLinks) {
+      const url = rawUrl.startsWith('/blog/') ? `${baseUrl}${rawUrl}` : rawUrl;
+      if (!url.startsWith('#') && !seenUrls.has(url)) {
+        seenUrls.add(url);
+        refs.push({ text: label, url });
+      }
     }
     if (refs.length > 0) {
       // Replace each in-text link with its label plus a superscript [n] marker

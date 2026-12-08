@@ -39,19 +39,19 @@ This changes the story. The interfaces did move toward delegation, but evidence 
 
 In March, I expected the Agent Client Protocol (ACP), an open way for an editor or other app to connect to a coding agent, to make the agent less important to the editor choice. That assumption treated transport as the whole product. ACP and other registries make it easier to connect tools, but the high-trust controls around work—isolated worktrees, permission rules, diff review, approval queues, and session recovery—change faster than a protocol can standardize them. Value moved up into integrated workbenches instead of flattening back into legacy editors. [ACP Registry](https://agentclientprotocol.com/get-started/registry) · [Provider guide](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/providers-acp.md) · [Grok Build](https://grok.com/product/build) · [Devin Desktop](https://cognition.com/blog/introducing-devin-desktop)
 
-The picture changed from one person and one open file to a person assigning bounded work, then returning to inspect several results. The real editor screenshot below comes from Continue and shows a single-file diff workflow. It illustrates an editor-first interaction pattern; the project is licensed under Apache-2.0.
+The picture changed from one person and one open file to a person assigning bounded work, then returning to inspect several results. This T3 Code screenshot shows threads across projects, a completed agent reply with check results and changed files, diff and pull-request controls, and a mobile command approval.
 
-![Continue editor showing an inline single-file diff.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png" alt="Continue editor showing an inline single-file diff." locale="en" />
+![T3 Code desktop and mobile workbench showing project threads, a completed agent reply, test results, changed files, a diff and pull-request panel, and a mobile command approval.](/img/blog/2026-11-17-t3-code-the-vs-code-of-the-ai-agent-era/wechat/screenshot-subagents.png)
+<FigureZoomLink src="/img/blog/2026-11-17-t3-code-the-vs-code-of-the-ai-agent-era/wechat/screenshot-subagents.png" alt="T3 Code desktop and mobile workbench showing project threads, a completed agent reply, test results, changed files, a diff and pull-request panel, and a mobile command approval." locale="en" />
 
-Screenshot from [Continue](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/docs/images/edit-mode-single-file-diff.png), licensed under [Apache-2.0](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/LICENSE).
+Screenshot reused from [T3 Code: The VS Code of the AI Agent Era?](/blog/t3-code-the-vs-code-of-the-ai-agent-era), originally from T3 Code's website and GitHub repository.
 
-By December, this multi-workspace workbench pattern had become much more common. This upstream documentation screenshot was committed on March 3, 2026. Its left column lists four workspaces; the center pane shows the selected session’s completed agent response summarizing the root cause, fix, and build verification; the right side shows a side-by-side code diff and a Git branch and pull-request panel.
+The second screenshot shows one thread dispatching four parallel subagents. Worktree setup and lineage controls keep their concurrent work visible.
 
-![Vibe Kanban workbench with four workspaces, a completed agent response summarizing the root cause, fix, and build verification, a side-by-side code diff, and a Git branch and pull-request panel.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png" alt="Vibe Kanban workbench with four workspaces, a completed agent response summarizing the root cause, fix, and build verification, a side-by-side code diff, and a Git branch and pull-request panel." locale="en" />
+![T3 Code thread dispatching four parallel subagents across Claude, Codex, Muse, and Gemini, with worktree setup and a four-running lineage panel.](/img/blog/2026-11-17-t3-code-the-vs-code-of-the-ai-agent-era/wechat/screenshot-desktop-mobile.png)
+<FigureZoomLink src="/img/blog/2026-11-17-t3-code-the-vs-code-of-the-ai-agent-era/wechat/screenshot-desktop-mobile.png" alt="T3 Code thread dispatching four parallel subagents across Claude, Codex, Muse, and Gemini, with worktree setup and a four-running lineage panel." locale="en" />
 
-Screenshot from [Vibe Kanban](https://github.com/BloopAI/vibe-kanban/blob/09576b3e6589abe3ee11d090fc1abd506bc39272/packages/public/vibe-kanban-screenshot-workspace.png), licensed under [Apache-2.0](https://github.com/BloopAI/vibe-kanban/blob/09576b3e6589abe3ee11d090fc1abd506bc39272/LICENSE). A copy of the [Apache-2.0 license text](pathname:///img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/LICENSE-APACHE-2.0.txt) for both screenshots is included with the site assets.
+Screenshot reused from [T3 Code: The VS Code of the AI Agent Era?](/blog/t3-code-the-vs-code-of-the-ai-agent-era), originally from T3 Code's website and GitHub repository.
 
 That change supports part of the predictions about common connections and workbenches, not every claim about the market. Editors and protocols are still useful. The evidence shows a product direction, not that every developer or team has moved to a workbench.
 
@@ -101,6 +101,7 @@ Stripe’s Payment Method Factory is a production case study, not a controlled e
 
 ### For builders: grades, evidence, and the original horizons
 
+{/* export-table-figures: /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-march-1-4-en.png | March prediction ledger 1-4 ; /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-march-5-8-en.png | March prediction ledger 5-8 ; /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-march-9-12-en.png | March prediction ledger 9-12 */}
 | March prediction | Original horizon | Grade | What the evidence says |
 | --- | --- | --- | --- |
 | 1. ACP as universal agent connector | H2 2026 | Partly right | March assumed a common wire protocol would return the advantage to familiar editors. Registries and adapters broaden transport, while integrated permission, isolation, review, and recovery controls evolve faster. [ACP Registry](https://agentclientprotocol.com/get-started/registry) · [Provider guide](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/providers-acp.md) |
@@ -116,6 +117,7 @@ Stripe’s Payment Method Factory is a production case study, not a controlled e
 | 11. Coding becomes as common as driving | 2027 | Too early | March assumed cheaper code generation would make coding broadly universal. Prototypes are cheaper, but production deployment, security, and maintenance still need specialist judgment. GitHub reported developers started more than 40% of pull requests with an agent in September, up from 17% in March (Oct. 28, 2026); repository activity is not general-population coding. [Stack Overflow AI data](https://survey.stackoverflow.co/2026/ai/data) · [GitHub Octoverse, Oct. 28, 2026](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
 | 12. Always-on agents change work hours | 2028+ | Too early | One team’s log (n=1) found 34.0% after-hours and 8.1% late-night share across 1,939 interactions. A qualitative study of one firm corroborates evening work expansion, but neither establishes an industry-wide shift; the horizon is 2028+. [HBR, Feb. 2026](https://hbr.org/2026/02/ai-doesnt-reduce-work-it-intensifies-it) |
 
+{/* export-table-figures: /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-blog-1-3-en.png | Blog bet ledger 1-3 ; /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-blog-4-6-en.png | Blog bet ledger 4-6 */}
 | Blog bet | Original horizon | Grade | What the evidence says |
 | --- | --- | --- | --- |
 | 1. [Delivery infrastructure captures value](/blog/ai-last-mile-infrastructure) | 2027 delivery, next decade for value | Too early | March assumed that the operational necessity of delivery infrastructure implies economic value capture. Runtime and delivery tooling are visibly important, but the next-decade horizon has not elapsed and who captures value remains unmeasured. [Stripe, Sep. 30, 2026](https://stripe.dev/blog/stripes-payment-method-factory-orchestrating-agents-for-repeated-custom-integrations) |
@@ -129,6 +131,7 @@ We dropped cost per merge as headline evidence. Our internal numerator spans non
 
 ### Checks due December 4, 2027
 
+{/* export-table-figures: /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-outlook-1-3-en.png | Checks due December 4, 2027 1-3 ; /img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/ledger-outlook-4-5-en.png | Checks due December 4, 2027 4-5 */}
 | Bet | Confidence | What I'll check |
 | --- | --- | --- |
 | 1. Workbench becomes the main screen | 75% | At least half of surveyed weekly users who run three or more concurrent sessions name a workbench as their main interface. Audit leading products for stable extensions and native controls for sessions, permissions, and delegation. Comparable retention from a leader offering only ACP would weaken the explanation. |
