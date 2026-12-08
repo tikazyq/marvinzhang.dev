@@ -266,11 +266,15 @@ if (options.list) {
 function stripHeadingIdsOutsideFences(content) {
   let fence = null;
   return content.split('\n').map((line) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (marker) {
       const run = marker[1][0];
       if (!fence) fence = { character: run, length: marker[1].length };
-      else if (run === fence.character && marker[1].length >= fence.length) fence = null;
+      else if (
+        run === fence.character &&
+        marker[1].length >= fence.length &&
+        marker[2].trim() === ''
+      ) fence = null;
       return line;
     }
     if (fence) return line;
