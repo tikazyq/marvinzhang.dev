@@ -170,6 +170,7 @@ function preprocess(md, locale) {
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
     // zh sources pad bold delimiters; CommonMark won't close `**text **`.
     .replace(/\*\*[ \t]*([^*\n]+?)[ \t]*\*\*/g, '**$1**')
+    .replace(/\]\(pathname:\/\/\/([^\s)]+)\)/g, `](${BASE_URL}/$1)`)
     .replace(/\]\(\/blog\//g, `](${base}/blog/`)
     .replace(/^([ \t]*(?:>[ \t]*)*)\u0000X_ARTICLE_FENCE_(\d+)\u0000/gm, (_, prefix, i) => fences[Number(i)].split('\n').map((l) => `${prefix}${l}`).join('\n'))
     .replace(/\u0000X_ARTICLE_FENCE_(\d+)\u0000/g, (_, i) => fences[Number(i)]);
@@ -217,12 +218,8 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
     },
     table({ header, rows }) {
       const heads = header.map((c) => this.parser.parseInline(c.tokens));
-      const items = rows.map((row) => {
-        const cells = row.map((c) => this.parser.parseInline(c.tokens));
-        const rest = cells.slice(1).map((c, i) => `${heads[i + 1]}: ${c}`).join('; ');
-        return `<li><strong>${cells[0].replace(/<\/?strong>/g, '')}</strong>: ${rest}</li>`;
-      });
-      return `<ul>\n${items.join('\n')}\n</ul>\n`;
+      const cells = row => row.map(cell => `<td>${this.parser.parseInline(cell.tokens)}</td>`).join('');
+      return `<table><thead><tr>${heads.map(cell => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${cells(row)}</tr>`).join('')}</tbody></table>\n`;
     },
   };
 
