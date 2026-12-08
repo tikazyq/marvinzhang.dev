@@ -1,6 +1,6 @@
 # Blog Post #4 promo pack — listing prep
 
-## X promo (one long post, 2651 format — EN)
+## X promo (one long post — EN)
 
 18 predictions graded after 9 months: 133 merges in a day; worker start took 5s, while coordination waited ~7 min; 34% of interactions happened off-hours.
 
@@ -12,7 +12,7 @@ I revisit the forecasts, explain what changed, and make five bets we can check i
 
 Read the X Article: <X_ARTICLE_URL>
 
-## X Article (2652 format — EN)
+## X Article (EN)
 
 - Title: 9 Months Later: Grading My 2026 AI Agent Predictions
 - Paste-ready URL: https://www.marvinzhang.dev/x/nine-months-later-grading-my-2026-ai-agent-predictions-en.html
@@ -36,7 +36,7 @@ Read the X Article: <X_ARTICLE_URL>
 
 ### 摘要
 
-回头给 18 条 AI 智能体预测打分，看看我为什么看错了代码编辑器的走向，再留五个问题给 2027 年 12 月。（58 字）
+3 月 12 条预测加博客 6 条判断，共 18 条：复盘编辑器走向误判，再留五个问题给 2027 年 12 月。
 
 ### 原文链接
 
@@ -64,7 +64,7 @@ https://agent-landscape.vercel.app
 
 ## Preflight
 
-- Rules 2593 / 2624: no personal currency amounts, private repository links, or private host or team names; constructive framing throughout and no unsupported adoption claims.
-- Rule 2651: one long English X post; key figures are in the opening two lines; final link points to the X Article.
-- Rule 2652: English X Article title, paste-ready URL, and ordered media list with exact digests included.
-- Blog source remains unlisted with its date unchanged; no post has been published.
+- Public-copy checks: no personal currency amounts, private repository links, or private host or team names; constructive framing throughout and no unsupported adoption claims.
+- X promo format: one long English post; key figures are in the opening two lines; final link points to the X Article.
+- X Article checklist: English title, paste-ready URL, and ordered media list with exact digests included.
+- English and Chinese blog sources are dated `2026-12-08` and listed (`unlisted: false`).

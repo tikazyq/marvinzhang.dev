@@ -125,6 +125,9 @@ function preprocess(md, locale) {
     .replace(/^import\s+.*$/gm, '')
     .replace(/^export\s+.*$/gm, '')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+    .replace(/<details>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>/gim,
+      (match, doubleQuoted, singleQuoted, plainText) => `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n`)
+    .replace(/<\/details>/gi, '')
     .replace(/:::(\w+)(?:[ \t]+(.+))?\n([\s\S]*?)\n:::/g, (m, type, title, body) =>
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
     // zh sources pad bold delimiters; CommonMark won't close `**text **`.
