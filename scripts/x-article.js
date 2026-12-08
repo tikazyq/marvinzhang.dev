@@ -170,6 +170,7 @@ function preprocess(md, locale) {
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
     // zh sources pad bold delimiters; CommonMark won't close `**text **`.
     .replace(/\*\*[ \t]*([^*\n]+?)[ \t]*\*\*/g, '**$1**')
+    .replace(/\]\(pathname:\/\/\/([^\s)]+)\)/g, `](${BASE_URL}/$1)`)
     .replace(/\]\(\/blog\//g, `](${base}/blog/`)
     .replace(/^([ \t]*(?:>[ \t]*)*)\u0000X_ARTICLE_FENCE_(\d+)\u0000/gm, (_, prefix, i) => fences[Number(i)].split('\n').map((l) => `${prefix}${l}`).join('\n'))
     .replace(/\u0000X_ARTICLE_FENCE_(\d+)\u0000/g, (_, i) => fences[Number(i)]);
@@ -196,7 +197,7 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
         assets.set(path.resolve(png), stagedPng);
         local = png;
       }
-      images.push({ n: images.length + 1, url: local ? '/' + path.relative('static', local) : href, alt: text });
+      images.push({ n: images.length + 1, url: local ? `${BASE_URL}/${path.relative('static', local)}` : href, alt: text });
       return `</p><p><strong data-export-marker="${images.length}">[IMAGE ${images.length}]</strong></p><p>`;
     },
     code({ text, lang }) {
@@ -268,7 +269,7 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
   const link = (u, placement) => `<a ${placement} href="${escapeHtml(u)}" download>${escapeHtml(path.basename(u))}</a>`;
   const checklist = [
     `<li>Title: <code>${escapeHtml(data.title)}</code></li>`,
-    `<li>Cover${coverDimensions ? ` (${coverDimensions})` : ''}: ${existingCover ? link('/' + path.relative('static', existingCover), 'data-export-cover') : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
+    `<li>Cover${coverDimensions ? ` (${coverDimensions})` : ''}: ${existingCover ? link(`${BASE_URL}/${path.relative('static', existingCover)}`, 'data-export-cover') : 'none found, add static/img/blog/' + postName + '/x/cover.png'}</li>`,
     ...images.map((im) => `<li>[IMAGE ${im.n}]: ${link(im.url, `data-export-image="${im.n}"`)}${im.alt ? ` — alt: ${escapeHtml(im.alt)}` : ''}</li>`),
     ...warnings.map((w) => `<li>⚠️ ${escapeHtml(w)}</li>`),
   ].join('\n');

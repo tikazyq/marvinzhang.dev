@@ -2,13 +2,13 @@
 
 ## X promo (one long post — EN)
 
-18 predictions graded after 9 months: 133 merges in a day; worker start took 5s, while coordination waited ~7 min; 34% of interactions happened off-hours.
+I revisited 18 AI agent predictions after nine months. One team recorded 133 merged pull requests across eight repositories in 24 hours, but there is no matched human baseline, so the figure does not establish a 100× productivity gain.
 
-I got the direction of the AI editor shakeout right and the destination wrong. Editors became workbenches for running several jobs at once.
+AI editors grew into workbenches for running several jobs at once. In one team, p90 request-to-start time was 4.66 seconds for workers and 6 minutes 58 seconds for the coordinating role; those roles serve different request populations.
 
-The surprise was how quickly writing code could stop being the bottleneck. Starting a worker was fast. Getting decisions through the queue took much longer. And when agents kept working while I was away, more decisions reached me after hours.
+One team logged 1,939 interactions from November 17–30, with November 30 partial. 34% fell outside 09:00–17:59 local time. The figures show how work and decisions can extend beyond the workday, not an industry-wide labor shift.
 
-I revisit the forecasts, explain what changed, and make five bets we can check in December 2027.
+The review applies one rubric to all 18 claims and leaves five bets we can check in December 2027.
 
 Read the X Article: <X_ARTICLE_URL>
 
@@ -16,10 +16,17 @@ Read the X Article: <X_ARTICLE_URL>
 
 - Title: 9 Months Later: Grading My 2026 AI Agent Predictions
 - Paste-ready URL: https://www.marvinzhang.dev/x/nine-months-later-grading-my-2026-ai-agent-predictions-en.html
+- WeChat paste URL: https://www.marvinzhang.dev/wechat/nine-months-later-grading-my-2026-ai-agent-predictions.html
 - Ordered media list:
   1. Cover — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
-  2. Scorecard summary — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png` — SHA-256 `c8021ff7d12526aa1cb5a83f163dbdefd0b8725dbe2437ccc371c8bcd10acf14`
-  3. Autonomy and interface shift — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/autonomy-interface-shift.png` — SHA-256 `c641a3b0021373c679800ef7f15f901e3c02a22e84c61f6503cd4fa8780c61ac`
+  2. Scorecard summary — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png` — SHA-256 `fc03c9f51df93cc526cefe20a529abe73fe03984eb78d8a3c36d7402047444ac`
+  3. Continue editor — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png` — SHA-256 `a51ffc985b92b188db196d1eee8a3b1c0a6a858a7e1c7bbf10b431c15861e971`
+  4. Vibe Kanban workbench — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png` — SHA-256 `54fd00fee5824d84c4b371781ff731ca0c02f3c22fa99050661972eabdd4599b`
+  5. Dispatch vs. coordination latency — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/dispatch-vs-coordination-latency-en.png` — SHA-256 `a7ff39fb98adc9e0ea242c6e46a5909f3e13bf1b52623d5bcf6ea2c9d50217c4`
+  6. After-hours interaction share — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/after-hours-interaction-share-en.png` — SHA-256 `f2ac20118c2a15d3d9405352a5bb36960406625f4a8a6001497339f51f9c943a`
+  7. Landscape — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/landscape-en-1280.png` — SHA-256 `a354c02f8c2e986dd8e54ad106befcd71d0526c45945e4f14d298d1880ab4a82`
+  8. Tools — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/tools-en-1280.png` — SHA-256 `153f0c02f50608ae1c13bacf371eb07e15cbf84394d81aa499afa8049c0b14fa`
+  9. Assessment — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/assessment-en-1280.png` — SHA-256 `20b633c7199ff555e774eeb26a4e0dd1eb51a3e3b2f64ee739f775f23694931a`
 
 ## Bluesky thread (EN)
 
@@ -32,11 +39,11 @@ Read the X Article: <X_ARTICLE_URL>
 
 ### 标题
 
-九个月后回头看，我对 AI 智能体的预测准吗？
+九个月后：重评我对 2026 年智能体的预测
 
 ### 摘要
 
-3 月 12 条预测加博客 6 条判断，共 18 条：复盘编辑器走向误判，再留五个问题给 2027 年 12 月。
+回看 18 条智能体预测，解释哪些判断改变了我的看法，并提出 5 条可在 2027 年 12 月核对的预测。
 
 ### 原文链接
 
@@ -48,7 +55,7 @@ https://www.marvinzhang.dev/zh/blog/nine-months-later-grading-my-2026-ai-agent-p
 
 我回头给 3 月的 12 条预测和博客里另外 6 条相关判断打了分（共 18 条）。AI 编辑器确实变了样，但它们没有回到传统编辑器的路上，而是变成了能同时管理多项任务的工作台。
 
-团队一天合并了 133 项代码改动。派工大约只等 5 秒，需要协调的请求却几乎要等 7 分钟。写代码很快，决定接下来做什么反而更慢。智能体可以在我离开时继续工作，但过去两周，34% 的团队互动发生在规定工作时间之外。方便随时审批，也意味着消息更容易打断下班后的生活。
+一支团队在 24 小时内跨 8 个仓库合并了 133 个拉取请求。派工请求的 p90 等待时间是 4.66 秒，需要协调的请求是 6 分 58 秒；两类请求的人群不同，不能直接比较。智能体可以在我离开时继续工作；一支团队在 11 月 17 日至 30 日记录了 1,939 次互动（30 日数据不完整），其中 34% 发生在 09:00–17:59 之外。这些数据说明工作和决策可能延伸到下班后，不代表整个行业都在改变工作时间。
 
 文中还留下五个能在 2027 年 12 月核对的判断，关于工作台、评审、运行环境、应用界面和企业目录。哪些会成真，等有了证据再看。
 
@@ -59,8 +66,14 @@ https://agent-landscape.vercel.app
 ## Media & verification notes
 
 - 封面：`static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
-- 中文评分摘要图：`static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png` — SHA-256 `56e6ae8489943260bfa557253f49a4d8c71114713e3459e1c6fd550271f37347`
-- 中文界面变化图：`static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/autonomy-interface-shift-zh.png` — SHA-256 `94057cad64c0e65469b578ed97fd5a3ddd54ff688f9f26d0b6e056c62d81cfb2`
+- 中文评分摘要图：`static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png` — SHA-256 `0aea71abf11e9debe3e8299f44b65770e9e01d159f0f6ca2208c23700ee34d14`
+- Continue 编辑器：`static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png` — SHA-256 `a51ffc985b92b188db196d1eee8a3b1c0a6a858a7e1c7bbf10b431c15861e971`
+- Vibe Kanban 工作台：`static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png` — SHA-256 `54fd00fee5824d84c4b371781ff731ca0c02f3c22fa99050661972eabdd4599b`
+- 派工与协调等待时间：`static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/dispatch-vs-coordination-latency-zh.png` — SHA-256 `de8fa9b78c245b372f2d0f61a58f41f18d101f54973ad046273fef51a2b93c8b`
+- 下班后互动占比：`static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/after-hours-interaction-share-zh.png` — SHA-256 `0241f0829cb5fe486e23e296cc1083ad062e1c30ea635853457ae6415bca93a2`
+- 行业概览：`static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/landscape-zh-1280.png` — SHA-256 `f1025e3d70b985ffce98a2ce3f4dfbcad69a2135eb9c0a4b6dfc8b9bb51e8cbd`
+- 工具图：`static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/tools-zh-1280.png` — SHA-256 `ca7fad203f1f22aa3b6a168ce80fce2f177ebb919e70054af3dad57714f44323`
+- 评估图：`static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/assessment-zh-1280.png` — SHA-256 `93ac2a9ad67160e7ec6ba87d5cd098e4d46a9a6f75a1b6ca78561d30b2fc9839`
 
 ## Preflight
 

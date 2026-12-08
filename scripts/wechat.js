@@ -467,6 +467,9 @@ async function prepareBatch(toProcess, cache, stage) {
     // uses `<!-- -->` shipped their entire header into the paste source.
     processedContent = processedContent.replace(/<!--[\s\S]*?-->/g, '');
     processedContent = stripHeadingIdsOutsideFences(processedContent);
+
+    // Docusaurus pathname links are internal source syntax; exports need public URLs.
+    processedContent = processedContent.replace(/\]\(pathname:\/\/\/([^\s)]+)\)/g, `](${BASE_URL}/$1)`);
     
     // Convert admonitions
     processedContent = processedContent.replace(
