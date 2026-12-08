@@ -121,13 +121,28 @@ function svgToPng(svgPath, pngPath) {
 
 function preprocess(md, locale) {
   const base = locale === 'zh' ? `${BASE_URL}/zh` : BASE_URL;
-  return md
+  const withoutFences = [];
+  let fence = null;
+  for (const line of md.split(/(?<=\n)/)) {
+    const marker = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (!fence && marker) {
+      fence = { char: marker[1][0], length: marker[1].length };
+      withoutFences.push(line);
+    } else if (fence) {
+      withoutFences.push(line);
+      const close = line.match(/^\s{0,3}(`+|~+)[ \t]*\r?\n?$/);
+      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null;
+    } else {
+      withoutFences.push(line
+        .replace(/<details(?:\s+open)?>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>([\s\S]*?)<\/details>/gi,
+          (match, doubleQuoted, singleQuoted, plainText, body) =>
+            `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n\n${body.trim()}\n`));
+    }
+  }
+  return withoutFences.join('')
     .replace(/^import\s+.*$/gm, '')
     .replace(/^export\s+.*$/gm, '')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-    .replace(/<details>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>/gim,
-      (match, doubleQuoted, singleQuoted, plainText) => `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n`)
-    .replace(/<\/details>/gi, '')
     .replace(/:::(\w+)(?:[ \t]+(.+))?\n([\s\S]*?)\n:::/g, (m, type, title, body) =>
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
     // zh sources pad bold delimiters; CommonMark won't close `**text **`.

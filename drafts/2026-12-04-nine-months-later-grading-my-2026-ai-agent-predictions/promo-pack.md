@@ -23,10 +23,10 @@ Read the X Article: <X_ARTICLE_URL>
 
 ## Bluesky thread (EN)
 
-1. Nine months ago, I made 18 predictions about AI agents. How did they hold up? The editor shakeout happened, but integrated workbenches won. Read the full review: https://www.marvinzhang.dev/blog/nine-months-later-grading-my-2026-ai-agent-predictions (249 graphemes)
+1. I graded 12 AI agent predictions from March plus 6 later blog bets (18 total). AI editors reshaped themselves into multi-session workbenches. Read the full review: https://www.marvinzhang.dev/blog/nine-months-later-grading-my-2026-ai-agent-predictions (251 graphemes)
 2. Our team merged 133 changes in one day. Starting a worker took about 5 seconds; requests needing coordination waited almost 7 minutes. Faster code did not make decisions faster. The interactive scorecard is here: https://agent-landscape.vercel.app (247 graphemes)
 3. Agents kept working while I was away. Over two weeks, 34% of my interactions with the team happened outside our defined work hours. That made approvals easier to reach—and easier to let interrupt dinner. (203 graphemes)
-4. I also set five bets for December 2027, from review quality to portable execution. The full article revisits all 18 predictions and shows what evidence changed my mind: https://www.marvinzhang.dev/blog/nine-months-later-grading-my-2026-ai-agent-predictions (256 graphemes)
+4. I also set five bets for December 2027, from review quality to portable execution. The full article revisits all 18 graded items and shows what evidence changed my mind: https://www.marvinzhang.dev/blog/nine-months-later-grading-my-2026-ai-agent-predictions (256 graphemes)
 
 ## 微信公众号配文（ZH）
 
