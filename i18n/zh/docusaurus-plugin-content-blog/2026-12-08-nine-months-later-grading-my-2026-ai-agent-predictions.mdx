@@ -20,7 +20,7 @@ category: essays
 
 {/* truncate */}
 
-> **更新于 2026-12-08。** 我用一套明确、可证伪的评分标准重评了全部 18 条判断：P1–P12 从猜对 3 条、部分猜对 6 条、猜错 0 条、还太早 3 条，变成 0、4、0、8；B1–B6 为 1、3、0、2。B3 的原话只判断独立审计能否发现常规检查漏掉的问题，因此已有的生产案例足以支持这个存在性判断。我逐项写明三月时的假设与后来改变结果的市场机制，删掉没有基线的 100×、133 次变更和每次合并成本，并把单团队记录与外部研究分开。我还补上两种错误判断的工程代价、产品流程快照和数据图表。
+> **2026 年 12 月 8 日更新。** 我用一套明确、可证伪的评分标准重评了全部 18 条判断：P1–P12 从猜对 3 条、部分猜对 6 条、猜错 0 条、还太早 3 条，变成 0、4、0、8；B1–B6 为 1、3、0、2。B3 的原话只判断独立审计能否发现常规检查漏掉的问题，因此已有的生产案例足以支持这个存在性判断。我逐项写明三月时的假设与后来改变结果的市场机制，保留了 24 小时内跨 8 个代码仓库合并 133 个拉取请求的数字，并说明没有匹配的人类基线，所以它只证明并行吞吐量确实发生，不能证明生产力提升 100 倍；我还把单团队记录与外部研究分开。我也补上两种错误判断的工程代价、产品流程快照和数据图表。
 
 ## 预测后来怎么样了
 
@@ -34,11 +34,11 @@ category: essays
 
 ## 编辑器变成了工作台
 
-三月时，我以为 Agent Client Protocol（ACP，一种让编辑器或其他应用连接编程智能体的开放协议）会降低编辑器选择对智能体的影响。这个假设把传输层当成了整个产品。ACP 和其他目录让工具更容易连起来，但围绕任务建立的高可信控制，包括隔离工作树、权限规则、差异审查、审批队列和会话恢复，比协议标准化得更快。价值于是向上转移到了集成式工作台，而不是回到传统编辑器。[ACP Registry](https://agentclientprotocol.com/get-started/registry) · [接入指南](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/providers-acp.md) · [Grok Build](https://grok.com/product/build) · [Devin Desktop](https://cognition.com/blog/introducing-devin-desktop)
+三月时，我以为 Agent Client Protocol（ACP，一种让编辑器或其他应用连接编程智能体的开放协议）会降低编辑器选择对智能体的影响。这个假设把传输层当成了整个产品。ACP 和其他目录让工具更容易连起来，但围绕任务建立的高可信控制，包括隔离工作树、权限规则、差异审查、审批队列和会话恢复，演进速度远快于协议能标准化的速度。价值于是向上转移到了集成式工作台，而不是回到传统编辑器。[ACP Registry](https://agentclientprotocol.com/get-started/registry) · [接入指南](https://github.com/pingdotgg/t3code/blob/v0.1.13/docs/user/providers-acp.md) · [Grok Build](https://grok.com/product/build) · [Devin Desktop](https://cognition.com/blog/introducing-devin-desktop)
 
-工作方式从一个人盯着一个文件，变成先把边界清楚的任务交出去，再回来查看多个结果。下图的十二月工作台是合成的、无凭据示意图，不是产品截图，也不代表市场采用情况。三月图则是公开源码在传统编辑器中的单文件视图。
+工作方式从一个人盯着一个文件，变成先把边界清楚的任务交出去，再回来查看多个结果。三月编辑器优先的图是风格化合成示意图：左边一个源码文件，右边一个同步内嵌的 AI 聊天与差异面板，只有一个活跃会话。十二月工作台图是配对的风格化合成示意图，展示并行任务和审批队列。两张图都不是产品截图，也不代表市场采用情况。
 
-![三月：公开源码的单文件编辑视图。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-before-editor.png)
+![三月：风格化合成的编辑器优先流程示意图，显示一个打开的源码文件、同步内嵌的 AI 聊天与差异面板，以及一个活跃会话。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-before-editor.png)
 
 ![十二月：带并行任务和审批队列的合成工作台示意图，并非产品截图。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-after-workbench.png)
 
@@ -46,7 +46,7 @@ category: essays
 
 ## 并行工作把瓶颈推到了队列
 
-三月时，我假设一位架构师带领并行智能体，就能把产出放大 100 倍。Amdahl 定律指出了遗漏的约束：并行执行可以横向扩展，但评审和集成仍可能是串行的。瓶颈只是被推到了后面。我们没有同类的人类团队基线，所以某天合并了很多变更只能说明并行吞吐量，不能证明受控实验中的生产力倍数。
+三月时，我假设一位架构师带领并行智能体，就能把产出放大 100 倍。Amdahl 定律指出了遗漏的约束：并行执行可以横向扩展，但评审和集成仍可能是串行的。瓶颈只是被推到了后面。一个团队在 24 小时内跨 8 个代码仓库合并了 133 个拉取请求。由于没有匹配的人类基线，这只能说明并行吞吐量确实发生，不能证明生产力提升了 100 倍。
 
 一个团队在 12 月 2–3 日的 24 小时记录里，工作者请求到启动的 p90 是 4.66 秒，协调角色是 6 分 58 秒，约为 90 比 1。这两个角色处理的请求群体不同，因此它比较的是两类队列，不是同一工作在两种方式下的公平对照。[关于注意力的旧文](https://www.marvinzhang.dev/blog/cheap-code-scarce-attention)
 
@@ -66,15 +66,23 @@ category: essays
 
 ## 外部证据能说明什么
 
-P8 的日常额度是一个团队的做法（n=1），不能证明市场普遍为智能体设了独立预算。FinOps Foundation 于 2026 年 2 月 19 日发布的年度调查有 1,192 名受访者：98% 正在管理 AI 支出，两年前为 31%。这统计的是一般 AI 支出，不是智能体的独立预算项。[2026 State of FinOps](https://data.finops.org/)
+P8 的日常额度是一个团队的做法（n=1），不能证明市场普遍为智能体设了独立预算。按 token 和算力计量的支出让 AI 使用变成经常性预算项目，但 FinOps 统计的是一般 AI 支出，不是智能体专属预算。FinOps Foundation 于 2026 年 2 月 19 日发布的年度调查有 1,192 名受访者：98% 正在管理 AI 支出，两年前为 31%。[2026 State of FinOps](https://data.finops.org/)
 
-外部研究能补充劳动力与协作机制的证据，却不能证明普遍结果。Kim 等人对 5 种架构的 180 组配置进行研究，独立智能体的错误放大达到 17.2 倍，集中协调时为 4.4 倍。集中协调对可并行任务有帮助；对顺序任务，或基础模型变强时，多智能体开销可能反而有害。[2025 年 12 月 9 日预印本](https://arxiv.org/abs/2512.08296) · [《自然·机器智能》，2026 年 7 月 24 日](https://doi.org/10.1038/s42256-026-01268-y)
+外部研究能补充劳动力与协作机制的证据，却不能证明普遍结果。Kim 等人对 5 种架构的 180 组配置进行研究，独立智能体的错误放大达到 17.2 倍，集中协调时为 4.4 倍。集中协调对可并行任务有帮助；对顺序任务，或基础模型变强时，多智能体开销可能反而有害。[预印本《Towards a Science of Scaling Agent Systems》，2025 年 12 月 9 日](https://arxiv.org/abs/2512.08296) · [《自然·机器智能》论文《Capable language models can outgrow the benefits of collaboration》，2026 年 7 月 24 日](https://doi.org/10.1038/s42256-026-01268-y)
 
 Cemri 等人的 MAST 研究分析了 7 个框架中的 1,600 多条轨迹，归纳出 14 种失败模式，报告的失败率为 41%–86.7%。规格不清、智能体之间未对齐、缺少验证，是反复出现的原因。[MAST，arXiv:2503.13657](https://arxiv.org/abs/2503.13657)
 
 Shepherd 在 CooperBench 的 479 组任务中，将互相发消息的基线从 28.8% 提升到 54.7%；方法是用更强的监督模型通过结构化遥测观察隔离工作者。单智能体结果为 57.2%。这支持该基准中的结构化监督，不代表智能体越多越好。[Shepherd，arXiv:2605.10913v3](https://arxiv.org/abs/2605.10913v3)
 
 Stripe 的 Payment Method Factory 是生产案例，不是受控实验。[Stripe，2026 年 9 月 30 日](https://stripe.dev/blog/stripes-payment-method-factory-orchestrating-agents-for-repeated-custom-integrations)
+
+## 给 2027 年 12 月留五个判断
+
+1. **经常同时跑几个智能体的人，会把工作台当作主界面。** 能自己加功能、能管好任务怎么跑的工具，更容易让人长期用下去。
+2. **让人容易检查，比让模型答得更快重要。** 代码已经在等人拍板时，再快一点写完，帮助也有限。把检查做好、少打扰人，更可能改善交付。
+3. **给智能体跑任务的环境会更容易替换。** 同一份任务换到另一套隔离环境去跑，交回来的文件和测试结果仍然能照常用。
+4. **智能体生成的界面会先用在内部工具里。** A2UI 和 MCP Apps 可以让智能体在别的应用中摆出一个表单、一张图或一个审批按钮。团队的看板和聊天窗口更容易先用起来。
+5. **公司内部的智能体目录会比开放市场普及得快。** 给同事一份批准过的名单比较容易。两家公司要一起做事，还得说清楚谁能代表谁、能做什么，以及事后怎么收回权限。
 
 ## 18 条判断逐项记录
 
@@ -89,22 +97,22 @@ Stripe 的 Payment Method Factory 是生产案例，不是受控实验。[Stripe
 | P2 · A2UI 取代独立移动应用开发 | 2027，消费应用可能要到 2028 | 还太早 | A2UI 1.0 已能在手机渲染，但大范围替代尚未测量。[Google A2UI 1.0](https://developers.googleblog.com/a2ui-10-build-delightful-fast-reliable-agentic-experiences/) |
 | P3 · 终端成为智能体互相交流的界面 | 2028 年起 | 还太早 | 智能体能在没有人盯着终端时运行更多工作，但预测期限未到。[Stripe](https://stripe.dev/blog/stripes-payment-method-factory-orchestrating-agents-for-repeated-custom-integrations) · [Scion](https://github.com/GoogleCloudPlatform/scion/releases/tag/v0.4.0-preview.5) |
 | P4 · 提示词成为普通技能，提示词岗位消失 | 2026 下半年 | 还太早 | 三月还提到提示词工程岗位招聘下降 60%，但没有来源。Stack Overflow 2026 调查中，73% 的受访开发者每天使用编程助手，测量的是采用率，不是职业消失；2026 下半年也尚未结束。[Stack Overflow AI 调查](https://survey.stackoverflow.co/2026/ai) |
-| P5 · 一位架构师带出更大团队的产能 | 2027 | 还太早 | 三月假设并行智能体能把一位架构师的产出放大 100 倍。Amdahl 定律说明瓶颈会移到串行的人类评审与集成。单团队记录没有匹配的人类基线，只能说明吞吐量，不能证明受控提速。[GitHub Octoverse](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
+| P5 · 一位架构师带出更大团队的产能 | 2027 | 还太早 | 三月假设并行智能体能把一位架构师的产出放大 100 倍。Amdahl 定律说明瓶颈会移到串行的人类评审与集成。一个团队在 24 小时内跨 8 个代码仓库合并了 133 个拉取请求。没有匹配的人类基线，所以这只说明并行吞吐量确实发生，不能证明生产力提升 100 倍。[GitHub Octoverse](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
 | P6 · 软件工程分成两种职业 | 2028 年起 | 还太早 | 智能体基础设施已是一个专业方向，但两条职业路径的劳动力市场证据尚不可测。[Stack Overflow 工作调查](https://survey.stackoverflow.co/2026/work) |
-| P7 · 团队结构随智能体自主性变化 | 2026 下半年 | 部分猜对 | 三月假设能力提升会很快改变整个行业的组织结构。人类验证、责任归属、法律责任和悄无声息的验证失败让采用变慢；Stack Overflow 2026 调查中，63% 的技术从业者很少或从不使用全自动模式。[Stack Overflow 2026](https://survey.stackoverflow.co/2026) · [MAST](https://arxiv.org/abs/2503.13657) |
-| P8 · 智能体支出有独立预算 | 2027 | 部分猜对 | 三月假设智能体支出会成为市场普遍的独立项目。我们的日常额度只是一个团队的做法（n=1）；FinOps 2026 发现 98% 在管理一般 AI 支出，并非智能体专属预算。[FinOps Foundation，2026-02-19](https://data.finops.org/) |
-| P9 · AI 编辑器失去竞争优势 | 2026 下半年 | 部分猜对 | 三月假设 ACP 会让编辑器差异回归传统产品。传输标准化了，集成工作台则靠隔离、权限、审查、队列和恢复形成差异。[Grok Build](https://grok.com/product/build) · [Devin Desktop](https://cognition.com/blog/introducing-devin-desktop) |
+| P7 · 团队结构随智能体自主性变化 | 2026 下半年 | 部分猜对 | 三月假设能力提升会很快改变整个行业的组织结构。一个前沿团队已将执行、协调和独立复查拆成不同角色；但验证仍受人工把关，并涉及责任归属和法律责任，MAST 也记录了悄无声息的验证失败，因此广泛采用较慢。Stack Overflow 2026 调查中，63% 的技术从业者很少或从不使用全自动模式。[Stack Overflow 2026](https://survey.stackoverflow.co/2026) · [MAST](https://arxiv.org/abs/2503.13657) |
+| P8 · 智能体支出有独立预算 | 2027 | 部分猜对 | 三月假设智能体支出会成为市场普遍的独立预算项目。按 token 和算力计量的支出让 AI 使用变成经常性预算项目，但 FinOps 统计的是一般 AI 支出，不是智能体专属预算：1,192 名受访者中 98% 在管理 AI 支出（两年前为 31%）。日常额度仍只是一个团队的做法（n=1）。[FinOps Foundation，2026-02-19](https://data.finops.org/) |
+| P9 · AI 编辑器优势转向工作台 | 2026 下半年 | 部分猜对 | 三月假设 ACP 会让编辑器差异回归传统产品。传输标准化了，集成工作台则靠隔离、权限、审查、队列和恢复形成差异。[Grok Build](https://grok.com/product/build) · [Devin Desktop](https://cognition.com/blog/introducing-devin-desktop) |
 | P10 · 智能体市场出现 | 2027 | 还太早 | 三月把可搜索目录等同于商业市场。发现和支付通道已有进展，但可移植身份、委托授权、信誉、服务承诺和失败追责仍不成熟。[MIT NandaIndex](https://www.media.mit.edu/articles/nandaindex-making-ai-agents-discoverable-without-owning-a-domain/) · [IETF 身份草案](https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/) |
-| P11 · 写代码会像开车一样普及 | 2027 | 还太早 | 原型开发更便宜了，但生产部署、安全和维护仍需要专业判断。GitHub 报告称，9 月超过 40% 的拉取请求由智能体发起，3 月为 17%（2026-10-28）；代码仓库活动不等于大众都会编程。[Stack Overflow AI 数据](https://survey.stackoverflow.co/2026/ai/data) · [GitHub Octoverse，2026-10-28](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
+| P11 · 写代码会像开车一样普及 | 2027 | 还太早 | 三月假设更便宜的代码生成会让编程普及到大众。原型开发更便宜了，但生产部署、安全和维护仍需要专业判断。GitHub 报告称，9 月超过 40% 的拉取请求由智能体发起，3 月为 17%（2026-10-28）；代码仓库活动不等于大众都会编程。[Stack Overflow AI 数据](https://survey.stackoverflow.co/2026/ai/data) · [GitHub Octoverse，2026-10-28](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/) |
 | P12 · 全天运行的智能体改变工作时间 | 2028 年起 | 还太早 | 一个团队的记录（n=1）显示，1,939 次互动中 34.0% 在工作时间外，8.1% 在深夜。一家公司的定性研究也支持晚间工作扩张的机制，但两者都无法证明整个行业变化；预测期限是 2028 年起。[HBR，2026-02](https://hbr.org/2026/02/ai-doesnt-reduce-work-it-intensifies-it) |
 
 | 博客判断 | 原定期限 | 评分 | 证据说明 |
 | --- | --- | --- | --- |
-| B1 · [交付基础设施捕获价值](/blog/ai-last-mile-infrastructure) | 2027 年看交付，未来十年看价值 | 还太早 | 运行时与交付工具的重要性已经可见，但未来十年的经济价值分配期限尚未到。工具重要不等于已经测出谁捕获了价值。[Stripe，2026-09-30](https://stripe.dev/blog/stripes-payment-method-factory-orchestrating-agents-for-repeated-custom-integrations) |
-| B2 · [可靠性工程师建设智能体平台](/blog/ai-last-mile-infrastructure) | 2026 年开始出现 | 部分猜对 | 隔离执行等运行时工具在增长，但还没有劳动力或招聘变化的时间序列。[Scion](https://github.com/GoogleCloudPlatform/scion/releases/tag/v0.4.0-preview.5) · [Stack Overflow AI 数据](https://survey.stackoverflow.co/2026/ai/data) |
+| B1 · [交付基础设施捕获价值](/blog/ai-last-mile-infrastructure) | 2027 年看交付，未来十年看价值 | 还太早 | 三月假设交付基础设施在运营上不可或缺，就意味着它能捕获经济价值。运行时与交付工具的重要性已经可见，但未来十年的期限尚未到，谁捕获了价值仍未测量。[Stripe，2026-09-30](https://stripe.dev/blog/stripes-payment-method-factory-orchestrating-agents-for-repeated-custom-integrations) |
+| B2 · [可靠性工程师建设智能体平台](/blog/ai-last-mile-infrastructure) | 2026 年开始出现 | 部分猜对 | 三月假设 SRE 会迅速转向智能体平台岗位。专用的智能体运行时可靠性工具、评估框架和护栏已开始进入生产环境，但人员配置的时间序列仍未测量。[Scion](https://github.com/GoogleCloudPlatform/scion/releases/tag/v0.4.0-preview.5) · [Stack Overflow AI 数据](https://survey.stackoverflow.co/2026/ai/data) |
 | B3 · [独立审计能发现常规检查漏掉的问题](/blog/vsm-cybernetics-system-organization) | 交出运营工作后 | 猜对 | 这是“机制确实存在”的判断，不是“行业普遍采用”的判断：已有生产审计在常规自动检查通过后发现了缺陷。[MAST](https://arxiv.org/abs/2503.13657) |
-| B4 · [注意力限制并行团队](/blog/cheap-code-scarce-attention) | 团队规模扩大后 | 部分猜对 | 单团队的请求到启动 p90 差距说明有协调队列，但两个角色的请求群体不同，不能代表整个行业的等待水平。[Kim 等](https://doi.org/10.1038/s42256-026-01268-y) |
-| B5 · [可靠性成为智能体工程核心](/blog/ai-agents-engineering) | 2025–26 | 部分猜对 | 研究指出协调和验证是重要失败机制。Kim 等报告的错误放大为 17.2 倍对 4.4 倍，但效果取决于任务能否并行；顺序任务可能因协作开销受损。ASRI 的《Agent Management Science》（2026-12-01）包含 23 个筛选后的问题、约 8.7 倍支出、同模型且未经验证的评审器。这些结果有启发性，但不是成本匹配的受控证明。[MAST](https://arxiv.org/abs/2503.13657) · [Kim 等](https://doi.org/10.1038/s42256-026-01268-y) · [ASRI](https://agent-sciences.org/blog/ams/) |
+| B4 · [注意力限制并行团队](/blog/cheap-code-scarce-attention) | 团队规模扩大后 | 部分猜对 | 三月假设并行团队扩大后，注意力会限制协调。单团队的请求到启动 p90 差距说明有协调队列，但两个角色的请求群体不同，不能代表整个行业的等待水平。[关于注意力的早期文章](/blog/cheap-code-scarce-attention) · [Kim 等](https://doi.org/10.1038/s42256-026-01268-y) |
+| B5 · [可靠性成为智能体工程核心](/blog/ai-agents-engineering) | 2025–26 | 部分猜对 | 三月假设多智能体工程规模扩大后，可靠性会成为核心问题。研究指出协调和验证是重要失败机制。Kim 等报告的错误放大为 17.2 倍对 4.4 倍，但效果取决于任务能否并行；顺序任务可能因协作开销受损。ASRI 的《Agent Management Science》（2026-12-01）包含 23 个筛选后的问题、约 8.7 倍支出、同模型且未经验证的评审器。这些结果有启发性，但不是成本匹配的受控证明。[MAST](https://arxiv.org/abs/2503.13657) · [Kim 等](https://doi.org/10.1038/s42256-026-01268-y) · [ASRI](https://agent-sciences.org/blog/ams/) |
 | B6 · [版本化扩展 API 带来持久优势](/blog/t3-code-the-vs-code-of-the-ai-agent-era) | 稳定 API 发布后 | 还太早 | 已有原型，但稳定版本和长期采用结果尚未出现。[扩展原型](https://github.com/pingdotgg/t3code/tree/spike/plugin-runtime-comparison/packages/plugin-runtime-poc) |
 
 我们不再把每次合并成本作为核心证据。内部统计的分子包含非合并工作，而且不同流程的定价覆盖不均；没有干净的分母，就不报告每次合并成本趋势。
