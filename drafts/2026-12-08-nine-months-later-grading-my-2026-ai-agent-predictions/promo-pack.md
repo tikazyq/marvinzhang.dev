@@ -14,9 +14,16 @@ Read the X Article: <X_ARTICLE_URL>
 ## X Article (EN)
 
 - URL: https://www.marvinzhang.dev/x/nine-months-later-grading-my-2026-ai-agent-predictions-en.html
-- HTML SHA-256: `c8692a78cf0413e7956e84cc7496d9da1e7379982f5e51f3e89e09bb46b0c72a`
-- Cover: `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` (1536×864; unchanged) — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
-- Ordered media: cover, scorecard summary, autonomy/interface shift, Landscape, Tools, assessment.
+- HTML SHA-256: `0dc5aff3724107e6aad46d114a1106077c4f8bd9c3228a4e8febd59eb501b830`
+- Ordered media:
+  1. Cover — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
+  2. Scorecard summary — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png` — SHA-256 `87cb4f5686bde7f3fdb80ac1338a8a9cff9551bbe13d38a6a659e8a55b68d34f`
+  3. Autonomy and interface shift — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/autonomy-interface-shift.png` — SHA-256 `17a2b013b39d56a79833a8a36b7d00264796efb5e17a7b77899c355ca8787ab4`
+  4. Prediction ledger — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/prediction-ledger-en.png` — SHA-256 `b8cd97d2af0c426dcdaa2c8e7b028ec254969bbabf5971c68d9ab87bfde2b702`
+  5. 2027 checks — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/bets-2027-checks-en.png` — SHA-256 `d4d4b5e3a5d51c0a6a215b40a1c1cb316cd5a2d8cac3d53e97d634c05174e6d4`
+  6. Landscape — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/landscape-en-1280.png` — SHA-256 `a354c02f8c2e986dd8e54ad106befcd71d0526c45945e4f14d298d1880ab4a82`
+  7. Tools — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/tools-en-1280.png` — SHA-256 `153f0c02f50608ae1c13bacf371eb07e15cbf84394d81aa499afa8049c0b14fa`
+  8. Assessment — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/assessment-en-1280.png` — SHA-256 `20b633c7199ff555e774eeb26a4e0dd1eb51a3e3b2f64ee739f775f23694931a`
 
 ## WeChat Official Account bundle（微信公众号）
 
