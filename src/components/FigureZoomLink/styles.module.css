@@ -9,7 +9,8 @@
 
 .trigger:focus-visible,
 .toolbar button:focus-visible,
-.toolbar a:focus-visible {
+.toolbar a:focus-visible,
+.viewport:focus-visible {
   outline: 3px solid var(--ifm-color-primary);
   outline-offset: 2px;
 }

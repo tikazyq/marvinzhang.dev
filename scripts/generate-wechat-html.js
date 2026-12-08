@@ -171,7 +171,7 @@ function highlightCode(code, lang) {
 function createRenderer() {
   const renderer = {
     heading({ tokens, depth }) {
-      const text = this.parser.parseInline(tokens);
+      const text = this.parser.parseInline(tokens).replace(/\s*\{#[a-zA-Z0-9_-]+\}\s*$/, '');
       const style = S[`h${depth}`] || S.h4;
       return `<h${depth} style="${style}">${text}</h${depth}>\n`;
     },
