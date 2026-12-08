@@ -36,5 +36,5 @@ Kirzner 延续了 ArtiPub 项目。核心代码采用 MIT 许可，移植的发�
 
 ## Notes
 
-- The four-post Bluesky launch thread was published on Dec 8: https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0 . Release and setup links are in the thread; this pack does not duplicate it.
+- The four-post Bluesky launch thread was published on Dec 8. It included the [release notes](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0) and [self-hosting guide](https://github.com/onsager-ai/kirzner/blob/a6fb14e43f1c52cac1c0c888a596a618c9b82621/docs/self-hosting.md); this pack does not duplicate it.
 - The blog cover slot is waiting for the owner's selection from the three generated candidates. No cover image is included yet.
