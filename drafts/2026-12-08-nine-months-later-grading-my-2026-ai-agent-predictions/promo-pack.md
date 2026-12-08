@@ -14,9 +14,9 @@ Read the X Article: <X_ARTICLE_URL>
 ## X Article (EN)
 
 - URL: https://www.marvinzhang.dev/x/nine-months-later-grading-my-2026-ai-agent-predictions-en.html
-- HTML SHA-256: `89291e76dcd4973dbb69f8f67c460d260480a8d9cf4f01425bf83eaff1de5f7a`
+- HTML SHA-256: `42a73313dd6929b90950344d61d3af2375cc3a881de22fda286af829c742eb4a`
 - Cover: `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` (1536×864; unchanged) — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
-- Ordered media: cover, scorecard summary, autonomy/interface shift, Landscape, assessment.
+- Ordered media: cover, scorecard summary, autonomy/interface shift, Landscape, Tools, assessment.
 
 ## WeChat Official Account bundle（微信公众号）
 
