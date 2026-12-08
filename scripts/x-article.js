@@ -126,15 +126,20 @@ function preprocess(md, locale) {
   let fence = null;
   for (const line of md.split(/(?<=\n)/)) {
     const prefix = '^[ \\t]*(?:>[ \\t]*)*';
+    const quotePrefix = line.match(new RegExp(prefix));
+    const quotes = quotePrefix ? (quotePrefix[0].match(/>/g) || []).length : 0;
+    if (fence && fence.quotes > 0 && quotes < fence.quotes) {
+      const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
+      fences.push(fence.lines.join(''));
+      masked += placeholder;
+      fence = null;
+    }
     const marker = line.match(new RegExp(prefix + '(`{3,}|~{3,})'));
     if (!fence && marker) {
-      const quotes = (line.match(new RegExp(prefix))[0].match(/>/g) || []).length;
       fence = { char: marker[1][0], length: marker[1].length, quotes, lines: [line] };
     } else if (fence) {
       fence.lines.push(line);
       const close = line.match(new RegExp(prefix + '(`+|~+)[ \\t]*\\r?\\n?$'));
-      const quotePrefix = line.match(new RegExp(prefix));
-      const quotes = quotePrefix ? (quotePrefix[0].match(/>/g) || []).length : -1;
       if (close && quotes === fence.quotes && close[1][0] === fence.char && close[1].length >= fence.length) {
         const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
         fences.push(fence.lines.join(''));
@@ -150,12 +155,12 @@ function preprocess(md, locale) {
     fences.push(fence.lines.join(''));
     masked += placeholder;
   }
-  const unwrapped = masked.replace(
+  let unwrapped = masked.replace(
     /<details(?:\s+open)?>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>([\s\S]*?)<\/details>/gi,
     (match, doubleQuoted, singleQuoted, plainText, body) =>
       `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n\n${body.trim()}\n`
-  ).replace(/\u0000X_ARTICLE_FENCE_(\d+)\u0000/g, (_, i) => fences[Number(i)]);
-  return unwrapped
+  );
+  unwrapped = unwrapped
     .replace(/^import\s+.*$/gm, '')
     .replace(/^export\s+.*$/gm, '')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
@@ -163,7 +168,9 @@ function preprocess(md, locale) {
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
     // zh sources pad bold delimiters; CommonMark won't close `**text **`.
     .replace(/\*\*[ \t]*([^*\n]+?)[ \t]*\*\*/g, '**$1**')
-    .replace(/\]\(\/blog\//g, `](${base}/blog/`);
+    .replace(/\]\(\/blog\//g, `](${base}/blog/`)
+    .replace(/\u0000X_ARTICLE_FENCE_(\d+)\u0000/g, (_, i) => fences[Number(i)]);
+  return unwrapped;
 }
 
 function preparePost({ edition: postName, locale, data, content, slug }, stage, assets) {
