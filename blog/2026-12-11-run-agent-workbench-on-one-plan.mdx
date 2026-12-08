@@ -1,0 +1,64 @@
+---
+category: guides
+slug: run-agent-workbench-on-one-plan
+title: "Running Agent Workbench on One Plan (or DeepSeek)"
+description: "Set up Agent Workbench and delegate local tasks with Claude Pro or Max, ChatGPT Plus or Pro, or the DeepSeek API."
+authors: ["marvin"]
+tags: ["ai", "agents", "development-tools", "deepseek", "workflow"]
+date: 2026-12-11
+unlisted: true
+---
+
+Run Agent Workbench (AWB) with the Claude Pro or Max plan you already use, your ChatGPT Plus or Pro plan with Codex, or a DeepSeek API account through Claude Code. One account is enough. Your local Claude Code or Codex session runs Workers through its built-in subagent tools. T3 is optional and comes into play if you later want to delegate to Workers across providers. [AWB Worker setup guide](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+
+{/* truncate */}
+
+You’ll need Node.js 22.20 or newer, Git, and either Claude Code or the Codex CLI installed on Linux, macOS, or Windows. Codex hooks require CLI 0.141 or newer. [AWB prerequisites](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.md#get-started-in-five-minutes)
+
+The session you talk to is the Manager. It breaks down the job, gives a Worker subagent a specific task, and checks the result. For a small bug fix, it might ask a Worker to edit the code, then review the diff and test results. [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench)
+
+## 1. Pick the preset for your account
+
+Use L1 for small, well-defined tasks. Start at L2 for technical spikes, research, or architecture work.
+
+- **Claude Pro or Max.** Run `claude` and sign in with your Claude account. The preset uses Claude Code’s native Haiku, Sonnet, and Opus tiers for L1, L2, and L3 respectively. L3 requires your approval for each task. [Claude preset](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/claude-pro-max.yml)
+- **ChatGPT Plus or Pro.** Run `codex` and sign in with your ChatGPT account. Codex uses Luna (`gpt-6-luna`) for L1 and Sol (`gpt-6.2-sol`) for L2. Terra (`gpt-6.1-terra`) is opt-in. [Codex preset](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/chatgpt-codex.yml)
+- **DeepSeek API.** Use your DeepSeek API account with Claude Code. The preset assigns `deepseek-v4-flash` to L1 and `deepseek-v4-pro` to L2. Claude Code also needs the API endpoint and key from step 3. [DeepSeek preset](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/deepseek-claude-code.yml)
+
+## 2. Set up AWB and apply the preset
+
+If you’re setting up AWB for the first time, run this command.
+
+```sh
+npx @onsager/awb setup
+```
+
+Open the preset you chose and save its full raw YAML as `~/.config/agent-workbench/workers.yml`. If `XDG_CONFIG_HOME` is set to an absolute path, use `$XDG_CONFIG_HOME/agent-workbench/workers.yml`. Back up any existing `workers.yml` before replacing it.
+
+```sh
+npx @onsager/awb install
+npx @onsager/awb workers
+```
+
+The first command applies the settings. The second shows the selected profile and its models. Check them against the preset you chose. If you’re using DeepSeek, configure the launch environment in step 3. Then start a new coding session to pick up the settings. In Codex, use `/hooks` in the new session to review and approve the AWB hooks. [Installation and hook setup](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.md#get-started-in-five-minutes)
+
+## 3. Set the Claude Code launch environment for DeepSeek
+
+The preset selects the Worker models. Claude Code reads the DeepSeek endpoint, credentials, and main session model from its launch environment.
+
+- Set `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`.
+- Supply your DeepSeek API key through `ANTHROPIC_AUTH_TOKEN`. Keep the key in your local secret store or launch environment.
+- Set `ANTHROPIC_MODEL=deepseek-v4-pro`.
+- Clear any global `CLAUDE_CODE_SUBAGENT_MODEL` setting that could override the preset’s Worker models.
+
+Launch `claude` from that environment. [DeepSeek’s Claude Code guide](https://github.com/deepseek-ai/awesome-deepseek-agent/blob/9546b8f5c3ed668ec12fce083e32c5b16f1523cb/docs/claude_code.md#configuring-claude-code)
+
+## 4. Try a small delegation
+
+In a repository you know, ask the Manager to delegate finding where a particular setting is read, then have it check the file location the Worker reports. You can try a live delegation on your own account before asking a Worker to edit code.
+
+AWB v0.3.0 resolved all three presets in clean home directories and generated the expected Claude agent configuration. Authenticated provider sign-ins and live model delegations remain unverified. [AWB verification notes](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+
+The same roles can work across several sessions. [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve)
+
+T3 Code shows what cross-provider delegation looks like. [T3 Code: The VS Code of the AI Agent Era](/blog/t3-code-the-vs-code-of-the-ai-agent-era)
