@@ -30,8 +30,8 @@ The old grades gave suggestive proxies too much credit. The rubric below now app
 
 **Right** means the central claim meets its stated threshold by its horizon, with a source and denominator that cover the population it describes. Existential or operational claims need documented production evidence; a broad-market claim cannot rest on one team or a suggestive proxy. **Partly right** means a material component is demonstrated by the horizon, but the original scope, magnitude, or mechanism is not. **Wrong** means adequate evidence contradicts the central claim or misses its threshold. **Too early** means the horizon has not elapsed or the outcome is not yet measurable; suggestive proxies earn no credit.
 
-![With the stricter rubric, March predictions move from 3 Right, 6 Partly, 0 Wrong, 3 Too early to 0, 4, 0, 8. Blog bets move from 3, 2, 0, 1 to 1, 3, 0, 2.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png" alt="With the stricter rubric, March predictions move from 3 Right, 6 Partly, 0 Wrong, 3 Too early to 0, 4, 0, 8. Blog bets move from 3, 2, 0, 1 to 1, 3, 0, 2." locale="en" />
+![Aggregate bar chart of all 18 grades: 1 Right, 7 Partly, 0 Wrong, and 10 Too early; March predictions contribute 0, 4, 0, and 8, while blog bets contribute 1, 3, 0, and 2.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png" alt="Aggregate bar chart of all 18 grades: 1 Right, 7 Partly, 0 Wrong, and 10 Too early, split between March predictions and blog bets." locale="en" />
 
 This changes the story. The interfaces did move toward delegation, but evidence for job-market and industry-wide outcomes is still thin. My largest mistake was assuming that a common connection protocol would return the advantage to familiar editors. It standardized transport; products competed on what happens around a running job.
 
@@ -41,13 +41,17 @@ In March, I expected the Agent Client Protocol (ACP), an open way for an editor 
 
 The picture changed from one person and one open file to a person assigning bounded work, then returning to inspect several results. The real editor screenshot below comes from Continue and shows a single-file diff workflow. It illustrates an editor-first interaction pattern; the project is licensed under Apache-2.0.
 
-![Continue editor showing an inline single-file diff. Source: [Continue screenshot](https://github.com/continuedev/continue/blob/main/docs/images/edit-mode-single-file-diff.png), [Apache-2.0 License](https://github.com/continuedev/continue/blob/main/LICENSE).](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png" alt="Continue editor showing an inline single-file diff. Source: Continue, Apache-2.0 license." locale="en" />
+![Continue editor showing an inline single-file diff.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png" alt="Continue editor showing an inline single-file diff." locale="en" />
 
-The real workbench screenshot below comes from T3 Code and shows parallel desktop sessions, a diff summary, and a mobile approval prompt. The demo projects are harbor and fieldnotes. Source: [T3 Code](https://github.com/pingdotgg/t3code), [MIT License](https://github.com/pingdotgg/t3code/blob/main/LICENSE).
+Screenshot from [Continue](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/docs/images/edit-mode-single-file-diff.png), licensed under [Apache-2.0](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/LICENSE).
 
-![T3 Code desktop and mobile workbench screenshot showing parallel sessions, a diff summary, and a mobile approval prompt. Source: T3 Code, MIT License.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-t3code.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-t3code.png" alt="T3 Code desktop and mobile workbench screenshot showing parallel sessions, a diff summary, and a mobile approval prompt. Source: T3 Code, MIT License." locale="en" />
+The Vibe Kanban screenshot below shows several workspaces beside an active coding session and its diff, a concrete view of parallel work and review in one place.
+
+![Vibe Kanban workspace showing several parallel workspaces, an active coding session, and its code diff.](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png" alt="Vibe Kanban workspace showing several parallel workspaces, an active coding session, and its code diff." locale="en" />
+
+Screenshot from [Vibe Kanban](https://github.com/BloopAI/vibe-kanban/blob/09576b3e6589abe3ee11d090fc1abd506bc39272/packages/public/vibe-kanban-screenshot-workspace.png), licensed under [Apache-2.0](https://github.com/BloopAI/vibe-kanban/blob/09576b3e6589abe3ee11d090fc1abd506bc39272/LICENSE).
 
 That change supports part of the predictions about common connections and workbenches, not every claim about the market. Editors and protocols are still useful. The evidence shows a product direction, not that every developer or team has moved to a workbench.
 
@@ -95,10 +99,7 @@ Stripe’s Payment Method Factory is a production case study, not a controlled e
 
 ## Full 18-claim ledger
 
-<details>
-<summary>
-{"For builders: grades, evidence, and the original horizons"}
-</summary>
+### For builders: grades, evidence, and the original horizons
 
 | March prediction | Original horizon | Grade | What the evidence says |
 | --- | --- | --- | --- |
@@ -136,7 +137,6 @@ We dropped cost per merge as headline evidence. Our internal numerator spans non
 | 4. Agent interfaces enter work tools first | 65% | Find at least five dated, public examples of replaced production dashboard or chat views, with fewer qualifying standalone consumer apps. Count A2UI and MCP Apps separately. |
 | 5. Company catalogs spread faster than open markets | 80% | Compare named production deployments of private catalogs with open marketplaces that have recurring third-party transactions. Check portable delegated identity, consent, revocation, and participation by independent operators. |
 
-</details>
 
 ## Explore it yourself {#explore-it-yourself}
 

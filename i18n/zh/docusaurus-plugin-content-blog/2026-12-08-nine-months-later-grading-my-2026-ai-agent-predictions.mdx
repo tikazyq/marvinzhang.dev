@@ -30,8 +30,8 @@ import FigureZoomLink from '@site/src/components/FigureZoomLink';
 
 “猜对”是指：在预测期限内，有来源和分母覆盖所描述的群体，且证据达到核心判断的门槛。存在性或实际运行判断需要生产证据；描述整个市场的判断不能靠一个团队或暗示性指标。“部分猜对”是指：期限内证实了重要组成部分，但范围、幅度或机制与原判断不同。“猜错”是指：充分证据与核心判断相矛盾，或没有达到预测门槛。“还太早”是指：预测期限未到，或结果尚不可测；暗示性指标不计分。
 
-![更严格的标准下，三月预测从猜对 3 条、部分猜对 6 条、猜错 0 条、还太早 3 条，变为 0、4、0、8。博客判断从 3、2、0、1 变为 1、3、0、2。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png" alt="更严格的标准下，三月预测从猜对 3 条、部分猜对 6 条、猜错 0 条、还太早 3 条，变为 0、4、0、8。博客判断从 3、2、0、1 变为 1、3、0、2。" locale="zh" />
+![18 条判断的汇总柱状图：猜对 1 条、部分猜对 7 条、猜错 0 条、还太早 10 条；三月预测分别为 0、4、0、8 条，博客判断分别为 1、3、0、2 条。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary-zh.png" alt="18 条判断的汇总柱状图：猜对 1 条、部分猜对 7 条、猜错 0 条、还太早 10 条，按三月预测和博客判断分组。" locale="zh" />
 
 故事因此变了。界面确实开始围绕任务交办来设计，但关于就业市场和整个行业的结论，证据还不够。我最大的错误，是以为通用连接协议会让优势回到熟悉的编辑器。协议统一了传输方式，产品真正竞争的地方变成了任务运行时的控制能力。
 
@@ -41,13 +41,17 @@ import FigureZoomLink from '@site/src/components/FigureZoomLink';
 
 工作方式从一个人盯着一个文件，变成先把边界清楚的任务交出去，再回来查看多个结果。下面的真实编辑器截图来自 Continue，展示单文件差异编辑界面；截图用于说明编辑器优先的交互样式，项目采用 Apache-2.0 许可证。
 
-![Continue 编辑器中的单文件差异编辑界面。截图来源：[Continue 截图](https://github.com/continuedev/continue/blob/main/docs/images/edit-mode-single-file-diff.png)，[Apache-2.0 许可证](https://github.com/continuedev/continue/blob/main/LICENSE)。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png" alt="Continue 编辑器中的单文件差异编辑界面。截图来源：Continue，Apache-2.0 许可证。" locale="zh" />
+![Continue 编辑器中的单文件差异编辑界面。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png" alt="Continue 编辑器中的单文件差异编辑界面。" locale="zh" />
 
-下面的真实工作台截图来自 T3 Code，展示并行桌面会话、差异摘要和手机上的审批提示。示例项目为 harbor 与 fieldnotes；截图来源：[T3 Code](https://github.com/pingdotgg/t3code)，[MIT 许可证](https://github.com/pingdotgg/t3code/blob/main/LICENSE)。
+截图来自 [Continue](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/docs/images/edit-mode-single-file-diff.png)，项目采用 [Apache-2.0 许可证](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/LICENSE)。
 
-![T3 Code 工作台的真实桌面与手机截图，展示并行会话、差异摘要和手机审批提示。来源：T3 Code，MIT 许可证。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-t3code.png)
-<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-t3code.png" alt="T3 Code 工作台的真实桌面与手机截图，展示并行会话、差异摘要和手机审批提示。来源：T3 Code，MIT 许可证。" locale="zh" />
+下面的 Vibe Kanban 截图展示了多个工作区、一个正在运行的编码会话及其差异，直观呈现了并行工作与审查如何并存于同一界面。
+
+![Vibe Kanban 工作区展示多个并行工作区、一个正在运行的编码会话及其代码差异。](/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png)
+<FigureZoomLink src="/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png" alt="Vibe Kanban 工作区展示多个并行工作区、一个正在运行的编码会话及其代码差异。" locale="zh" />
+
+截图来自 [Vibe Kanban](https://github.com/BloopAI/vibe-kanban/blob/09576b3e6589abe3ee11d090fc1abd506bc39272/packages/public/vibe-kanban-screenshot-workspace.png)，项目采用 [Apache-2.0 许可证](https://github.com/BloopAI/vibe-kanban/blob/09576b3e6589abe3ee11d090fc1abd506bc39272/LICENSE)。
 
 这部分结果支持了通用接口与 AI 编辑器转向工作台这两项预测，但不能证明整个市场都已经改变。编辑器和协议仍然有用；现有证据只说明了产品方向，不能说明每个开发者或团队都转向了工作台。
 
@@ -95,10 +99,7 @@ Stripe 的 Payment Method Factory 是生产案例，不是受控实验。[Stripe
 
 ## 18 条判断逐项记录
 
-<details>
-<summary>
-{"给构建者：评分、证据与原定期限"}
-</summary>
+### 给构建者：评分、证据与原定期限
 
 | 三月预测 | 原定期限 | 评分 | 证据说明 |
 | --- | --- | --- | --- |
@@ -136,7 +137,6 @@ Stripe 的 Payment Method Factory 是生产案例，不是受控实验。[Stripe
 | 4. 智能体界面先进入工作应用 | 65% | 找到至少五个有日期的公开案例，证明生产仪表板或聊天界面被取代，同时符合条件的独立消费应用更少。分别统计 A2UI 和 MCP Apps。 |
 | 5. 公司目录先于开放市场 | 80% | 比较具名生产部署的私有目录与有持续第三方交易的开放市场。检查可移植的委托身份、授权、撤销和独立运营方参与。 |
 
-</details>
 
 ## 亲自探索 AI Agent 全景图 {#explore-it-yourself}
 
