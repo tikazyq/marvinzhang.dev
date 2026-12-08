@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
+const { figureTables } = require('./export-table-figures');
 const matter = require('gray-matter');
 const glob = require('glob');
 const { Marked } = require('marked');
@@ -156,7 +157,7 @@ function preprocess(md, locale) {
     fences.push(fence.lines.join('\n'));
     out.push(placeholder);
   }
-  let unwrapped = out.join('\n').replace(
+  let unwrapped = figureTables(out.join('\n')).replace(
     /<details(?:\s+open)?>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>([\s\S]*?)<\/details>/gi,
     (match, doubleQuoted, singleQuoted, plainText, body) =>
       `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n\n${body.trim()}\n`

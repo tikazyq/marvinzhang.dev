@@ -38,44 +38,45 @@ const S = {
   h2: 'font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;',
   h3: 'font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;',
   h4: 'font-size:16px;font-weight:600;margin:20px 0 10px;color:rgb(43,43,43);',
-  p: 'font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;',
-  strong: 'font-weight:bold;color:rgb(53,148,247);',
-  em: 'font-style:italic;',
+  p: 'font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;',
+  strong: 'font-size:16px;font-weight:bold;color:rgb(53,148,247);',
+  em: 'font-size:16px;font-style:italic;',
   img: 'max-width:100%;width:100%;height:auto;display:block;margin:0;',
-  blockquote: 'margin:20px 0;padding:10px 10px 10px 20px;background-color:rgba(64,184,250,0.1);border:1px solid rgba(64,184,255,0.4);border-radius:8px;color:rgb(43,43,43);',
-  blockquotep: 'margin:0;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);',
-  code: 'background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;',
+  blockquote: 'font-size:16px;margin:20px 0;padding:10px 10px 10px 20px;background-color:rgba(64,184,250,0.1);border:1px solid rgba(64,184,255,0.4);border-radius:8px;color:rgb(43,43,43);',
+  blockquotep: 'margin:0;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);',
+  code: 'background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:16px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;',
   // Long lines scroll horizontally (overflow-x on <pre>) instead of wrapping
   // — mid-token wrapping reads badly on phones. nowrap stops CJK comments
   // from wrapping between characters; the <br/> line breaks baked in by
   // hardenCodeWhitespace still apply.
-  pre: 'display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;',
-  precode: 'background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;',
-  tablewrap: 'overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;',
-  table: 'width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;',
-  th: 'padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;',
-  td: 'padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;',
+  pre: 'font-size:16px;display:block;background-color:rgb(30,30,30);padding:15px;border-radius:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;',
+  precode: 'background:none;padding:0;border-radius:0;font-size:16px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;',
+  tablewrap: 'margin:10px 0;',
+  tablecard: 'display:block;border:1px solid #d8d0c6;border-radius:8px;padding:12px;margin:10px 0;font-size:16px;line-height:1.6;overflow-wrap:anywhere;',
+  tabletitle: 'display:block;font-size:16px;font-weight:bold;color:rgb(43,43,43);',
+  tablemeta: 'display:block;font-size:16px;color:rgb(89,89,89);',
+  tablelast: 'display:block;font-size:16px;color:rgb(43,43,43);',
   // padding-left:0 with outside discs breaks hanging indent in WeChat —
   // wrapped li lines flow back under the marker. The left padding reserves
   // room for the (still CSS-outside) markers so continuation lines hang-align
   // under the first line's text.
-  ul: 'padding-left:1.4em;margin:8px 0;list-style:disc outside;',
+  ul: 'font-size:16px;padding-left:1.4em;margin:8px 0;list-style:disc outside;',
   // Same trap, and ol was missed when ul was fixed in 2026-07: at padding-left:0
   // the numbers sit in the margin and WeChat clips them, so a numbered list
   // publishes with no numbers at all. Wider than ul because digits take more
   // room than a disc.
-  ol: 'padding-left:1.9em;margin:8px 0;list-style:decimal outside;',
-  li: 'margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);',
+  ol: 'font-size:16px;padding-left:1.9em;margin:8px 0;list-style:decimal outside;',
+  li: 'margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);',
   hr: 'border:none;border-top:2px solid rgba(64,184,250,0.4);margin:10px 0;',
   // Info box (for ℹ️ blocks)
   infobox: 'margin:20px 0;padding:10px 10px 10px 20px;background-color:rgba(64,184,250,0.1);border:1px solid rgba(64,184,255,0.4);border-radius:8px;color:rgb(43,43,43);',
   // Real anchors are emitted ONLY for WeChat-internal (mp.weixin.qq.com)
   // links — WeChat rejects <a> tags pointing outside WeChat.
-  a: 'color:rgb(53,148,247);text-decoration:none;',
+  a: 'font-size:16px;color:rgb(53,148,247);text-decoration:none;',
   // Reference label (former external in-text link) + its superscript [n]
   // marker — link-blue text, no anchor.
-  ref: 'color:rgb(53,148,247);',
-  sup: 'color:rgb(53,148,247);font-size:11px;',
+  ref: 'font-size:16px;color:rgb(53,148,247);',
+  sup: 'color:rgb(53,148,247);font-size:16px;vertical-align:baseline;',
 };
 
 // --- Syntax highlighting (inline styles only — WeChat strips classes/CSS) ---
@@ -173,7 +174,8 @@ function createRenderer() {
     heading({ tokens, depth }) {
       const text = this.parser.parseInline(tokens).replace(/\s*\{#[a-zA-Z0-9_-]+\}\s*$/, '');
       const style = S[`h${depth}`] || S.h4;
-      return `<h${depth} style="${style}">${text}</h${depth}>\n`;
+      const headingText = depth < 4 ? text.replace(/font-size:16px/g, `font-size:${depth === 1 ? 24 : depth === 2 ? 20 : 18}px`) : text;
+      return `<h${depth} style="${style}">${headingText}</h${depth}>\n`;
     },
     paragraph({ tokens }) {
       const text = this.parser.parseInline(tokens);
@@ -220,24 +222,16 @@ function createRenderer() {
       return `<code style="${S.code}">${text}</code>`;
     },
     table({ header, rows }) {
-      // Wide tables (4+ columns) clip at phone width; WeChat keeps overflow-x on a
-      // wrapping <section>, same trick as code blocks, so the reader can swipe.
-      let html = `<section style="${S.tablewrap}"><table style="${S.table}">\n<thead>\n<tr>\n`;
-      for (const cell of header) {
-        const text = this.parser.parseInline(cell.tokens);
-        html += `<th style="${S.th}">${text}</th>\n`;
-      }
-      html += '</tr>\n</thead>\n<tbody>\n';
-      for (const row of rows) {
-        html += '<tr>\n';
-        for (const cell of row) {
-          const text = this.parser.parseInline(cell.tokens);
-          html += `<td style="${S.td}">${text}</td>\n`;
-        }
-        html += '</tr>\n';
-      }
-      html += '</tbody>\n</table></section>\n';
-      return html;
+      const labels = header.map((cell) => this.parser.parseInline(cell.tokens));
+      const cards = rows.map((row) => {
+        const values = row.map((cell) => this.parser.parseInline(cell.tokens));
+        const title = `<strong style="${S.tabletitle}">${values[0]}</strong>`;
+        const middle = values.slice(1, -1).map((value, i) =>
+          `<span style="${S.tablemeta}">${labels[i + 1]}: ${value}</span>`).join('');
+        const last = `<span style="${S.tablelast}">${labels[labels.length - 1]}: ${values[values.length - 1]}</span>`;
+        return `<section style="${S.tablecard}">${title}${middle}${last}</section>`;
+      });
+      return `<section style="${S.tablewrap}">${cards.join('')}</section>\n`;
     },
     list({ ordered, items }) {
       const tag = ordered ? 'ol' : 'ul';
@@ -352,6 +346,13 @@ function assertWellFormedTags(html, label) {
       `[wechat] Malformed HTML in ${label}: ${bad.length} tag(s) contain an unescaped " ` +
       `inside an attribute (a custom renderer likely skipped escaping). First offender:\n${bad[0]}`
     );
+  }
+}
+
+function assertWechatLayoutSafe(htmlBody, outputPath) {
+  if (/<table\b/i.test(htmlBody)) throw new Error(`[wechat] Table found in ${outputPath}`);
+  for (const match of htmlBody.matchAll(/font-size:\s*([\d.]+)px/gi)) {
+    if (Number(match[1]) < 16) throw new Error(`[wechat] Font below 16px in ${outputPath}: ${match[0]}`);
   }
 }
 
@@ -688,6 +689,7 @@ async function prepareWechatHTML(wechatFile, content, assets) {
 
   const outputPath = wechatOutputPath(wechatFile);
   assertWellFormedTags(htmlBody, outputPath);
+  assertWechatLayoutSafe(htmlBody, outputPath);
 
   // Keep the preview controls outside the inline-styled section copied to WeChat.
   const metadata = readMetadata(wechatFile);
