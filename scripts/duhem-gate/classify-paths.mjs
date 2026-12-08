@@ -67,9 +67,12 @@ if (args.includes('--self-test')) {
   for (const file of ['wechat', 'generate-wechat-html', 'x-article', 'screenshot-jsx-components', 'export-edition', 'verify-export-images', 'test-export-images']) {
     if (!classify([`scripts/${file}.js`]).exportRequired) throw new Error(`export tests skipped for ${file}`)
   }
+  const wechatHtml = 'static/wechat/post.html'
+  check([wechatHtml], false)
+  if (!classify([wechatHtml]).exportRequired) throw new Error('export tests skipped for WeChat HTML-only PR')
   if (classify(['blog/post.mdx']).exportRequired) throw new Error('export tests triggered for content-only PR')
   if (!classify([]).required) throw new Error('empty input must fail closed')
-  console.log('PASS classify-paths: content-only, site-surface, mixed, and empty cases')
+  console.log('PASS classify-paths: content-only, WeChat HTML, site-surface, mixed, and empty cases')
 } else {
   const value = name => {
     const index = args.indexOf(name)

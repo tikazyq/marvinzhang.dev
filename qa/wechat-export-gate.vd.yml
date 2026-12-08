@@ -3,7 +3,7 @@ inputs:
   export_url: { type: string }
 criteria:
   - id: wechat-article-phone-dark
-    description: WeChat export is readable and stacked at phone width in dark mode.
+    description: WeChat article is visible at phone width in dark mode and fits without tables or horizontal overflow.
     checks:
       - id: wechat-article-phone-dark
         steps:
@@ -16,7 +16,7 @@ criteria:
           - uses: ui/assert-element
             with: { locator: { css: '#wx-article' }, expected: visible }
           - uses: ui/assert-element
-            with: { locator: { css: '#wx-article table' }, expected: absent }
+            with: { locator: { css: '#wx-article table' }, expected: not_exists }
           - id: width
             uses: ui/extract
             with: { locator: { css: '#wx-article' }, property: scrollWidth }

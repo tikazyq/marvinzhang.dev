@@ -17,6 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 2 }
+      - name: Ensure the PR base commit is available
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git cat-file -e "$BASE_SHA^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          fi
+          git cat-file -e "$BASE_SHA^{commit}"
       - name: Classify PR path scope
         id: scope
         run: |
@@ -46,27 +55,29 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Check WeChat gate syntax and whitespace
         if: steps.scope.outputs.export_required == 'true'
-        run: |
-          node --check scripts/duhem-gate/check-wechat-export.mjs
-          syntax_status=$?
-          echo "node --check scripts/duhem-gate/check-wechat-export.mjs exit=$syntax_status"
-          test "$syntax_status" -eq 0
-          git diff --check
-          diff_status=$?
-          echo "git diff --check exit=$diff_status"
-          test "$diff_status" -eq 0
-      - name: Test WeChat export fixtures and changed exports
-        if: steps.scope.outputs.export_required == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
         run: |
-          node scripts/duhem-gate/check-wechat-export.mjs --self-test
-          if [[ "$IS_PULL_REQUEST" == true ]]; then
-            mapfile -t exports < <(git diff --name-only "$BASE_SHA"...HEAD -- 'static/wechat/*.html')
-            if ((${#exports[@]})); then
-              node scripts/duhem-gate/check-wechat-export.mjs "${exports[@]}"
-            fi
+          node --check scripts/duhem-gate/classify-paths.mjs
+          node --check scripts/duhem-gate/check-wechat-export.mjs
+          if [[ -n "$BASE_SHA" ]]; then
+            git diff --check "$BASE_SHA..HEAD"
+          fi
+      - name: Test WeChat fixtures and the published Post #4 export
+        if: steps.scope.outputs.export_required == 'true'
+        run: |
+          node scripts/duhem-gate/check-wechat-export.mjs --self-test \
+            static/wechat/nine-months-later-grading-my-2026-ai-agent-predictions.html
+      - name: Check changed WeChat exports
+        if: steps.scope.outputs.export_required == 'true' && github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          git diff --name-only -z --diff-filter=ACMR "$BASE_SHA" HEAD -- 'static/wechat/*.html' > "$RUNNER_TEMP/wechat-exports"
+          mapfile -d '' -t exports < "$RUNNER_TEMP/wechat-exports"
+          if ((${#exports[@]})); then
+            node scripts/duhem-gate/check-wechat-export.mjs "${exports[@]}"
           fi
       - name: Build site
         if: steps.scope.outputs.gate_required == 'true'
@@ -95,6 +106,10 @@ jobs:
           test -f "$sidecar/node_modules/playwright/index.mjs"
           echo "DUHEM_BIN=$install_dir/duhem" >> "$GITHUB_ENV"
           echo "DUHEM_SIDECAR_DIR=$sidecar" >> "$GITHUB_ENV"
+      - name: Validate the WeChat export verification definition
+        if: steps.scope.outputs.gate_required == 'true'
+        run: |
+          "$DUHEM_BIN" validate qa/wechat-export-gate.vd.yml
       - name: Run site gate
         if: steps.scope.outputs.gate_required == 'true'
         run: scripts/duhem-gate/run-duhem-gate.sh
