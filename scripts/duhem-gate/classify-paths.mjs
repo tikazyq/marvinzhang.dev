@@ -24,7 +24,7 @@ function classify(files) {
   const triggering = files.filter(file => !allow.some(pattern => pattern.test(file)))
   return {
     required: triggering.length > 0,
-    exportRequired: triggering.length > 0 || files.some(file => exportTool.test(file)),
+    exportRequired: triggering.length > 0 || files.some(file => exportTool.test(file) || /^static\/wechat\/.*\.html$/.test(file)),
     reason: triggering.length ? 'site-surface-changed' : 'content-only',
     triggering,
   }

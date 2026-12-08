@@ -41,6 +41,33 @@ jobs:
       - name: Test export image identity
         if: steps.scope.outputs.export_required == 'true'
         run: node scripts/test-export-images.js
+      - name: Install Chromium for WeChat export checks
+        if: steps.scope.outputs.export_required == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Check WeChat gate syntax and whitespace
+        if: steps.scope.outputs.export_required == 'true'
+        run: |
+          node --check scripts/duhem-gate/check-wechat-export.mjs
+          syntax_status=$?
+          echo "node --check scripts/duhem-gate/check-wechat-export.mjs exit=$syntax_status"
+          test "$syntax_status" -eq 0
+          git diff --check
+          diff_status=$?
+          echo "git diff --check exit=$diff_status"
+          test "$diff_status" -eq 0
+      - name: Test WeChat export fixtures and changed exports
+        if: steps.scope.outputs.export_required == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+        run: |
+          node scripts/duhem-gate/check-wechat-export.mjs --self-test
+          if [[ "$IS_PULL_REQUEST" == true ]]; then
+            mapfile -t exports < <(git diff --name-only "$BASE_SHA"...HEAD -- 'static/wechat/*.html')
+            if ((${#exports[@]})); then
+              node scripts/duhem-gate/check-wechat-export.mjs "${exports[@]}"
+            fi
+          fi
       - name: Build site
         if: steps.scope.outputs.gate_required == 'true'
         env:

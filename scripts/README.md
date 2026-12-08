@@ -132,3 +132,19 @@ WeChat importer and X editor can process images themselves. Their resulting
 bytes and audience visibility require evidence from the platform. An
 unavailable image is unverified, and a changed encoding is a mismatch even
 when the image looks identical.
+
+## Duhem WeChat export gate
+
+`qa/wechat-export-gate.vd.yml` records the stable WeChat presentation criteria.
+The companion Chromium check enforces the 16px visible-text floor, rejects
+`<table>` and multi-column layouts, and checks contrast, figures, and horizontal
+overflow at 390px in dark mode:
+
+```sh
+node scripts/duhem-gate/check-wechat-export.mjs --self-test
+node scripts/duhem-gate/check-wechat-export.mjs static/wechat/<export>.html
+```
+
+The Duhem Site Gate runs the fixtures for export-tool changes and checks only
+WeChat HTML files changed by a PR. This avoids treating legacy exports as new
+regressions while Post #4 and other existing exports are being corrected.
