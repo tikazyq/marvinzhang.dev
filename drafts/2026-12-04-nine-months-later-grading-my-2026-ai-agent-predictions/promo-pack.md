@@ -19,7 +19,7 @@ Read the X Article: <X_ARTICLE_URL>
 - WeChat paste URL: https://www.marvinzhang.dev/wechat/nine-months-later-grading-my-2026-ai-agent-predictions.html
 - Ordered media list:
   1. Cover — `static/img/blog/nine-months-later-grading-my-2026-ai-agent-predictions/cover.png` — SHA-256 `93cbed7e0062d072c638919b1d1b1454b800e57d2f371e83428f0cef4bb51437`
-  2. Scorecard summary — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png` — SHA-256 `fc03c9f51df93cc526ce20a529abe73fe03984eb78d8a3c36d7402047444ac`
+  2. Scorecard summary — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/scorecard-summary.png` — SHA-256 `fc03c9f51df93cc526cefe20a529abe73fe03984eb78d8a3c36d7402047444ac`
   3. Continue editor — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-editor-real.png` — SHA-256 `a51ffc985b92b188db196d1eee8a3b1c0a6a858a7e1c7bbf10b431c15861e971`
   4. Vibe Kanban workbench — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/workflow-workbench-vibekanban.png` — SHA-256 `54fd00fee5824d84c4b371781ff731ca0c02f3c22fa99050661972eabdd4599b`
   5. Dispatch vs. coordination latency — `static/img/blog/2026-12-08-nine-months-later-grading-my-2026-ai-agent-predictions/dispatch-vs-coordination-latency-en.png` — SHA-256 `a7ff39fb98adc9e0ea242c6e46a5909f3e13bf1b52623d5bcf6ea2c9d50217c4`
