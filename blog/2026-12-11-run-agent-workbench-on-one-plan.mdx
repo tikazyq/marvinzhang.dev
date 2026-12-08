@@ -13,7 +13,7 @@ Run Agent Workbench (AWB) with the Claude Pro or Max plan you already use, your 
 
 {/* truncate */}
 
-You’ll need Node.js 22.20 or newer, Git, and either Claude Code or the Codex CLI installed on Linux, macOS, or Windows. Codex hooks require CLI 0.141 or newer. [AWB prerequisites](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.md#get-started-in-five-minutes)
+You’ll need Node.js 22.20 or newer, Git, and either Claude Code or the Codex CLI installed on Linux, macOS, or Windows. Codex hooks require CLI 0.141 or newer. [AWB prerequisites](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
 
 The session you talk to is the Manager. It breaks down the job, gives a Worker subagent a specific task, and checks the result. For a small bug fix, it might ask a Worker to edit the code, then review the diff and test results. [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench)
 
@@ -40,7 +40,7 @@ npx @onsager/awb install
 npx @onsager/awb workers
 ```
 
-The first command applies the settings. The second shows the selected profile and its models. Check them against the preset you chose. If you’re using DeepSeek, configure the launch environment in step 3. Then start a new coding session to pick up the settings. In Codex, use `/hooks` in the new session to review and approve the AWB hooks. [Installation and hook setup](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.md#get-started-in-five-minutes)
+The first command applies the settings. The second shows the selected profile and its models. Check them against the preset you chose. If you’re using DeepSeek, configure the launch environment in step 3. Then start a new coding session to pick up the settings. In Codex, use `/hooks` in the new session to review and approve the AWB hooks. [Installation and hook setup](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
 
 ## 3. Set the Claude Code launch environment for DeepSeek
 
@@ -57,7 +57,7 @@ Launch `claude` from that environment. [DeepSeek’s Claude Code guide](https://
 
 In a repository you know, ask the Manager to delegate finding where a particular setting is read, then have it check the file location the Worker reports. You can try a live delegation on your own account before asking a Worker to edit code.
 
-AWB v0.3.0 resolved all three presets in clean home directories and generated the expected Claude agent configuration. Authenticated provider sign-ins and live model delegations remain unverified. [AWB verification notes](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+AWB v0.3.0 resolved all three presets in fresh home directories and generated the expected Claude agent files. Provider sign-in and live model calls remain unverified. [AWB verification notes](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
 
 The same roles can work across several sessions. [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve)
 

@@ -13,7 +13,7 @@ unlisted: true
 
 {/* truncate */}
 
-先准备好 Node.js 22.20 或更高版本、Git，以及你要用的 Claude Code 或 Codex CLI。AWB 支持 Linux、macOS 和 Windows。Codex 的钩子（hook）需要 CLI 0.141 或更高版本。[AWB 中文 README](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.zh-CN.md) · [Codex 钩子要求](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.md#get-started-in-five-minutes)
+先准备好 Node.js 22.20 或更高版本、Git，以及你要用的 Claude Code 或 Codex CLI。AWB 支持 Linux、macOS 和 Windows。Codex 的钩子（hook）需要 CLI 0.141 或更高版本。[AWB 中文 README](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.zh-CN.md) · [Codex 钩子要求](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
 
 你平时对话的会话就是 Manager，负责拆任务和验收。Worker 是 Manager 派出去做具体工作的子智能体。比如修一个小 bug，Manager 可以让 Worker 改代码，再检查改动和测试结果。[用 AWB 搭起自己的 Agent 团队](/blog/run-your-own-agent-team-with-agent-workbench)
 
@@ -40,7 +40,7 @@ npx @onsager/awb install
 npx @onsager/awb workers
 ```
 
-第一条命令应用配置，第二条会显示当前选中的配置及其模型。对照你选的预设看一眼。如果用 DeepSeek，先按下一节配好启动环境。然后开一个新会话。用 Codex 的话，在会话里用 `/hooks` 检查并批准 AWB 的钩子。[安装与检查步骤](https://github.com/onsager-ai/agent-workbench/blob/59c46772c8e5e27337be43b160c967a5663d55ea/README.md#get-started-in-five-minutes)
+第一条命令应用配置，第二条会显示当前选中的配置及其模型。对照你选的预设看一眼。如果用 DeepSeek，先按下一节配好启动环境。然后开一个新会话。用 Codex 的话，在会话里用 `/hooks` 检查并批准 AWB 的钩子。[安装与检查步骤](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
 
 ## 3. 如果用 DeepSeek，配置 Claude Code 的启动环境
 
@@ -57,7 +57,7 @@ npx @onsager/awb workers
 
 找个熟悉的仓库，让 Manager 派一个 Worker 去查某项配置在哪个文件里读取，再让 Manager 核对 Worker 给出的文件位置。这样不用先改代码，就能在自己的账号下试一次实际分派。
 
-AWB v0.3.0 在干净的用户主目录中验证了三份预设都能正确加载和解析，也验证了生成的 Claude 子智能体配置。服务商账号的实际登录和模型分派调用还没有验证。[AWB 的验证记录](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+AWB v0.3.0 在全新的主目录中解析了三份预设，并生成了预期的 Claude 智能体文件。服务商登录和实际模型调用尚未验证。[AWB 的验证记录](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
 
 想看看多个会话怎么分工，可以接着读这篇。[从 5 个 AI 经理到 12 个](/blog/from-five-ai-managers-to-twelve)
 
