@@ -1,0 +1,32 @@
+---
+category: engineering
+slug: kirzner-v0-1-0
+title: "Kirzner 0.1.0：把发布前后的决定放在同一处"
+description: "Kirzner 帮助集中管理业务记录、审批和发布历史，由外部 AI 代理负责起草与执行。"
+authors: ["marvin"]
+tags: ["ai", "software-engineering", "indie-hackers"]
+date: 2026-12-08
+unlisted: true
+---
+
+**把发布前后的决定放在同一处**
+
+发布不只是写稿。还要决定写什么，检查外部工具准备的材料，批准发布，并记下之后发生了什么。对使用 AI 代理的独立创业者和小团队来说，这些记录很容易散落在草稿、聊天和各个平台后台里。Kirzner 是一个本地优先的工作空间，帮助把这些记录放在一起。
+
+{/* truncate */}
+
+Kirzner 默认把业务记录、审批和发布历史保存在自己的电脑上。你可以通过本地网页界面和命令行准备内容、检查返回的材料并记录结果。外部 AI 代理仍负责自己的起草和执行；Kirzner 不会运行这些代理，也不会自动重试外部写入操作。关于工作流与执行 Agent 的区别，可以参考[把 Agent 系统视为程序](/zh/blog/agent-systems-are-the-new-programs)和[英文版文章](/blog/agent-systems-are-the-new-programs)。
+
+**手动交接包**是整理好的草稿和相关资料，由人带到发布平台继续操作。Kirzner 可以为掘金、知乎、CSDN、思否、博客园、V2EX、简书和开源中国准备这类交接包。Bluesky 发布和 GitHub Releases 则通过带审批步骤的发布工作流完成，发布后会检查内容是否已公开可见。由人保留审批权，也呼应了[《代码便宜，注意力稀缺》](/zh/blog/cheap-code-scarce-attention)讨论的问题。X 和微信公众号可以之后再连接。
+
+![深色主题下手机尺寸的 Kirzner 发布队列](/img/blog/kirzner-v0-1-0/queue-390-dark.png)
+
+![深色主题下桌面尺寸的 Kirzner 发布队列](/img/blog/kirzner-v0-1-0/queue-1280-dark.png)
+
+工作区使用 SQLite，也就是保存在本机的小型数据库；保存的服务商凭据使用 AES-256-GCM 加密。默认情况下，网页服务只监听 `127.0.0.1`，这是只能从本机访问的地址。但这不等于身份验证：没有增加身份验证前，不要把服务直接暴露到公网。发布前的这些实际检查，也可以参考[《发布 AI 构建的应用前要检查什么》](/zh/blog/before-you-launch-an-ai-built-app)和[英文版文章](/blog/before-you-launch-an-ai-built-app)。[自托管指南](https://github.com/onsager-ai/kirzner/blob/a6fb14e43f1c52cac1c0c888a596a618c9b82621/docs/self-hosting.md)说明了安装、备份、部署和回滚方法。
+
+![浅色主题下手机尺寸的 Kirzner 工作区设置页](/img/blog/kirzner-v0-1-0/settings-390-light.png)
+
+![深色主题下桌面尺寸的 Kirzner 工作区设置页](/img/blog/kirzner-v0-1-0/settings-1280-dark.png)
+
+Kirzner 延续了 ArtiPub 项目。核心代码采用 MIT 许可，移植的发布逻辑保留 BSD-3-Clause 许可说明。你可以阅读 [Kirzner 0.1.0 发布说明](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0)，以及[自己运行 Agent 团队的指南](/zh/blog/run-your-own-agent-team-with-agent-workbench)、[英文版指南](/blog/run-your-own-agent-team-with-agent-workbench)、[关于把 Agent 系统视为程序的实践文章](/blog/agent-systems-are-the-new-programs)和[对应的中文版](/zh/blog/agent-systems-are-the-new-programs)。

@@ -1,0 +1,32 @@
+---
+category: engineering
+slug: kirzner-v0-1-0
+title: "Kirzner 0.1.0: A Workspace for the Decisions Around Publishing"
+description: "Kirzner keeps business records, approvals, and publishing history together while external AI agents handle drafting and execution."
+authors: ["marvin"]
+tags: ["ai", "software-engineering", "indie-hackers"]
+date: 2026-12-08
+unlisted: true
+---
+
+**A workspace for the decisions around publishing**
+
+A publishing workflow includes more than writing. Someone has to decide what to say, check what an outside tool prepared, approve what goes out, and remember what happened afterward. For solo founders and small teams using AI agents, those steps can end up scattered across drafts, chats, and platform dashboards. Kirzner is a local-first workspace designed to keep that record together.
+
+{/* truncate */}
+
+Kirzner stores business records, approvals, and publishing history on your own machine by default. Its local web interface and command line help prepare work, review returned material, and record outcomes. Outside AI agents remain responsible for their own drafting and execution; Kirzner does not run those agents or automatically retry external writes. This division between a written workflow and the agent that carries it out echoes the distinction in [agent systems are the new programs](/blog/agent-systems-are-the-new-programs).
+
+A **manual handoff package** is a prepared draft that a person can take to a publishing site. Kirzner can create these packages for Juejin, Zhihu, CSDN, SegmentFault, CNBlogs, V2EX, Jianshu, and OSChina. For Bluesky publishing and GitHub Releases, it provides a tracked publishing workflow that asks for approval first and checks that the published post is publicly visible afterward. Keeping approval with a person also reflects the attention limits discussed in [Cheap Code, Scarce Attention](/blog/cheap-code-scarce-attention). X and WeChat Official Account are optional channels that can be connected later.
+
+![Kirzner publishing queue on a phone-sized screen in dark theme](/img/blog/kirzner-v0-1-0/queue-390-dark.png)
+
+![Kirzner publishing queue on a desktop screen in dark theme](/img/blog/kirzner-v0-1-0/queue-1280-dark.png)
+
+The workspace uses SQLite, a small database stored locally, and encrypts saved provider credentials with AES-256-GCM. By default, the web service binds to `127.0.0.1`, an address reachable only from the same machine. That boundary is not authentication: do not expose the service to the public internet without adding authentication. The [self-hosting guide](https://github.com/onsager-ai/kirzner/blob/a6fb14e43f1c52cac1c0c888a596a618c9b82621/docs/self-hosting.md) explains installation, backups, deployment, and rollback.
+
+![Kirzner workspace settings on a phone-sized screen in light theme](/img/blog/kirzner-v0-1-0/settings-390-light.png)
+
+![Kirzner workspace settings on a desktop screen in dark theme](/img/blog/kirzner-v0-1-0/settings-1280-dark.png)
+
+Kirzner continues the ArtiPub project, with the core under MIT and ported publishing logic carrying its BSD-3-Clause notice. Read the [Kirzner 0.1.0 release](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0), along with [a guide to running your own agent team](/blog/run-your-own-agent-team-with-agent-workbench) and [a field report on agent systems as programs](/blog/agent-systems-are-the-new-programs).
