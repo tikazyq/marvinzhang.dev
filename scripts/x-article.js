@@ -121,7 +121,47 @@ function svgToPng(svgPath, pngPath) {
 
 function preprocess(md, locale) {
   const base = locale === 'zh' ? `${BASE_URL}/zh` : BASE_URL;
-  return md
+  const fences = [];
+  const out = [];
+  let fence = null;
+  const lines = md.split('\n');
+  for (const line of lines) {
+    const prefix = '^[ \\t]*(?:>[ \\t]*)*';
+    const quotePrefix = line.match(new RegExp(prefix));
+    const quotes = quotePrefix ? (quotePrefix[0].match(/>/g) || []).length : 0;
+    if (fence && fence.quotes > 0 && quotes < fence.quotes) {
+      const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
+      fences.push(fence.lines.join('\n'));
+      out.push(placeholder);
+      fence = null;
+    }
+    const marker = line.match(new RegExp(prefix + '(`{3,}|~{3,})'));
+    if (!fence && marker) {
+      fence = { char: marker[1][0], length: marker[1].length, quotes, lines: [line] };
+    } else if (fence) {
+      fence.lines.push(line);
+      const close = line.match(new RegExp(prefix + '(`+|~+)[ \\t]*\\r?\\n?$'));
+      if (close && quotes === fence.quotes && close[1][0] === fence.char && close[1].length >= fence.length) {
+        const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
+        fences.push(fence.lines.join('\n'));
+        out.push(placeholder);
+        fence = null;
+      }
+    } else {
+      out.push(line);
+    }
+  }
+  if (fence) {
+    const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
+    fences.push(fence.lines.join('\n'));
+    out.push(placeholder);
+  }
+  let unwrapped = out.join('\n').replace(
+    /<details(?:\s+open)?>\s*<summary>\s*(?:\{"([^"\n]+)"\}|\{'([^'\n]+)'\}|([^<\n]+?))\s*<\/summary>([\s\S]*?)<\/details>/gi,
+    (match, doubleQuoted, singleQuoted, plainText, body) =>
+      `\n## ${(doubleQuoted || singleQuoted || plainText).trim()}\n\n${body.trim()}\n`
+  );
+  unwrapped = unwrapped
     .replace(/^import\s+.*$/gm, '')
     .replace(/^export\s+.*$/gm, '')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
@@ -129,7 +169,10 @@ function preprocess(md, locale) {
       `> **${title || type[0].toUpperCase() + type.slice(1)}**\n>\n` + body.split('\n').map((l) => `> ${l}`).join('\n'))
     // zh sources pad bold delimiters; CommonMark won't close `**text **`.
     .replace(/\*\*[ \t]*([^*\n]+?)[ \t]*\*\*/g, '**$1**')
-    .replace(/\]\(\/blog\//g, `](${base}/blog/`);
+    .replace(/\]\(\/blog\//g, `](${base}/blog/`)
+    .replace(/^([ \t]*(?:>[ \t]*)*)\u0000X_ARTICLE_FENCE_(\d+)\u0000/gm, (_, prefix, i) => fences[Number(i)].split('\n').map((l) => `${prefix}${l}`).join('\n'))
+    .replace(/\u0000X_ARTICLE_FENCE_(\d+)\u0000/g, (_, i) => fences[Number(i)]);
+  return unwrapped;
 }
 
 function preparePost({ edition: postName, locale, data, content, slug }, stage, assets) {
