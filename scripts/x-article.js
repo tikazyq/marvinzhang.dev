@@ -130,8 +130,8 @@ function preprocess(md, locale) {
     const quotes = quotePrefix ? (quotePrefix[0].match(/>/g) || []).length : 0;
     if (fence && fence.quotes > 0 && quotes < fence.quotes) {
       const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
-      fences.push(fence.lines.join(''));
-      masked += placeholder;
+      fences.push(fence.lines.join('').replace(/\n$/, ''));
+      masked += `${placeholder}\n`;
       fence = null;
     }
     const marker = line.match(new RegExp(prefix + '(`{3,}|~{3,})'));
@@ -142,8 +142,8 @@ function preprocess(md, locale) {
       const close = line.match(new RegExp(prefix + '(`+|~+)[ \\t]*\\r?\\n?$'));
       if (close && quotes === fence.quotes && close[1][0] === fence.char && close[1].length >= fence.length) {
         const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
-        fences.push(fence.lines.join(''));
-        masked += placeholder;
+        fences.push(fence.lines.join('').replace(/\n$/, ''));
+        masked += `${placeholder}\n`;
         fence = null;
       }
     } else {
@@ -152,7 +152,7 @@ function preprocess(md, locale) {
   }
   if (fence) {
     const placeholder = `\u0000X_ARTICLE_FENCE_${fences.length}\u0000`;
-    fences.push(fence.lines.join(''));
+    fences.push(fence.lines.join('').replace(/\n$/, ''));
     masked += placeholder;
   }
   let unwrapped = masked.replace(
