@@ -232,7 +232,7 @@ OK，大功告成！现在我们可以试试运行这个极简的任务调度器
 
 在命令行中敲入 `go run .`，API 引擎就启动起来了。
 
-```
+```text
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
  - using env:   export GIN_MODE=release
  - using code:  gin.SetMode(gin.ReleaseMode)
@@ -248,13 +248,13 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 
 现在打开另一个命令行窗口，输入 `curl -X POST -d '{"cron":"* * * * *","exec":"touch /tmp/hello.txt"}' http://localhost:9092/jobs`，会得到如下返回结果。表示已经生成了相应的定时任务，任务 ID 为 1，每分钟跑一次，会更新一次 `/tmp/hello.txt`。
 
-```
+```json
 {"id":1}
 ```
 
 在这个命令行窗口中输入 `curl http://localhost:9092/jobs`。
 
-```
+```json
 [{"id":1,"next":"2022-10-03T12:46:00+08:00"}]
 ```
 
@@ -262,7 +262,7 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 
 等待一分钟，执行 `ls -l /tmp/hello.txt`，得到如下结果。
 
-```
+```text
 -rw-r--r--  1 marvzhang  wheel     0B Oct  3 12:46 /tmp/hello.txt
 ```
 

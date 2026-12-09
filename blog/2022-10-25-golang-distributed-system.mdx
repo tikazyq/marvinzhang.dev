@@ -48,7 +48,7 @@ First, let's think about how to make nodes to communicate with each other. The m
 
 To use gRPC, let's first create a file named `go.mod` and enter below content, then execute `go mod download`.
 
-```
+```go-module
 module go-distributed-system
 
 go 1.17
@@ -391,7 +391,7 @@ Open two command prompts. Enter `go run main.go master` in one prompt to start t
 
 If the master code starts successfully, you should be able to see the logs below.
 
-```
+```text
 [GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
 
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
@@ -406,7 +406,7 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 
 For worker node, you can see logs like this.
 
-```
+```text
 worker node started
 ```
 
@@ -423,7 +423,7 @@ In the worker node logs, you should be able to see `received command:  touch /tm
 
 Then let's check if the file has been created by executing `ls -l /tmp/hello-distributed-system`.
 
-```
+```text
 -rw-r--r--  1 marvzhang  wheel     0B Oct 26 12:22 /tmp/hello-distributed-system
 ```
 

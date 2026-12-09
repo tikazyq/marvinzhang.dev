@@ -172,7 +172,7 @@ codex exec --json -s workspace-write --enable multi_agent_v2 \
 
 下面四行摘自 Codex 保存的 JSONL 会话记录。Worker 会话记录的父会话与 Manager 一致，`depth: 1` 表明这次通过 Codex 自带的 `spawn_agent` 分派了一层子任务。
 
-```jsonl
+```json
 {"event":"manager turn_context","model":"gpt-6.2-sol","effort":"medium"}
 {"event":"manager function_call","namespace":"collaboration","name":"spawn_agent","arguments":{"task_name":"slug_luna","model":"gpt-6-luna","reasoning_effort":"medium","fork_turns":"none"}}
 {"event":"worker session_meta","source":{"subagent":{"thread_spawn":{"parent_thread_id":"[manager]","depth":1}}}}
@@ -328,7 +328,7 @@ claude -p --output-format stream-json --verbose \
 
 Sonnet 5.5 做 Manager，把改代码和补回归测试交给 Haiku 5.5。第一个 Worker 用了 13.97 秒，调用了 5 次工具。Manager 试着运行 `git commit`，即使开了非交互的 `bypassPermissions` 模式，AWB 的 `PreToolUse` 钩子还是拦住了这条命令。Manager 随后让第二个 Haiku 5.5 Worker 建分支并提交。它用了 9.01 秒，调用了 1 次工具。下面是删去会话 ID 和路由细节的 JSONL 摘录，钩子那行是对拦截事件的摘要。
 
-```jsonl
+```json
 {"event":"manager init","model":"claude-sonnet-5-5 via gateway alias"}
 {"event":"tool_use","name":"Agent","subagent_type":"haiku"}
 {"event":"task_started","task_type":"local_agent"}
@@ -511,7 +511,7 @@ Worker 开始重复生成后，我改了两处。Manager 和 L1 `fast` Worker �
 
 AWB 的钩子拦住了 Manager 建分支的命令，后来又拦住了两次直接读文件。第一个 `fast` Worker 建了 `fix/slug-edge-cases` 分支，改了 `src/slug.mjs` 和 `test/slug.test.mjs`，提交为 `aa9198a6`。第二个 `fast` Worker 核对了这次提交的改动。下面的 JSONL 摘录省略了路由信息、会话 ID、路径和原始工具消息。
 
-```jsonl
+```json
 {"event":"init","role":"manager","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","generated_agents":["fast","standard"]}
 {"event":"tool_use","role":"manager","tool":"Agent","subagent_type":"fast","purpose":"fix and commit"}
 {"event":"persisted_execution","role":"fast","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","metered_responses":8,"final_stop":"end_turn"}

@@ -135,6 +135,7 @@ Set `category: essays`, `category: engineering`, or `category: guides` on every 
 | Check              | Command                                | When                                  |
 | ------------------ | -------------------------------------- | ------------------------------------- |
 | Build              | `pnpm run build`                       | Before committing significant changes |
+| Code fence language | `pnpm run validate:code-fences`       | On post commits and in CI              |
 | Blog category      | `pnpm run validate:category`          | On post commits and in CI              |
 | Chinese formatting | `pnpm run validate:zh-bold-source`     | Before committing Chinese posts       |
 | Auto-fix Chinese   | `pnpm run validate:zh-bold-source:fix` | To fix formatting issues              |

@@ -44,6 +44,14 @@ if ! git diff --cached --quiet -- 'blog/*.md' 'blog/*.mdx' \
   node scripts/validate-category.js || failed=1
 fi
 
+# --- Code fence languages (both locales) -------------------------------------
+if ! git diff --cached --quiet -- 'blog/*.md' 'blog/*.mdx' \
+    'i18n/zh/docusaurus-plugin-content-blog/*.md' \
+    'i18n/zh/docusaurus-plugin-content-blog/*.mdx' \
+    'scripts/validate-code-fences.js'; then
+  node scripts/validate-code-fences.js || failed=1
+fi
+
 # --- Figure type sizes -----------------------------------------------------
 # One PNG is delivered at 358px and 738px; checking one end is what produced
 # both the 5px and the 36px failures.
