@@ -8,7 +8,7 @@
 
 - Adds Worker presets and a setup guide for Claude Code, Codex, OpenRouter, and the direct DeepSeek API. T3 is optional for local delegation and adds cross-provider delegation. The OpenRouter preset is new, and budget limits may be approximate. [Provider setup guide](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
 - Clarifies the authority of delegated Worker assignments and reports available updates in `awb status`. Updating removes stock copies of the retired public Storybook review and Expo app-build skills and keeps edited or unverified copies.
-- Adds an English and Simplified Chinese docs site with installation, first delegated task, and one-plan guides. The site deploys separately from npm.
+- Adds an English and Simplified Chinese docs site with installation, first delegated task, and one-plan guides: [English installation guide](https://awb.onsager.ai/docs/install) and [简体中文安装指南](https://awb.onsager.ai/zh/docs/install). The site deploys separately from npm.
 - Adds a UTC ETA to the `WB_MSG` footer contract for `kind=plan` messages that commit to future delivery. A missing or invalid ETA triggers a warning and the message still goes through.
 
 ## 2. X long post
@@ -20,7 +20,7 @@ Four changes across v0.3.0 and v0.3.1:
 1. Antigravity Managers can set limits per native run. AWB also clarifies native and delegated Worker assignments. The existing hook continues enforcing Worker queue and schedule rules.
 2. Pick a preset for Claude Code or Codex. Claude Code also has presets for OpenRouter and the direct DeepSeek API. T3 adds cross-provider delegation and is optional for local use.
 3. Check for available updates with `awb status`. The update removes stock copies of the retired public Storybook review and Expo app-build skills and keeps edited or unverified copies.
-4. The new English and Simplified Chinese docs cover installation, a first delegation, and running one plan. Plan messages that commit to delivery now include a UTC ETA in the `WB_MSG` footer. AWB warns if the ETA is missing or invalid and still delivers the message.
+4. The new English and Simplified Chinese docs cover installation, a first delegation, and running one plan: https://awb.onsager.ai/docs/install and https://awb.onsager.ai/zh/docs/install. Plan messages that commit to delivery now include a UTC ETA in the `WB_MSG` footer. AWB warns if the ETA is missing or invalid and still delivers the message.
 
 The OpenRouter preset is new, and budget limits may be approximate. Details: https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md
 
@@ -34,7 +34,9 @@ Announcement: <BLOG_URL>
 
 GitHub Releases: https://github.com/onsager-ai/agent-workbench/releases
 
-Setup and provider options: https://github.com/onsager-ai/agent-workbench/blob/main/README.md
+Setup: https://awb.onsager.ai/docs/install
+
+Provider options: https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md
 
 ### Optional line if paired with an X Article
 
@@ -46,7 +48,7 @@ Read the X Article: <X_ARTICLE_URL>
 | --- | --- |
 | [GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases) | Put the combined summary and upgrade commands in the v0.3.1 release notes. Link to the v0.3.0 notes for readers catching up. |
 | [npm](https://www.npmjs.com/package/@onsager/awb) and `awb status` | v0.3.1 is live on npm as `latest`. For existing users, point to `awb status` and `awb update`. |
-| Bilingual documentation site | After both localized install pages show the new pin, link the localized docs and propose setting the GitHub repository’s `homepageUrl` to the English docs root. Until then, use the [GitHub repository](https://github.com/onsager-ai/agent-workbench) and [README](https://github.com/onsager-ai/agent-workbench/blob/main/README.md). |
+| Bilingual documentation site | Both localized install pages show the new pin. Link to the [English installation guide](https://awb.onsager.ai/docs/install) and [简体中文安装指南](https://awb.onsager.ai/zh/docs/install); propose setting the GitHub repository’s `homepageUrl` to the English docs root. |
 | [skills.sh](https://skills.sh/onsager-ai/agent-workbench) | Link the public skills catalog for discovery. Use the npm setup instructions for the full AWB setup. |
 | marvinzhang.dev and X | List the English and Chinese posts on the same day so they appear in the blog and RSS feeds. Share the long post on X with the live announcement URL. GitHub Discussions and WeChat are skipped for this launch. Cover A with the official AWB mark is approved. |
 | [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues) | Route support and bug reports to Issues. GitHub Discussions are skipped for this launch. |
@@ -61,5 +63,5 @@ Read the X Article: <X_ARTICLE_URL>
 
 - [x] v0.3.1 is live on GitHub Releases and npm as `latest=0.3.1`; release notes match the published tag.
 - [x] Cover A with the official AWB mark is approved.
-- [ ] Confirm the post-v0.3.1 docs pin deployment (PR #370), then add the English docs URL to the English post and X long post and the Chinese docs URL to the Chinese post. AWB links remain held until deployment is confirmed.
-- [ ] Complete Duhem QA. These are the only remaining gates before the Friday, December 11 listing. GitHub Discussions and WeChat are skipped for this launch.
+- [x] Post-v0.3.1 docs pin deployment confirmed via [PR #370](https://github.com/onsager-ai/agent-workbench/pull/370) at `1c539fc4eb47bd1ad619dc761d89ca1ebcc639bc`; canonical English and Chinese installation links are in the posts and X long post.
+- [ ] List both posts on Friday, December 11 (`unlisted: false`) and complete Duhem QA on the final listed pages. These are the only remaining gates. GitHub Discussions and WeChat are skipped for this launch.

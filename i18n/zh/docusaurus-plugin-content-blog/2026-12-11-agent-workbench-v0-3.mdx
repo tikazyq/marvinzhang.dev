@@ -11,7 +11,7 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-用 Claude Code 或 Codex 委派任务时，现在可以按手头的账号选一套 Worker 预设。Agent Workbench（AWB）v0.3 还支持为 Antigravity Manager 的每次原生运行单独设限，并通过 `awb status` 查看有没有更新。新文档站有英文和简体中文版，从安装讲到第一次委派任务，再到用 AWB 跑完一份计划。
+用 Claude Code 或 Codex 委派任务时，现在可以按手头的账号选一套 Worker 预设。Agent Workbench（AWB）v0.3 还支持为 Antigravity Manager 的每次原生运行单独设限，并通过 `awb status` 查看有没有更新。[英文和简体中文安装文档](https://awb.onsager.ai/zh/docs/install)从安装讲到第一次委派任务，再到用 AWB 跑完一份计划。
 
 {/* truncate */}
 
@@ -44,7 +44,7 @@ Claude Code 的 OpenRouter 预设给两档 Worker 都选了 `deepseek/deepseek-v
 
 先准备好 Node.js 22.20 或更高版本、Git，以及已登录的 Claude Code 或 Codex CLI。要用 Codex 的钩子，CLI 需要 0.141 或更高版本。
 
-v0.3.1 已在 [npm](https://www.npmjs.com/package/@onsager/awb) 上线。首次安装可以指定该版本。省略版本号会安装 npm 上的当前版本，也可以明确指定 v0.3.0。
+首次安装可以先看 [AWB 安装指南](https://awb.onsager.ai/zh/docs/install)，再指定 v0.3.1。该版本已在 [npm](https://www.npmjs.com/package/@onsager/awb) 上线。省略版本号会安装 npm 上的当前版本，也可以明确指定 v0.3.0。
 
 ```bash
 npx @onsager/awb@0.3.1 setup
@@ -69,4 +69,4 @@ awb update
 
 更新后请重启正在运行的会话。安装程序会保留由 AWB 管理的区块之外的个人内容，也不会写入 Codex 的钩子信任设置。v0.3.1 停用了公开的 Storybook 审查和 Expo 应用构建技能。更新时会清理已安装的原版技能，你改过的或无法确认的副本会保留。
 
-要试一次完整的委派，可以照着[《用 Agent Workbench 搭建自己的 Agent 团队》](/blog/run-your-own-agent-team-with-agent-workbench)做。安装说明也在 [README](https://github.com/onsager-ai/agent-workbench/blob/main/README.md) 里。想找技能可以去 [skills.sh](https://skills.sh/onsager-ai/agent-workbench)，遇到问题可以到 [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues) 反馈。
+要试一次完整的委派，可以照着[《用 Agent Workbench 搭建自己的 Agent 团队》](/blog/run-your-own-agent-team-with-agent-workbench)做。想找技能可以去 [skills.sh](https://skills.sh/onsager-ai/agent-workbench)，遇到问题可以到 [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues) 反馈。
