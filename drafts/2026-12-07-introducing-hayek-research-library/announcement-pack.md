@@ -35,9 +35,15 @@ Title: Hayek: A Public Library of Engineering Briefings for Multi-Agent Teams
 
 Paste-ready URL: https://www.marvinzhang.dev/x/introducing-hayek-research-library-en.html
 
+HTML SHA-256: `efb5c793374b2cba567f52ea97ad5bca507a5605bae07cbe27d7d76966ddc766`
+
 The standardized ending links the blog post as the original and the public library at https://hayek.onsager.ai/. The article includes the two English screenshots listed below. Cover status: committed at `static/img/blog/2026-12-07-introducing-hayek-research-library/cover.png` — 1672 × 941, SHA-256 `ee17e97b5a86c0fe61d4306ea7e59064ff1db1fde08de014c02ea1726d432c0c`; zero internal names.
 
 ## WeChat（中文）
+
+粘贴页：https://www.marvinzhang.dev/wechat/introducing-hayek-research-library.html
+
+HTML SHA-256: `289ac524090674907033aa239de8a9fcff42a43d4493d00d35641a0bb6eaf044`
 
 标题：Hayek 上线：面向多 Agent 工程团队的公开技术简报库
 
