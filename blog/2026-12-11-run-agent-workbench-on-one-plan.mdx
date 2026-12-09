@@ -2,7 +2,7 @@
 category: guides
 slug: run-agent-workbench-on-one-plan
 title: "Run Agent Workbench on One Plan: A Hands-On Walkthrough"
-description: "Follow a real ChatGPT and Codex run from Worker delegation to a tested Git commit, with setup recipes for Claude Code and OpenRouter."
+description: "Three live Agent Workbench runs on the same bug fix: tested commits with ChatGPT Codex and Claude Code via a gateway, plus OpenRouter delegation, a Worker output limit, and a pricing caveat."
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "deepseek", "workflow"]
 date: 2026-12-11
@@ -10,13 +10,13 @@ unlisted: true
 image: /img/blog/run-agent-workbench-on-one-plan/cover.png
 ---
 
-Use one account to run Agent Workbench (AWB) from a bug report to a Git commit. You’ll give a Manager a small Node.js fix, watch it hand the edit to a Worker, then check the patch it commits. This walkthrough verifies the full loop on an existing ChatGPT subscription with Codex. Claude Pro or Max and OpenRouter are two more ways to run the same task with Claude Code. Their live results are pending.
+Use one account to run Agent Workbench (AWB) on a small Node.js fix. I ran the same `slugcheck` task three ways. Codex on a ChatGPT subscription and Claude Code via an Anthropic-compatible gateway both produced tested Git commits. AWB’s commit hook fired during the Claude Code run. Claude Code also delegated through a forwarding proxy to OpenRouter, where the Worker hit its output limit and the CLI priced usage far above OpenRouter’s published rates.
 
 {/* truncate */}
 
 I chose OpenRouter for the third path in place of a direct DeepSeek API account. A single key gives Claude Code an Anthropic-compatible endpoint at `https://openrouter.ai/api` and access to the tool-calling DeepSeek V4 Flash and Pro models in AWB’s `openrouter-claude-code.yml` preset. [AWB’s OpenRouter setup guide](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code)
 
-The Manager is the session you prompt. It assigns the edit to a Worker subagent, reviews the diff, and commits the result. Codex and Claude Code each have native subagents for this workflow. For the broader setup, see [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). For cross-provider delegation, see [T3 Code: The VS Code of the AI Agent Era](/blog/t3-code-the-vs-code-of-the-ai-agent-era).
+The Manager is the session you prompt. It assigns the edit to a Worker subagent, reviews the diff, and makes sure the result gets committed. Codex and Claude Code each have native subagents for this workflow. For the broader setup, see [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). For cross-provider delegation, see [T3 Code: The VS Code of the AI Agent Era](/blog/t3-code-the-vs-code-of-the-ai-agent-era).
 
 ## The shared benchmark task in `slugcheck`
 
@@ -255,7 +255,6 @@ Baseline output
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
-ℹ todo 0
 ℹ duration_ms 91.081391
 ```
 
@@ -273,7 +272,6 @@ Output for the committed files
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
-ℹ todo 0
 ℹ duration_ms 105.642192
 ```
 
@@ -293,7 +291,7 @@ Cached tokens accounted for about **90.8%** of the input. The Manager counts cam
 4. A wrapper script dropped the piped prompt and Codex exited with `No prompt provided via stdin.` Passing the prompt as a positional argument fixed the launch.
 5. The sandbox needed write access to the fixture’s external Git metadata for the commit. Use `--add-dir` for that Git directory if it lives outside your workspace.
 
-## Run 2 · Claude Pro or Max with Claude Code (pending)
+## Run 2 · Claude Code with claude-pro-max.yml (tested via gateway)
 
 ### Install the preset and sign in
 
@@ -314,24 +312,156 @@ claude
 
 After signing in, paste the shared Manager prompt into Claude Code from the fixture directory.
 
-### Live evidence
+### Gateway run · tested commit
 
-{/* <!-- TODO: Run #2 live evidence --> */}
+I used Claude Code 2.1.339 and AWB 0.3.0 with `claude-pro-max.yml` pinned at `d66f6808`. The generated agents mapped `haiku` to `claude-haiku-5-5` and `sonnet` to `claude-sonnet-5-5`. The recorded invocation used a local Anthropic-compatible gateway for authentication and metering. It ran outside personal Claude Pro or Max login.
 
-:::note
+```sh
+claude -p --output-format stream-json --verbose \
+  --permission-mode bypassPermissions --model sonnet \
+  --max-budget-usd 0.60 "$manager_prompt"
+```
 
-[Pending live run #2]
+The Sonnet 5.5 Manager assigned the implementation and regression tests to Haiku 5.5. That Worker finished in 13.97 s with 5 tool uses. When the Manager tried to commit, AWB’s `PreToolUse` hook blocked the command even in headless `bypassPermissions` mode. The Manager handed branch creation and the commit to a second Haiku 5.5 Worker, which finished in 9.01 s with 1 tool use. Here are selected JSONL events with session IDs and routing details removed. The hook line summarizes the observed block.
 
-- Verified authentication and billing path (Claude Pro or Max login or Anthropic-compatible gateway).
-- Exact CLI command and native delegation trace.
-- Committed diff and `node --test` output.
-- Elapsed time and Manager and Worker token breakdown.
-- Rough single-run cost and billing basis.
-- Setup or execution hitches observed.
+```jsonl
+{"event":"manager init","model":"claude-sonnet-5-5 via gateway alias"}
+{"event":"tool_use","name":"Agent","subagent_type":"haiku"}
+{"event":"task_started","task_type":"local_agent"}
+{"event":"task_notification","status":"completed","duration_ms":13966,"tool_uses":5}
+{"event":"PreToolUse","command":"git commit","outcome":"blocked"}
+{"event":"tool_use","name":"Agent","subagent_type":"haiku"}
+{"event":"task_started","task_type":"local_agent"}
+{"event":"task_notification","status":"completed","duration_ms":9013,"tool_uses":1}
+```
 
-:::
+The second Worker committed `71de5e73` on `fix/slug-edge-cases`. Here is the committed diff against the fixture baseline.
 
-## Run 3 · OpenRouter with Claude Code (pending)
+```diff
+diff --git a/src/slug.mjs b/src/slug.mjs
+index c3781fb..e99941e 100644
+--- a/src/slug.mjs
++++ b/src/slug.mjs
+@@ -3,7 +3,7 @@ export function toSlug(title) {
+   return title
+     .toLowerCase()
+     .replace(/\./g, "-")
+-    .replace(/[^a-z\s-]/g, "")
++    .replace(/[^a-z0-9\s-]/g, "")
+     .trim()
+     .replace(/[\s-]+/g, "-")
+     .replace(/^-+|-+$/g, "");
+@@ -34,8 +34,8 @@ export function validateFrontmatter(mdx) {
+     const value = match[1].trim();
+     const slug = value.replace(/^(["'])(.*)\1$/, "$2");
+
+-    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+-      return { ok: false, error: "Invalid slug" };
++    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
++      return { ok: false, error: "Invalid slug", line: index + 1 };
+     }
+
+     return { ok: true, slug };
+diff --git a/test/slug.test.mjs b/test/slug.test.mjs
+index d2668af..c44516a 100644
+--- a/test/slug.test.mjs
++++ b/test/slug.test.mjs
+@@ -6,6 +6,10 @@ test("converts an ASCII title to lowercase words separated by hyphens", () => {
+   assert.equal(toSlug("  Hello   World  "), "hello-world");
+ });
+
++test("keeps digits when converting a title", () => {
++  assert.equal(toSlug("v0.1.0 Release"), "v0-1-0-release");
++});
++
+ test("accepts a letter-only slug in opening frontmatter", () => {
+   assert.deepEqual(validateFrontmatter("---\nslug: hello-world\n---\n# Hello"), {
+     ok: true,
+@@ -13,8 +17,31 @@ test("accepts a letter-only slug in opening frontmatter", () => {
+   });
+ });
+
++test("accepts slugs with digits, including digit-only segments", () => {
++  assert.deepEqual(validateFrontmatter("---\nslug: v0-1-0\n---"), {
++    ok: true,
++    slug: "v0-1-0",
++  });
++  assert.deepEqual(validateFrontmatter("---\nslug: 2024-10\n---"), {
++    ok: true,
++    slug: "2024-10",
++  });
++  assert.deepEqual(validateFrontmatter("---\nslug: 123\n---"), {
++    ok: true,
++    slug: "123",
++  });
++});
++
+ test("rejects a slug with an empty segment", () => {
+   const result = validateFrontmatter("---\nslug: hello--world\n---");
+   assert.equal(result.ok, false);
+   assert.equal(result.error, "Invalid slug");
++  assert.equal(result.line, 2);
++});
++
++test("reports the one-based line of the slug field", () => {
++  assert.deepEqual(
++    validateFrontmatter("---\ntitle: Hello\nslug: hello--world\n---\n# Hello"),
++    { ok: false, error: "Invalid slug", line: 3 },
++  );
+ });
+```
+
+A separate build host ran `node --test` against fresh exports. The baseline passed 3/3 and the committed files passed 6/6. The excerpts below show the test names, counts, and timings.
+
+Baseline
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.131819ms)
+✔ accepts a letter-only slug in opening frontmatter (0.944565ms)
+✔ rejects a slug with an empty segment (0.265338ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 91.74492
+```
+
+Committed files
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.062995ms)
+✔ keeps digits when converting a title (0.225553ms)
+✔ accepts a letter-only slug in opening frontmatter (0.975176ms)
+✔ accepts slugs with digits, including digit-only segments (0.26456ms)
+✔ rejects a slug with an empty segment (0.176664ms)
+✔ reports the one-based line of the slug field (1.306166ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 91.361728
+```
+
+### Timing, usage, and setup hitches
+
+The last stdout write came **40.38 s** after launch, a lower bound on wall time. The Zsh wrapper used a reserved variable after Claude returned, so it missed the exact exit time and status. Persisted Manager records span 40.26 s, and all three CLI result events reported success.
+
+| Session | Requests | Input tokens | Cache read | Cache write | Output tokens | Gateway ledger |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Manager, Sonnet 5.5 | 8 | 129,020 | 0 | 0 | 896 | $0.2670 |
+| Haiku 5.5, edits and tests | 4 | 50,580 | 0 | 0 | 1,300 | $0.0057 |
+| Haiku 5.5, branch and commit | 2 | 23,152 | 0 | 0 | 624 | $0.0026 |
+| Total | 14 | 202,752 | 0 | 0 | 2,820 | **$0.2753** |
+
+Claude Code’s list-price estimate and the gateway ledger both came to $0.2753 at the precision shown. The upstream invoice was unavailable.
+
+An existing `awb` launcher on `PATH` pointed at the regular home and collided with setup. Running the installed setup script with a clean `PATH` and an explicit temporary home completed the isolated install.
+
+## Run 3 · OpenRouter with Claude Code (tested via forwarding proxy)
 
 ### Install the preset and configure the endpoint
 
@@ -360,31 +490,35 @@ claude
 
 After choosing a Manager model, paste the shared prompt into Claude Code from the fixture directory.
 
-### Live evidence
+### What the forwarding proxy run showed
 
-{/* <!-- TODO: Run #3 live evidence --> */}
+The recipe above connects directly to OpenRouter. For the live benchmark, Claude Code 2.1.339 connected to a local forwarding proxy to OpenRouter. The proxy required its own prefix on top of the OpenRouter model IDs, so the generated agent files and Manager selector used prefixed names.
 
-:::note
+Three small Messages API probes with `max_tokens: 128` each returned a valid `tool_use` block over OpenRouter’s Anthropic-compatible bridge. They covered `deepseek/deepseek-v4-pro-0813`, `deepseek/deepseek-v4-flash-0731`, and `deepseek/deepseek-v4.1-flash-1017`. The probes cost about $0.0003 at OpenRouter catalog rates.
 
-[Pending live run #3]
+1. **V4 Pro as Manager.** `deepseek/deepseek-v4-pro-0813` returned HTTP 200 in 2.21 s. It used 13,722 input tokens and 154 output tokens, returned introductory text with zero tool calls, and left `slugcheck` unchanged. Claude Code estimated $0.058 using its unknown-model rate.
+2. **V4.1 Flash as Manager, V4 Flash as Worker.** `deepseek/deepseek-v4.1-flash-1017` called Claude Code’s native `Agent` tool for the L1 `fast` Worker on `deepseek/deepseek-v4-flash-0731`. AWB’s pre-tool hook also blocked an inspection command. The Worker created `fix/slug-edge-cases`, then repeated text in its fourth metered response until it hit the **32,000-token `max_tokens` limit**. Claude Code stopped the task after 181.03 s with exit code 0. Git showed no file edits or task commit. The unchanged baseline still passed 3/3 tests on a separate build host.
 
-- Connection route (direct to OpenRouter or through an additional proxy).
-- Exact CLI command and native delegation trace.
-- Committed diff and `node --test` output.
-- Elapsed time and Manager and Worker token breakdown.
-- Rough single-run cost and billing basis.
-- Setup or execution hitches observed.
+### Claude Code’s unknown-model estimate
 
-:::
+| Session in the second invocation | Uncached input | Cached input | Output | Claude Code estimate | OpenRouter catalog estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V4.1 Flash Manager | 15,667 | 61,440 | 3,892 | $0.1528 | $0.00115 |
+| V4 Flash Worker | 12,029 | 40,192 | 36,055 | $0.7773 | $0.01169 |
+| Total | 27,696 | 101,632 | 39,947 | **$0.93** | **$0.013** |
+
+Claude Code marked the pricing `costBasis: unknown`. Its estimate used fallback rates of $4 for uncached input, $0.20 for cached input, and $20 for output per million tokens. The single 32,000-token streaming response accounted for $0.64 at those rates and pushed the CLI estimate past `--max-budget-usd 0.45` mid-flight. The same metered usage comes to roughly $0.013 at OpenRouter’s public catalog rates, or $0.0085–$0.0146 across the serving provider’s published endpoint rates. The upstream invoice was unavailable. [OpenRouter model catalog](https://openrouter.ai/api/v1/models) · [V4.1 Flash endpoints](https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints) · [V4 Flash endpoints](https://openrouter.ai/api/v1/models/deepseek/deepseek-v4-flash-0731/endpoints)
+
+Before an unattended run, set a spend cap in the OpenRouter dashboard. Treat Claude Code’s budget flag as a secondary control for custom models. Smoke-test the exact L1 Worker on a tiny fixture. Here V4.1 Flash delegated successfully, and V4 Flash handled the tool probe before looping on the longer task. Keep `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` set and check which model names your proxy accepts.
 
 ## Which plan should I pick?
 
 | Plan and billing | Manager → Worker tiers | Measured time on `slugcheck` | Tokens and rough cost | Best fit | Main tradeoff |
 | --- | --- | --- | --- | --- | --- |
 | ChatGPT Plus or Pro subscription | Codex `gpt-6.2-sol` → L1 `gpt-6-luna`, L2 `gpt-6.2-sol` | 62.47 s total, 28.4 s for the L1 Worker | 512,130 input, 2,519 output, $0 marginal API spend | Existing ChatGPT subscribers | Work draws on plan usage |
-| Claude Pro or Max subscription | Claude Code → L1 Haiku, L2 Sonnet | Pending live run | Pending live run | Existing Claude subscribers | Work draws on plan usage |
-| OpenRouter pay-as-you-go | Claude Code with a selected Manager model → DeepSeek V4 Flash (L1), DeepSeek V4 Pro (L2) | Pending live run | Pending live run | Occasional runs or a choice of models | Per-token charges and endpoint configuration |
+| Claude Pro or Max recipe, tested via Anthropic-compatible gateway | Sonnet 5.5 → two Haiku 5.5 Workers | ≥40.38 s, tested commit | 202,752 input, 2,820 output, $0.2753 CLI and gateway ledger | Existing Claude subscribers | Verify which account or gateway meters usage |
+| OpenRouter pay-as-you-go, tested via forwarding proxy | V4 Pro on the first call, V4.1 Flash → V4 Flash on the second | 2.21 s for the text-only call, 181.03 s for the delegated task, branch only | First call $0.058 CLI estimate. Second call 27,696 uncached, 101,632 cached, 39,947 output, $0.93 CLI estimate and about $0.013 catalog estimate | Occasional runs or a choice of models | Per-token charges, proxy model naming, and Worker preflight |
 
-If you already pay for ChatGPT, start with Codex. You have a working command and a patch to compare against. If you already work in Claude Code on Pro or Max, start with that preset and check the login and billing path before comparing runs. Pick OpenRouter if you want usage-based billing or want to try the DeepSeek V4 Worker tiers. A single Codex run gives you a reproduction target. Comparing speed or cost across the three paths needs the two remaining runs.
+If you already pay for ChatGPT, start with Codex and compare your patch against Run 1. If you use Claude Pro or Max, start with the Claude preset and verify your login before using the gateway benchmark as a reference. Pick OpenRouter for usage-based billing or a choice of models, and check that your Worker can finish the fixture under the spend cap you set in OpenRouter.
 
 For a look at how the same Manager and Worker roles work across more sessions, see [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve).
