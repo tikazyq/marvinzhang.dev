@@ -24,7 +24,7 @@ unlisted: true
 | [v0.3.0](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.0) | 支持对 Antigravity Manager 的每次原生运行设限，并把原生 Worker 的任务交接说明写得更清楚。原有钩子（hook）继续执行 Worker 的排队和调度规则。 |
 | v0.3.1 | 增加 Worker 预设和配置指南。`awb status` 会提示可用更新，委派后的任务权限也有了更明确的说明。停用两项公开技能。承诺交付的计划消息要写明预计时间（UTC）。双语文档站与 npm 包分别部署。 |
 
-v0.3.0 于 2026 年 12 月 8 日 16:07 UTC 发布。截至撰稿时，v0.3.1 仍在准备中。当前版本以 [GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases) 为准。
+v0.3.0 于 2026 年 12 月 8 日 16:07 UTC 发布。v0.3.1 已于 2026 年 12 月 9 日发布，现已上线 [GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) 和 npm，包名为 `@onsager/awb@0.3.1`。
 
 ### 按账号选一套预设
 
@@ -42,7 +42,7 @@ Claude Code 的 OpenRouter 预设给两档 Worker 都选了 `deepseek/deepseek-v
 
 先准备好 Node.js 22.20 或更高版本、Git，以及已登录的 Claude Code 或 Codex CLI。要用 Codex 的钩子，CLI 需要 0.141 或更高版本。
 
-等 v0.3.1 在 [npm](https://www.npmjs.com/package/@onsager/awb) 上线后，首次安装可以指定该版本。省略版本号会安装 npm 上的当前版本，也可以明确指定 v0.3.0。
+v0.3.1 已在 [npm](https://www.npmjs.com/package/@onsager/awb) 上线。首次安装可以指定该版本。省略版本号会安装 npm 上的当前版本，也可以明确指定 v0.3.0。
 
 ```bash
 npx @onsager/awb@0.3.1 setup
