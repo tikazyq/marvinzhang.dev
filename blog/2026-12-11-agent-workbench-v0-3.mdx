@@ -32,6 +32,8 @@ The [provider setup guide](https://github.com/onsager-ai/agent-workbench/blob/ma
 
 The OpenRouter preset for Claude Code selects `deepseek/deepseek-v4.1-flash-1017` for both Worker tiers, L1 (fast) and L2 (standard). The launch example selects the same model for the parent session and sets `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`.
 
+### Known gaps
+
 The live run exercised L1 through a forwarding proxy. Hosted CI checked the generated L2 configuration. Live testing for the direct OpenRouter endpoint and L2 remains pending. Claude Code can fall back to estimated pricing for unknown models, so `--max-budget-usd` can stop a run early or overshoot.
 
 ### Make delivery commitments explicit

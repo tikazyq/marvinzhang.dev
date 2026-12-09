@@ -32,6 +32,8 @@ v0.3.0 于 2026 年 12 月 8 日 16:07 UTC 发布。v0.3.1 已于 2026 年 12 �
 
 Claude Code 的 OpenRouter 预设给两档 Worker 都选了 `deepseek/deepseek-v4.1-flash-1017`，分别是 L1（快速）和 L2（标准）。示例也用同一个模型启动父会话，并设置 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`。
 
+### 已知限制
+
 实测通过转发代理跑通了 L1。托管的持续集成（CI）检查了生成的 L2 配置。直连 OpenRouter 和实际运行 L2 还有待验证。Claude Code 遇到不认识的模型时，可能用估算价格计算费用，所以 `--max-budget-usd` 可能提前叫停，也可能超出设定额度。
 
 ### 承诺交付就写明预计时间
