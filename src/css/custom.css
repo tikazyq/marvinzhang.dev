@@ -345,3 +345,39 @@ article > header .row > .col > .avatar .avatar__intro > small {
 article > header .row > .col > .avatar .avatar__intro > :last-child:empty {
   display: none;
 }
+
+.theme-figure-dark {
+  display: none;
+}
+
+[data-theme='dark'] .theme-figure-light {
+  display: none;
+}
+
+[data-theme='dark'] .theme-figure-dark {
+  display: block;
+}
+
+.infographic-frame,
+.wechat-crop-frame {
+  width: 100%;
+  margin: 1.5rem auto;
+}
+
+.infographic-frame {
+  max-width: 480px;
+}
+
+.wechat-crop-frame {
+  max-width: 680px;
+}
+
+.infographic-frame img,
+.wechat-crop-frame img {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+}
