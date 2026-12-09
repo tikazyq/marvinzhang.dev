@@ -1,6 +1,6 @@
 const {readFileSync} = require('node:fs');
+const {escapeMarkdownHeadingIds} = require('@docusaurus/utils');
 const {globSync} = require('glob');
-const matter = require('gray-matter');
 
 const posts = [
   'blog/**/*.{md,mdx}',
@@ -8,27 +8,34 @@ const posts = [
 ];
 
 async function main() {
-  const {fromMarkdown} = await import('mdast-util-from-markdown');
+  const [{createProcessor}, {default: frontmatter}, {default: comment}] = await Promise.all([
+    import('@mdx-js/mdx'),
+    import('remark-frontmatter'),
+    import('@slorber/remark-comment'),
+  ]);
+  const markdown = createProcessor({format: 'md', remarkPlugins: [frontmatter]});
+  const mdx = createProcessor({format: 'mdx', remarkPlugins: [frontmatter, comment]});
   const files = globSync(posts, {nodir: true}).sort();
 
   for (const file of files) {
     const source = readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
-    const {content} = matter(source);
-    const frontmatterLines = (source.slice(0, source.length - content.length).match(/\r\n|\r|\n/g) || []).length;
+    const isMdx = file.endsWith('.mdx');
+    const content = isMdx ? escapeMarkdownHeadingIds(source) : source;
+    const parser = isMdx ? mdx : markdown;
 
     function check(node) {
       if (node.type === 'code' && !node.lang) {
         const {offset, line} = node.position.start;
-        // An indented code block also has no language, but has no opening fence.
+        // Indented code has no language or opening fence.
         if (/^(?:`{3,}|~{3,})/.test(content.slice(offset))) {
-          console.error(`${file}:${frontmatterLines + line}: code fence needs a language (use text for plain text).`);
+          console.error(`${file}:${line}: code fence needs a language (use text for plain text).`);
           process.exitCode = 1;
         }
       }
       node.children?.forEach(check);
     }
 
-    check(fromMarkdown(content));
+    check(parser.parse({path: file, value: content}));
   }
 
   if (!process.exitCode) {
@@ -37,6 +44,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error);
+  console.error(String(error));
   process.exitCode = 1;
 });

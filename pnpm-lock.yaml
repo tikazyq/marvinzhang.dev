@@ -75,18 +75,21 @@ importers:
       '@docusaurus/types':
         specifier: 3.8.1
         version: 3.8.1(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@mdx-js/mdx':
+        specifier: 3.1.1
+        version: 3.1.1
       '@mermaid-js/mermaid-cli':
         specifier: ^11.10.1
         version: 11.10.1(@babel/core@7.28.3)(@babel/template@7.27.2)(@types/react@19.1.12)(puppeteer@24.20.0(typescript@5.6.3))
+      '@slorber/remark-comment':
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/react':
         specifier: 19.1.12
         version: 19.1.12
       glob:
         specifier: ^11.0.3
         version: 11.0.3
-      mdast-util-from-markdown:
-        specifier: 2.0.2
-        version: 2.0.2
       playwright:
         specifier: ^1.55.0
         version: 1.55.0
@@ -96,6 +99,9 @@ importers:
       puppeteer:
         specifier: ^24.20.0
         version: 24.20.0(typescript@5.6.3)
+      remark-frontmatter:
+        specifier: 5.0.0
+        version: 5.0.0
       typescript:
         specifier: ~5.6.2
         version: 5.6.3
