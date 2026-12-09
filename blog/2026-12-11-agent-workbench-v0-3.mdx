@@ -11,7 +11,7 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-Agent Workbench (AWB) v0.3 gives you a starting configuration for the coding tools you already use. Pick a Worker preset for Claude Code or Codex, check for updates with `awb status`, and set limits per native Antigravity Manager run. The new English and Simplified Chinese docs walk through installation, your first delegated task, and running one plan.
+Agent Workbench (AWB) v0.3 gives you a starting configuration for the coding tools you already use. Pick a Worker preset for Claude Code or Codex, check for updates with `awb status`, and set limits per native Antigravity Manager run. The new [English and Simplified Chinese docs](https://awb.onsager.ai/docs/install) walk through installation, your first delegated task, and running one plan.
 
 {/* truncate */}
 
@@ -44,7 +44,7 @@ When a workflow message marked `kind=plan` commits to future delivery, include a
 
 You need Node.js 22.20+, Git, and a signed-in Claude Code or Codex CLI. Codex hooks require Codex CLI 0.141 or newer.
 
-For a fresh setup, pin v0.3.1, now live on [npm](https://www.npmjs.com/package/@onsager/awb). Use the unpinned command to install the current npm release, or pin v0.3.0 if you need that version.
+For step-by-step setup instructions, see the [AWB installation guide](https://awb.onsager.ai/docs/install). For a fresh setup, pin v0.3.1, now live on [npm](https://www.npmjs.com/package/@onsager/awb). Use the unpinned command to install the current npm release, or pin v0.3.0 if you need that version.
 
 ```bash
 npx @onsager/awb@0.3.1 setup
@@ -69,4 +69,4 @@ awb update
 
 Restart running sessions after updating. Setup preserves personal text outside its managed blocks and never writes Codex hook trust. The v0.3.1 update retires the public Storybook review and Expo app-build skills. It removes stock installed copies and preserves edited copies or copies it cannot verify.
 
-For your first delegation, follow [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). You can also find setup instructions in the [README](https://github.com/onsager-ai/agent-workbench/blob/main/README.md), browse the skills on [skills.sh](https://skills.sh/onsager-ai/agent-workbench), or report a problem in [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues).
+For your first delegation, follow [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). Browse the skills on [skills.sh](https://skills.sh/onsager-ai/agent-workbench), or report a problem in [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues).
