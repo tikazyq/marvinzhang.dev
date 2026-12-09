@@ -1,0 +1,70 @@
+---
+category: engineering
+slug: agent-workbench-v0-3
+title: "Agent Workbench v0.3：Worker 预设与更清楚的任务交接"
+description: "按账号选择 Worker 预设，为 Antigravity Manager 的单次运行设限，并在命令行查看 AWB 是否有更新。"
+authors: [marvin]
+tags: [agents, development-tools, open-source]
+keywords: [Agent Workbench, AWB, Claude Code, Codex, OpenRouter, Worker 预设]
+date: 2026-12-11
+image: /img/blog/agent-workbench-v0-3/cover.png
+unlisted: true
+---
+
+用 Claude Code 或 Codex 委派任务时，现在可以按手头的账号选一套 Worker 预设。Agent Workbench（AWB）v0.3 还支持为 Antigravity Manager 的每次原生运行单独设限，并通过 `awb status` 查看有没有更新。新文档站有英文和简体中文版，从安装讲到第一次委派任务，再到用 AWB 跑完一份计划。
+
+{/* truncate */}
+
+在 AWB 里，Manager 负责规划和派任务，Worker 负责实现或审查具体的改动。[AWB 的介绍文章](/blog/introducing-agent-workbench)演示了怎么交接任务。团队扩大后，哪些事还得自己拿主意？我在[《从五个 AI Manager 到十二个》](/blog/from-five-ai-managers-to-twelve)里写过这个问题。
+
+## v0.3 有哪些变化
+
+| 版本 | 主要变化 |
+| --- | --- |
+| [v0.3.0](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.0) | 支持对 Antigravity Manager 的每次原生运行设限，并把原生 Worker 的任务交接说明写得更清楚。原有钩子（hook）继续执行 Worker 的排队和调度规则。 |
+| v0.3.1 | 增加 Worker 预设和配置指南。`awb status` 会提示可用更新，委派后的任务权限也有了更明确的说明。停用两项公开技能。承诺交付的计划消息要写明预计时间（UTC）。双语文档站与 npm 包分别部署。 |
+
+v0.3.0 于 2026 年 12 月 8 日 16:07 UTC 发布。截至撰稿时，v0.3.1 仍在准备中。当前版本以 [GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases) 为准。
+
+### 按账号选一套预设
+
+你可以用 Claude 订阅跑 Claude Code，用 ChatGPT 订阅跑 Codex，也可以让 Claude Code 接 OpenRouter 或直连 DeepSeek API。Claude Code 和 Codex 自己就能在本地启动原生 Worker。需要跨服务商委派时，可以接入 T3。具体步骤见 [Worker 配置指南](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)。
+
+Claude Code 的 OpenRouter 预设给两档 Worker 都选了 `deepseek/deepseek-v4.1-flash-1017`，分别是 L1（快速）和 L2（标准）。示例也用同一个模型启动父会话，并设置 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`。
+
+实测通过转发代理跑通了 L1。托管的持续集成（CI）检查了生成的 L2 配置。直连 OpenRouter 和实际运行 L2 还有待验证。Claude Code 遇到不认识的模型时，可能用估算价格计算费用，所以 `--max-budget-usd` 可能提前叫停，也可能超出设定额度。
+
+### 承诺交付就写明预计时间
+
+如果一条标记为 `kind=plan` 的消息承诺后续交付，就在末尾的 `WB_MSG` 里写上预计交付时间，统一用 UTC。时间漏填或格式有误时，检查会给出提示，消息仍会送达。
+
+## 安装和升级
+
+先准备好 Node.js 22.20 或更高版本、Git，以及已登录的 Claude Code 或 Codex CLI。要用 Codex 的钩子，CLI 需要 0.141 或更高版本。
+
+等 v0.3.1 在 [npm](https://www.npmjs.com/package/@onsager/awb) 上线后，首次安装可以指定该版本。省略版本号会安装 npm 上的当前版本，也可以明确指定 v0.3.0。
+
+```bash
+npx @onsager/awb@0.3.1 setup
+# 安装 npm 上的当前版本
+npx @onsager/awb setup
+# 指定 v0.3.0
+npx @onsager/awb@0.3.0 setup
+```
+
+已经装过 AWB 的话，用下面的命令刷新已安装的技能和配置。
+
+```bash
+awb update
+```
+
+如果当初用 npm 全局安装了 CLI，先更新 npm 包，再刷新配置。
+
+```bash
+npm install -g @onsager/awb@0.3.1
+awb update
+```
+
+更新后请重启正在运行的会话。安装程序会保留由 AWB 管理的区块之外的个人内容，也不会写入 Codex 的钩子信任设置。v0.3.1 停用了公开的 Storybook 审查和 Expo 应用构建技能。更新时会清理已安装的原版技能，你改过的或无法确认的副本会保留。
+
+要试一次完整的委派，可以照着[《用 Agent Workbench 搭建自己的 Agent 团队》](/blog/run-your-own-agent-team-with-agent-workbench)做。安装说明也在 [README](https://github.com/onsager-ai/agent-workbench/blob/main/README.md) 里。想找技能可以去 [skills.sh](https://skills.sh/onsager-ai/agent-workbench)，遇到问题可以到 [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues) 反馈。
