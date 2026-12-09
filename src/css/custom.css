@@ -160,11 +160,12 @@ pre.language-diff .token-line:has(> .token) {
   padding-inline: var(--ifm-pre-padding);
 }
 
-.language-diff .token-line:has(.token.deleted) {
+/* Prism can leave an empty token on the line after a change. */
+.language-diff .token-line:has(.token.deleted:not(:empty)) {
   background-color: var(--diff-deleted-bg);
 }
 
-.language-diff .token-line:has(.token.inserted) {
+.language-diff .token-line:has(.token.inserted:not(:empty)) {
   background-color: var(--diff-inserted-bg);
 }
 
