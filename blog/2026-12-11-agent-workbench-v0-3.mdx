@@ -24,13 +24,15 @@ AWB gives coding agents two roles. A Manager plans and delegates, and Workers im
 | [v0.3.0](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.0) | Adds per-native-run limits for Antigravity Managers and clarifies the wording of native Worker assignments. The existing hook still enforces Worker queue and schedule rules. |
 | v0.3.1 | Adds Worker presets and a provider setup guide, shows available updates in `awb status`, clarifies delegated Worker authority, and retires two public skills. Plan messages that commit to delivery carry a UTC ETA. The bilingual docs site deploys separately from npm. |
 
-v0.3.0 shipped on December 8, 2026 at 16:07 UTC. v0.3.1 is in preparation as of this draft. Check [GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases) for the current version.
+v0.3.0 shipped on December 8, 2026 at 16:07 UTC. v0.3.1 was published on December 9, 2026. It is [available on GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) and live on npm as `@onsager/awb@0.3.1`.
 
 ### Choose a preset for your account
 
 The [provider setup guide](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md) covers Claude Code with a Claude subscription, Codex with a ChatGPT subscription, and Claude Code with either OpenRouter or the direct DeepSeek API. Local Claude Code and Codex can run native Workers on their own. T3 is optional and adds cross-provider delegation.
 
 The OpenRouter preset for Claude Code selects `deepseek/deepseek-v4.1-flash-1017` for both Worker tiers, L1 (fast) and L2 (standard). The launch example selects the same model for the parent session and sets `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`.
+
+### Known gaps
 
 The live run exercised L1 through a forwarding proxy. Hosted CI checked the generated L2 configuration. Live testing for the direct OpenRouter endpoint and L2 remains pending. Claude Code can fall back to estimated pricing for unknown models, so `--max-budget-usd` can stop a run early or overshoot.
 
@@ -42,7 +44,7 @@ When a workflow message marked `kind=plan` commits to future delivery, include a
 
 You need Node.js 22.20+, Git, and a signed-in Claude Code or Codex CLI. Codex hooks require Codex CLI 0.141 or newer.
 
-Once v0.3.1 is live on [npm](https://www.npmjs.com/package/@onsager/awb), pin it for a fresh setup. Use the unpinned command to install the current npm release, or pin v0.3.0 if you need that version.
+For a fresh setup, pin v0.3.1, now live on [npm](https://www.npmjs.com/package/@onsager/awb). Use the unpinned command to install the current npm release, or pin v0.3.0 if you need that version.
 
 ```bash
 npx @onsager/awb@0.3.1 setup
