@@ -47,7 +47,7 @@ date: 2022-10-25T00:00:00.000Z
 
 为了使用 gRPC 框架，我们先创建 `go.mod` 并输入以下内容，并执行 `go mod download`。注意：对于国内的朋友，或许需要添加代理才能正常下载，可以先执行 `export GOPROXY=goproxy.cn,direct` 后再执行下载命令。
 
-```
+```go-module
 module go-distributed-system
 
 go 1.17
@@ -390,7 +390,7 @@ func main() {
 
 如果主节点启动成功，将会看到如下日志信息。
 
-```
+```text
 [GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
 
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
@@ -405,7 +405,7 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 
 如果工作节点启动成功，将会看到如下日志信息。
 
-```
+```text
 worker node started
 ```
 
@@ -422,7 +422,7 @@ curl -X POST \
 
 然后查看文件是否顺利生成，执行 `ls -l /tmp/hello-distributed-system`。
 
-```
+```text
 -rw-r--r--  1 marvzhang  wheel     0B Oct 26 12:22 /tmp/hello-distributed-system
 ```
 

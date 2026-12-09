@@ -164,6 +164,10 @@ const config: Config = {
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
+      additionalLanguages: [
+        'bash', 'csharp', 'diff', 'go-module', 'java', 'json', 'protobuf',
+        'python', 'rust', 'sql', 'toml', 'yaml',
+      ],
     },
   } satisfies Preset.ThemeConfig,
 };

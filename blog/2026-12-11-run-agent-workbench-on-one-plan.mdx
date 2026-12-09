@@ -172,7 +172,7 @@ The measured invocation also included `--add-dir /tmp/awb-codex-demo/fixture-git
 
 The following four JSONL records are selected fields from the saved Codex sessions. The child session’s parent matched the Manager’s session, and `depth: 1` records one level of native `spawn_agent` delegation.
 
-```jsonl
+```json
 {"event":"manager turn_context","model":"gpt-6.2-sol","effort":"medium"}
 {"event":"manager function_call","namespace":"collaboration","name":"spawn_agent","arguments":{"task_name":"slug_luna","model":"gpt-6-luna","reasoning_effort":"medium","fork_turns":"none"}}
 {"event":"worker session_meta","source":{"subagent":{"thread_spawn":{"parent_thread_id":"[manager]","depth":1}}}}
@@ -328,7 +328,7 @@ claude -p --output-format stream-json --verbose \
 
 The Sonnet 5.5 Manager assigned the implementation and regression tests to Haiku 5.5. That Worker finished in 13.97 s with 5 tool uses. When the Manager tried to commit, AWB’s `PreToolUse` hook blocked the command even in headless `bypassPermissions` mode. The Manager handed branch creation and the commit to a second Haiku 5.5 Worker, which finished in 9.01 s with 1 tool use. Here are selected JSONL events with session IDs and routing details removed. The hook line summarizes the observed block.
 
-```jsonl
+```json
 {"event":"manager init","model":"claude-sonnet-5-5 via gateway alias"}
 {"event":"tool_use","name":"Agent","subagent_type":"haiku"}
 {"event":"task_started","task_type":"local_agent"}
@@ -511,7 +511,7 @@ The invocation finished in **90.16 s** (90.157 s) with exit code 0, 11 CLI turns
 
 AWB hooks blocked the Manager’s attempt to create the branch and, later, two direct file reads. The first `fast` Worker created `fix/slug-edge-cases`, edited `src/slug.mjs` and `test/slug.test.mjs`, and committed `aa9198a6`. The second `fast` Worker verified the committed diff. The JSONL excerpts omit routing details, session IDs, paths, and raw tool messages.
 
-```jsonl
+```json
 {"event":"init","role":"manager","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","generated_agents":["fast","standard"]}
 {"event":"tool_use","role":"manager","tool":"Agent","subagent_type":"fast","purpose":"fix and commit"}
 {"event":"persisted_execution","role":"fast","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","metered_responses":8,"final_stop":"end_turn"}
