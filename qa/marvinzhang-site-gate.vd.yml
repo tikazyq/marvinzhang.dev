@@ -35,13 +35,13 @@ criteria:
           - id: client
             uses: ui/extract
             with: { locator: { css: html }, property: clientWidth }
-          - id: page-one-posts
+          - id: pageOnePosts
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article.blog-category-card > .card__body h2 > a' }, attribute: href, all: true }
-          - id: page-one-first-date
+          - id: pageOneFirstDate
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article:first-child time' }, attribute: datetime }
-          - id: page-one-last-date
+          - id: pageOneLastDate
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article:last-child time' }, attribute: datetime }
           - uses: ui/click
@@ -51,10 +51,10 @@ criteria:
           - id: page-two-ready
             uses: ui/assert-element
             with: { locator: { css: 'main .pagination-nav__link--next[href^="/blog/page/3"]' }, expected: visible }
-          - id: page-two-posts
+          - id: pageTwoPosts
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article.blog-category-card > .card__body h2 > a' }, attribute: href, all: true }
-          - id: page-two-first-date
+          - id: pageTwoFirstDate
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article:first-child time' }, attribute: datetime }
           - uses: ui/navigate
@@ -64,39 +64,32 @@ criteria:
             with: { locator: { css: 'main .blog-category-filter button[aria-pressed="true"]:has-text("Essays")' }, expected: visible }
           - id: essays-item
             uses: ui/assert-element
-            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--essays) h2 > a[href^="/blog/"]' }, expected: visible }
+            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--essays):has(time[datetime]):has(.card__body > p) h2 > a[href^="/blog/"]' }, expected: visible }
           - uses: ui/click
             with: { css: 'main .blog-category-filter button:has-text("Engineering")' }
           - uses: ui/assert-url
             with: { matches: '[?]category=engineering$' }
           - id: engineering-item
             uses: ui/assert-element
-            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--engineering) h2 > a[href^="/blog/"]' }, expected: visible }
+            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--engineering):has(time[datetime]):has(.card__body > p) h2 > a[href^="/blog/"]' }, expected: visible }
           - uses: ui/click
             with: { css: 'main .blog-category-filter button:has-text("Guides")' }
           - uses: ui/assert-url
             with: { matches: '[?]category=guides$' }
           - id: guides-item
             uses: ui/assert-element
-            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--guides) h2 > a[href^="/blog/"]' }, expected: visible }
+            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--guides):has(time[datetime]):has(.card__body > p) h2 > a[href^="/blog/"]' }, expected: visible }
           - uses: ui/click
             with: { css: 'main .blog-category-filter button:has-text("All")' }
           - uses: ui/assert-url
             with: { matches: '/blog/page/2/?$' }
         assertions:
           - $steps.width.outputs.value <= $steps.client.outputs.value
-          - $steps.compact-card.outputs.satisfied
-          - $steps.compact-items-only.outputs.satisfied
-          - $steps.page-one-posts.outputs.count == 10
-          - $steps.page-two-ready.outputs.satisfied
-          - $steps.page-two-posts.outputs.count == 10
-          - $steps.page-one-first-date.outputs.value >= $steps.page-one-last-date.outputs.value
-          - $steps.page-one-last-date.outputs.value >= $steps.page-two-first-date.outputs.value
-          - '!$runtime.contains($steps.page-one-posts.outputs.values, $steps.page-two-posts.outputs.values[0])'
-          - $steps.essays-selected.outputs.satisfied
-          - $steps.essays-item.outputs.satisfied
-          - $steps.engineering-item.outputs.satisfied
-          - $steps.guides-item.outputs.satisfied
+          - $steps.pageOnePosts.outputs.count == 10
+          - $steps.pageTwoPosts.outputs.count == 10
+          - $steps.pageOneFirstDate.outputs.value >= $steps.pageOneLastDate.outputs.value
+          - $steps.pageOneLastDate.outputs.value >= $steps.pageTwoFirstDate.outputs.value
+          - '!$runtime.contains($steps.pageOnePosts.outputs.values, $steps.pageTwoPosts.outputs.values[0])'
   - id: zh-blog-mobile
     description: Chinese blog renders at phone width without horizontal overflow. All and every category use the same compact post card.
     checks:
@@ -124,13 +117,13 @@ criteria:
           - id: client
             uses: ui/extract
             with: { locator: { css: html }, property: clientWidth }
-          - id: page-one-posts
+          - id: pageOnePosts
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article.blog-category-card > .card__body h2 > a' }, attribute: href, all: true }
-          - id: page-one-first-date
+          - id: pageOneFirstDate
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article:first-child time' }, attribute: datetime }
-          - id: page-one-last-date
+          - id: pageOneLastDate
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article:last-child time' }, attribute: datetime }
           - uses: ui/click
@@ -140,10 +133,10 @@ criteria:
           - id: page-two-ready
             uses: ui/assert-element
             with: { locator: { css: 'main .pagination-nav__link--next[href^="/zh/blog/page/3"]' }, expected: visible }
-          - id: page-two-posts
+          - id: pageTwoPosts
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article.blog-category-card > .card__body h2 > a' }, attribute: href, all: true }
-          - id: page-two-first-date
+          - id: pageTwoFirstDate
             uses: ui/extract
             with: { locator: { css: 'main .blog-category-cards > article:first-child time' }, attribute: datetime }
           - uses: ui/navigate
@@ -153,39 +146,32 @@ criteria:
             with: { locator: { css: 'main .blog-category-filter button[aria-pressed="true"]:has-text("思考")' }, expected: visible }
           - id: essays-item
             uses: ui/assert-element
-            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--essays) h2 > a[href^="/zh/blog/"]' }, expected: visible }
+            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--essays):has(time[datetime]):has(.card__body > p) h2 > a[href^="/zh/blog/"]' }, expected: visible }
           - uses: ui/click
             with: { css: 'main .blog-category-filter button:has-text("工程")' }
           - uses: ui/assert-url
             with: { matches: '[?]category=engineering$' }
           - id: engineering-item
             uses: ui/assert-element
-            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--engineering) h2 > a[href^="/zh/blog/"]' }, expected: visible }
+            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--engineering):has(time[datetime]):has(.card__body > p) h2 > a[href^="/zh/blog/"]' }, expected: visible }
           - uses: ui/click
             with: { css: 'main .blog-category-filter button:has-text("实战")' }
           - uses: ui/assert-url
             with: { matches: '[?]category=guides$' }
           - id: guides-item
             uses: ui/assert-element
-            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--guides) h2 > a[href^="/zh/blog/"]' }, expected: visible }
+            with: { locator: { css: 'main .blog-category-cards > article.blog-category-card:first-child:has(.blog-category-pill--guides):has(time[datetime]):has(.card__body > p) h2 > a[href^="/zh/blog/"]' }, expected: visible }
           - uses: ui/click
             with: { css: 'main .blog-category-filter button:has-text("全部")' }
           - uses: ui/assert-url
             with: { matches: '/zh/blog/page/2/?$' }
         assertions:
           - $steps.width.outputs.value <= $steps.client.outputs.value
-          - $steps.compact-card.outputs.satisfied
-          - $steps.compact-items-only.outputs.satisfied
-          - $steps.page-one-posts.outputs.count == 10
-          - $steps.page-two-ready.outputs.satisfied
-          - $steps.page-two-posts.outputs.count == 10
-          - $steps.page-one-first-date.outputs.value >= $steps.page-one-last-date.outputs.value
-          - $steps.page-one-last-date.outputs.value >= $steps.page-two-first-date.outputs.value
-          - '!$runtime.contains($steps.page-one-posts.outputs.values, $steps.page-two-posts.outputs.values[0])'
-          - $steps.essays-selected.outputs.satisfied
-          - $steps.essays-item.outputs.satisfied
-          - $steps.engineering-item.outputs.satisfied
-          - $steps.guides-item.outputs.satisfied
+          - $steps.pageOnePosts.outputs.count == 10
+          - $steps.pageTwoPosts.outputs.count == 10
+          - $steps.pageOneFirstDate.outputs.value >= $steps.pageOneLastDate.outputs.value
+          - $steps.pageOneLastDate.outputs.value >= $steps.pageTwoFirstDate.outputs.value
+          - '!$runtime.contains($steps.pageOnePosts.outputs.values, $steps.pageTwoPosts.outputs.values[0])'
   - id: root-and-pages-routing
     description: Locale landing and custom Projects and About pages render.
     checks:
