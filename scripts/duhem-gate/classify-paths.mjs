@@ -18,13 +18,16 @@ const allow = [
 ]
 
 const exportTool = /^scripts\/(wechat|generate-wechat-html|screenshot-jsx-components|x-article|export-edition|verify-export-images|test-export-images)\.js$/
+const tagPageInput = /^(blog|i18n\/zh\/docusaurus-plugin-content-blog)\/(.+\.mdx?|tags\.ya?ml)$/
+const fullGate = { required: true, exportRequired: true, tagsRequired: true }
 
 function classify(files) {
-  if (!files.length) return { required: true, exportRequired: true, reason: 'empty-fail-closed', triggering: [] }
+  if (!files.length) return { ...fullGate, reason: 'empty-fail-closed', triggering: [] }
   const triggering = files.filter(file => !allow.some(pattern => pattern.test(file)))
   return {
     required: triggering.length > 0,
     exportRequired: triggering.length > 0 || files.some(file => exportTool.test(file) || /^static\/wechat\/.*\.html$/.test(file)),
+    tagsRequired: triggering.length > 0 || files.some(file => tagPageInput.test(file)),
     reason: triggering.length ? 'site-surface-changed' : 'content-only',
     triggering,
   }
@@ -71,8 +74,16 @@ if (args.includes('--self-test')) {
   check([wechatHtml], false)
   if (!classify([wechatHtml]).exportRequired) throw new Error('export tests skipped for WeChat HTML-only PR')
   if (classify(['blog/post.mdx']).exportRequired) throw new Error('export tests triggered for content-only PR')
-  if (!classify([]).required) throw new Error('empty input must fail closed')
-  console.log('PASS classify-paths: content-only, WeChat HTML, site-surface, mixed, and empty cases')
+  for (const file of ['blog/post.mdx', 'i18n/zh/docusaurus-plugin-content-blog/post/a.md', 'blog/tags.yml']) {
+    const scope = classify([file])
+    if (!scope.tagsRequired || scope.required || scope.exportRequired) {
+      throw new Error(`expected only the tag page check for ${file}`)
+    }
+  }
+  if (classify([wechatHtml]).tagsRequired) throw new Error('tag page check triggered for WeChat HTML-only PR')
+  if (!classify(['docusaurus.config.ts']).tagsRequired) throw new Error('tag page check skipped for site changes')
+  if (!classify([]).required || !classify([]).tagsRequired) throw new Error('empty input must fail closed')
+  console.log('PASS classify-paths: content-only, tag inputs, WeChat HTML, site-surface, mixed, and empty cases')
 } else {
   const value = name => {
     const index = args.indexOf(name)
@@ -82,7 +93,7 @@ if (args.includes('--self-test')) {
   let result
 
   if (event === 'workflow_dispatch') {
-    result = { required: true, exportRequired: true, reason: 'workflow_dispatch', triggering: [] }
+    result = { ...fullGate, reason: 'workflow_dispatch', triggering: [] }
   } else if (event === 'pull_request') {
     try {
       const baseSha = value('--base-sha')
@@ -104,17 +115,17 @@ if (args.includes('--self-test')) {
       if (!files.length) throw new Error('diff returned no changed paths')
       result = classify(files)
     } catch (error) {
-      result = { required: true, exportRequired: true, reason: `diff-unavailable: ${error.message}`, triggering: [] }
+      result = { ...fullGate, reason: `diff-unavailable: ${error.message}`, triggering: [] }
     }
   } else {
-    result = { required: true, exportRequired: true, reason: `unknown-event:${event ?? 'missing'}`, triggering: [] }
+    result = { ...fullGate, reason: `unknown-event:${event ?? 'missing'}`, triggering: [] }
   }
 
   if (process.env.GITHUB_OUTPUT) {
     const reason = result.reason.replace(/[\r\n]/g, ' ').trim()
-    appendFileSync(process.env.GITHUB_OUTPUT, `gate_required=${result.required}\nexport_required=${result.exportRequired}\nreason=${reason}\n`)
+    appendFileSync(process.env.GITHUB_OUTPUT, `gate_required=${result.required}\nexport_required=${result.exportRequired}\ntags_required=${result.tagsRequired}\nreason=${reason}\n`)
   }
-  console.log(`gate_required=${result.required} export_required=${result.exportRequired} reason=${result.reason}`)
+  console.log(`gate_required=${result.required} export_required=${result.exportRequired} tags_required=${result.tagsRequired} reason=${result.reason}`)
   if (result.triggering?.length) {
     console.log(`Triggering paths (first 20):\n${result.triggering.slice(0, 20).map(file => `- ${file}`).join('\n')}`)
   }
