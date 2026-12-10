@@ -49,12 +49,14 @@ function listedTagRoutes(directory, indexPath) {
 function scanTagPages(output, unlisted) {
   const leaks = []
   const missingCards = []
+  const emptyIndexes = []
   let pages = 0
   for (const locale of locales) {
     const indexPath = blogPath(locale, 'tags')
     const directory = join(output, indexPath)
     if (!existsSync(directory)) continue
     const listed = listedTagRoutes(directory, indexPath)
+    if (listed.size === 0) emptyIndexes.push(`${indexPath}/index.html`)
     // Individual tag routes can be built even if the tag index omits them.
     const files = readdirSync(directory, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile() && entry.name.endsWith('.html'))
@@ -85,7 +87,7 @@ function scanTagPages(output, unlisted) {
       if (!hasCard && (listed.has(route) || listed.has(tagRoute))) missingCards.push(route)
     }
   }
-  return { pages, leaks, missingCards }
+  return { pages, leaks, missingCards, emptyIndexes }
 }
 
 function selfTest() {
@@ -113,7 +115,7 @@ function selfTest() {
     writePage('zh/blog/translated/index.html', '<article><header><h1>中文标题</h1></header></article>')
     writePage('blog/tags/listed/page/2/index.html', card('/blog/listed', 'Listed post on page 2'))
     writePage('blog/tags/orphan/index.html', '<meta name="robots" content="noindex"><main><h1>Orphan tag</h1></main>')
-    assert.deepEqual(scanTagPages(output, unlisted), { pages: 6, leaks: [], missingCards: [] })
+    assert.deepEqual(scanTagPages(output, unlisted), { pages: 6, leaks: [], missingCards: [], emptyIndexes: [] })
 
     // The indexes still list these tags, but the card headings no longer match.
     const changedCard = href => `<article><header><h3><a href="${href}">Listed post</a></h3></header></article>`
@@ -123,6 +125,7 @@ function selfTest() {
       pages: 6,
       leaks: [],
       missingCards: ['/blog/tags/listed/page/2', '/zh/blog/tags/listed'],
+      emptyIndexes: [],
     })
     writePage('blog/tags/listed/page/2/index.html', card('/blog/listed', 'Listed post on page 2'))
     writePage('zh/blog/tags/listed/index.html', card('/zh/blog/listed', 'Listed post'))
@@ -137,11 +140,19 @@ function selfTest() {
         { route: '/zh/blog/tags/orphan/2', permalink: '/zh/blog/translated', headline: '中文标题', source: 'zh/direct.mdx' },
       ],
       missingCards: [],
+      emptyIndexes: [],
     })
+
+    // The English index still works. The Chinese tag directory still has pages.
+    const chineseIndex = 'zh/blog/tags/index.html'
+    writePage(chineseIndex, '<main><a href="/zh/blog/">Blog</a></main>')
+    assert.deepEqual(scanTagPages(output, unlisted).emptyIndexes, [`/${chineseIndex}`])
+    rmSync(join(output, chineseIndex))
+    assert.deepEqual(scanTagPages(output, unlisted).emptyIndexes, [`/${chineseIndex}`])
   } finally {
     rmSync(output, { recursive: true, force: true })
   }
-  console.log('PASS unlisted tag page fixtures for both locales, orphan routes, pagination, missing listed cards, and direct permalinks')
+  console.log('PASS unlisted tag page fixtures for both locales, orphan routes, pagination, missing listed cards, empty tag indexes, and direct permalinks')
 }
 
 const [output] = process.argv.slice(2)
@@ -150,9 +161,10 @@ if (output === '--self-test') {
 } else {
   if (!output) throw new Error('Usage: node scripts/duhem-gate/check-unlisted-tag-pages.mjs <site-output-directory>')
   const unlisted = unlistedPermalinks(readPosts('en'), readPosts('zh'))
-  const { pages, leaks, missingCards } = scanTagPages(output, unlisted)
-  if (leaks.length || missingCards.length) {
-    console.error(`FAIL unlisted tag pages: ${leaks.length} unlisted article card(s) and ${missingCards.length} listed tag page(s) without recognized article cards across ${pages} scanned pages`)
+  const { pages, leaks, missingCards, emptyIndexes } = scanTagPages(output, unlisted)
+  if (leaks.length || missingCards.length || emptyIndexes.length) {
+    console.error(`FAIL unlisted tag pages: ${leaks.length} unlisted article card(s), ${missingCards.length} listed tag page(s) without recognized article cards, and ${emptyIndexes.length} tag index(es) without listed routes across ${pages} scanned pages`)
+    for (const index of emptyIndexes) console.error(`No listed tag routes found in ${index}`)
     for (const { route, permalink, headline, source } of leaks) {
       console.error(`${route} renders ${JSON.stringify(headline)} linking to ${permalink} (${relative(process.cwd(), source)})`)
     }
