@@ -46,13 +46,44 @@ const BASELINE = path.join(__dirname, 'internal-links-baseline.json');
  */
 const FLOOR = 3;
 
+/** The configured canonical origin and its established www alias. */
+const CANONICAL_ORIGIN = new URL('https://marvinzhang.dev').origin;
+const TRUSTED_ORIGINS = new Set([
+  CANONICAL_ORIGIN,
+  new URL('https://www.marvinzhang.dev').origin,
+]);
+
 /** /blog/<slug> paths that are real pages but not posts. */
 const NON_POST_PATHS = new Set(['archive', 'authors', 'tags', 'page']);
 
 /** An explicit, recorded opt-out. The reason is required; a bare marker won't do. */
 const OPT_OUT = /internal-links:\s*none\s*(?:—|--|-)\s*(\S.*)/;
 
-const LINK = /\]\(\/blog\/([a-z0-9][a-z0-9-]*)/g;
+const LINK = /\]\(([^)\s]+)/g;
+
+/** Return a blog post slug only for a local link or a trusted same-site URL. */
+function blogSlug(link) {
+  const rootRelative = link.startsWith('/') && !link.startsWith('//');
+  const canonicalHttps = /^https:\/\//i.test(link);
+  if (!rootRelative && !canonicalHttps) return null;
+
+  let url;
+  try {
+    url = new URL(link, CANONICAL_ORIGIN);
+  } catch {
+    return null;
+  }
+
+  if (
+    url.protocol !== 'https:' ||
+    !TRUSTED_ORIGINS.has(url.origin) ||
+    url.username ||
+    url.password
+  ) return null;
+
+  const match = url.pathname.match(/^\/(?:zh\/)?blog\/([a-z0-9][a-z0-9-]*)\/?$/);
+  return match ? match[1] : null;
+}
 
 function postFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -117,7 +148,8 @@ function scan(file) {
     LINK.lastIndex = 0;
     let m;
     while ((m = LINK.exec(line)) !== null) {
-      const slug = m[1];
+      const slug = blogSlug(m[1]);
+      if (!slug) continue;
       if (NON_POST_PATHS.has(slug) || slug === selfSlug) continue;
       links.push({ slug, line: lineNo });
     }
@@ -242,4 +274,6 @@ function main() {
   process.exit(1);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { blogSlug };
