@@ -39,3 +39,5 @@ Kirzner 延续了 ArtiPub 项目。核心代码采用 MIT 许可，移植的发�
 
 - The four-post Bluesky launch thread was published on Dec 8 and directly links to the [Kirzner v0.1.0 GitHub Release notes](https://github.com/onsager-ai/kirzner/releases/tag/kirzner-v0.1.0). Post 3 mentions the self-hosting guide, which readers can reach from the release notes; this pack does not duplicate the thread.
 - Cover: `static/img/blog/kirzner-v0-1-0/cover.png` (1672×941, SHA-256 `38ee021f960386791ed809c515bab62f516733c5b1c90232c41c47aa9e253a7f`, zero internal names).
+- WeChat paste page [中文](https://www.marvinzhang.dev/wechat/kirzner-v0-1-0.html), SHA-256 `d760ae16f068c6095ad2ce3570ab78ca7fdb75e4f299b817147b5b325f7aed30`.
+- X Article paste helper [English](https://www.marvinzhang.dev/x/kirzner-v0-1-0-en.html), SHA-256 `c852f40a0d6eff113bcd7823021fb3c6c8a6ae5f2835e988454fa224a68b62bb`.
