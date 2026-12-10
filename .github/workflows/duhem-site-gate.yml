@@ -33,20 +33,23 @@ jobs:
           node scripts/duhem-gate/classify-paths.mjs --event "${{ github.event_name }}" --base-sha "${{ github.event.pull_request.base.sha }}"
       - name: Validate Vercel gate configuration
         id: vercel_cfg
-        if: steps.scope.outputs.gate_required == 'true'
+        if: steps.scope.outputs.tags_required == 'true'
         run: |
           node scripts/duhem-gate/check-vercel-config.mjs --self-test
           node scripts/duhem-gate/verify-vercel-preview.mjs --self-test
           node scripts/duhem-gate/check-vercel-config.mjs --github-output
       - uses: pnpm/action-setup@v6
-        if: steps.scope.outputs.export_required == 'true'
+        if: steps.scope.outputs.export_required == 'true' || steps.scope.outputs.tags_required == 'true'
         with: { version: 10 }
       - uses: actions/setup-node@v7
-        if: steps.scope.outputs.export_required == 'true'
+        if: steps.scope.outputs.export_required == 'true' || steps.scope.outputs.tags_required == 'true'
         with: { node-version: '24', cache: 'pnpm' }
       - name: Install dependencies
-        if: steps.scope.outputs.export_required == 'true'
+        if: steps.scope.outputs.export_required == 'true' || steps.scope.outputs.tags_required == 'true'
         run: pnpm install --frozen-lockfile
+      - name: Test unlisted tag page fixtures
+        if: steps.scope.outputs.tags_required == 'true'
+        run: node scripts/duhem-gate/check-unlisted-tag-pages.mjs --self-test
       - name: Test export image identity
         if: steps.scope.outputs.export_required == 'true'
         run: node scripts/test-export-images.js
@@ -80,10 +83,17 @@ jobs:
             node scripts/duhem-gate/check-wechat-export.mjs "${exports[@]}"
           fi
       - name: Build site
-        if: steps.scope.outputs.gate_required == 'true'
+        if: steps.scope.outputs.tags_required == 'true'
         env:
           VERCEL_BUILD_COMMAND: ${{ steps.vercel_cfg.outputs.build_command }}
         run: bash -euo pipefail -c "$VERCEL_BUILD_COMMAND"
+      - name: Check built tag pages for unlisted posts
+        if: steps.scope.outputs.tags_required == 'true'
+        env:
+          OUTPUT_DIR: ${{ steps.vercel_cfg.outputs.output_directory }}
+        run: |
+          node scripts/duhem-gate/check-vercel-config.mjs --verify-output-dir "$OUTPUT_DIR"
+          node scripts/duhem-gate/check-unlisted-tag-pages.mjs "$OUTPUT_DIR"
       - name: Initialize evidence directory
         id: evidence
         if: steps.scope.outputs.gate_required == 'true'
@@ -132,4 +142,4 @@ jobs:
           if-no-files-found: error
       - name: Content-only change summary
         if: steps.scope.outputs.gate_required == 'false'
-        run: echo 'Ordinary content-only PR; browser gate stayed off.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Content-only PR. Browser verification was skipped.' >> "$GITHUB_STEP_SUMMARY"
