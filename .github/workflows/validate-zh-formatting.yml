@@ -76,6 +76,10 @@ jobs:
 
       # Later checks run even when an earlier one failed, so one CI round
       # reports everything instead of revealing problems one commit at a time.
+      - name: Test internal link URL forms
+        if: '!cancelled()'
+        run: node scripts/validate-internal-links.test.js
+
       - name: Validate Chinese voice (AI sentence-rhythm drift)
         if: '!cancelled()'
         run: pnpm run validate:zh-voice

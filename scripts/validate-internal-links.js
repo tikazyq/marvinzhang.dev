@@ -63,6 +63,10 @@ const LINK = /\]\(([^)\s]+)/g;
 
 /** Return a blog post slug only for a local link or a trusted same-site URL. */
 function blogSlug(link) {
+  const rootRelative = link.startsWith('/') && !link.startsWith('//');
+  const canonicalHttps = /^https:\/\//i.test(link);
+  if (!rootRelative && !canonicalHttps) return null;
+
   let url;
   try {
     url = new URL(link, CANONICAL_ORIGIN);
@@ -71,6 +75,7 @@ function blogSlug(link) {
   }
 
   if (
+    url.protocol !== 'https:' ||
     !TRUSTED_ORIGINS.has(url.origin) ||
     url.username ||
     url.password
@@ -269,4 +274,6 @@ function main() {
   process.exit(1);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { blogSlug };
