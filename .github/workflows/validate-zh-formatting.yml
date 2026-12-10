@@ -96,6 +96,10 @@ jobs:
         if: '!cancelled()'
         run: pnpm run validate:category
 
+      - name: Validate fenced code languages (both locales)
+        if: '!cancelled()'
+        run: pnpm run validate:code-fences
+
       - name: Validate heading numbering (both locales)
         if: '!cancelled()'
         run: pnpm run validate:heading-numbering
@@ -108,7 +112,7 @@ jobs:
             const issue_number = context.issue.number;
             const message = `## ⚠️ Blog Checks Failed
 
-            Seven checks run here. The job log says which one failed and points at the
+            Eight checks run here. The job log says which one failed and points at the
             exact lines — start there.
 
             **Bold formatting**
@@ -161,6 +165,9 @@ jobs:
 
             **Category** — set \`category: essays\`, \`category: engineering\`, or \`category: guides\` on every post
             and use the same value in both translations. Run \`pnpm run validate:category\`.
+
+            **Code fences** require an explicit language, including \`text\` for plain text.
+            Run \`pnpm run validate:code-fences\`.
 
             **Heading numbering** — section numbers must follow their numbered parent and
             remain in sequence. Run \`pnpm run validate:heading-numbering\`.

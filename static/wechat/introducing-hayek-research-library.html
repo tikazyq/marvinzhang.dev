@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-export-edition="2026-12-09-introducing-hayek-research-library">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>Hayek 上线：面向多 Agent 工程团队的公开技术简报库</title>
+<style>
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-meta {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-meta {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-warning { margin-left: 5px; color: #a32620; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover, .wx-field-actions .wx-btn-secondary:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+.wx-cover dd { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wx-cover-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 2.35 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  display: block;
+}
+.wx-cover .wx-field-actions { flex-wrap: wrap; gap: 6px; }
+.wx-field-actions .wx-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.wx-link-action { padding: 6px 4px; }
+#wx-article { scroll-margin-top: 120px; }
+</style>
+</head>
+<body>
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  <dl class="wx-meta">
+  <div class="wx-field">
+    <dt id="wx-label-0">原文链接 <span class="wx-warning">set before publishing; can't be added afterwards</span></dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/zh/blog/introducing-hayek-research-library</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-0">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-1">标题</dt>
+    <dd>
+      <span class="wx-value">Hayek 上线：面向多 Agent 工程团队的公开技术简报库</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-1">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-2">作者</dt>
+    <dd>
+      <span class="wx-value">Marvin Zhang</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-2">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-3">摘要 <span class="wx-count">55/120</span></dt>
+    <dd>
+      <span class="wx-value">介绍 hayek.onsager.ai：10 篇中英技术简报，讨论多 Agent 软件团队的协作、复核与扩展。</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-3">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field wx-cover">
+    <dt id="wx-cover-label">封面图</dt>
+    <dd>
+      <img class="wx-cover-thumb" src="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/cover.png" alt="封面图预览" />
+      <span class="wx-field-actions">
+        <a class="wx-btn-secondary" data-export-cover href="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/cover.png" download="introducing-hayek-research-library-cover.png">Download</a>
+        <button type="button" class="wx-copy-image" data-src="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/cover.png" aria-live="polite">Copy Image</button>
+        <a class="wx-link-action" href="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/cover.png" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="wx-copy-field wx-cover-url" data-copy-text="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/cover.png" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+      </span>
+    </dd>
+  </div>
+</dl>
+  <div id="wx-article"><section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:16px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">Hayek 是 Onsager AI 面向公众开放的技术简报库，内容聚焦多 Agent 软件团队的设计与运行。每篇简报都很短，以结论和主要取舍开篇，再把工程实践与一手技术资料联系起来。你可以阅读<span style="font-size:16px;color:rgb(53,148,247);">英文版</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[1]</sup>或<span style="font-size:16px;color:rgb(53,148,247);">简体中文版</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[2]</sup>。</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这个网站面向正在采用编程 Agent，或运行多 Agent 工程流程的软件工程师、技术负责人和工程经理。我们希望帮助读者更快看清具体的工程决策：Agent 如何协作，重要工作由谁复核，以及团队规模扩大后会有哪些变化。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">目前有哪些内容</h2>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">目前共有 10 篇公开简报，分为三个主题：</p>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">Agent 团队的协作与复核</h3>
+<ul style="font-size:16px;padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">一项代码任务值得花多少算力？</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[3]</sup></li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">Agent 团队怎么把同一条规则用起来</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[4]</sup></li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">Agent 团队做了重要决定，谁来复核</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[5]</sup></li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">像发软件一样发布 Agent 团队的配置</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[6]</sup></li>
+</ul>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">组织模式扩展与控制面</h3>
+<ul style="font-size:16px;padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">Human org-management methods our agent team already runs</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[7]</sup>（仅英文）</li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">Scaling agent fleets 10× without multiplying human work</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[8]</sup>（仅英文）</li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">Agent 控制面能从 Kubernetes 学什么</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[9]</sup></li>
+</ul>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">任务交接、接口与多云工具</h3>
+<ul style="font-size:16px;padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">Agent 之间怎么用 A2A 交接任务</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[10]</sup></li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">几家工具做同一件事，什么时候值得统一接口</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[11]</sup></li>
+<li style="margin-bottom:4px;font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><span style="font-size:16px;color:rgb(53,148,247);">跨云运维面板，先查清应用连到了哪儿</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[12]</sup></li>
+</ul>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">简报如何发布</h2>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">网站以英文为默认语言，并随着主题成熟发布简体中文版。10 篇简报中有 8 篇提供中英双语；另外 2 篇英文简报会在中文版目录中明确标注为“仅英文”。遇到数据有助于解释问题时，我们会提供适用于浅色和深色模式的图表。发布前会通过自动化和浏览器检查链接、图表与可读性。</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/hayek-home-zh.png" alt="Hayek 简体中文首页，以卡片列表展示公开研究简报、发布日期及中英切换入口。" />
+</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/2026-12-07-introducing-hayek-research-library/hayek-nadella-briefing-zh.png" alt="《一项代码任务值得花多少算力？》简体中文简报页，展示面包屑导航、分享操作与开篇“结论”摘要。" />
+</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">新主题成熟为有证据支撑的工程简报后，我们会继续加入库中。内容参考一手技术文档、公开测量数据，以及运行多 Agent 团队的实践经验。相关背景还可阅读讨论团队结构与决策边界的<a style="font-size:16px;color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/M15fRZ4u-I_rlTS12JV_uw">从 5 个 AI 经理到 12 个</a>，以及梳理反馈回路和失效模式的<span style="font-size:16px;color:rgb(53,148,247);">多智能体团队运行的控制论视角</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[13]</sup>。关于把 Agent 工作流程当作生产软件来工程化，也可参阅<span style="font-size:16px;color:rgb(53,148,247);">Agent 系统是新一代软件</span><sup style="color:rgb(53,148,247);font-size:16px;vertical-align:baseline;">[14]</sup>。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">参考资料</h2>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[1] 英文版<br>https://hayek.onsager.ai/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[2] 简体中文版<br>https://hayek.onsager.ai/zh/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[3] 一项代码任务值得花多少算力？<br>https://hayek.onsager.ai/zh/2026-12/nadella-two-frontiers-cost-per-outcome-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[4] Agent 团队怎么把同一条规则用起来<br>https://hayek.onsager.ai/zh/2026-12/ising-org-alignment-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[5] Agent 团队做了重要决定，谁来复核<br>https://hayek.onsager.ai/zh/2026-12/independent-verification-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[6] 像发软件一样发布 Agent 团队的配置<br>https://hayek.onsager.ai/zh/2026-12/agent-systems-as-programs-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[7] Human org-management methods our agent team already runs<br>https://hayek.onsager.ai/2026-12/org-management-methods-inventory-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[8] Scaling agent fleets 10× without multiplying human work<br>https://hayek.onsager.ai/2026-12/scaling-agent-fleets-10x-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[9] Agent 控制面能从 Kubernetes 学什么<br>https://hayek.onsager.ai/zh/2026-12/kubernetes-for-ai-agents-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[10] Agent 之间怎么用 A2A 交接任务<br>https://hayek.onsager.ai/zh/2026-12/a2a-landscape-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[11] 几家工具做同一件事，什么时候值得统一接口<br>https://hayek.onsager.ai/zh/2026-12/split-and-unite-consolidation-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[12] 跨云运维面板，先查清应用连到了哪儿<br>https://hayek.onsager.ai/zh/2026-12/infra-aggregator-for-ai-builders-public/</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[13] 多智能体团队运行的控制论视角<br>https://www.marvinzhang.dev/zh/blog/a-cybernetic-view-of-running-an-agent-team</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[14] Agent 系统是新一代软件<br>https://www.marvinzhang.dev/zh/blog/agent-systems-are-the-new-programs</p>
+<hr style="border:none;border-top:2px solid rgba(64,184,250,0.4);margin:10px 0;" />
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">📝 <strong style="font-size:16px;font-weight:bold;color:rgb(53,148,247);">本文同步发布于我的个人技术博客</strong> marvinzhang.dev</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">🔗 <strong style="font-size:16px;font-weight:bold;color:rgb(53,148,247);">完整文章链接：</strong> https://www.marvinzhang.dev/zh/blog/introducing-hayek-research-library</p>
+<p style="font-size:16px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💬 <strong style="font-size:16px;font-weight:bold;color:rgb(53,148,247);">欢迎访问我的博客了解更多技术文章！</strong></p>
+</section></div>
+</main>
+<script>
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showFeedback(button, label, message = 'Copied ✓') {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = message;
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showFeedback(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showFeedback(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = button.dataset.copyText ?? field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showFeedback(button, label);
+    } else if (field) {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    } else {
+      showFeedback(button, label, 'Copy unavailable');
+    }
+  });
+}
+
+for (const button of document.querySelectorAll('.wx-copy-image')) {
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      try {
+        const png = fetch(button.dataset.src).then(response => {
+          if (!response.ok) throw new Error('Could not load the cover image.');
+          return response.blob();
+        });
+        // Pass WebKit the pending blob before the click's activation expires.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        showFeedback(button, 'Copy Image');
+        return;
+      } catch {
+        // The Open link still works when clipboard access or fetch is denied.
+      }
+    }
+    showFeedback(button, 'Copy Image', 'Tap Open to save');
+  });
+}
+</script>
+</body>
+</html>

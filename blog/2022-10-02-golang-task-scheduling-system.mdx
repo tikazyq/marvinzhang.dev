@@ -233,7 +233,7 @@ Okay, all done! Now we can play around this minimal task scheduler.
 
 Open a command prompt and enter `go run .`, then the API engine starts.
 
-```
+```text
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
  - using env:   export GIN_MODE=release
  - using code:  gin.SetMode(gin.ReleaseMode)
@@ -249,13 +249,13 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 
 Now open another command prompt, enter `curl -X POST -d '{"cron":"* * * * *","exec":"touch /tmp/hello.txt"}' http://localhost:9092/jobs`, and get results as below, meaning a created schedule task with ID as 1 and updating `/tmp/hello.txt` every minute.
 
-```
+```json
 {"id":1}
 ```
 
 Then enter the command `curl http://localhost:9092/jobs` in this prompt.
 
-```
+```json
 [{"id":1,"next":"2022-10-03T12:46:00+08:00"}]
 ```
 
@@ -263,7 +263,7 @@ This means the next execution is after 1 minute.
 
 Wait for a minute and execute `ls -l /tmp/hello.txt` to get the results below.
 
-```
+```text
 -rw-r--r--  1 marvzhang  wheel     0B Oct  3 12:46 /tmp/hello.txt
 ```
 

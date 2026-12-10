@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=780">
+<title>9 Months Later: 18 AI Agent Predictions</title>
+<style>
+/* Onsager UI roles. The default theme follows the system unless the root explicitly names a theme. */
+:root {
+  color-scheme: light;
+  --onsager-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --onsager-font-size-body: 1rem;
+  --onsager-font-size-control: 0.9375rem;
+  --onsager-line-height-body: 1.5;
+  --onsager-line-height-body-zh: 1.7;
+  --onsager-font-size-card-title: 1.125rem;
+  --onsager-font-size-section-title: 1.375rem;
+  --onsager-font-size-page-title: 1.75rem;
+  --onsager-space-1: 4px;
+  --onsager-space-2: 8px;
+  --onsager-space-3: 12px;
+  --onsager-space-4: 16px;
+  --onsager-space-5: 20px;
+  --onsager-space-6: 24px;
+  --onsager-space-8: 32px;
+  --onsager-radius-card: 12px;
+  --onsager-radius-control: 8px;
+  --onsager-radius-badge: 6px;
+  --onsager-radius-pill: 999px;
+  --onsager-radius-sheet: 16px;
+  --onsager-size-target: 44px;
+  --onsager-size-compact-pill: 28px;
+  --onsager-size-tabbar: 49px;
+  --onsager-z-tabbar: 6;
+  --onsager-z-menu: 7;
+  --onsager-z-popover: 9;
+  --onsager-z-topbar: 10;
+  --onsager-z-toast: 11;
+  --onsager-focus-width: 2px;
+  --onsager-focus-offset: 2px;
+  --onsager-chrome-filter: blur(20px) saturate(180%);
+  --onsager-mark: #111111;
+  --onsager-canvas: #f2f2f7;
+  --onsager-surface: #ffffff;
+  --onsager-raised: #e5e5ea;
+  --onsager-ink: #000000;
+  --onsager-muted: #5a5a5f;
+  --onsager-border: #c6c6c8;
+  --onsager-hairline: rgb(0 0 0 / 8%);
+  --onsager-link: #174f9e;
+  --onsager-focus: #174f9e;
+  --onsager-chrome: rgb(242 242 247 / 74%);
+  --onsager-control-glass: rgb(120 120 128 / 16%);
+  --onsager-glass-line: rgb(0 0 0 / 8%);
+  --onsager-shadow-overlay: 0 8px 24px rgb(0 0 0 / 14%);
+  --onsager-status-good: #24663f;
+  --onsager-status-good-fill: rgb(36 102 63 / 11%);
+  --onsager-status-watch: #845012;
+  --onsager-status-watch-fill: rgb(229 160 60 / 14%);
+  --onsager-status-bad: #aa2020;
+  --onsager-status-bad-fill: rgb(183 36 36 / 11%);
+  --onsager-status-not-measured: #5a5a5f;
+  --onsager-status-not-measured-fill: rgb(90 90 95 / 10%);
+  --onsager-chart-1: #174f9e;
+  --onsager-chart-2: #24663f;
+  --onsager-chart-3: #904a17;
+  --onsager-chart-4: #773f94;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --onsager-mark: #f2f2f2;
+    --onsager-canvas: #000000;
+    --onsager-surface: #1c1c1e;
+    --onsager-raised: #2c2c2e;
+    --onsager-ink: #f2f2f7;
+    --onsager-muted: #96969b;
+    --onsager-border: #38383a;
+    --onsager-hairline: rgb(255 255 255 / 10%);
+    --onsager-link: #9bc1ff;
+    --onsager-focus: #9bc1ff;
+    --onsager-chrome: rgb(0 0 0 / 72%);
+    --onsager-control-glass: rgb(120 120 128 / 24%);
+    --onsager-glass-line: rgb(255 255 255 / 14%);
+    --onsager-shadow-overlay: 0 8px 24px rgb(0 0 0 / 45%);
+    --onsager-status-good: #7cbe94;
+    --onsager-status-good-fill: rgb(114 179 138 / 14%);
+    --onsager-status-watch: #f3bd73;
+    --onsager-status-watch-fill: rgb(229 160 60 / 15%);
+    --onsager-status-bad: #ff8585;
+    --onsager-status-bad-fill: rgb(248 113 113 / 14%);
+    --onsager-status-not-measured: #aaaab1;
+    --onsager-status-not-measured-fill: rgb(170 170 177 / 12%);
+    --onsager-chart-1: #87b6ff;
+    --onsager-chart-2: #80d3aa;
+    --onsager-chart-3: #f2b777;
+    --onsager-chart-4: #dcb6ff;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --onsager-mark: #f2f2f2;
+  --onsager-canvas: #000000;
+  --onsager-surface: #1c1c1e;
+  --onsager-raised: #2c2c2e;
+  --onsager-ink: #f2f2f7;
+  --onsager-muted: #96969b;
+  --onsager-border: #38383a;
+  --onsager-hairline: rgb(255 255 255 / 10%);
+  --onsager-link: #9bc1ff;
+  --onsager-focus: #9bc1ff;
+  --onsager-chrome: rgb(0 0 0 / 72%);
+  --onsager-control-glass: rgb(120 120 128 / 24%);
+  --onsager-glass-line: rgb(255 255 255 / 14%);
+  --onsager-shadow-overlay: 0 8px 24px rgb(0 0 0 / 45%);
+  --onsager-status-good: #7cbe94;
+  --onsager-status-good-fill: rgb(114 179 138 / 14%);
+  --onsager-status-watch: #f3bd73;
+  --onsager-status-watch-fill: rgb(229 160 60 / 15%);
+  --onsager-status-bad: #ff8585;
+  --onsager-status-bad-fill: rgb(248 113 113 / 14%);
+  --onsager-status-not-measured: #aaaab1;
+  --onsager-status-not-measured-fill: rgb(170 170 177 / 12%);
+  --onsager-chart-1: #87b6ff;
+  --onsager-chart-2: #80d3aa;
+  --onsager-chart-3: #f2b777;
+  --onsager-chart-4: #dcb6ff;
+}
+
+
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--onsager-canvas); }
+.canvas {
+  width: 780px;
+  margin: 0 auto;
+  background: var(--onsager-canvas);
+  color: var(--onsager-ink);
+  font: 33px/1.18 "Liberation Sans", "Noto Sans SC", "WenQuanYi Zen Hei", sans-serif;
+}
+.hero {
+  height: 332px;
+  padding: 22px 36px 20px;
+  display: grid;
+  grid-template-rows: 38px auto 16px auto;
+  align-content: space-between;
+  border-bottom: 1px solid var(--onsager-hairline);
+  background: var(--onsager-surface);
+}
+.masthead, .footer, .brand, .row-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand { justify-content: flex-start; gap: 13px; font-weight: 700; }
+.wordmark { letter-spacing: .045em; color: var(--onsager-mark); }
+.site, time, .tally { color: var(--onsager-muted); }
+.site { font-weight: 400; }
+.masthead time, .footer time, .index, .scoreboard { font-variant-numeric: tabular-nums; }
+.brand svg, .footer svg { flex: none; color: var(--onsager-mark); }
+.masthead svg { width: 38px; height: 38px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 48px; line-height: 1.1; letter-spacing: -.025em; }
+h1 span { color: var(--onsager-chart-1); }
+:lang(zh-CN) h1 { letter-spacing: -.015em; }
+.grade-bar {
+  display: flex;
+  height: 16px;
+  border-radius: var(--onsager-radius-pill);
+  overflow: hidden;
+}
+.grade-bar > span { background: var(--grade-ink); min-width: 0; }
+.grade-bar > span + span { box-shadow: inset 2px 0 var(--onsager-surface); }
+.grade-bar > span:last-child { background: var(--onsager-raised); }
+.good { --grade-ink: var(--onsager-status-good); --grade-fill: var(--onsager-status-good-fill); }
+.watch { --grade-ink: var(--onsager-status-watch); --grade-fill: var(--onsager-status-watch-fill); }
+.bad { --grade-ink: var(--onsager-status-bad); --grade-fill: var(--onsager-status-bad-fill); }
+.early { --grade-ink: var(--onsager-status-not-measured); --grade-fill: var(--onsager-status-not-measured-fill); }
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 4px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.score, .badge { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.shape { display: block; flex: none; width: 22px; height: 22px; color: var(--grade-ink); }
+.section { padding: 28px 36px 0; }
+.section + .section { padding-top: 36px; }
+.section-heading { padding-bottom: 18px; }
+h2 { font-size: 40px; letter-spacing: -.025em; line-height: 1.15; }
+.tally { margin-top: 8px; }
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--onsager-border);
+  border-radius: var(--onsager-radius-sheet);
+  overflow: hidden;
+  background: var(--onsager-surface);
+}
+.row { padding: 10px 22px 11px; min-height: 118px; }
+.row + .row { border-top: 1px solid var(--onsager-hairline); }
+.row.good {
+  box-shadow: inset 5px 0 var(--onsager-status-good);
+}
+.index { font-weight: 700; color: var(--onsager-muted); }
+.good .index { color: var(--onsager-status-good); }
+.badge {
+  font-weight: 700;
+  color: var(--grade-ink);
+  background: var(--grade-fill);
+  border-radius: var(--onsager-radius-pill);
+  padding: 4px 13px;
+  line-height: 1.13;
+}
+.row-title { font-size: 34px; margin-top: 8px; font-weight: 700; }
+.footer {
+  margin: 30px 36px 0;
+  padding: 18px 0 22px;
+  border-top: 1px solid var(--onsager-border);
+}
+.footer svg { width: 32px; height: 32px; }
+
+</style>
+</head>
+<body>
+<main class="canvas">
+  <header class="hero">
+    <div class="masthead">
+      <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Onsager AI">
+  <title>Onsager AI</title>
+  <g fill="currentColor">
+    <rect x="2" y="2" width="7" height="7"/>
+    <rect x="23" y="2" width="7" height="7"/>
+    <rect x="2" y="23" width="7" height="7"/>
+    <rect x="23" y="23" width="7" height="7"/>
+    <rect x="11" y="11" width="10" height="10"/>
+  </g>
+</svg><span class="wordmark">ONSAGER</span><span class="site">/ marvinzhang.dev</span></div>
+      <time datetime="2026-12">2026-12</time>
+    </div>
+    <h1>9 Months Later:<br>
+      <span>18 AI Agent Predictions</span></h1>
+    <div class="grade-bar" aria-hidden="true"><span class="good" style="flex:1"></span><span class="watch" style="flex:7"></span><span class="early" style="flex:10"></span></div>
+    <div class="scoreboard">
+        <span class="score good"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>1 Right</span>
+        <span class="score watch"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>7 Partly right</span>
+        <span class="score bad"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>0 Wrong</span>
+        <span class="score early"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>10 Too early</span>
+    </div>
+  </header>
+
+    <section class="section" aria-labelledby="section-0">
+      <header class="section-heading">
+        <h2 id="section-0">March 2026 Predictions · 12</h2>
+        <p class="tally">0 Right · 4 Partly · 8 Too early</p>
+      </header>
+      <ol class="rows" start="1">
+        <li class="row watch">
+          <div class="row-meta"><span class="index">01</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">ACP as universal agent connector</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">02</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">A2UI replaces standalone mobile apps</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">03</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Terminals become agent-to-agent interfaces</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">04</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Prompting becomes an ordinary skill</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">05</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">One architect directs a much larger team</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">06</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Software engineering splits into two tracks</p>
+        </li>
+        <li class="row watch">
+          <div class="row-meta"><span class="index">07</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">Team structure shifts with agent autonomy</p>
+        </li>
+        <li class="row watch">
+          <div class="row-meta"><span class="index">08</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">Agent spend gets its own budget</p>
+        </li>
+        <li class="row watch">
+          <div class="row-meta"><span class="index">09</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">Standalone AI editors cede their advantage</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">10</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Agent marketplaces emerge</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">11</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Coding becomes as common as driving</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">12</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Always-on agents change work hours</p>
+        </li>
+      </ol>
+    </section>
+    <section class="section" aria-labelledby="section-12">
+      <header class="section-heading">
+        <h2 id="section-12">Blog Bets · 6</h2>
+        <p class="tally">1 Right · 3 Partly · 2 Too early</p>
+      </header>
+      <ol class="rows" start="13">
+        <li class="row early">
+          <div class="row-meta"><span class="index">13</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Delivery infrastructure captures value</p>
+        </li>
+        <li class="row watch">
+          <div class="row-meta"><span class="index">14</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">Reliability engineers build agent platforms</p>
+        </li>
+        <li class="row good">
+          <div class="row-meta"><span class="index">15</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>Right</span>
+          </div>
+          <p class="row-title">Independent review catches silent bugs</p>
+        </li>
+        <li class="row watch">
+          <div class="row-meta"><span class="index">16</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">Human attention limits team parallelism</p>
+        </li>
+        <li class="row watch">
+          <div class="row-meta"><span class="index">17</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Partly right</span>
+          </div>
+          <p class="row-title">Reliability anchors agent engineering</p>
+        </li>
+        <li class="row early">
+          <div class="row-meta"><span class="index">18</span>
+            <span class="badge"><svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Too early</span>
+          </div>
+          <p class="row-title">Versioned extensions create workbench stickiness</p>
+        </li>
+      </ol>
+    </section>
+  <footer class="footer">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Onsager AI">
+  <title>Onsager AI</title>
+  <g fill="currentColor">
+    <rect x="2" y="2" width="7" height="7"/>
+    <rect x="23" y="2" width="7" height="7"/>
+    <rect x="2" y="23" width="7" height="7"/>
+    <rect x="23" y="23" width="7" height="7"/>
+    <rect x="11" y="11" width="10" height="10"/>
+  </g>
+</svg><span>marvinzhang.dev</span></div>
+    <time datetime="2026-12-08">2026-12-08</time>
+  </footer>
+</main>
+</body>
+</html>

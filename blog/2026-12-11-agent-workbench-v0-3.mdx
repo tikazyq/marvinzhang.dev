@@ -1,0 +1,72 @@
+---
+category: engineering
+slug: agent-workbench-v0-3
+title: "Agent Workbench v0.3: Worker Presets and Clearer Handoffs"
+description: "Choose a Worker preset, set per-run limits for Antigravity Managers, and check for AWB updates from the CLI."
+authors: [marvin]
+tags: [agents, development-tools, open-source]
+keywords: [Agent Workbench, AWB, Claude Code, Codex, OpenRouter, Worker presets]
+date: 2026-12-11
+image: /img/blog/agent-workbench-v0-3/cover.png
+unlisted: true
+---
+
+Agent Workbench (AWB) v0.3 gives you a starting configuration for the coding tools you already use. Pick a Worker preset for Claude Code or Codex, check for updates with `awb status`, and set limits per native Antigravity Manager run. The new [English and Simplified Chinese docs](https://awb.onsager.ai/docs/install) walk through installation, your first delegated task, and running one plan.
+
+{/* truncate */}
+
+AWB gives coding agents two roles. A Manager plans and delegates, and Workers implement or review a scoped task. The [launch post](/blog/introducing-agent-workbench) shows this handoff in a coding session. I wrote about which decisions I still made myself as that setup grew in [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve).
+
+## What changed in v0.3
+
+| Version | Changes |
+| --- | --- |
+| [v0.3.0](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.0) | Adds per-native-run limits for Antigravity Managers and clarifies the wording of native Worker assignments. The existing hook still enforces Worker queue and schedule rules. |
+| v0.3.1 | Adds Worker presets and a provider setup guide, shows available updates in `awb status`, clarifies delegated Worker authority, and retires two public skills. Plan messages that commit to delivery carry a UTC ETA. The bilingual docs site deploys separately from npm. |
+
+v0.3.0 shipped on December 8, 2026 at 16:07 UTC. v0.3.1 was published on December 9, 2026. It is [available on GitHub Releases](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) and live on npm as `@onsager/awb@0.3.1`.
+
+### Choose a preset for your account
+
+The [provider setup guide](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md) covers Claude Code with a Claude subscription, Codex with a ChatGPT subscription, and Claude Code with either OpenRouter or the direct DeepSeek API. Local Claude Code and Codex can run native Workers on their own. T3 is optional and adds cross-provider delegation.
+
+The OpenRouter preset for Claude Code selects `deepseek/deepseek-v4.1-flash-1017` for both Worker tiers, L1 (fast) and L2 (standard). The launch example selects the same model for the parent session and sets `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`.
+
+### Known gaps
+
+The live run exercised L1 through a forwarding proxy. Hosted CI checked the generated L2 configuration. Live testing for the direct OpenRouter endpoint and L2 remains pending. Claude Code can fall back to estimated pricing for unknown models, so `--max-budget-usd` can stop a run early or overshoot.
+
+### Make delivery commitments explicit
+
+When a workflow message marked `kind=plan` commits to future delivery, include a UTC ETA in its `WB_MSG` footer. The check warns about a missing or invalid ETA and still delivers the message.
+
+## Install or update
+
+You need Node.js 22.20+, Git, and a signed-in Claude Code or Codex CLI. Codex hooks require Codex CLI 0.141 or newer.
+
+For step-by-step setup instructions, see the [AWB installation guide](https://awb.onsager.ai/docs/install). For a fresh setup, pin v0.3.1, now live on [npm](https://www.npmjs.com/package/@onsager/awb). Use the unpinned command to install the current npm release, or pin v0.3.0 if you need that version.
+
+```bash
+npx @onsager/awb@0.3.1 setup
+# Or install the current npm release
+npx @onsager/awb setup
+# Or pin v0.3.0
+npx @onsager/awb@0.3.0 setup
+```
+
+If you already use AWB, refresh the installed skills and setup.
+
+```bash
+awb update
+```
+
+If you installed the CLI globally with npm, update that package first.
+
+```bash
+npm install -g @onsager/awb@0.3.1
+awb update
+```
+
+Restart running sessions after updating. Setup preserves personal text outside its managed blocks and never writes Codex hook trust. The v0.3.1 update retires the public Storybook review and Expo app-build skills. It removes stock installed copies and preserves edited copies or copies it cannot verify.
+
+For your first delegation, follow [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). Browse the skills on [skills.sh](https://skills.sh/onsager-ai/agent-workbench), or report a problem in [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues).

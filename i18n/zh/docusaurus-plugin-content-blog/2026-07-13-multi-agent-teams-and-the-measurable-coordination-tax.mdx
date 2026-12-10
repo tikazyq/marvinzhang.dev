@@ -35,7 +35,7 @@ Brooks 当年的推理，其实只用到一个初中数学公式。一个 n 人�
 
 2007 年，性能分析专家 Neil Gunther 在《Guerrilla Capacity Planning》里把这笔账写成了正式的公式，叫 **[通用可扩展性定律](https://www.perfdynamics.com/Manifesto/USLscalability.pdf)**（Universal Scalability Law，USL）。它本来是用来解释"为什么给数据库加 CPU，加到后面就不管用了"，但它描述的是一切"多个工作单元协作"的系统——包括人。公式全文只出现这一次：
 
-```
+```text
               λN
 X(N) = ───────────────────────
         1 + σ(N−1) + κN(N−1)

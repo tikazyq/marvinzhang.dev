@@ -1,64 +1,646 @@
 ---
 category: guides
 slug: run-agent-workbench-on-one-plan
-title: "用一个订阅或 DeepSeek API 跑起 Agent Workbench"
-description: "用已有的 Claude 或 ChatGPT 订阅，也可以用 DeepSeek API，配置 Agent Workbench 并在本地分派任务。"
+title: "只用一个账号，怎么跑通 Agent Workbench？"
+description: "用同一个小项目实测 Agent Workbench 的三种配置。ChatGPT 搭配 Codex、经网关运行的 Claude Code，以及经代理连接的 OpenRouter，都交出了通过测试的 Git 提交。"
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "deepseek", "workflow"]
 date: 2026-12-11
 unlisted: true
+image: /img/blog/run-agent-workbench-on-one-plan/cover.png
 ---
 
-手上有 Claude Pro／Max 或 ChatGPT Plus／Pro，就可以用现有的订阅跑起 Agent Workbench（AWB）。如果你用的是 DeepSeek API，也可以在 Claude Code 里跑。三种配置选一种就够了。Claude Code 和 Codex 都能直接在本地调用自带的子智能体（subagent）。以后要把任务派给另一家服务商的子智能体，再考虑用 T3。[AWB 的 Worker 配置指南](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+用一个账号，就能用 Agent Workbench（AWB）把一个 Node.js 小问题交给 Worker 修，再核对测试和 Git 提交。我用同一个模拟项目 `slugcheck` 跑了三种配置，三种都完成了分派、修改、提交和验证。
+
+- **ChatGPT 订阅搭配 Codex** 用了 62.47 秒，额外 API 费用为 0 美元。
+- **Claude Code 经 Anthropic 兼容网关** 至少用了 40.38 秒，网关账本记了 0.2753 美元。
+- **Claude Code 经转发代理连接 OpenRouter** 用了 90.16 秒。这次 Manager 和 L1 Worker 都换成了 `deepseek/deepseek-v4.1-flash-1017`，并设了 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`。按 OpenRouter 目录价估算约 0.0046 美元，CLI 按默认费率估了 0.63 美元。
 
 {/* truncate */}
 
-先准备好 Node.js 22.20 或更高版本、Git，以及你要用的 Claude Code 或 Codex CLI。AWB 支持 Linux、macOS 和 Windows。Codex 的钩子（hook）需要 CLI 0.141 或更高版本。[AWB 中文 README](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.zh-CN.md) · [Codex 钩子要求](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
+第三种配置原本走 DeepSeek 直连 API，现在改用 OpenRouter。一把密钥就能让 Claude Code 连到兼容 Anthropic 接口的 `https://openrouter.ai/api`。AWB 的 `openrouter-claude-code.yml` 预设选用支持工具调用的 DeepSeek V4 Flash 和 Pro。[AWB 的 OpenRouter 配置指南](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code)
 
-你平时对话的会话就是 Manager，负责拆任务和验收。Worker 是 Manager 派出去做具体工作的子智能体。比如修一个小 bug，Manager 可以让 Worker 改代码，再检查改动和测试结果。[用 AWB 搭起自己的 Agent 团队](/blog/run-your-own-agent-team-with-agent-workbench)
+你直接对话的会话就是 Manager，由它派子智能体（subagent）做 Worker，改完后由 Manager 检查差异，再安排提交。Codex 和 Claude Code 都能在各自的客户端里分派。想先了解怎么分工，可以读[《用 AWB 搭起自己的 Agent 团队》](/blog/run-your-own-agent-team-with-agent-workbench)。跨服务商分派的例子见[《T3 Code：AI Agent 时代的 VS Code》](/blog/t3-code-the-vs-code-of-the-ai-agent-era)。
 
-## 1. 按手上的账号选一份配置
+## 三种配置共用的测试任务
 
-L1 适合范围明确的小任务。到了技术试验、调研或架构这类任务，可以从 L2 开始。
+准备好 Git、Node.js 22.20 或更高版本，以及你选的 CLI。以下命令在 POSIX Shell 中运行。先找一个临时目录，创建测试用的小项目 `slugcheck`。项目只有三个文件，共 2,022 字节，零依赖。`src/slug.mjs` 负责生成 URL 路径片段（slug），也检查 MDX 文档开头的元数据（frontmatter）里的 `slug` 字段。`test/slug.test.mjs` 放了三条基准测试，`package.json` 定义测试命令。
 
-- **Claude Pro／Max**。运行 `claude`，用 Claude 账号登录。预设沿用 Claude Code 自带的 Haiku、Sonnet 和 Opus，分别对应 L1、L2 和 L3。使用 L3 时，每项任务都需要你批准。[Claude 预设](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/claude-pro-max.yml)
-- **ChatGPT Plus／Pro**。运行 `codex`，用 ChatGPT 账号登录。L1 用 Luna（`gpt-6-luna`），L2 用 Sol（`gpt-6.2-sol`）。Terra（`gpt-6.1-terra`）需要主动选用。[Codex 预设](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/chatgpt-codex.yml)
-- **DeepSeek API**。在 Claude Code 里用 DeepSeek API 账号。L1 用 `deepseek-v4-flash`，L2 用 `deepseek-v4-pro`。选好预设后，还要给 Claude Code 配好 API 地址和密钥。[DeepSeek 预设](https://github.com/onsager-ai/agent-workbench/blob/main/docs/examples/workers/deepseek-claude-code.yml)
+```sh
+mkdir slugcheck
+cd slugcheck
+mkdir src test
+cat > package.json <<'EOF'
+{
+  "name": "slugcheck",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
+EOF
+cat > src/slug.mjs <<'EOF'
+// Convert a page title into the slug used in its URL.
+export function toSlug(title) {
+  return title
+    .toLowerCase()
+    .replace(/\./g, "-")
+    .replace(/[^a-z\s-]/g, "")
+    .trim()
+    .replace(/[\s-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
-## 2. 安装 AWB 并应用预设
+// Read the top-level slug field from an MDX document's opening frontmatter.
+// The demo accepts plain and quoted scalars, with no YAML dependency.
+export function validateFrontmatter(mdx) {
+  const lines = mdx.split(/\r?\n/);
 
-第一次用 AWB，先运行安装命令。
+  if (lines[0]?.trim() !== "---") {
+    return { ok: false, error: "Missing opening frontmatter delimiter" };
+  }
+
+  const closingLine = lines.findIndex(
+    (line, index) => index > 0 && line.trim() === "---",
+  );
+  if (closingLine === -1) {
+    return { ok: false, error: "Missing closing frontmatter delimiter" };
+  }
+
+  for (let index = 1; index < closingLine; index += 1) {
+    const match = /^slug:[ \t]*(.*)$/.exec(lines[index]);
+    if (!match) {
+      continue;
+    }
+
+    const value = match[1].trim();
+    const slug = value.replace(/^(["'])(.*)\1$/, "$2");
+
+    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+      return { ok: false, error: "Invalid slug" };
+    }
+
+    return { ok: true, slug };
+  }
+
+  return { ok: false, error: "Missing slug field" };
+}
+EOF
+cat > test/slug.test.mjs <<'EOF'
+import assert from "node:assert/strict";
+import test from "node:test";
+import { toSlug, validateFrontmatter } from "../src/slug.mjs";
+
+test("converts an ASCII title to lowercase words separated by hyphens", () => {
+  assert.equal(toSlug("  Hello   World  "), "hello-world");
+});
+
+test("accepts a letter-only slug in opening frontmatter", () => {
+  assert.deepEqual(validateFrontmatter("---\nslug: hello-world\n---\n# Hello"), {
+    ok: true,
+    slug: "hello-world",
+  });
+});
+
+test("rejects a slug with an empty segment", () => {
+  const result = validateFrontmatter("---\nslug: hello--world\n---");
+  assert.equal(result.ok, false);
+  assert.equal(result.error, "Invalid slug");
+});
+EOF
+```
+
+先跑测试，再把这三个文件提交到本地仓库。最后一条命令给这个临时仓库建一个 `origin/main` 引用，方便核对改动。
+
+```sh
+git init -b demo-base
+node --test
+git add package.json src/slug.mjs test/slug.test.mjs
+git commit -m "Add baseline slugcheck fixture"
+git update-ref refs/remotes/origin/main HEAD
+```
+
+基准版本的三条测试全部通过，分别覆盖普通标题、只含字母的 slug，以及有空段的非法 slug。原来的逻辑已经能把点号换成连字符。这次要改的是保留标题里的数字、让元数据里的 slug 接受数字，并在 slug 非法时报告行号。
+
+三种配置都用同一个任务。原始记录省略了提示词正文，下面这段按记录里的要求重写，可以直接复制。整段命令会把两个 `PROMPT` 标记之间的内容存进 `manager_prompt`。
+
+```sh
+manager_prompt=$(cat <<'PROMPT'
+Fix the slug edge cases in this repository. Make toSlug keep digits so
+"v0.1.0 Release" produces "v0-1-0-release". Make validateFrontmatter
+accept digits, including digit-only segments, and return the one-based
+line number when the slug is invalid. Keep rejecting empty segments.
+Delegate the edit and regression tests to an L1 Worker. Review the
+Worker's diff, verify the result with node --test, and commit on
+fix/slug-edge-cases.
+PROMPT
+)
+```
+
+## 第 1 次：ChatGPT Plus 或 Pro 搭配 Codex CLI
+
+### 安装预设并启动 Manager
+
+先运行 `codex login`，用 ChatGPT 账号登录。我实测用的是 Codex CLI 0.174.0，客户端显示「Logged in using ChatGPT」，没有用 API 密钥。接着安装 AWB，应用这份固定版本的 [`chatgpt-codex.yml` 预设](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/docs/examples/workers/chatgpt-codex.yml)。
 
 ```sh
 npx @onsager/awb setup
+
+# Back up any existing workers.yml before replacing it.
+awb_config="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workbench"
+mkdir -p "$awb_config"
+curl -fLsS https://raw.githubusercontent.com/onsager-ai/agent-workbench/f9956ee4513526e74f483d9ded867529d5420da9/docs/examples/workers/chatgpt-codex.yml \
+  -o "$awb_config/workers.yml"
+
+awb install
+awb workers
+awb trust
 ```
 
-打开选中的预设，把完整的原始 YAML 保存到 `~/.config/agent-workbench/workers.yml`。如果 `XDG_CONFIG_HOME` 设成了绝对路径，就保存到 `$XDG_CONFIG_HOME/agent-workbench/workers.yml`。已有 `workers.yml` 的话，先备份一份再替换。
+`XDG_CONFIG_HOME` 要设为绝对路径才适用于上面的命令。在 `awb workers` 的输出里确认 L1 是 Luna（`gpt-6-luna`），L2 是 Sol（`gpt-6.2-sol`）。这次由 CLI 指定 `gpt-6.2-sol` 做 Manager，AWB 把修改任务派给 L1 的 `gpt-6-luna`。两边都用中等推理强度（`medium`）。
+
+在 `slugcheck` 目录里运行下面的命令，把提示词作为位置参数传给 Codex。
 
 ```sh
-npx @onsager/awb install
-npx @onsager/awb workers
+codex exec --json -s workspace-write --enable multi_agent_v2 \
+  -m gpt-6.2-sol -c model_reasoning_effort=medium "$manager_prompt"
 ```
 
-第一条命令应用配置，第二条会显示当前选中的配置及其模型。对照你选的预设看一眼。如果用 DeepSeek，先按下一节配好启动环境。然后开一个新会话。用 Codex 的话，在会话里用 `/hooks` 检查并批准 AWB 的钩子。[安装与检查步骤](https://github.com/onsager-ai/agent-workbench/blob/f9956ee4513526e74f483d9ded867529d5420da9/README.md#get-started-in-five-minutes)
+实测时，Git 元数据放在工作区外，所以还在 `workspace-write` 之后加了 `--add-dir /tmp/awb-codex-demo/fixture-git`。如果你用的是链接工作树（linked worktree）或独立的 Git 目录，这里换成对应的 Git 元数据目录，让沙箱可以写入。
 
-## 3. 如果用 DeepSeek，配置 Claude Code 的启动环境
+### 核对分派和提交
 
-`workers.yml` 决定 Worker 用哪个模型。Claude Code 启动时，还需要从环境里读到 API 地址、密钥和主会话的模型。
+下面四行摘自 Codex 保存的 JSONL 会话记录。Worker 会话记录的父会话与 Manager 一致，`depth: 1` 表明这次通过 Codex 自带的 `spawn_agent` 分派了一层子任务。
 
-- 设置 `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`。
-- 通过 `ANTHROPIC_AUTH_TOKEN` 提供 DeepSeek API 密钥。把密钥放在本地的密钥存储或启动环境里。
-- 设置 `ANTHROPIC_MODEL=deepseek-v4-pro`。
-- 清掉全局的 `CLAUDE_CODE_SUBAGENT_MODEL`。这个变量可能覆盖预设中的 Worker 模型。
+```json
+{"event":"manager turn_context","model":"gpt-6.2-sol","effort":"medium"}
+{"event":"manager function_call","namespace":"collaboration","name":"spawn_agent","arguments":{"task_name":"slug_luna","model":"gpt-6-luna","reasoning_effort":"medium","fork_turns":"none"}}
+{"event":"worker session_meta","source":{"subagent":{"thread_spawn":{"parent_thread_id":"[manager]","depth":1}}}}
+{"event":"worker turn_context","model":"gpt-6-luna","effort":"medium"}
+```
 
-配好后，从这个环境启动 `claude`。[DeepSeek 的 Claude Code 配置文档](https://github.com/deepseek-ai/awesome-deepseek-agent/blob/9546b8f5c3ed668ec12fce083e32c5b16f1523cb/docs/claude_code.md#configuring-claude-code)
+从建立会话记录起，Worker 用了 **28.4 秒**。Manager 检查差异后，把改动提交到 `fix/slug-edge-cases`，提交号是 `7b01e472`。从启动 Codex 到进程退出一共 **62.47 秒**，其中包括 Worker 执行、Manager 检查和提交，退出码为 0。
 
-## 4. 派个小任务试试
+自己跑完后，可以用 `git show --stat HEAD` 和 `git diff origin/main..HEAD` 检查提交。实测补丁扩展了两处正则里的字符范围，允许数字，并在 slug 非法时返回从 1 开始计数的行号。
 
-找个熟悉的仓库，让 Manager 派一个 Worker 去查某项配置在哪个文件里读取，再让 Manager 核对 Worker 给出的文件位置。这样不用先改代码，就能在自己的账号下试一次实际分派。
+```diff
+diff --git a/src/slug.mjs b/src/slug.mjs
+index c3781fb..e99941e 100644
+--- a/src/slug.mjs
++++ b/src/slug.mjs
+@@ -3,7 +3,7 @@ export function toSlug(title) {
+   return title
+     .toLowerCase()
+     .replace(/\./g, "-")
+-    .replace(/[^a-z\s-]/g, "")
++    .replace(/[^a-z0-9\s-]/g, "")
+     .trim()
+     .replace(/[\s-]+/g, "-")
+     .replace(/^-+|-+$/g, "");
+@@ -34,8 +34,8 @@ export function validateFrontmatter(mdx) {
+     const value = match[1].trim();
+     const slug = value.replace(/^(["'])(.*)\1$/, "$2");
 
-AWB v0.3.0 在全新的主目录中解析了三份预设，并生成了预期的 Claude 智能体文件。服务商登录和实际模型调用尚未验证。[AWB 的验证记录](https://github.com/onsager-ai/agent-workbench/blob/main/docs/worker-provider-setup.md)
+-    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+-      return { ok: false, error: "Invalid slug" };
++    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
++      return { ok: false, error: "Invalid slug", line: index + 1 };
+     }
 
-想看看多个会话怎么分工，可以接着读这篇。[从 5 个 AI 经理到 12 个](/blog/from-five-ai-managers-to-twelve)
+     return { ok: true, slug };
+diff --git a/test/slug.test.mjs b/test/slug.test.mjs
+index d2668af..24eaf8d 100644
+--- a/test/slug.test.mjs
++++ b/test/slug.test.mjs
+@@ -6,6 +6,10 @@ test("converts an ASCII title to lowercase words separated by hyphens", () => {
+   assert.equal(toSlug("  Hello   World  "), "hello-world");
+ });
 
-想看跨服务商分派在界面上怎么操作，可以参考 T3 Code 的例子。[T3 Code：AI Agent 时代的 VS Code](/blog/t3-code-the-vs-code-of-the-ai-agent-era)
++test("preserves version digits when converting a title to a slug", () => {
++  assert.equal(toSlug("v0.1.0 Release"), "v0-1-0-release");
++});
++
+ test("accepts a letter-only slug in opening frontmatter", () => {
+   assert.deepEqual(validateFrontmatter("---\nslug: hello-world\n---\n# Hello"), {
+     ok: true,
+@@ -13,8 +17,16 @@ test("accepts a letter-only slug in opening frontmatter", () => {
+   });
+ });
+
++test("accepts digits, including digit-only slug segments", () => {
++  assert.deepEqual(validateFrontmatter("---\nslug: v0-1-0-42\n---"), {
++    ok: true,
++    slug: "v0-1-0-42",
++  });
++});
++
+ test("rejects a slug with an empty segment", () => {
+-  const result = validateFrontmatter("---\nslug: hello--world\n---");
++  const result = validateFrontmatter("---\ntitle: Example\nslug: hello--world\n---");
+   assert.equal(result.ok, false);
+   assert.equal(result.error, "Invalid slug");
++  assert.equal(result.line, 3);
+ });
+```
+
+### 跑测试并查看用量
+
+同一条 `node --test` 命令，基准版本通过 3 项，提交后的版本通过 5 项。新增的两条测试分别检查标题里的版本号和 slug 里的数字。原来的非法 slug 测试也加了行号断言。
+
+基准版本的输出
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.063554ms)
+✔ accepts a letter-only slug in opening frontmatter (0.910094ms)
+✔ rejects a slug with an empty segment (0.226474ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 91.081391
+```
+
+提交后的输出
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.274049ms)
+✔ preserves version digits when converting a title to a slug (0.199434ms)
+✔ accepts a letter-only slug in opening frontmatter (1.160287ms)
+✔ accepts digits, including digit-only slug segments (0.256459ms)
+✔ rejects a slug with an empty segment (0.166763ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 105.642192
+```
+
+| 会话 | 输入 token | 命中缓存的输入 | 未命中缓存的输入 | 输出 token |
+| --- | ---: | ---: | ---: | ---: |
+| Manager | 373,840 | 352,000 | 21,840 | 1,318 |
+| Worker | 138,290 | 113,152 | 25,138 | 1,201 |
+| 合计 | 512,130 | 465,152 | 46,978 | 2,519 |
+
+输入 token 的缓存命中率约为 **90.8%**。Manager 的数据来自该轮结束时的用量记录，Worker 的数据来自子会话的累计用量。两个会话都走已有的 ChatGPT 订阅，这次产生的 **额外 API 费用为 0 美元**，用量仍计入订阅额度。
+
+### 实际碰到的问题
+
+1. `PATH` 上已有旧的 `awb`，和 `npx @onsager/awb setup` 冲突。先更新原来的启动程序，或者把干净的启动程序放到 `PATH` 前面，再跑一次安装。
+2. 只装 Codex 时，`awb install` 提示 `no Claude agents generated: orchestrate-harnesses is not installed`。Codex 的技能照常安装，Manager 也确实用到了。
+3. `awb trust` 会提示 `Run /hooks in Codex once to trust awb's Codex hooks.` 这次非交互运行验证了 Codex 自带的分派功能。要启用 AWB 钩子，还得打开一次交互式 Codex 会话，在 `/hooks` 里批准。
+4. 原来用管道传提示词，中间的启动脚本没有把标准输入传下去，Codex 报 `No prompt provided via stdin.` 后退出。把提示词作为位置参数传入就能启动。
+5. 沙箱需要对 Git 元数据目录有写权限才能提交。如果该目录在工作区外，用 `--add-dir` 把它加进去。
+
+## 第 2 次：Claude Code 搭配 claude-pro-max.yml（经网关实测）
+
+### 安装预设并登录
+
+重新准备一份基准版本的 `slugcheck`。切换预设前，先备份已有的 `workers.yml`。[`claude-pro-max.yml` 预设](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/claude-pro-max.yml) 沿用 AWB 的 Claude 分级配置。Claude Code 里的 Manager 给 L1 Worker 派活时用 Haiku（`haiku`），L2 则用 Sonnet（`sonnet`）。走订阅方式时，启动 `claude` 后用订阅对应的 Claude 账号登录。
+
+```sh
+npx @onsager/awb setup
+
+awb_config="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workbench"
+mkdir -p "$awb_config"
+curl -fLsS https://raw.githubusercontent.com/onsager-ai/agent-workbench/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/claude-pro-max.yml \
+  -o "$awb_config/workers.yml"
+
+awb install
+awb workers
+claude
+```
+
+登录后，在测试项目目录里打开的 Claude Code 会话中粘贴同一段 Manager 提示词。
+
+### 经网关完成分派、测试和提交
+
+实测用的是 Claude Code 2.1.339 和 AWB 0.3.0，`claude-pro-max.yml` 固定在 `d66f6808`。生成的 `haiku` 和 `sonnet` 分别对应 `claude-haiku-5-5` 和 `claude-sonnet-5-5`。这次通过本地的 Anthropic 兼容网关认证和计量，没有登录个人 Claude Pro 或 Max 账号。
+
+```sh
+claude -p --output-format stream-json --verbose \
+  --permission-mode bypassPermissions --model sonnet \
+  --max-budget-usd 0.60 "$manager_prompt"
+```
+
+Sonnet 5.5 做 Manager，把改代码和补回归测试交给 Haiku 5.5。第一个 Worker 用了 13.97 秒，调用了 5 次工具。Manager 试着运行 `git commit`，即使开了非交互的 `bypassPermissions` 模式，AWB 的 `PreToolUse` 钩子还是拦住了这条命令。Manager 随后让第二个 Haiku 5.5 Worker 建分支并提交。它用了 9.01 秒，调用了 1 次工具。下面是删去会话 ID 和路由细节的 JSONL 摘录，钩子那行是对拦截事件的摘要。
+
+```json
+{"event":"manager init","model":"claude-sonnet-5-5 via gateway alias"}
+{"event":"tool_use","name":"Agent","subagent_type":"haiku"}
+{"event":"task_started","task_type":"local_agent"}
+{"event":"task_notification","status":"completed","duration_ms":13966,"tool_uses":5}
+{"event":"PreToolUse","command":"git commit","outcome":"blocked"}
+{"event":"tool_use","name":"Agent","subagent_type":"haiku"}
+{"event":"task_started","task_type":"local_agent"}
+{"event":"task_notification","status":"completed","duration_ms":9013,"tool_uses":1}
+```
+
+第二个 Worker 把改动提交到了 `fix/slug-edge-cases`，提交号是 `71de5e73`。下面是相对基准版本的补丁。
+
+```diff
+diff --git a/src/slug.mjs b/src/slug.mjs
+index c3781fb..e99941e 100644
+--- a/src/slug.mjs
++++ b/src/slug.mjs
+@@ -3,7 +3,7 @@ export function toSlug(title) {
+   return title
+     .toLowerCase()
+     .replace(/\./g, "-")
+-    .replace(/[^a-z\s-]/g, "")
++    .replace(/[^a-z0-9\s-]/g, "")
+     .trim()
+     .replace(/[\s-]+/g, "-")
+     .replace(/^-+|-+$/g, "");
+@@ -34,8 +34,8 @@ export function validateFrontmatter(mdx) {
+     const value = match[1].trim();
+     const slug = value.replace(/^(["'])(.*)\1$/, "$2");
+
+-    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+-      return { ok: false, error: "Invalid slug" };
++    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
++      return { ok: false, error: "Invalid slug", line: index + 1 };
+     }
+
+     return { ok: true, slug };
+diff --git a/test/slug.test.mjs b/test/slug.test.mjs
+index d2668af..c44516a 100644
+--- a/test/slug.test.mjs
++++ b/test/slug.test.mjs
+@@ -6,6 +6,10 @@ test("converts an ASCII title to lowercase words separated by hyphens", () => {
+   assert.equal(toSlug("  Hello   World  "), "hello-world");
+ });
+
++test("keeps digits when converting a title", () => {
++  assert.equal(toSlug("v0.1.0 Release"), "v0-1-0-release");
++});
++
+ test("accepts a letter-only slug in opening frontmatter", () => {
+   assert.deepEqual(validateFrontmatter("---\nslug: hello-world\n---\n# Hello"), {
+     ok: true,
+@@ -13,8 +17,31 @@ test("accepts a letter-only slug in opening frontmatter", () => {
+   });
+ });
+
++test("accepts slugs with digits, including digit-only segments", () => {
++  assert.deepEqual(validateFrontmatter("---\nslug: v0-1-0\n---"), {
++    ok: true,
++    slug: "v0-1-0",
++  });
++  assert.deepEqual(validateFrontmatter("---\nslug: 2024-10\n---"), {
++    ok: true,
++    slug: "2024-10",
++  });
++  assert.deepEqual(validateFrontmatter("---\nslug: 123\n---"), {
++    ok: true,
++    slug: "123",
++  });
++});
++
+ test("rejects a slug with an empty segment", () => {
+   const result = validateFrontmatter("---\nslug: hello--world\n---");
+   assert.equal(result.ok, false);
+   assert.equal(result.error, "Invalid slug");
++  assert.equal(result.line, 2);
++});
++
++test("reports the one-based line of the slug field", () => {
++  assert.deepEqual(
++    validateFrontmatter("---\ntitle: Hello\nslug: hello--world\n---\n# Hello"),
++    { ok: false, error: "Invalid slug", line: 3 },
++  );
+ });
+```
+
+在另一台构建机上分别导出基准版本和提交后的文件，再运行 `node --test`。基准版本通过了全部 3 条，提交后通过了全部 6 条。以下是测试名称、计数和耗时的摘录。
+
+基准版本
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.131819ms)
+✔ accepts a letter-only slug in opening frontmatter (0.944565ms)
+✔ rejects a slug with an empty segment (0.265338ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 91.74492
+```
+
+提交后的版本
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.062995ms)
+✔ keeps digits when converting a title (0.225553ms)
+✔ accepts a letter-only slug in opening frontmatter (0.975176ms)
+✔ accepts slugs with digits, including digit-only segments (0.26456ms)
+✔ rejects a slug with an empty segment (0.176664ms)
+✔ reports the one-based line of the slug field (1.306166ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 91.361728
+```
+
+### 耗时、用量和实际碰到的问题
+
+从启动到最后一次写入标准输出，至少用了 **40.38 秒**。Claude 返回后，外层脚本误用了 Zsh 的保留变量，因此没记下进程退出的准确时刻和退出码。保存下来的 Manager 记录跨度是 40.26 秒，CLI 的三条结果事件都报告成功。
+
+| 会话 | 请求数 | 输入 token | 读缓存 | 写缓存 | 输出 token | 网关账本 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Manager，Sonnet 5.5 | 8 | 129,020 | 0 | 0 | 896 | $0.2670 |
+| Haiku 5.5，改代码和补测试 | 4 | 50,580 | 0 | 0 | 1,300 | $0.0057 |
+| Haiku 5.5，建分支和提交 | 2 | 23,152 | 0 | 0 | 624 | $0.0026 |
+| 合计 | 14 | 202,752 | 0 | 0 | 2,820 | **$0.2753** |
+
+保留到小数点后四位，Claude Code 按标价估算的费用和网关账本都是 0.2753 美元。上游账单没有拿到。
+
+原先在 `PATH` 上的 `awb` 启动程序指向日常用的主目录，和安装命令冲突。清理 `PATH` 后，直接运行安装脚本并显式指定临时主目录，才完成隔离安装。
+
+## 第 3 次：OpenRouter 搭配 Claude Code（经转发代理实测）
+
+### 安装预设并配置 API 地址
+
+同样从一份基准版本的 `slugcheck` 开始。AWB 已合并的 OpenRouter 预设把 L1（`fast`）设为 `deepseek/deepseek-v4-flash-0731`，L2（`standard`）设为 `deepseek/deepseek-v4-pro-0813`。Manager 用哪个模型，在 Claude Code 的 `/model` 菜单里单独选。[固定版本的 AWB 指南](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code) · [`openrouter-claude-code.yml` 预设](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml)
+
+备份已有的 `workers.yml`，从本地密钥存储把 `OPENROUTER_API_KEY` 加载到启动 Claude Code 的 Shell。清掉全局的 `CLAUDE_CODE_SUBAGENT_MODEL`，让 AWB 生成的 Worker 按预设选模型。OpenRouter 按模型用量收费。
+
+```sh
+npx @onsager/awb setup
+
+awb_config="${XDG_CONFIG_HOME:-$HOME/.config}/agent-workbench"
+mkdir -p "$awb_config"
+curl -fLsS https://raw.githubusercontent.com/onsager-ai/agent-workbench/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml \
+  -o "$awb_config/workers.yml"
+
+awb install
+awb workers
+
+unset CLAUDE_CODE_SUBAGENT_MODEL
+ANTHROPIC_BASE_URL=https://openrouter.ai/api \
+ANTHROPIC_AUTH_TOKEN="$OPENROUTER_API_KEY" \
+ANTHROPIC_API_KEY= \
+CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1 \
+claude
+```
+
+选好 Manager 模型后，在测试项目目录里打开的 Claude Code 会话中粘贴同一段提示词。
+
+### 经转发代理实际跑了什么
+
+上面的配置可以直连 OpenRouter。实测时，Claude Code 2.1.339 先连本地代理，再由代理转发给 OpenRouter。这个代理要求在预设里的模型 ID 前加上它自己的前缀，所以 Manager 和生成的 Worker 配置都用了带前缀的名字。
+
+先用兼容 Anthropic 的 Messages API 跑了三次小探测，每次都设 `max_tokens: 128`。`deepseek/deepseek-v4-pro-0813`、`deepseek/deepseek-v4-flash-0731` 和 `deepseek/deepseek-v4.1-flash-1017` 都返回了有效的 `tool_use` 块。按 OpenRouter 目录价算，三次合计约 0.0003 美元。
+
+1. **V4 Pro 做 Manager。** `deepseek/deepseek-v4-pro-0813` 在 2.21 秒内返回 HTTP 200，用了 13,722 个输入 token，生成了 154 个 token。它只回复了一段开场白，没有调用工具，`slugcheck` 保持原样。Claude Code 按未知模型的费率估了 0.058 美元。
+2. **V4.1 Flash 做 Manager，V4 Flash 做 Worker。** `deepseek/deepseek-v4.1-flash-1017` 通过 Claude Code 自带的 `Agent` 工具分派给 L1 的 `fast` Worker，由 `deepseek/deepseek-v4-flash-0731` 执行。AWB 的前置钩子也拦住了一条检查命令。Worker 建好了 `fix/slug-edge-cases`，但第四条计量响应开始反复生成同样的文字，直到碰到 **32,000 token 的 `max_tokens` 上限**。Claude Code 在 181.03 秒后停止任务，退出码为 0。Git 里没有文件改动，也没有新提交。另一台构建机上，基准版本的 3 条测试仍全部通过。
+
+### 第 3c 次：两边都用 V4.1 Flash，提交通过测试
+
+Worker 开始重复生成后，我改了两处。Manager 和 L1 `fast` Worker 都改用 `deepseek/deepseek-v4.1-flash-1017`，环境变量和 Claude Code 配置里都加上 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`。如果用上面的直连配置，先在 `workers.yml` 改好 `fast` 的模型，再跑 `awb install`。启动 `claude` 时设好生成上限，然后在 `/model` 里选 V4.1 Flash。模型名按你实际用的接口来填。这次没有加 `--max-budget-usd`，避免 CLI 按默认费率估出的金额提前中断任务。
+
+这次用了 **90.16 秒**（90.157 秒），退出码为 0。CLI 记录了 11 轮，共有 18 次计量请求，全部走配置好的 DeepSeek 模型，没有回退到 Anthropic Claude。单次响应最多生成了 **3,766 个 token**，在配置的 4,096 上限以内。这一点依据的是实际配置和响应里的用量记录。当时没有抓到代理转发的请求体。
+
+AWB 的钩子拦住了 Manager 建分支的命令，后来又拦住了两次直接读文件。第一个 `fast` Worker 建了 `fix/slug-edge-cases` 分支，改了 `src/slug.mjs` 和 `test/slug.test.mjs`，提交为 `aa9198a6`。第二个 `fast` Worker 核对了这次提交的改动。下面的 JSONL 摘录省略了路由信息、会话 ID、路径和原始工具消息。
+
+```json
+{"event":"init","role":"manager","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","generated_agents":["fast","standard"]}
+{"event":"tool_use","role":"manager","tool":"Agent","subagent_type":"fast","purpose":"fix and commit"}
+{"event":"persisted_execution","role":"fast","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","metered_responses":8,"final_stop":"end_turn"}
+{"event":"tool_use","role":"manager","tool":"Agent","subagent_type":"fast","purpose":"verify commit"}
+{"event":"persisted_execution","role":"fast","openrouter_model":"deepseek/deepseek-v4.1-flash-1017","metered_responses":2,"final_stop":"end_turn"}
+{"event":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","num_turns":11}
+```
+
+下面是 `aa9198a6` 相对基准版本的完整改动。
+
+```diff
+diff --git a/src/slug.mjs b/src/slug.mjs
+index c3781fb..e99941e 100644
+--- a/src/slug.mjs
++++ b/src/slug.mjs
+@@ -3,7 +3,7 @@ export function toSlug(title) {
+   return title
+     .toLowerCase()
+     .replace(/\./g, "-")
+-    .replace(/[^a-z\s-]/g, "")
++    .replace(/[^a-z0-9\s-]/g, "")
+     .trim()
+     .replace(/[\s-]+/g, "-")
+     .replace(/^-+|-+$/g, "");
+@@ -34,8 +34,8 @@ export function validateFrontmatter(mdx) {
+     const value = match[1].trim();
+     const slug = value.replace(/^(["'])(.*)\1$/, "$2");
+
+-    if (!/^[a-z]+(?:-[a-z]+)*$/.test(slug)) {
+-      return { ok: false, error: "Invalid slug" };
++    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
++      return { ok: false, error: "Invalid slug", line: index + 1 };
+     }
+
+     return { ok: true, slug };
+diff --git a/test/slug.test.mjs b/test/slug.test.mjs
+index d2668af..f838c1f 100644
+--- a/test/slug.test.mjs
++++ b/test/slug.test.mjs
+@@ -17,4 +17,23 @@ test("rejects a slug with an empty segment", () => {
+   const result = validateFrontmatter("---\nslug: hello--world\n---");
+   assert.equal(result.ok, false);
+   assert.equal(result.error, "Invalid slug");
++  assert.equal(result.line, 2);
++});
++
++test("keeps digits when converting a title to a slug", () => {
++  assert.equal(toSlug("v0.1.0 Release"), "v0-1-0-release");
++});
++
++test("accepts a digit-containing slug in opening frontmatter", () => {
++  assert.deepEqual(validateFrontmatter("---\nslug: v0-1-0-release\n---"), {
++    ok: true,
++    slug: "v0-1-0-release",
++  });
++});
++
++test("accepts a purely numeric multi-segment slug", () => {
++  assert.deepEqual(validateFrontmatter("---\nslug: 123-456\n---"), {
++    ok: true,
++    slug: "123-456",
++  });
+ });
+```
+
+在另一台构建机上分别对两个 Git 版本跑了 `node --test`。基准版本通过 3/3，提交 `aa9198a6` 通过 6/6。
+
+基准版本
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.039312ms)
+✔ accepts a letter-only slug in opening frontmatter (0.921514ms)
+✔ rejects a slug with an empty segment (0.25479ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.762411
+```
+
+提交 `aa9198a6`
+
+```text
+✔ converts an ASCII title to lowercase words separated by hyphens (1.698599ms)
+✔ accepts a letter-only slug in opening frontmatter (1.060815ms)
+✔ rejects a slug with an empty segment (0.255123ms)
+✔ keeps digits when converting a title to a slug (0.214913ms)
+✔ accepts a digit-containing slug in opening frontmatter (0.209111ms)
+✔ accepts a purely numeric multi-segment slug (1.379044ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.504781
+```
+
+### 用量和费用
+
+| 会话 | 请求数 | 未命中缓存的输入 | 读缓存 | 输出 token | token 合计 | 单次最多生成 | OpenRouter 目录价估算 | CLI 默认费率估算 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Manager | 8 | 34,447 | 107,778 | 6,381 | 148,606 | 1,743 | $0.0021 | $0.2870 |
+| 第一个 Worker | 8 | 32,806 | 85,668 | 3,664 | 122,138 | 1,466 | $0.0015 | $0.2216 |
+| 负责核对的 Worker | 2 | 7,830 | 18,628 | 4,352 | 30,810 | 3,766 | $0.0010 | $0.1221 |
+| 合计 | 18 | 75,083 | 212,074 | 14,397 | 301,554 | 3,766 | **$0.0046** | **$0.6307** |
+
+生成量包含推理 token，写缓存用量为 0。按 OpenRouter 目录价，每百万 token，未命中缓存的输入、读缓存、模型生成的 token 分别按 0.02、0.001、0.20 美元算。把同一份用量分别套到各端点公布的费率上，估算区间是 **0.0046 到 0.0826 美元**。代理记下了用量和模型，但当时没有拿到实际选中的后端和上游账单，因此实际扣费未知。[OpenRouter 模型目录](https://openrouter.ai/api/v1/models) · [V4.1 Flash 端点](https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints) · [V4 Flash 端点](https://openrouter.ai/api/v1/models/deepseek/deepseek-v4-flash-0731/endpoints)
+
+:::warning Claude Code 对未知模型按默认费率估价
+
+CLI 把这笔估算标为 `costBasis: unknown`。按它用的默认费率，每百万 token，未命中缓存的输入、读缓存、模型生成的 token 分别按 4、0.20、20 美元算。前一次 Worker 重复生成，CLI 显示 0.93 美元，OpenRouter 目录价估算约 0.013 美元。光是那条生成了 32,000 个 token 的响应，就让 CLI 估算多了 0.64 美元。响应还在继续时，估算金额已经超过 `--max-budget-usd 0.45`。这次跑通后，CLI 显示 0.63 美元，目录价估算约 0.0046 美元。
+
+:::
+
+要让任务无人值守地跑，先在 OpenRouter 控制台设好消费上限。对自定义模型，`--max-budget-usd` 用的是 CLI 自己的估算，可能提前中断任务。可以先设 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`，再用一个小项目试跑你要用的 L1 Worker。如果 `deepseek-v4-flash-0731` 开始重复生成，可以把 Worker 换成 `deepseek/deepseek-v4.1-flash-1017`。保留 `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`，并确认代理接受的模型名。
+
+## 该选哪一种？
+
+| 方案和计费方式 | Manager 和 Worker 分级 | `slugcheck` 实测耗时 | token 用量和费用 | 适合谁 | 主要取舍 |
+| --- | --- | --- | --- | --- | --- |
+| ChatGPT Plus 或 Pro 订阅 | Codex `gpt-6.2-sol` 分派给 L1 `gpt-6-luna` 或 L2 `gpt-6.2-sol` | 总计 62.47 秒，L1 Worker 用了 28.4 秒 | 输入 512,130，输出 2,519，额外 API 费用为 0 美元 | 已有 ChatGPT 订阅 | 占用订阅额度 |
+| Claude Pro 或 Max 配置，经 Anthropic 兼容网关实测 | Sonnet 5.5 分派给两个 Haiku 5.5 Worker | 至少 40.38 秒，提交通过测试 | 输入 202,752，输出 2,820，CLI 估算和网关账本均为 0.2753 美元 | 已有 Claude 订阅 | 先确认实际走哪个账号或网关计量 |
+| OpenRouter 按用量付费，经转发代理实测 | Manager 和 L1 `fast` Worker 都用 `deepseek/deepseek-v4.1-flash-1017` | 90.16 秒，提交通过 6/6 条测试 | 共 301,554 个 token。目录价估算约 0.0046 美元（各端点估算为 0.0046 到 0.0826 美元），CLI 按默认费率估了 0.63 美元 | 偶尔跑一次，或想多试几种模型 | 前一次 `deepseek-v4-flash-0731` 重复生成。Worker 换成 V4.1 Flash，并把单次生成上限设为 4,096 个 token 后跑通。 |
+
+已有 ChatGPT Plus 或 Pro，就先用 Codex，直接走现有的订阅额度。平时用 Claude Code，又有 Claude Pro 或 Max，就从 Claude 预设开始，确认用量记在哪个账号下。这里的 0.2753 美元是网关账本上的数。想按用量付费，或者多试几个模型，可以从 OpenRouter 开始，先让 Manager 和 Worker 都用 V4.1 Flash。在控制台设好消费上限，再用你准备长期用的 Worker 模型跑一次小任务，确认它能交出通过测试的提交。
+
+想看看同样的分工怎么用到更多会话，可以接着读[《从 5 个 AI 经理到 12 个》](/blog/from-five-ai-managers-to-twelve)。

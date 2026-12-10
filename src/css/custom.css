@@ -112,13 +112,74 @@
   background-color: var(--ifm-background-surface-color);
 }
 
-/* Improve code block contrast */
+/* Let the blog column shrink around wide code samples. */
+.blog-post-page main.col,
+.theme-code-block {
+  min-width: 0;
+}
+
+.theme-code-block,
+.theme-code-block pre {
+  max-width: 100%;
+}
+
+.theme-code-block pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Improve code block contrast. */
 .theme-code-block {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 [data-theme='dark'] .theme-code-block {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.language-diff {
+  --diff-deleted-bg: #ffe5e7;
+  --diff-deleted-text: #8c1728;
+  --diff-inserted-bg: #def7e5;
+  --diff-inserted-text: #14532d;
+  --diff-coord-text: #244b80;
+}
+
+[data-theme='dark'] .language-diff {
+  --diff-deleted-bg: #4a242f;
+  --diff-deleted-text: #ffadb6;
+  --diff-inserted-bg: #1f4036;
+  --diff-inserted-text: #a4f5c2;
+  --diff-coord-text: #a9c8ff;
+}
+
+/* Unnumbered lines fill the scrollable code width, including its padding. */
+pre.language-diff .token-line:has(> .token) {
+  display: block;
+  margin-inline: calc(-1 * var(--ifm-pre-padding));
+  padding-inline: var(--ifm-pre-padding);
+}
+
+/* Prism can leave an empty token on the line after a change. */
+.language-diff .token-line:has(.token.deleted:not(:empty)) {
+  background-color: var(--diff-deleted-bg);
+}
+
+.language-diff .token-line:has(.token.inserted:not(:empty)) {
+  background-color: var(--diff-inserted-bg);
+}
+
+/* Prism themes set inline token colors. */
+.language-diff .token.deleted {
+  color: var(--diff-deleted-text) !important;
+}
+
+.language-diff .token.inserted {
+  color: var(--diff-inserted-text) !important;
+}
+
+.language-diff .token.coord {
+  color: var(--diff-coord-text) !important;
 }
 
 /* Improve pagination contrast */
@@ -283,4 +344,40 @@ article > header .row > .col > .avatar .avatar__intro > small {
 /* Docusaurus reserves a row for social links even when there are none. */
 article > header .row > .col > .avatar .avatar__intro > :last-child:empty {
   display: none;
+}
+
+.theme-figure-dark {
+  display: none;
+}
+
+[data-theme='dark'] .theme-figure-light {
+  display: none;
+}
+
+[data-theme='dark'] .theme-figure-dark {
+  display: block;
+}
+
+.infographic-frame,
+.wechat-crop-frame {
+  width: 100%;
+  margin: 1.5rem auto;
+}
+
+.infographic-frame {
+  max-width: 480px;
+}
+
+.wechat-crop-frame {
+  max-width: 680px;
+}
+
+.infographic-frame img,
+.wechat-crop-frame img {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
 }
