@@ -6,7 +6,7 @@ description: "Three Agent Workbench paths, three verified commits on the same bu
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "deepseek", "workflow"]
 date: 2026-12-16
-unlisted: true
+unlisted: false
 image: /img/blog/run-agent-workbench-on-one-plan/cover.png
 ---
 
@@ -469,7 +469,7 @@ An existing `awb` launcher on `PATH` pointed at the regular home and collided wi
 
 ### Install the preset and configure the endpoint
 
-Start from a fresh copy of `slugcheck`. AWB’s merged OpenRouter preset maps L1 (`fast`) to `deepseek/deepseek-v4-flash-0731` and L2 (`standard`) to `deepseek/deepseek-v4-pro-0813`. Choose the Manager’s model separately in Claude Code’s `/model` picker. [Pinned AWB guide](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code) · [`openrouter-claude-code.yml` preset](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml)
+Start from a fresh copy of `slugcheck`. The OpenRouter preset at AWB commit `d66f6808` was an older configuration: L1 (`fast`) used `deepseek/deepseek-v4-flash-0731`, and L2 (`standard`) used `deepseek/deepseek-v4-pro-0813`. AWB v0.3.1’s [PR #368](https://github.com/onsager-ai/agent-workbench/pull/368) changes both L1 and L2 to `deepseek/deepseek-v4.1-flash-1017`. Choose the Manager’s model separately in Claude Code’s `/model` picker. [Pinned AWB guide](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code) · [`openrouter-claude-code.yml` preset](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml)
 
 Back up any existing `workers.yml` and load `OPENROUTER_API_KEY` from your local secret store into the shell that launches Claude Code. Clear a global `CLAUDE_CODE_SUBAGENT_MODEL` so the generated Worker agents use the preset’s model IDs. OpenRouter charges for model usage.
 
@@ -503,11 +503,11 @@ Three small Messages API probes with `max_tokens: 128` each returned a valid `to
 1. **V4 Pro as Manager.** `deepseek/deepseek-v4-pro-0813` returned HTTP 200 in 2.21 s. It used 13,722 input tokens and 154 output tokens, returned introductory text with zero tool calls, and left `slugcheck` unchanged. Claude Code estimated $0.058 using its unknown-model rate.
 2. **V4.1 Flash as Manager, V4 Flash as Worker.** `deepseek/deepseek-v4.1-flash-1017` called Claude Code’s native `Agent` tool for the L1 `fast` Worker on `deepseek/deepseek-v4-flash-0731`. AWB’s pre-tool hook also blocked an inspection command. The Worker created `fix/slug-edge-cases`, then repeated text in its fourth metered response until it hit the **32,000-token `max_tokens` limit**. Claude Code stopped the task after 181.03 s with exit code 0. Git showed no file edits or task commit. The unchanged baseline still passed 3/3 tests on a separate build host.
 
-### Run 3c · V4.1 Flash on both tiers, verified commit
+### Run 3c · V4.1 Flash for the Manager and L1 Worker, verified commit
 
 The loop prompted two changes. I used `deepseek/deepseek-v4.1-flash-1017` for both the Manager and the L1 `fast` Worker, and set `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096` in the environment and Claude Code settings. To adapt the direct setup above, set the `fast` model in `workers.yml` before running `awb install`, select V4.1 Flash in `/model`, and set the output cap when launching `claude`. Use the model names your endpoint accepts. I omitted `--max-budget-usd` so the CLI’s fallback estimate wouldn’t cut the benchmark short.
 
-The invocation finished in **90.16 s** (90.157 s) with exit code 0, 11 CLI turns, and 18 metered requests. All 18 used the configured DeepSeek model, with zero Anthropic Claude fallback requests. The largest single response was **3,766 output tokens**, within the configured 4,096-token cap. The config and observed response sizes are the evidence for the cap. The forwarded request body was unavailable.
+The invocation finished in **90.16 s** (90.157 s) with exit code 0, 11 CLI turns, and 18 metered requests. All 18 used the configured DeepSeek model, with zero Anthropic Claude fallback requests. The largest single response was **3,766 output tokens**, within the configured 4,096-token cap. The config and observed response sizes are the evidence for the cap. The forwarded request body was unavailable. This run verified the Manager and L1 Worker; it did not verify L2.
 
 AWB hooks blocked the Manager’s attempt to create the branch and, later, two direct file reads. The first `fast` Worker created `fix/slug-edge-cases`, edited `src/slug.mjs` and `test/slug.test.mjs`, and committed `aa9198a6`. The second `fast` Worker verified the committed diff. The JSONL excerpts omit routing details, session IDs, paths, and raw tool messages.
 
@@ -639,8 +639,8 @@ For unattended runs, set a spend limit in the OpenRouter dashboard. With custom 
 | --- | --- | --- | --- | --- | --- |
 | ChatGPT Plus or Pro subscription | Codex `gpt-6.2-sol` → L1 `gpt-6-luna`, L2 `gpt-6.2-sol` | 62.47 s total, 28.4 s for the L1 Worker | 512,130 input, 2,519 output, $0 marginal API spend | Existing ChatGPT subscribers | Work draws on plan usage |
 | Claude Pro or Max recipe, tested via Anthropic-compatible gateway | Sonnet 5.5 → two Haiku 5.5 Workers | ≥40.38 s, tested commit | 202,752 input, 2,820 output, $0.2753 CLI and gateway ledger | Existing Claude subscribers | Verify which account or gateway meters usage |
-| OpenRouter pay-as-you-go, tested via forwarding proxy | `deepseek/deepseek-v4.1-flash-1017` for the Manager and L1 `fast` Worker | 90.16 s, 6/6 tests passed on the commit | 301,554 tokens. About $0.0046 at catalog rates ($0.0046–$0.0826 across listed endpoints) and $0.63 at CLI fallback rates | Occasional runs or a choice of models | Earlier V4 Flash Worker (`deepseek-v4-flash-0731`) looped. The run passed after switching the Worker to V4.1 Flash and capping output at 4,096 tokens. |
+| OpenRouter pay-as-you-go, tested via forwarding proxy | `deepseek/deepseek-v4.1-flash-1017` for the Manager and L1 `fast` Worker | 90.16 s, 6/6 tests passed on the commit | 301,554 tokens. About $0.0046 at catalog rates ($0.0046–$0.0826 across listed endpoints) and $0.63 at CLI fallback rates | Occasional runs or a choice of models | Earlier V4 Flash Worker (`deepseek-v4-flash-0731`) looped. The Manager and L1 Worker run passed after switching the Worker to V4.1 Flash and capping output at 4,096 tokens. |
 
-If you already have ChatGPT Plus or Pro, start with Codex and use your existing plan allowance. If Claude Code is your daily tool and you already have Claude Pro or Max, start with the Claude preset and confirm which account meters usage. The $0.2753 figure came from the gateway. If you prefer pay-as-you-go billing or want to try different models, start with OpenRouter and V4.1 Flash on both tiers. Set a dashboard spend limit and verify a small commit with the exact Worker model you plan to use.
+If you already have ChatGPT Plus or Pro, start with Codex and use your existing plan allowance. If Claude Code is your daily tool and you already have Claude Pro or Max, start with the Claude preset and confirm which account meters usage. The $0.2753 figure came from the gateway. If you prefer pay-as-you-go billing or want to try different models, start with OpenRouter and V4.1 Flash for the Manager and L1 Worker. Set a dashboard spend limit and verify a small commit with the exact Worker model you plan to use.
 
 For a look at how the same Manager and Worker roles work across more sessions, see [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve).

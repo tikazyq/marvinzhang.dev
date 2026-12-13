@@ -6,7 +6,7 @@ description: "用同一个小项目实测 Agent Workbench 的三种配置。Chat
 authors: ["marvin"]
 tags: ["ai", "agents", "development-tools", "deepseek", "workflow"]
 date: 2026-12-16
-unlisted: true
+unlisted: false
 image: /img/blog/run-agent-workbench-on-one-plan/cover.png
 ---
 
@@ -469,7 +469,7 @@ index d2668af..c44516a 100644
 
 ### 安装预设并配置 API 地址
 
-同样从一份基准版本的 `slugcheck` 开始。AWB 已合并的 OpenRouter 预设把 L1（`fast`）设为 `deepseek/deepseek-v4-flash-0731`，L2（`standard`）设为 `deepseek/deepseek-v4-pro-0813`。Manager 用哪个模型，在 Claude Code 的 `/model` 菜单里单独选。[固定版本的 AWB 指南](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code) · [`openrouter-claude-code.yml` 预设](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml)
+同样从一份基准版本的 `slugcheck` 开始。AWB 在 `d66f6808` 的 OpenRouter 预设是较早的配置：L1（`fast`）用 `deepseek/deepseek-v4-flash-0731`，L2（`standard`）用 `deepseek/deepseek-v4-pro-0813`。AWB v0.3.1 的 [PR #368](https://github.com/onsager-ai/agent-workbench/pull/368) 已把 L1 和 L2 都改为 `deepseek/deepseek-v4.1-flash-1017`。Manager 用哪个模型，仍在 Claude Code 的 `/model` 菜单里单独选。[固定版本的 AWB 指南](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/worker-provider-setup.md#use-openrouter-with-claude-code) · [`openrouter-claude-code.yml` 预设](https://github.com/onsager-ai/agent-workbench/blob/d66f6808ed36e9bd6b4884a6d157f19997780049/docs/examples/workers/openrouter-claude-code.yml)
 
 备份已有的 `workers.yml`，从本地密钥存储把 `OPENROUTER_API_KEY` 加载到启动 Claude Code 的 Shell。清掉全局的 `CLAUDE_CODE_SUBAGENT_MODEL`，让 AWB 生成的 Worker 按预设选模型。OpenRouter 按模型用量收费。
 
@@ -503,11 +503,11 @@ claude
 1. **V4 Pro 做 Manager。** `deepseek/deepseek-v4-pro-0813` 在 2.21 秒内返回 HTTP 200，用了 13,722 个输入 token，生成了 154 个 token。它只回复了一段开场白，没有调用工具，`slugcheck` 保持原样。Claude Code 按未知模型的费率估了 0.058 美元。
 2. **V4.1 Flash 做 Manager，V4 Flash 做 Worker。** `deepseek/deepseek-v4.1-flash-1017` 通过 Claude Code 自带的 `Agent` 工具分派给 L1 的 `fast` Worker，由 `deepseek/deepseek-v4-flash-0731` 执行。AWB 的前置钩子也拦住了一条检查命令。Worker 建好了 `fix/slug-edge-cases`，但第四条计量响应开始反复生成同样的文字，直到碰到 **32,000 token 的 `max_tokens` 上限**。Claude Code 在 181.03 秒后停止任务，退出码为 0。Git 里没有文件改动，也没有新提交。另一台构建机上，基准版本的 3 条测试仍全部通过。
 
-### 第 3c 次：两边都用 V4.1 Flash，提交通过测试
+### 第 3c 次：Manager 和 L1 Worker 用 V4.1 Flash，提交通过测试
 
 Worker 开始重复生成后，我改了两处。Manager 和 L1 `fast` Worker 都改用 `deepseek/deepseek-v4.1-flash-1017`，环境变量和 Claude Code 配置里都加上 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`。如果用上面的直连配置，先在 `workers.yml` 改好 `fast` 的模型，再跑 `awb install`。启动 `claude` 时设好生成上限，然后在 `/model` 里选 V4.1 Flash。模型名按你实际用的接口来填。这次没有加 `--max-budget-usd`，避免 CLI 按默认费率估出的金额提前中断任务。
 
-这次用了 **90.16 秒**（90.157 秒），退出码为 0。CLI 记录了 11 轮，共有 18 次计量请求，全部走配置好的 DeepSeek 模型，没有回退到 Anthropic Claude。单次响应最多生成了 **3,766 个 token**，在配置的 4,096 上限以内。这一点依据的是实际配置和响应里的用量记录。当时没有抓到代理转发的请求体。
+这次用了 **90.16 秒**（90.157 秒），退出码为 0。CLI 记录了 11 轮，共有 18 次计量请求，全部走配置好的 DeepSeek 模型，没有回退到 Anthropic Claude。单次响应最多生成了 **3,766 个 token**，在配置的 4,096 上限以内。这一点依据的是实际配置和响应里的用量记录。当时没有抓到代理转发的请求体。这次只验证了 Manager 和 L1 Worker，没有验证 L2。
 
 AWB 的钩子拦住了 Manager 建分支的命令，后来又拦住了两次直接读文件。第一个 `fast` Worker 建了 `fix/slug-edge-cases` 分支，改了 `src/slug.mjs` 和 `test/slug.test.mjs`，提交为 `aa9198a6`。第二个 `fast` Worker 核对了这次提交的改动。下面的 JSONL 摘录省略了路由信息、会话 ID、路径和原始工具消息。
 
@@ -639,8 +639,8 @@ CLI 把这笔估算标为 `costBasis: unknown`。按它用的默认费率，每�
 | --- | --- | --- | --- | --- | --- |
 | ChatGPT Plus 或 Pro 订阅 | Codex `gpt-6.2-sol` 分派给 L1 `gpt-6-luna` 或 L2 `gpt-6.2-sol` | 总计 62.47 秒，L1 Worker 用了 28.4 秒 | 输入 512,130，输出 2,519，额外 API 费用为 0 美元 | 已有 ChatGPT 订阅 | 占用订阅额度 |
 | Claude Pro 或 Max 配置，经 Anthropic 兼容网关实测 | Sonnet 5.5 分派给两个 Haiku 5.5 Worker | 至少 40.38 秒，提交通过测试 | 输入 202,752，输出 2,820，CLI 估算和网关账本均为 0.2753 美元 | 已有 Claude 订阅 | 先确认实际走哪个账号或网关计量 |
-| OpenRouter 按用量付费，经转发代理实测 | Manager 和 L1 `fast` Worker 都用 `deepseek/deepseek-v4.1-flash-1017` | 90.16 秒，提交通过 6/6 条测试 | 共 301,554 个 token。目录价估算约 0.0046 美元（各端点估算为 0.0046 到 0.0826 美元），CLI 按默认费率估了 0.63 美元 | 偶尔跑一次，或想多试几种模型 | 前一次 `deepseek-v4-flash-0731` 重复生成。Worker 换成 V4.1 Flash，并把单次生成上限设为 4,096 个 token 后跑通。 |
+| OpenRouter 按用量付费，经转发代理实测 | Manager 和 L1 `fast` Worker 都用 `deepseek/deepseek-v4.1-flash-1017` | 90.16 秒，提交通过 6/6 条测试 | 共 301,554 个 token。目录价估算约 0.0046 美元（各端点估算为 0.0046 到 0.0826 美元），CLI 按默认费率估了 0.63 美元 | 偶尔跑一次，或想多试几种模型 | 前一次 `deepseek-v4-flash-0731` 重复生成。Manager 和 L1 Worker 把 Worker 模型换成 V4.1 Flash，并把单次生成上限设为 4,096 个 token 后跑通。 |
 
-已有 ChatGPT Plus 或 Pro，就先用 Codex，直接走现有的订阅额度。平时用 Claude Code，又有 Claude Pro 或 Max，就从 Claude 预设开始，确认用量记在哪个账号下。这里的 0.2753 美元是网关账本上的数。想按用量付费，或者多试几个模型，可以从 OpenRouter 开始，先让 Manager 和 Worker 都用 V4.1 Flash。在控制台设好消费上限，再用你准备长期用的 Worker 模型跑一次小任务，确认它能交出通过测试的提交。
+已有 ChatGPT Plus 或 Pro，就先用 Codex，直接走现有的订阅额度。平时用 Claude Code，又有 Claude Pro 或 Max，就从 Claude 预设开始，确认用量记在哪个账号下。这里的 0.2753 美元是网关账本上的数。想按用量付费，或者多试几个模型，可以从 OpenRouter 开始，让 Manager 和 L1 Worker 都用 V4.1 Flash。在控制台设好消费上限，再用你准备长期用的 Worker 模型跑一次小任务，确认它能交出通过测试的提交。
 
 想看看同样的分工怎么用到更多会话，可以接着读[《从 5 个 AI 经理到 12 个》](/blog/from-five-ai-managers-to-twelve)。
