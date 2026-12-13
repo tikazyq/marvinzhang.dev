@@ -1,8 +1,8 @@
 ---
 category: engineering
 slug: agent-workbench-v0-3
-title: "Agent Workbench v0.3：Worker 预设与更清楚的任务交接"
-description: "在 Agent Workbench v0.3.4 中选择 Worker 预设、设置 Codex 的上下文窗口和压缩阈值，并批准 Codex 钩子。"
+title: "Codex 已经有子代理了，为什么还要用 Agent Workbench？"
+description: "拿一个版本号被删掉的 slug bug 举例，看看 Agent Workbench 的 Codex 预设省掉了哪些设置，以及怎么验收子代理交回的改动。"
 authors: [marvin]
 tags: [agents, development-tools, open-source]
 keywords: [Agent Workbench, AWB, Claude Code, Codex, OpenRouter, Worker 预设]
@@ -11,69 +11,50 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-Agent Workbench（AWB）v0.3 给 Claude Code 和 Codex 加了 Worker 预设。从 v0.3.4 起，Codex 的上下文窗口有多大、到多少 token 时自动压缩，可以分开设置。
+`slugcheck` 的 3 条测试全过了，可 `toSlug("v0.1.0 Release")` 生成的 URL 路径片段（slug）是 `"v-release"`，预期是 `"v0-1-0-release"`。函数先转小写，再把点换成连字符。接下来的 `/[^a-z\s-]/g` 把数字全删了。最后，函数去掉首尾空白，把连续的空白和连字符合成一个连字符，再去掉首尾的连字符。［[原来的实操记录](/zh/blog/run-agent-workbench-on-one-plan)］
+
+Codex 自带子代理（subagent），这个 bug 可以直接派给它修。如果你经常把这种范围明确的小改动交给子代理，可以用 Agent Workbench（AWB）的 ChatGPT 预设。以后开新会话，只要说「用 L1 Worker」，每次用哪个模型、开哪档推理强度，都按同一份配置走。拿这个 bug 来说，交代清楚只改哪两个文件，再让主会话先核对新测试能不能在旧代码上抓到问题。
 
 {/* truncate */}
 
-在 AWB 里，Manager 负责规划和派任务，Worker 负责实现或审查具体的改动。[AWB 的介绍文章](/blog/introducing-agent-workbench)演示了怎么交接任务。团队扩大后，哪些事还得自己拿主意？我在[《从五个 AI Manager 到十二个》](/blog/from-five-ai-managers-to-twelve)里写过这个问题。
+## 在 Codex 里，L1 用的是哪个模型？
 
-## v0.3 有哪些变化
+子代理由 Codex 启动，改文件、跑命令用的也是 Codex 自带的工具。用 ChatGPT 账号登录，就能用订阅里的额度。AWB 把接具体任务的子代理叫作 Worker，把你直接对话的主会话叫作 Manager。［[Codex 子代理](https://developers.openai.com/codex/subagents) · [Codex CLI](https://developers.openai.com/codex/cli) · [Codex 登录](https://developers.openai.com/codex/auth) · [Agent Workbench 介绍](/zh/blog/introducing-agent-workbench)］
 
-| 版本 | 发布日期（UTC） | 主要变化 |
-| --- | --- | --- |
-| [v0.3.0](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.0) | 2026 年 12 月 8 日 | 支持对 Antigravity Manager 的每次原生运行设限，进一步说明原生 Worker 怎么接任务。原有钩子继续执行 Worker 的排队和调度规则。 |
-| [v0.3.1](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) | 2026 年 12 月 9 日 | 增加双语文档、Worker 预设和配置指南，并说明 Worker 接到委派后有哪些权限。停用公开的 Storybook 审查和 Expo 应用构建技能，保留改过的本地副本。 |
-| [v0.3.2](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.2) | 2026 年 12 月 9 日 | `Manager work approval:` 这一行只在 Codex 回合开头生效。收到完成通知时，当前回合的批准仍然有效。 |
-| [v0.3.3](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.3) | 2026 年 12 月 13 日 | 默认将旧版用户设置迁移到 `~/.awb/config.yml`，并支持试算策略。仓库规则以观察模式运行。 |
-| [v0.3.4](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4) | 2026 年 12 月 13 日 | Codex 钩子需要单独批准，默认主目录下可用 `awb trust` 或 `/hooks`。上下文窗口（`policy.context.codex_window`）和自动压缩阈值（`policy.context.codex_compact_tokens`）可以分开设置。 |
+v0.3.4 的 ChatGPT 预设选中 `codex` 配置。L1 对应 `luna`（`gpt-6-luna`），L2 对应 `sol`（`gpt-6.2-sol`）。做技术验证、调研或架构设计可以从 L2 开始。两档都用 Codex，推理强度沿用 AWB 的默认值 `medium`。这个 slug 的改动范围很小，主会话按 L1 的配置启动 Codex 子代理就行。［[v0.3.4 ChatGPT 预设](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)］
 
-### 按账号选一套预设
+应用预设后，在项目目录里运行 `awb workers`。它会把当前目录实际生效的配置打印成 JSON。先确认 `profile` 为 `codex`，再看 `ladder` 里的 L1 有没有列出 `luna`。最后核对 `tiers.luna` 里的 `harness`、`model` 和 `effort`，应该依次是 `codex`、`gpt-6-luna` 和 `medium`。
 
-你可以用 Claude 订阅跑 Claude Code，用 ChatGPT 订阅跑 Codex，也可以让 Claude Code 接 OpenRouter 或直连 DeepSeek API。Claude Code 和 Codex 自己就能在本地启动原生 Worker。需要跨服务商委派时，可以接入 T3。具体步骤见 [Worker 配置指南](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/worker-provider-setup.md)。
+## 把修复派出去，拿到提交后怎么验收？
 
-Claude Code 的 OpenRouter 预设给两档 Worker 都选了 `deepseek/deepseek-v4.1-flash-1017`，分别是 L1（快速）和 L2（标准）。示例也用同一个模型启动父会话，并设置 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`。
+可以把下面这段发给 Codex 主会话。换成自己的项目时，改掉复现用例、允许修改的文件和测试命令就行。
 
-### 已知限制
-
-配置指南记录了通过转发代理跑通 L1 的结果。L2 的测试检查了生成的配置。文档还没有给出直连 OpenRouter 或实际运行 L2 的结果。Claude Code 遇到不认识的模型时，可能用估算单价来计算费用，所以 `--max-budget-usd` 可能提前叫停，也可能在一次流式响应中超出设定额度。
-
-### 承诺交付就写明预计时间
-
-如果一条标记为 `kind=plan` 的消息承诺后续交付，就在末尾的 `WB_MSG` 里写上预计交付时间，统一用 UTC。时间漏填或格式有误时，检查会给出提示，消息仍会送达。
-
-## 安装和升级
-
-在 Linux、macOS 或 Windows 上，先准备好 Node.js 22.20 或更高版本和 Git，再安装并登录 Claude Code 或 Codex CLI。要用 Codex 钩子，Codex CLI 需要 0.141 或更高版本。在 Windows 上，Codex 钩子用 Windows PowerShell，Claude Code 则需要支持 exec 形式的钩子。
-
-在 v0.3.4 中，AWB 的 `setup`、`update`、`trust`、`status` 和 `uninstall` 命令只支持默认的 Codex 主目录（`~/.codex`），下面的安装和升级命令也一样。如果 `CODEX_HOME` 指向其他目录，AWB 会在应用 Codex 配置前停止。
-
-首次安装时，可以指定 v0.3.4 版的 npm 启动器。省略版本号会用 npm 上的当前版本。详细步骤见 [AWB 安装指南](https://awb.onsager.ai/zh/docs/install)。
-
-```bash
-npx @onsager/awb@0.3.4 setup
-# 安装 npm 上的当前版本
-npx @onsager/awb setup
+```text
+把修复和回归测试交给 L1 Worker。
+只改 src/slug.mjs 和 test/slug.test.mjs，不加依赖。
+让 toSlug("v0.1.0 Release") 返回 "v0-1-0-release"。
+允许文档开头的元数据里的 slug 带数字，也允许纯数字分段，继续拒绝空分段。
+slug 非法时返回行号，行号从 1 开始。
+让 Worker 先加标题的回归测试，在旧实现上跑一遍，再改实现。
+主会话先核对这条测试确实在旧代码上失败，再检查完整 diff。
+运行 node --test，确认 5 条全过，再提交到任务分支。
+是否合并由我决定。
 ```
 
-版本号固定的是 npm 启动器。安装程序会从 GitHub 仓库的默认引用获取公开技能。如果已经装过 AWB，运行 `awb update` 会按 Skills 锁文件里记录的来源和引用更新技能，再应用配置。
+切到要验收的提交，确认工作区干净，再到 `slugcheck` 目录里跑下面几条命令。
 
 ```bash
-awb update
+git show --stat HEAD
+git diff origin/main..HEAD
+node --test
 ```
 
-如果当初用 npm 全局安装了 CLI，先更新 npm 包，再刷新配置。
+先确认只改了约定的两个文件。再看测试有没有检查这三件事：标题生成 `"v0-1-0-release"`，文档开头的元数据（frontmatter）接受带纯数字分段的 `v0-1-0-42`，遇到写在第 3 行的 `hello--world` 仍然报错并返回行号 `3`。验收条件由你定，改动和测试结果由你过一遍，最后也是你决定合不合。［[《从五个 AI Manager 到十二个》](/zh/blog/from-five-ai-managers-to-twelve)］
 
-```bash
-npm install -g @onsager/awb@0.3.4
-awb update
-```
+之前那次实操，原有测试过了 `3/3`，提交里的测试过了 `5/5`。两个 Codex 会话都用了已有的 ChatGPT 订阅额度，没有额外的 API 费用。本文提到的 v0.3.4 是预设和安装说明对应的版本。［[Codex 实操与测试输出](/zh/blog/run-agent-workbench-on-one-plan)］
 
-从旧版升级时，可以先确认哪些设置会迁移到新的配置文件。详见[升级和回滚指南](https://awb.onsager.ai/zh/docs/upgrade-rollback#config-migration)。
+## 哪些情况可以跳过 AWB？
 
-### 批准 Codex 钩子
+一轮对话就能改完的活，照常用 Codex 就行。如果你喜欢每次派任务时自己挑模型、定推理强度，也可以继续这么用。v0.3.4 的 Codex 安装管理命令只针对默认的 `~/.codex`，平时依赖自定义 `CODEX_HOME` 的话，可以先跳过这版的托管安装。
 
-安装时会注册钩子，并保留 AWB 管理区块之外的个人指令。安装或升级后，你需要单独批准 Codex 钩子。如果用的是默认 Codex 主目录（`~/.codex`），请亲自运行 `awb trust`，或在 Codex 的 `/hooks` 中查看并批准已安装的钩子。如果用的是自定义 `CODEX_HOME`，Codex 的 `/hooks` 只能查看和批准该目录中已经注册的钩子，不能把 AWB 安装到那里。
-
-运行 `awb status` 可以查看安装状态和可用更新。使用默认 Codex 主目录时，确认钩子显示为 `trusted`。安装完成后新开一个编码会话。使用 Codex 的话，等钩子批准后再新开会话。
-
-要试一次完整的委派，可以照着[《用 Agent Workbench 搭建自己的 Agent 团队》](/blog/run-your-own-agent-team-with-agent-workbench)做。想找技能可以去 [skills.sh](https://skills.sh/onsager-ai/agent-workbench)，遇到问题可以到 [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues) 反馈。
+如果在 `~/.codex` 安装或升级了 v0.3.4，请单独批准已注册的钩子（hooks）。你可以自己运行 `awb trust`，也可以在 Codex 的 `/hooks` 里批准，然后新开一个 Codex 会话。［[安装指南](https://awb.onsager.ai/zh/docs/install) · [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues)］
