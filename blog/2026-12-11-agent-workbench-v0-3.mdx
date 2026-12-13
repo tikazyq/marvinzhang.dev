@@ -11,33 +11,34 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-In `slugcheck`, all three tests passed even though `toSlug("v0.1.0 Release")` turned the title into `"v-release"`. The expected URL slug was `"v0-1-0-release"`. The function lowercases the title and replaces dots with hyphens, then `/[^a-z\s-]/g` strips the digits. The final steps trim whitespace, collapse runs of whitespace or hyphens to one hyphen, and remove leading and trailing hyphens. [The original `slugcheck` walkthrough](/blog/run-agent-workbench-on-one-plan)
+In the toy `slugcheck` project, `"v0.1.0 Release"` and `"v0.2.0 Release"` both become `"v-release"` even though all three baseline tests pass. Two release posts would compete for one URL. Their slugs should be `"v0-1-0-release"` and `"v0-2-0-release"`.
 
-Codex can already hand this fix to a subagent. With the Agent Workbench (AWB) ChatGPT preset, you can ask for an L1 Worker for this kind of bounded fix in each new session. You choose the tier once in your instructions, and the preset supplies the model and reasoning effort each time. For this bug, the brief gives the Worker two files to edit and asks the main session to verify that the regression test catches the bug before it accepts the patch.
+If this is a one-off fix, a native Codex subagent is enough. If you delegate small fixes regularly, Agent Workbench (AWB) lets you shorten “For a small fix, use `gpt-6-luna` with `medium` reasoning” to “Give the fix to L1.” When the next bug comes up, that instruction still works even if you’ve changed the model or reasoning effort in the preset.
 
 {/* truncate */}
 
 ## What L1 means in Codex
 
-Codex provides the native subagent, the tools it uses to edit files and run commands, and sign-in with a ChatGPT account for subscription access. AWB calls the subagent that takes the scoped task a Worker and calls the session you prompt the Manager. [Codex subagents](https://developers.openai.com/codex/subagents) · [Codex CLI](https://developers.openai.com/codex/cli) · [Codex authentication](https://developers.openai.com/codex/auth) · [Introducing Agent Workbench](/blog/introducing-agent-workbench)
+Codex launches the subagent, gives it tools to edit files and run commands, and supports signing in with a ChatGPT account to use your subscription. AWB calls the subagent taking the task a Worker.
 
-The v0.3.4 ChatGPT preset selects the `codex` profile. L1 maps to `luna` (`gpt-6-luna`) and L2 maps to `sol` (`gpt-6.2-sol`), the starting tier for spikes, research, and architecture. Both use the Codex harness and inherit `medium` reasoning effort from AWB’s defaults. For the slug fix, “use L1” gives the main session the settings for a native Codex dispatch. [v0.3.4 ChatGPT preset](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)
+The v0.3.4 ChatGPT preset selects the `codex` profile. It maps L1 to `luna`, which runs `gpt-6-luna` in Codex at the default `medium` reasoning effort. [v0.3.4 ChatGPT preset](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)
 
-With the preset applied, run `awb workers` from your repository. It prints the effective JSON for that directory. Check that `profile` is `codex`, the L1 entry under `ladder` lists `luna`, and `tiers.luna` shows `harness` as `codex`, `model` as `gpt-6-luna`, and `effort` as `medium`.
+After applying the preset, run `awb workers` in your repository to confirm those settings are active.
 
 ## Delegate the fix and verify the commit
 
-Paste this into the main Codex session. For another repository, swap in the failing case, the allowed paths, and the test command.
+The prompt below is a new template based on the earlier walkthrough. Adapt the failing cases, allowed paths, and test command for your repository before pasting it into the main Codex session.
 
 ```text
 Delegate the fix and regression tests to an L1 Worker.
 Limit edits to src/slug.mjs and test/slug.test.mjs. Use no new dependencies.
-Make toSlug("v0.1.0 Release") return "v0-1-0-release".
+Make toSlug("v0.1.0 Release") return "v0-1-0-release" and
+toSlug("v0.2.0 Release") return "v0-2-0-release".
 Accept digits in frontmatter slugs, including digit-only segments. Keep
 rejecting empty segments and report the one-based line for an invalid slug.
 Have the Worker run the new title test before changing the implementation.
 In this session, verify it fails on the old code and review the full diff.
-Run node --test, expect all five tests to pass, and commit on the task branch.
+Run node --test and commit on the task branch once the tests pass.
 Leave the merge decision to me.
 ```
 
@@ -49,12 +50,14 @@ git diff origin/main..HEAD
 node --test
 ```
 
-The diff should touch only the two named files. Check that the title test asserts `"v0-1-0-release"`, frontmatter accepts a slug with a digit-only segment such as `v0-1-0-42`, and the invalid-slug test still rejects `hello--world` and expects line `3` when the `slug` field sits on line 3. You set those conditions, review the diff and test output, and decide whether the commit should ship. [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve)
+Check that the diff touches only the two named files and that the tests cover both release slugs. Frontmatter should accept slugs with digit-only segments such as `v0-1-0-42` and still reject `hello--world`, reporting line `3` when the field is on line 3. You set the acceptance criteria, review the diff and test output, and decide whether to merge.
 
-The earlier walkthrough recorded `3/3` baseline tests and `5/5` on the committed files. Both Codex sessions drew on the existing ChatGPT subscription allowance, with no extra API charge for that run. Those are the walkthrough’s results. The v0.3.4 version here refers to the preset and setup guidance. [Codex run and test output](/blog/run-agent-workbench-on-one-plan)
+In the earlier walkthrough, `3/3` baseline tests passed and `5/5` passed on the committed files. Both Codex sessions drew on the existing ChatGPT subscription allowance, with no extra API charge for that run. [Codex run and test output](/blog/run-agent-workbench-on-one-plan)
 
 ## Who should skip AWB?
 
-For a quick edit you can finish in one turn, stick with your usual Codex session. If you prefer picking the model and effort for each subagent yourself, you already have the controls you need. Skip v0.3.4’s managed setup if you rely on a custom `CODEX_HOME`, since the managed commands target the default `~/.codex`.
+Stick with native Codex if you prefer to choose the model and reasoning effort for each subagent. Skip v0.3.4’s managed setup if you rely on a custom `CODEX_HOME`. The managed commands target the default `~/.codex`. [Installation guide](https://awb.onsager.ai/docs/install)
 
-If you do set up v0.3.4 in `~/.codex`, approve the installed hooks separately after setup or upgrade by running `awb trust` yourself or approving them in Codex’s `/hooks`. Then open a new Codex session. [Installation guide](https://awb.onsager.ai/docs/install) · [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues)
+Follow the setup guide to apply the ChatGPT preset. After setup or upgrade, approve the installed hooks separately with `awb trust` or in Codex’s `/hooks`, then open a new Codex session. [v0.3.4 preset setup guide](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/worker-provider-setup.md#apply-your-preset)
+
+{/* internal-links: none - This post uses a single fixture and links directly to its walkthrough. */}

@@ -11,33 +11,34 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-`slugcheck` 的 3 条测试全过了，可 `toSlug("v0.1.0 Release")` 生成的 URL 路径片段（slug）是 `"v-release"`，预期是 `"v0-1-0-release"`。函数先转小写，再把点换成连字符。接下来的 `/[^a-z\s-]/g` 把数字全删了。最后，函数去掉首尾空白，把连续的空白和连字符合成一个连字符，再去掉首尾的连字符。［[原来的实操记录](/zh/blog/run-agent-workbench-on-one-plan)］
+在用来演示的 `slugcheck` 小项目里，原有的 3 条测试都过了，可 `"v0.1.0 Release"` 和 `"v0.2.0 Release"` 都会生成 `"v-release"`。用它给两篇版本发布说明生成 URL，就会得到同一个地址。正确的路径片段（slug）应该分别是 `"v0-1-0-release"` 和 `"v0-2-0-release"`。
 
-Codex 自带子代理（subagent），这个 bug 可以直接派给它修。如果你经常把这种范围明确的小改动交给子代理，可以用 Agent Workbench（AWB）的 ChatGPT 预设。以后开新会话，只要说「用 L1 Worker」，每次用哪个模型、开哪档推理强度，都按同一份配置走。拿这个 bug 来说，交代清楚只改哪两个文件，再让主会话先核对新测试能不能在旧代码上抓到问题。
+如果只是修这一次，直接用 Codex 自带的子代理就够了。要是经常把小改动交给子代理，用 Agent Workbench（AWB）就可以把每次的「小改动用 `gpt-6-luna`，推理强度设为 `medium`」简化成「把这个 bug 交给 L1 修」。下次遇到类似的 bug，即使你已经在预设里换了模型或推理强度，任务说明也不用改。
 
 {/* truncate */}
 
 ## 在 Codex 里，L1 用的是哪个模型？
 
-子代理由 Codex 启动，改文件、跑命令用的也是 Codex 自带的工具。用 ChatGPT 账号登录，就能用订阅里的额度。AWB 把接具体任务的子代理叫作 Worker，把你直接对话的主会话叫作 Manager。［[Codex 子代理](https://developers.openai.com/codex/subagents) · [Codex CLI](https://developers.openai.com/codex/cli) · [Codex 登录](https://developers.openai.com/codex/auth) · [Agent Workbench 介绍](/zh/blog/introducing-agent-workbench)］
+子代理由 Codex 启动，改文件、跑命令也用 Codex 自带的工具。用 ChatGPT 账号登录，就能用订阅额度。AWB 把接任务的子代理叫作 Worker。
 
-v0.3.4 的 ChatGPT 预设选中 `codex` 配置。L1 对应 `luna`（`gpt-6-luna`），L2 对应 `sol`（`gpt-6.2-sol`）。做技术验证、调研或架构设计可以从 L2 开始。两档都用 Codex，推理强度沿用 AWB 的默认值 `medium`。这个 slug 的改动范围很小，主会话按 L1 的配置启动 Codex 子代理就行。［[v0.3.4 ChatGPT 预设](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)］
+v0.3.4 的 ChatGPT 预设选用 `codex` 配置，把 L1 指向 `luna`。这个 Worker 在 Codex 里用 `gpt-6-luna`，推理强度沿用默认的 `medium`。[v0.3.4 ChatGPT 预设](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)
 
-应用预设后，在项目目录里运行 `awb workers`。它会把当前目录实际生效的配置打印成 JSON。先确认 `profile` 为 `codex`，再看 `ladder` 里的 L1 有没有列出 `luna`。最后核对 `tiers.luna` 里的 `harness`、`model` 和 `effort`，应该依次是 `codex`、`gpt-6-luna` 和 `medium`。
+应用预设后，在项目目录里运行 `awb workers`，确认这套配置已经生效。
 
 ## 把修复派出去，拿到提交后怎么验收？
 
-可以把下面这段发给 Codex 主会话。换成自己的项目时，改掉复现用例、允许修改的文件和测试命令就行。
+下面是根据之前的实操例子写的提示词模板。发给 Codex 主会话前，可以换成自己项目的复现用例、允许修改的文件和测试命令。
 
 ```text
 把修复和回归测试交给 L1 Worker。
 只改 src/slug.mjs 和 test/slug.test.mjs，不加依赖。
 让 toSlug("v0.1.0 Release") 返回 "v0-1-0-release"。
+让 toSlug("v0.2.0 Release") 返回 "v0-2-0-release"。
 允许文档开头的元数据里的 slug 带数字，也允许纯数字分段，继续拒绝空分段。
 slug 非法时返回行号，行号从 1 开始。
 让 Worker 先加标题的回归测试，在旧实现上跑一遍，再改实现。
 主会话先核对这条测试确实在旧代码上失败，再检查完整 diff。
-运行 node --test，确认 5 条全过，再提交到任务分支。
+运行 node --test，测试全过后再提交到任务分支。
 是否合并由我决定。
 ```
 
@@ -49,12 +50,14 @@ git diff origin/main..HEAD
 node --test
 ```
 
-先确认只改了约定的两个文件。再看测试有没有检查这三件事：标题生成 `"v0-1-0-release"`，文档开头的元数据（frontmatter）接受带纯数字分段的 `v0-1-0-42`，遇到写在第 3 行的 `hello--world` 仍然报错并返回行号 `3`。验收条件由你定，改动和测试结果由你过一遍，最后也是你决定合不合。［[《从五个 AI Manager 到十二个》](/zh/blog/from-five-ai-managers-to-twelve)］
+先确认只改了约定的两个文件，再看测试是否检查了两个发布标题生成的 slug。文档开头的元数据（frontmatter）应该接受 `v0-1-0-42` 这种带纯数字分段的 slug，同时仍会拒绝写在第 3 行的 `hello--world`，并报出行号 `3`。验收条件由你定，改动和测试结果也由你过一遍，最后再决定合不合。
 
-之前那次实操，原有测试过了 `3/3`，提交里的测试过了 `5/5`。两个 Codex 会话都用了已有的 ChatGPT 订阅额度，没有额外的 API 费用。本文提到的 v0.3.4 是预设和安装说明对应的版本。［[Codex 实操与测试输出](/zh/blog/run-agent-workbench-on-one-plan)］
+之前那次实操，原有测试过了 `3/3`，提交里的测试过了 `5/5`。那次的两个 Codex 会话都用了已有的 ChatGPT 订阅额度，没有额外的 API 费用。[Codex 实操与测试输出](/zh/blog/run-agent-workbench-on-one-plan)
 
 ## 哪些情况可以跳过 AWB？
 
-一轮对话就能改完的活，照常用 Codex 就行。如果你喜欢每次派任务时自己挑模型、定推理强度，也可以继续这么用。v0.3.4 的 Codex 安装管理命令只针对默认的 `~/.codex`，平时依赖自定义 `CODEX_HOME` 的话，可以先跳过这版的托管安装。
+如果你喜欢每次派任务时自己挑模型、定推理强度，照常用 Codex 就行。v0.3.4 的安装命令只针对默认的 `~/.codex`。如果你用的是自定义的 `CODEX_HOME`，可以跳过这版的托管安装。[安装指南](https://awb.onsager.ai/zh/docs/install)
 
-如果在 `~/.codex` 安装或升级了 v0.3.4，请单独批准已注册的钩子（hooks）。你可以自己运行 `awb trust`，也可以在 Codex 的 `/hooks` 里批准，然后新开一个 Codex 会话。［[安装指南](https://awb.onsager.ai/zh/docs/install) · [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues)］
+按配置指南应用 ChatGPT 预设。安装或升级后，还要单独批准已安装的钩子（hooks）。可以运行 `awb trust`，也可以在 Codex 的 `/hooks` 里批准，然后新开一个 Codex 会话。[v0.3.4 预设配置指南](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/worker-provider-setup.md#apply-your-preset)
+
+{/* internal-links: none - 本文只讲一个示例，正文已链接到对应的实操记录。 */}
