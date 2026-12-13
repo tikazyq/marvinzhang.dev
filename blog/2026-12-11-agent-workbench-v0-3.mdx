@@ -25,7 +25,7 @@ AWB gives coding agents two roles. A Manager plans and delegates, and Workers im
 | [v0.3.1](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) | December 9, 2026 | Adds bilingual docs, Worker presets, and a provider setup guide. Clarifies delegated Worker authority and retires the public Storybook review and Expo app build skills, preserving edited local copies. |
 | [v0.3.2](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.2) | December 9, 2026 | A `Manager work approval:` line takes effect only at the start of a Codex turn. Completion notices carry that approval through the active turn. |
 | [v0.3.3](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.3) | December 13, 2026 | Migrates legacy user settings to `~/.awb/config.yml` by default and adds a policy preview. Repository rules run in observation mode. |
-| [v0.3.4](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4) | December 13, 2026 | Calls for explicit Codex hook approval with `awb trust` and adds independent controls for the context window (`policy.context.codex_window`) and automatic compaction threshold (`policy.context.codex_compact_tokens`). |
+| [v0.3.4](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4) | December 13, 2026 | Requires explicit Codex hook approval (via `awb trust` or `/hooks` in the default home) and adds independent controls for the context window (`policy.context.codex_window`) and automatic compaction threshold (`policy.context.codex_compact_tokens`). |
 
 ### Choose a preset for your account
 
@@ -72,7 +72,7 @@ If you’re upgrading from an older release, check which settings move to the ne
 
 ### Approve Codex hooks
 
-Setup registers hooks and preserves personal instructions outside AWB’s managed blocks. Approve the Codex hooks separately after installing or upgrading. With the default Codex home (`~/.codex`), run `awb trust` yourself to approve the hooks AWB installed. With a custom `CODEX_HOME`, Codex’s `/hooks` can only review and approve hooks already registered there. It cannot install AWB into that home.
+Setup registers hooks and preserves personal instructions outside AWB’s managed blocks. Approve the Codex hooks separately after installing or upgrading. With the default Codex home (`~/.codex`), run `awb trust` yourself or review and approve the installed hooks in Codex’s `/hooks`. With a custom `CODEX_HOME`, Codex’s `/hooks` can only review and approve hooks already registered there. It cannot install AWB into that home.
 
 Run `awb status` to check setup and available updates. With the default Codex home, confirm the hooks show as `trusted`. Open a new coding session after setup and, if you use Codex, after approving the hooks.
 

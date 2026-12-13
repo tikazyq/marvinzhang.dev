@@ -25,7 +25,7 @@ Agent Workbench（AWB）v0.3 给 Claude Code 和 Codex 加了 Worker 预设。�
 | [v0.3.1](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) | 2026 年 12 月 9 日 | 增加双语文档、Worker 预设和配置指南，并说明 Worker 接到委派后有哪些权限。停用公开的 Storybook 审查和 Expo 应用构建技能，保留改过的本地副本。 |
 | [v0.3.2](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.2) | 2026 年 12 月 9 日 | `Manager work approval:` 这一行只在 Codex 回合开头生效。收到完成通知时，当前回合的批准仍然有效。 |
 | [v0.3.3](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.3) | 2026 年 12 月 13 日 | 默认将旧版用户设置迁移到 `~/.awb/config.yml`，并支持试算策略。仓库规则以观察模式运行。 |
-| [v0.3.4](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4) | 2026 年 12 月 13 日 | 需要用 `awb trust` 单独批准 Codex 钩子。上下文窗口（`policy.context.codex_window`）和自动压缩阈值（`policy.context.codex_compact_tokens`）可以分开设置。 |
+| [v0.3.4](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4) | 2026 年 12 月 13 日 | Codex 钩子需要单独批准，默认主目录下可用 `awb trust` 或 `/hooks`。上下文窗口（`policy.context.codex_window`）和自动压缩阈值（`policy.context.codex_compact_tokens`）可以分开设置。 |
 
 ### 按账号选一套预设
 
@@ -72,7 +72,7 @@ awb update
 
 ### 批准 Codex 钩子
 
-安装时会注册钩子，并保留 AWB 管理区块之外的个人指令。安装或升级后，你需要单独批准 Codex 钩子。如果用的是默认 Codex 主目录（`~/.codex`），请亲自运行 `awb trust`，批准 AWB 安装的钩子。如果用的是自定义 `CODEX_HOME`，Codex 的 `/hooks` 只能查看和批准该目录中已经注册的钩子，不能把 AWB 安装到那里。
+安装时会注册钩子，并保留 AWB 管理区块之外的个人指令。安装或升级后，你需要单独批准 Codex 钩子。如果用的是默认 Codex 主目录（`~/.codex`），请亲自运行 `awb trust`，或在 Codex 的 `/hooks` 中查看并批准已安装的钩子。如果用的是自定义 `CODEX_HOME`，Codex 的 `/hooks` 只能查看和批准该目录中已经注册的钩子，不能把 AWB 安装到那里。
 
 运行 `awb status` 可以查看安装状态和可用更新。使用默认 Codex 主目录时，确认钩子显示为 `trusted`。安装完成后新开一个编码会话。使用 Codex 的话，等钩子批准后再新开会话。
 
