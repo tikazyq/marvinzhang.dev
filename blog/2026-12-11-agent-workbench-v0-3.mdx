@@ -11,9 +11,9 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-In the toy `slugcheck` project, `"v0.1.0 Release"` and `"v0.2.0 Release"` both become `"v-release"` even though all three baseline tests pass. Two release posts would compete for one URL. Their slugs should be `"v0-1-0-release"` and `"v0-2-0-release"`.
+For a one-off fix, a native Codex subagent is enough. If you delegate small fixes regularly, Agent Workbench (AWB) lets you set the model and reasoning effort once in an L1 preset. Then you can say “Give the fix to L1.” The same instruction works for the next bug, even if you change the model or reasoning effort in the preset.
 
-If this is a one-off fix, a native Codex subagent is enough. If you delegate small fixes regularly, Agent Workbench (AWB) lets you shorten “For a small fix, use `gpt-6-luna` with `medium` reasoning” to “Give the fix to L1.” When the next bug comes up, that instruction still works even if you’ve changed the model or reasoning effort in the preset.
+In the toy `slugcheck` project, `"v0.1.0 Release"` and `"v0.2.0 Release"` both become `"v-release"` even though all three baseline tests pass. Two release posts would compete for one URL. Their slugs should be `"v0-1-0-release"` and `"v0-2-0-release"`.
 
 {/* truncate */}
 
@@ -30,15 +30,32 @@ After applying the preset, run `awb workers` in your repository to confirm those
 The prompt below is a new template based on the earlier walkthrough. Adapt the failing cases, allowed paths, and test command for your repository before pasting it into the main Codex session.
 
 ```text
-Delegate the fix and regression tests to an L1 Worker.
-Limit edits to src/slug.mjs and test/slug.test.mjs. Use no new dependencies.
-Make toSlug("v0.1.0 Release") return "v0-1-0-release" and
-toSlug("v0.2.0 Release") return "v0-2-0-release".
-Accept digits in frontmatter slugs, including digit-only segments. Keep
-rejecting empty segments and report the one-based line for an invalid slug.
-Have the Worker run the new title test before changing the implementation.
-In this session, verify it fails on the old code and review the full diff.
-Run node --test and commit on the task branch once the tests pass.
+Ask L1 to fix the bug
+and add regression tests.
+Only edit src/slug.mjs
+and test/slug.test.mjs.
+Use no new dependencies.
+
+Make toSlug("v0.1.0 Release")
+return "v0-1-0-release".
+Make toSlug("v0.2.0 Release")
+return "v0-2-0-release".
+
+Allow digits in frontmatter
+slugs, even in segments made
+entirely of digits. Keep
+rejecting empty segments.
+Report the one-based line
+number for an invalid slug.
+
+Ask the Worker to run the new
+title test on the old code
+before changing it.
+In this session, verify that
+the test fails on the old code
+and review the full diff.
+Run node --test. If tests pass,
+commit on the task branch.
 Leave the merge decision to me.
 ```
 

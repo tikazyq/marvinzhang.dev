@@ -11,9 +11,9 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-在用来演示的 `slugcheck` 小项目里，原有的 3 条测试都过了，可 `"v0.1.0 Release"` 和 `"v0.2.0 Release"` 都会生成 `"v-release"`。用它给两篇版本发布说明生成 URL，就会得到同一个地址。正确的路径片段（slug）应该分别是 `"v0-1-0-release"` 和 `"v0-2-0-release"`。
+只修一次 bug，用 Codex 自带的子代理就够了。要是经常把小修复交给子代理，用 Agent Workbench（AWB）在 L1 预设里选好模型和推理强度，之后只要说「把这个 bug 交给 L1 修」。下次遇到 bug，即使换了预设里的模型或推理强度，这句话也照样管用。
 
-如果只是修这一次，直接用 Codex 自带的子代理就够了。要是经常把小改动交给子代理，用 Agent Workbench（AWB）就可以把每次的「小改动用 `gpt-6-luna`，推理强度设为 `medium`」简化成「把这个 bug 交给 L1 修」。下次遇到类似的 bug，即使你已经在预设里换了模型或推理强度，任务说明也不用改。
+在用来演示的 `slugcheck` 小项目里，原有的 3 条测试都过了，可 `"v0.1.0 Release"` 和 `"v0.2.0 Release"` 都会生成 `"v-release"`。用它给两篇版本发布说明生成 URL，就会得到同一个地址。正确的路径片段（slug）应该分别是 `"v0-1-0-release"` 和 `"v0-2-0-release"`。
 
 {/* truncate */}
 
@@ -30,15 +30,28 @@ v0.3.4 的 ChatGPT 预设选用 `codex` 配置，把 L1 指向 `luna`。这个 W
 下面是根据之前的实操例子写的提示词模板。发给 Codex 主会话前，可以换成自己项目的复现用例、允许修改的文件和测试命令。
 
 ```text
-把修复和回归测试交给 L1 Worker。
-只改 src/slug.mjs 和 test/slug.test.mjs，不加依赖。
-让 toSlug("v0.1.0 Release") 返回 "v0-1-0-release"。
-让 toSlug("v0.2.0 Release") 返回 "v0-2-0-release"。
-允许文档开头的元数据里的 slug 带数字，也允许纯数字分段，继续拒绝空分段。
-slug 非法时返回行号，行号从 1 开始。
-让 Worker 先加标题的回归测试，在旧实现上跑一遍，再改实现。
-主会话先核对这条测试确实在旧代码上失败，再检查完整 diff。
-运行 node --test，测试全过后再提交到任务分支。
+让 L1 Worker 修 bug，
+并补上回归测试。
+只改 src/slug.mjs 和
+test/slug.test.mjs，不加依赖。
+
+让 toSlug("v0.1.0 Release")
+返回 "v0-1-0-release"。
+让 toSlug("v0.2.0 Release")
+返回 "v0-2-0-release"。
+
+文首元数据里的 slug 可带数字，
+也可以有纯数字分段。
+继续拒绝空分段，
+并报出非法 slug 的行号。
+行号从 1 开始。
+
+让 Worker 先加标题回归测试，
+用旧实现跑一遍，再改实现。
+在主会话确认测试在旧代码上失败，
+再检查完整 diff。
+运行 node --test，
+测试全过后在任务分支上提交。
 是否合并由我决定。
 ```
 
