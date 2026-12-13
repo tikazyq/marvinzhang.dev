@@ -45,6 +45,8 @@ When a workflow message marked `kind=plan` commits to future delivery, include a
 
 You need Linux, macOS, or Windows, Node.js 22.20 or newer, Git, and an installed and signed-in copy of Claude Code or Codex CLI. Codex hooks require Codex CLI 0.141 or newer. On Windows, Codex hooks use Windows PowerShell, and Claude Code needs support for exec-form hooks.
 
+For Codex, AWB v0.3.4’s `setup`, `update`, `trust`, `status`, and `uninstall` commands target only the default home (`~/.codex`). That includes the setup and update examples below. If `CODEX_HOME` points elsewhere, AWB stops before applying its Codex setup.
+
 For a fresh setup, select the v0.3.4 npm launcher or omit the version to use the current npm release. [AWB installation guide](https://awb.onsager.ai/docs/install)
 
 ```bash
@@ -70,7 +72,7 @@ If you’re upgrading from an older release, check which settings move to the ne
 
 ### Approve Codex hooks
 
-Setup registers hooks and preserves personal instructions outside AWB’s managed blocks. Approve the Codex hooks separately after installing or upgrading. With the default Codex home (`~/.codex`), run `awb trust` yourself to approve the hooks AWB installed. With a custom Codex home, review and approve the hooks in Codex’s `/hooks`.
+Setup registers hooks and preserves personal instructions outside AWB’s managed blocks. Approve the Codex hooks separately after installing or upgrading. With the default Codex home (`~/.codex`), run `awb trust` yourself to approve the hooks AWB installed. With a custom `CODEX_HOME`, Codex’s `/hooks` can only review and approve hooks already registered there. It cannot install AWB into that home.
 
 Run `awb status` to check setup and available updates. With the default Codex home, confirm the hooks show as `trusted`. Open a new coding session after setup and, if you use Codex, after approving the hooks.
 
