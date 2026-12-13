@@ -9,7 +9,6 @@ import BlogLayout from '@theme/BlogLayout';
 import BlogListPaginator from '@theme/BlogListPaginator';
 import BlogListPageStructuredData from '@theme/BlogListPage/StructuredData';
 import type {Props} from '@theme/BlogListPage';
-import BlogPostItems from '@theme/BlogPostItems';
 import SearchMetadata from '@theme/SearchMetadata';
 import {CategoryPill, categoryLabels, categories, isCategory} from '../../components/BlogCategory';
 import categoryIndex from '../../data/blog-category-index.json';
@@ -17,9 +16,17 @@ import categoryIndex from '../../data/blog-category-index.json';
 const filters = ['all', ...categories] as const;
 type Filter = typeof filters[number];
 type Locale = keyof typeof categoryIndex;
-type Post = typeof categoryIndex[Locale][number];
+type Post = {
+  permalink: string;
+  title: string;
+  date: string;
+  readingTimeMinutes?: number;
+  category: unknown;
+  description: string;
+  tags: ReadonlyArray<{label: string; permalink: string}>;
+};
 
-function CategoryPostCard({post, locale, dateFormat}: {post: Post; locale: Locale; dateFormat: Intl.DateTimeFormat}) {
+function BlogPostCard({post, locale, dateFormat}: {post: Post; locale: Locale; dateFormat: Intl.DateTimeFormat}) {
   const {permalink, title, date, readingTimeMinutes, category, description, tags} = post;
   return (
     <article className="card blog-category-card">
@@ -27,8 +34,12 @@ function CategoryPostCard({post, locale, dateFormat}: {post: Post; locale: Local
         <h2><Link to={permalink}>{title}</Link></h2>
         <div className="blog-category-meta">
           <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
-          <span aria-hidden="true">·</span>
-          <span>{locale === 'zh' ? `${readingTimeMinutes} 分钟阅读` : `${readingTimeMinutes} min read`}</span>
+          {readingTimeMinutes !== undefined && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{locale === 'zh' ? `${readingTimeMinutes} 分钟阅读` : `${readingTimeMinutes} min read`}</span>
+            </>
+          )}
           {isCategory(category) && <CategoryPill category={category} locale={locale} />}
         </div>
         {description && <p>{description}</p>}
@@ -69,7 +80,19 @@ export default function BlogListPage(props: Props): ReactNode {
     history.replace({...location, search: search ? `?${search}` : ''});
   }
 
-  const matchingPosts = posts.filter(post => post.category === active);
+  // Keep Docusaurus's listed items, order, and page boundaries for All.
+  // Category tabs search the full locale index independently of the current page.
+  const visiblePosts: Post[] = active === 'all'
+    ? items.map(({content: {metadata: post}}) => ({
+        permalink: post.permalink,
+        title: post.title,
+        date: new Date(post.date).toISOString(),
+        readingTimeMinutes: post.readingTime === undefined ? undefined : Math.ceil(post.readingTime),
+        category: post.frontMatter.category,
+        description: post.description,
+        tags: post.tags,
+      }))
+    : posts.filter(post => post.category === active);
   const dateFormat = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en', {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -99,20 +122,16 @@ export default function BlogListPage(props: Props): ReactNode {
             ? '思考：观点与管理 · 工程：架构与实证 · 实战：步骤与教程'
             : 'Essays: ideas & management · Engineering: architecture & audits · Guides: hands-on walkthroughs'}
         </p>
-        {active === 'all' ? (
-          <>
-            <BlogPostItems items={items} />
-            <BlogListPaginator metadata={metadata} />
-          </>
-        ) : matchingPosts.length > 0 ? (
+        {visiblePosts.length > 0 ? (
           <div className="blog-category-cards">
-            {matchingPosts.map(post => (
-              <CategoryPostCard key={post.permalink} post={post} locale={locale} dateFormat={dateFormat} />
+            {visiblePosts.map(post => (
+              <BlogPostCard key={post.permalink} post={post} locale={locale} dateFormat={dateFormat} />
             ))}
           </div>
-        ) : (
+        ) : active !== 'all' && (
           <p role="status">{locale === 'zh' ? '暂无此类别的文章。' : 'No posts in this category yet.'}</p>
         )}
+        {active === 'all' && <BlogListPaginator metadata={metadata} />}
       </BlogLayout>
     </HtmlClassNameProvider>
   );
