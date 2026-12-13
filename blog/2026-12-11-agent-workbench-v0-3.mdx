@@ -1,8 +1,8 @@
 ---
 category: engineering
 slug: agent-workbench-v0-3
-title: "Agent Workbench v0.3: Worker Presets and Clearer Handoffs"
-description: "Choose a Worker preset, configure Codex context and compaction, and set up hook trust in Agent Workbench v0.3.4."
+title: "Codex already has subagents. Why add Agent Workbench?"
+description: "Fix a version-number slug bug with a reusable Codex Worker preset and verify the delegated commit before you merge."
 authors: [marvin]
 tags: [agents, development-tools, open-source]
 keywords: [Agent Workbench, AWB, Claude Code, Codex, OpenRouter, Worker presets]
@@ -11,69 +11,70 @@ image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-Agent Workbench (AWB) v0.3 adds Worker presets for Claude Code and Codex. With v0.3.4, you can set Codex’s context window separately from the token count that triggers automatic compaction.
+For a one-off fix, a native Codex subagent is enough. If you delegate small fixes regularly, Agent Workbench (AWB) lets you set the model and reasoning effort once in an L1 preset. Then you can say “Give the fix to L1.” The same instruction works for the next bug, even if you change the model or reasoning effort in the preset.
+
+In the toy `slugcheck` project, `"v0.1.0 Release"` and `"v0.2.0 Release"` both become `"v-release"` even though all three baseline tests pass. Two release posts would compete for one URL. Their slugs should be `"v0-1-0-release"` and `"v0-2-0-release"`.
 
 {/* truncate */}
 
-AWB gives coding agents two roles. A Manager plans and delegates, and Workers implement or review a scoped task. The [launch post](/blog/introducing-agent-workbench) shows this handoff in a coding session. I wrote about which decisions I still made myself as that setup grew in [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve).
+## What L1 means in Codex
 
-## What changed in v0.3
+Codex launches the subagent, gives it tools to edit files and run commands, and supports signing in with a ChatGPT account to use your subscription. AWB calls the subagent taking the task a Worker.
 
-| Version | Release date (UTC) | Changes |
-| --- | --- | --- |
-| [v0.3.0](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.0) | December 8, 2026 | Adds limits per native Antigravity Manager run and clarifies native Worker assignments. The existing hook continues to enforce Worker queue and schedule rules. |
-| [v0.3.1](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.1) | December 9, 2026 | Adds bilingual docs, Worker presets, and a provider setup guide. Clarifies delegated Worker authority and retires the public Storybook review and Expo app build skills, preserving edited local copies. |
-| [v0.3.2](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.2) | December 9, 2026 | A `Manager work approval:` line takes effect only at the start of a Codex turn. Completion notices carry that approval through the active turn. |
-| [v0.3.3](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.3) | December 13, 2026 | Migrates legacy user settings to `~/.awb/config.yml` by default and adds a policy preview. Repository rules run in observation mode. |
-| [v0.3.4](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4) | December 13, 2026 | Requires explicit Codex hook approval (via `awb trust` or `/hooks` in the default home) and adds independent controls for the context window (`policy.context.codex_window`) and automatic compaction threshold (`policy.context.codex_compact_tokens`). |
+The v0.3.4 ChatGPT preset selects the `codex` profile. It maps L1 to `luna`, which runs `gpt-6-luna` in Codex at the default `medium` reasoning effort. [v0.3.4 ChatGPT preset](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)
 
-### Choose a preset for your account
+After applying the preset, run `awb workers` in your repository to confirm those settings are active.
 
-The presets cover Claude Code with a Claude subscription, Codex with a ChatGPT subscription, and Claude Code with either OpenRouter or the direct DeepSeek API. Local Claude Code and Codex can run native Workers on their own. T3 is optional and adds cross-provider delegation. [Provider setup guide](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/worker-provider-setup.md)
+## Delegate the fix and verify the commit
 
-The OpenRouter preset for Claude Code selects `deepseek/deepseek-v4.1-flash-1017` for both Worker tiers, L1 (fast) and L2 (standard). The launch example selects the same model for the parent session and sets `CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096`.
+The prompt below is a new template based on the earlier walkthrough. Adapt the failing cases, allowed paths, and test command for your repository before pasting it into the main Codex session.
 
-### Known gaps
+```text
+Ask L1 to fix the bug
+and add regression tests.
+Only edit src/slug.mjs
+and test/slug.test.mjs.
+Use no new dependencies.
 
-The provider guide documents a live L1 run through a forwarding proxy and a test of the generated L2 configuration. Live results for the direct OpenRouter endpoint and L2 are still unreported. Claude Code can use estimated prices for unknown models, so `--max-budget-usd` can stop a run early or overshoot during a streaming response.
+Make toSlug("v0.1.0 Release")
+return "v0-1-0-release".
+Make toSlug("v0.2.0 Release")
+return "v0-2-0-release".
 
-### Make delivery commitments explicit
+Allow digits in frontmatter
+slugs, even in segments made
+entirely of digits. Keep
+rejecting empty segments.
+Report the one-based line
+number for an invalid slug.
 
-When a workflow message marked `kind=plan` commits to future delivery, include a UTC ETA in its `WB_MSG` footer. The check warns about a missing or invalid ETA and still delivers the message.
-
-## Install or update
-
-You need Linux, macOS, or Windows, Node.js 22.20 or newer, Git, and an installed and signed-in copy of Claude Code or Codex CLI. Codex hooks require Codex CLI 0.141 or newer. On Windows, Codex hooks use Windows PowerShell, and Claude Code needs support for exec-form hooks.
-
-For Codex, AWB v0.3.4’s `setup`, `update`, `trust`, `status`, and `uninstall` commands target only the default home (`~/.codex`). That includes the setup and update examples below. If `CODEX_HOME` points elsewhere, AWB stops before applying its Codex setup.
-
-For a fresh setup, select the v0.3.4 npm launcher or omit the version to use the current npm release. [AWB installation guide](https://awb.onsager.ai/docs/install)
-
-```bash
-npx @onsager/awb@0.3.4 setup
-# Or install the current npm release
-npx @onsager/awb setup
+Ask the Worker to run the new
+title test on the old code
+before changing it.
+In this session, verify that
+the test fails on the old code
+and review the full diff.
+Run node --test. If tests pass,
+commit on the task branch.
+Leave the merge decision to me.
 ```
 
-The version pin selects the npm launcher. Setup fetches the public skills from the repository’s default ref. If you already use AWB, `awb update` refreshes installed skills using the sources and refs in the Skills lock file and reapplies setup.
+Once the task commit is checked out in a clean working tree, check it from the fixture directory.
 
 ```bash
-awb update
+git show --stat HEAD
+git diff origin/main..HEAD
+node --test
 ```
 
-If you installed the CLI globally with npm, update that package first.
+Check that the diff touches only the two named files and that the tests cover both release slugs. Frontmatter should accept slugs with digit-only segments such as `v0-1-0-42` and still reject `hello--world`, reporting line `3` when the field is on line 3. You set the acceptance criteria, review the diff and test output, and decide whether to merge.
 
-```bash
-npm install -g @onsager/awb@0.3.4
-awb update
-```
+In the earlier walkthrough, `3/3` baseline tests passed and `5/5` passed on the committed files. Both Codex sessions drew on the existing ChatGPT subscription allowance, with no extra API charge for that run. [Codex run and test output](/blog/run-agent-workbench-on-one-plan)
 
-If you’re upgrading from an older release, check which settings move to the new config file. [Upgrade and rollback guide](https://awb.onsager.ai/docs/upgrade-rollback#config-migration)
+## Who should skip AWB?
 
-### Approve Codex hooks
+Stick with native Codex if you prefer to choose the model and reasoning effort for each subagent. Skip v0.3.4’s managed setup if you rely on a custom `CODEX_HOME`. The managed commands target the default `~/.codex`. [Installation guide](https://awb.onsager.ai/docs/install)
 
-Setup registers hooks and preserves personal instructions outside AWB’s managed blocks. Approve the Codex hooks separately after installing or upgrading. With the default Codex home (`~/.codex`), run `awb trust` yourself or review and approve the installed hooks in Codex’s `/hooks`. With a custom `CODEX_HOME`, Codex’s `/hooks` can only review and approve hooks already registered there. It cannot install AWB into that home.
+Follow the setup guide to apply the ChatGPT preset. After setup or upgrade, approve the installed hooks separately with `awb trust` or in Codex’s `/hooks`, then open a new Codex session. [v0.3.4 preset setup guide](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/worker-provider-setup.md#apply-your-preset)
 
-Run `awb status` to check setup and available updates. With the default Codex home, confirm the hooks show as `trusted`. Open a new coding session after setup and, if you use Codex, after approving the hooks.
-
-For your first delegation, follow [Run Your Own Agent Team with Agent Workbench](/blog/run-your-own-agent-team-with-agent-workbench). Browse the skills on [skills.sh](https://skills.sh/onsager-ai/agent-workbench), or report a problem in [GitHub Issues](https://github.com/onsager-ai/agent-workbench/issues).
+{/* internal-links: none - This post uses a single fixture and links directly to its walkthrough. */}
