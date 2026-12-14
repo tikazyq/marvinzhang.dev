@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 次：Claude Code 经网关实测</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.canvas {
+  width: 420px; padding: 20px 18px; background: #F8F6F1; color: #182230;
+  font: 18px/1.45 "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.amber { --accent: #B85414; --soft: #FDF1E8; }
+header { border-top: 3px solid var(--accent, #182230); padding-top: 11px; margin-bottom: 14px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 22px; line-height: 1.4; letter-spacing: -.025em; }
+h2 { font-size: 19px; line-height: 1.4; }
+h3 { font-size: 18px; }
+p + p { margin-top: 7px; }
+code { font: .98em/1.4 "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+section + section { margin-top: 13px; }
+.card { border: 1px solid #DDD6CA; border-radius: 12px; padding: 12px 13px; background: #FFF; }
+.muted, dt { color: #4F5D70; }
+footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #DDD6CA; color: #4F5D70; }
+.flow { margin: 0; padding: 0; list-style: none; }
+.flow li { position: relative; margin-left: 10px; padding: 0 0 10px 18px; border-left: 2px solid var(--accent); }
+.flow li::before { content: ""; position: absolute; left: -6px; top: .54em; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.flow li:last-child { border-color: transparent; padding-bottom: 0; }
+.flow strong { display: block; }
+.outcome { margin-top: 12px; padding: 7px 10px; border-radius: 6px; background: var(--soft); color: var(--accent); font-weight: 700; }
+.metrics { padding-bottom: 9px; }
+.metrics h2 { margin-bottom: 6px; }
+.row { display: grid; grid-template-columns: 1.18fr 1fr 1fr .75fr; align-items: start; gap: 3px; padding: 6px 0; border-bottom: 1px solid #DDD6CA; }
+.gateway .row { grid-template-columns: 1.05fr .5fr .95fr .7fr 1fr; }
+.row > :not(:first-child) { text-align: right; }
+.row:last-child { border-bottom: 0; }
+.total { font-weight: 700; }
+.note { margin-top: 8px; }
+</style>
+</head>
+<body>
+<main class="canvas amber">
+  <header><h1>第 2 次：Claude Code 经网关实测</h1></header>
+  <section class="card">
+    <ol class="flow">
+      <li><strong>Manager · Sonnet 5.5</strong></li>
+      <li><strong>Worker 1 · Haiku 5.5</strong><span class="muted">改代码、补测试 · 13.97 秒 · 调用工具 5 次</span></li>
+      <li><strong><code>PreToolUse</code> 拦住 <code>git commit</code></strong><span class="muted">Manager 开了 <code>bypassPermissions</code>，钩子仍生效。</span></li>
+      <li><strong>Worker 2 · Haiku 5.5</strong><span class="muted">建分支并提交 <code>71de5e73</code><br>9.01 秒 · 调用工具 1 次</span></li>
+    </ol>
+    <p class="outcome">≥40.38 秒 · 测试 3/3 → 6/6</p>
+  </section>
+  <section class="card metrics gateway">
+    <h2>会话用量与网关账本</h2>
+    <div class="row muted"><span>角色</span><span>请求</span><span>输入</span><span>输出</span><span>美元</span></div>
+    <div class="row"><strong>Manager</strong><span>8</span><span>129,020</span><span>896</span><span>0.2670</span></div>
+    <div class="row"><strong>Worker 1</strong><span>4</span><span>50,580</span><span>1,300</span><span>0.0057</span></div>
+    <div class="row"><strong>Worker 2</strong><span>2</span><span>23,152</span><span>624</span><span>0.0026</span></div>
+    <div class="row total"><strong>合计</strong><span>14</span><span>202,752</span><span>2,820</span><span>0.2753</span></div>
+    <p class="outcome">网关账本 $0.2753 · 读、写缓存均为 0</p>
+    <p class="note muted">输入与输出按 token 计，上游账单未取得。</p>
+  </section>
+  <footer>图 3 / 5 · 实测数据与原文一致</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 次：OpenRouter 排障与费用对比</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.canvas {
+  width: 420px; padding: 20px 18px; background: #F8F6F1; color: #182230;
+  font: 18px/1.45 "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.teal { --accent: #137A6B; --soft: #E7F6F3; }
+header { border-top: 3px solid var(--accent, #182230); padding-top: 11px; margin-bottom: 14px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 22px; line-height: 1.4; letter-spacing: -.025em; }
+h2 { font-size: 19px; line-height: 1.4; }
+h3 { font-size: 18px; }
+p + p { margin-top: 7px; }
+code { font: .98em/1.4 "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+section + section { margin-top: 13px; }
+.card { border: 1px solid #DDD6CA; border-radius: 12px; padding: 12px 13px; background: #FFF; }
+.soft { background: var(--soft); }
+.muted, dt { color: #4F5D70; }
+.amount { color: var(--accent); font-size: 24px; font-weight: 750; white-space: nowrap; }
+footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #DDD6CA; color: #4F5D70; }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 13px; }
+.details dd { font-size: 20px; font-weight: 700; }
+.details > div { padding-top: 5px; border-top: 1px solid #DDD6CA; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+.pair > div { padding: 8px 9px; border: 1px solid #DDD6CA; border-radius: 8px; }
+.note { margin-top: 8px; }
+.stage { display: grid; grid-template-columns: 42px 1fr; gap: 10px; }
+.stage-id { color: var(--accent); font-weight: 750; align-self: start; border-radius: 6px; background: var(--soft); text-align: center; }
+</style>
+</head>
+<body>
+<main class="canvas teal">
+  <header><h1>第 3 次：OpenRouter 排障与费用对比</h1></header>
+  <section class="card stage">
+    <span class="stage-id">3a</span><div><h2>失败 · 2.21 秒</h2><p>V4 Pro 做 Manager，只回复开场白，未调用工具，无改动。</p></div>
+  </section>
+  <section class="card stage">
+    <span class="stage-id">3b</span><div><h2>中断 · 181.03 秒</h2><p>V4.1 Flash 派给 V4 Flash，第 4 条响应重复生成，撞上 <code>max_tokens</code> 32,000 上限，无提交。</p></div>
+  </section>
+  <section class="card stage soft">
+    <span class="stage-id">3c</span><div><h2>跑通 · 90.16 秒</h2><p>两端改用 V4.1 Flash，单次实测最高 3,766。</p><p><code>CLAUDE_CODE_MAX_<wbr>OUTPUT_TOKENS=4096</code></p><p>两个 <code>fast</code> Worker 修复并核对，提交 <code>aa9198a6</code>，测试 6/6 通过。</p></div>
+  </section>
+  <section class="card">
+    <h2>3c 用量 · 18 个请求</h2>
+    <dl class="details note">
+      <div><dt>未命中缓存输入</dt><dd>75,083</dd></div>
+      <div><dt>读缓存</dt><dd>212,074</dd></div>
+      <div><dt>输出</dt><dd>14,397</dd></div>
+      <div><dt>token 合计</dt><dd>301,554</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>同一用量，两种估价相差超 130 倍</h2>
+    <div class="pair">
+      <div class="soft"><span>OpenRouter<br>目录价估算</span><br><strong class="amount">$0.0046</strong></div>
+      <div><span>CLI 默认<br>费率估算</span><br><strong class="amount">$0.6307</strong></div>
+    </div>
+    <p class="note muted">各端点估算 $0.0046–$0.0826，实际扣费未知。CLI 标为 <code>costBasis: unknown</code>。</p>
+  </section>
+  <footer>图 4 / 5 · 实测数据与原文一致</footer>
+</main>
+</body>
+</html>
