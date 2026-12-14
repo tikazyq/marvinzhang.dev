@@ -136,8 +136,10 @@ when the image looks identical.
 ## Duhem WeChat export gate
 
 `qa/wechat-export-gate.vd.yml` records the stable WeChat presentation criteria.
-The companion Chromium check enforces the 16px visible-text floor, rejects
-`<table>` and multi-column layouts, and checks contrast, figures, and horizontal
+The companion Chromium check enforces a 14px body and prose floor, 13px code
+floor, and 11px superscript floor. Tables need a horizontally scrollable
+ancestor; bare tables and multi-column layouts are rejected. It also checks
+contrast, opaque light backgrounds, figures, local assets, and horizontal
 overflow at 390px in dark mode:
 
 ```sh
