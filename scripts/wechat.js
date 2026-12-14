@@ -479,7 +479,7 @@ async function prepareBatch(toProcess, cache, stage) {
     // Docusaurus pathname links are internal source syntax; exports need public URLs.
     processedContent = processedContent.replace(/\]\(pathname:\/\/\/([^\s)]+)\)/g, `](${BASE_URL}/$1)`);
     
-    // Convert admonitions
+    // Keep the title inside the quote: an unquoted heading becomes a detached paragraph.
     processedContent = processedContent.replace(
       /:::(tip|info|warning|danger|note|caution)(?:\s+(.+?))?\n([\s\S]*?)\n:::/g,
       (match, type, title, body) => {
@@ -487,7 +487,7 @@ async function prepareBatch(toProcess, cache, stage) {
         const emoji = emojis[type] || '📌';
         const heading = title ? `${emoji} **${title}**` : `${emoji} **${type.charAt(0).toUpperCase() + type.slice(1)}**`;
         const quotedLines = body.split('\n').map(line => line.trim() ? `> ${line}` : '>').join('\n');
-        return `${heading}\n\n${quotedLines}`;
+        return `> ${heading}\n>\n${quotedLines}`;
       }
     );
     
