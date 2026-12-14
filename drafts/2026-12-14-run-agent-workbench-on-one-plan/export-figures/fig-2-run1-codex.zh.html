@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 次：ChatGPT + Codex 派单与用量</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.canvas {
+  width: 420px; padding: 20px 18px; background: #F8F6F1; color: #182230;
+  font: 18px/1.45 "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.blue { --accent: #1D5FD1; --soft: #EAF1FC; }
+header { border-top: 3px solid var(--accent, #182230); padding-top: 11px; margin-bottom: 14px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 22px; line-height: 1.4; letter-spacing: -.025em; }
+h2 { font-size: 19px; line-height: 1.4; }
+h3 { font-size: 18px; }
+p + p { margin-top: 7px; }
+code { font: .98em/1.4 "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+section + section { margin-top: 13px; }
+.card { border: 1px solid #DDD6CA; border-radius: 12px; padding: 12px 13px; background: #FFF; }
+.muted, dt { color: #4F5D70; }
+footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #DDD6CA; color: #4F5D70; }
+.flow { margin: 0; padding: 0; list-style: none; }
+.flow li { position: relative; margin-left: 10px; padding: 0 0 10px 18px; border-left: 2px solid var(--accent); }
+.flow li::before { content: ""; position: absolute; left: -6px; top: .54em; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.flow li:last-child { border-color: transparent; padding-bottom: 0; }
+.flow strong { display: block; }
+.outcome { margin-top: 12px; padding: 7px 10px; border-radius: 6px; background: var(--soft); color: var(--accent); font-weight: 700; }
+.diff { background: #1C2128; color: #E6EDF3; border-color: #1C2128; }
+.diff h2 { margin-bottom: 6px; }
+.diff > code { display: block; white-space: pre-wrap; }
+.add { color: #7EE787; }
+.remove { color: #FFA198; }
+.metrics { padding-bottom: 9px; }
+.metrics h2 { margin-bottom: 6px; }
+.row { display: grid; grid-template-columns: 1.18fr 1fr 1fr .75fr; align-items: start; gap: 3px; padding: 6px 0; border-bottom: 1px solid #DDD6CA; }
+.row > :not(:first-child) { text-align: right; }
+.row:last-child { border-bottom: 0; }
+.total { font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="canvas blue">
+  <header><h1>第 1 次：ChatGPT + Codex 派单与用量</h1></header>
+  <section class="card">
+    <ol class="flow">
+      <li><strong>Manager · <code>gpt-6.2-sol</code></strong><span class="muted"><code>medium</code> · 通过 <code>spawn_agent</code> 派单</span></li>
+      <li><strong>L1 Worker · <code>gpt-6-luna</code></strong><span class="muted"><code>depth: 1</code> · 28.4 秒</span></li>
+      <li><strong>Manager 核对差异并提交</strong><code>7b01e472</code></li>
+    </ol>
+    <p class="outcome">62.47 秒 · 退出码 0 · 测试 3/3 → 5/5</p>
+  </section>
+  <section class="card diff">
+    <h2><code>src/slug.mjs</code> 的核心改动</h2>
+    <code class="remove">- [^a-z\s-]</code>
+    <code class="add">+ [^a-z0-9\s-]</code>
+    <code class="remove">- ^[a-z]+</code>
+    <code class="add">+ ^[a-z0-9]+ · line: index + 1</code>
+  </section>
+  <section class="card metrics">
+    <h2>会话用量 · token</h2>
+    <div class="row muted"><span>角色</span><span>输入</span><span>读缓存</span><span>输出</span></div>
+    <div class="row"><strong>Manager</strong><span>373,840</span><span>352,000</span><span>1,318</span></div>
+    <div class="row"><strong>Worker</strong><span>138,290</span><span>113,152</span><span>1,201</span></div>
+    <div class="row total"><strong>合计</strong><span>512,130</span><span>465,152</span><span>2,519</span></div>
+    <p class="outcome">缓存命中 90.8% · 额外 API $0</p>
+  </section>
+  <footer>图 2 / 5 · 实测数据与原文一致</footer>
+</main>
+</body>
+</html>

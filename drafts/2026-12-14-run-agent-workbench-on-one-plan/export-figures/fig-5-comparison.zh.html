@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三种单账号方案怎么选？</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.canvas {
+  width: 420px; padding: 20px 18px; background: #F8F6F1; color: #182230;
+  font: 18px/1.45 "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.blue { --accent: #1D5FD1; --soft: #EAF1FC; }
+.amber { --accent: #B85414; --soft: #FDF1E8; }
+.teal { --accent: #137A6B; --soft: #E7F6F3; }
+header { border-top: 3px solid var(--accent, #182230); padding-top: 11px; margin-bottom: 14px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 22px; line-height: 1.4; letter-spacing: -.025em; }
+h2 { font-size: 19px; line-height: 1.4; }
+h3 { font-size: 18px; }
+p + p { margin-top: 7px; }
+code { font: .98em/1.4 "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+section + section { margin-top: 13px; }
+.card { border: 1px solid #DDD6CA; border-radius: 12px; padding: 12px 13px; background: #FFF; }
+.track { border-left: 4px solid var(--accent); }
+.track h2 { color: var(--accent); margin-bottom: 6px; }
+.muted, dt { color: #4F5D70; }
+footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #DDD6CA; color: #4F5D70; }
+.fact + .fact { margin-top: 5px; }
+.fact b { color: var(--accent); }
+</style>
+</head>
+<body>
+<main class="canvas ">
+  <header><h1>三种单账号方案怎么选？</h1></header>
+  <section class="card track blue">
+    <h2>ChatGPT Plus / Pro · Codex</h2>
+    <p class="fact">已有 ChatGPT 订阅，想直接用订阅额度。</p>
+    <p class="fact"><b>分工</b> · <code>gpt-6.2-sol</code> 派给 L1 <code>gpt-6-luna</code>，L2 预设为 <code>gpt-6.2-sol</code>。</p>
+    <p class="fact"><b>实测</b> · 62.47 秒，L1 用了 28.4 秒，测试 5/5。</p>
+    <p class="fact"><b>费用</b> · 输入 512,130，输出 2,519。额外 API $0，占用订阅额度。</p>
+  </section>
+  <section class="card track amber">
+    <h2>Claude Pro / Max 预设 · Claude Code</h2>
+    <p class="fact">已有 Claude 订阅，常用 Claude Code。</p>
+    <p class="fact"><b>分工</b> · Sonnet 5.5 派给两个 Haiku 5.5。</p>
+    <p class="fact"><b>实测</b> · 经兼容网关 ≥40.38 秒，测试 6/6。</p>
+    <p class="fact"><b>费用</b> · 输入 202,752，输出 2,820。网关账本 $0.2753，先确认用量记在哪个账号或网关。</p>
+  </section>
+  <section class="card track teal">
+    <h2>OpenRouter · 按用量付费</h2>
+    <p class="fact">偶尔运行，或想多试几种模型。</p>
+    <p class="fact"><b>分工</b> · Manager 和 L1 <code>fast</code> 都用<br><code>deepseek/<wbr>deepseek-v4.1-flash-1017</code>。</p>
+    <p class="fact"><b>实测</b> · 90.16 秒，测试 6/6。V4 Flash 曾重复生成，换模型并设 4,096 上限后跑通。</p>
+    <p class="fact"><b>费用</b> · 共 301,554 token。目录价约 $0.0046，各端点估算 $0.0046–$0.0826，实际扣费未知。CLI 估算约 $0.63。</p>
+  </section>
+  <section class="card"><strong>先看已有订阅，再决定是否按量付费。</strong></section>
+  <footer>图 5 / 5 · 实测数据与原文一致</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一小任务，三条单账号实测路径</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.canvas {
+  width: 420px; padding: 20px 18px; background: #F8F6F1; color: #182230;
+  font: 18px/1.45 "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.blue { --accent: #1D5FD1; --soft: #EAF1FC; }
+.amber { --accent: #B85414; --soft: #FDF1E8; }
+.teal { --accent: #137A6B; --soft: #E7F6F3; }
+header { border-top: 3px solid var(--accent, #182230); padding-top: 11px; margin-bottom: 14px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 22px; line-height: 1.4; letter-spacing: -.025em; }
+h2 { font-size: 19px; line-height: 1.4; }
+h3 { font-size: 18px; }
+p + p { margin-top: 7px; }
+code { font: .98em/1.4 "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+section + section { margin-top: 13px; }
+.card { border: 1px solid #DDD6CA; border-radius: 12px; padding: 12px 13px; background: #FFF; }
+.track { border-left: 4px solid var(--accent); }
+.track h2 { color: var(--accent); margin-bottom: 6px; }
+.muted, dt { color: #4F5D70; }
+.amount { color: var(--accent); font-size: 24px; font-weight: 750; white-space: nowrap; }
+.meta { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.meta + p { margin-top: 5px; }
+footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #DDD6CA; color: #4F5D70; }
+</style>
+</head>
+<body>
+<main class="canvas ">
+  <header><h1>同一小任务，三条单账号实测路径</h1></header>
+  <section class="card">
+    <h2>共用基准 · <code>slugcheck</code></h2>
+    <p>3 个文件 · 2,022 字节 · 零依赖<br>基准测试 3/3 通过</p>
+    <p class="muted"><code>package.json</code> · <code>src/slug.mjs</code><br><code>test/slug.test.mjs</code></p>
+    <p>保留标题数字，允许元数据 slug 含数字，非法 slug 返回从 1 算起的行号。</p>
+    <p>交给 L1 Worker 修改，提交到<br><code>fix/slug-edge-cases</code>。</p>
+  </section>
+  <section class="card track blue">
+    <h2>ChatGPT 订阅 + Codex CLI</h2>
+    <div class="meta"><strong class="amount">62.47 秒</strong><span>测试 5/5 · <code>7b01e472</code></span></div>
+    <p><code>gpt-6.2-sol</code> → L1 <code>gpt-6-luna</code></p>
+    <p>额外 API $0，计入订阅额度。</p>
+  </section>
+  <section class="card track amber">
+    <h2>Claude Code + Anthropic 兼容网关</h2>
+    <div class="meta"><strong class="amount">≥40.38 秒</strong><span>测试 6/6 · <code>71de5e73</code></span></div>
+    <p>Sonnet 5.5 → 两个 Haiku 5.5</p>
+    <p>网关账本 $0.2753。</p>
+  </section>
+  <section class="card track teal">
+    <h2>Claude Code + OpenRouter 转发代理</h2>
+    <div class="meta"><strong class="amount">90.16 秒</strong><span>测试 6/6 · <code>aa9198a6</code></span></div>
+    <p>两端用 V4.1 Flash，生成上限 4,096。</p>
+    <p>目录价估算约 $0.0046，各端点估算 $0.0046–$0.0826，实际扣费未知。CLI 按默认费率估算约 $0.63。</p>
+  </section>
+  <footer>图 1 / 5 · 实测数据与原文一致</footer>
+</main>
+</body>
+</html>
