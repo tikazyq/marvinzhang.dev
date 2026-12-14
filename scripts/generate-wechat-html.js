@@ -55,7 +55,7 @@ const S = {
   precode: 'background:none;padding:0;border-radius:0;font-size:13px;line-height:1.6;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:#abb2bf;white-space:nowrap;',
   tablewrap: 'overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;',
   table: 'width:100%;min-width:max-content;border-collapse:collapse;margin:0;font-size:14px;',
-  th: 'padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgb(240,240,240);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;',
+  th: 'padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);background:rgba(128,128,128,0.12);color:rgb(89,89,89);font-weight:bold;font-size:14px;line-height:1.5em;letter-spacing:0.02em;min-width:85px;',
   td: 'padding:5px 10px;text-align:left;border:1px solid rgba(204,204,204,0.4);font-size:14px;line-height:1.5em;letter-spacing:0.02em;color:rgb(89,89,89);min-width:85px;',
   // padding-left:0 with outside discs breaks hanging indent in WeChat —
   // wrapped li lines flow back under the marker. The left padding reserves

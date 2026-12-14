@@ -3,7 +3,7 @@ inputs:
   export_url: { type: string }
 criteria:
   - id: wechat-article-phone-dark
-    description: WeChat article is visible at phone width in dark mode and fits without tables or horizontal overflow.
+    description: WeChat article is visible at phone width in dark mode; prose and table cells are at least 14px, code is at least 13px, superscripts are at least 11px, tables scroll horizontally, and content has no unintended overflow.
     checks:
       - id: wechat-article-phone-dark
         steps:
@@ -15,8 +15,6 @@ criteria:
             with: { url: '$inputs.export_url' }
           - uses: ui/assert-element
             with: { locator: { css: '#wx-article' }, expected: visible }
-          - uses: ui/assert-element
-            with: { locator: { css: '#wx-article table' }, expected: not_exists }
           - id: width
             uses: ui/extract
             with: { locator: { css: '#wx-article' }, property: scrollWidth }

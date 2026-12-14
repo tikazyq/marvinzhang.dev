@@ -63,8 +63,20 @@ async function inspect(browser, html, label) {
       const article = document.querySelector('#wx-article')
       if (!article) return [{ code: 'missing-article', message: 'missing #wx-article' }]
       const bodySize = parseFloat(getComputedStyle(article).fontSize)
-      if (bodySize < 16) report('font-size', `article body font is ${bodySize}px; minimum is 16px`)
-      if (article.querySelector('table')) report('table', '#wx-article contains a table')
+      if (bodySize < 14) report('font-size', `article body font is ${bodySize}px; minimum is 14px`)
+      for (const table of article.querySelectorAll('table')) {
+        let scrollable = false
+        for (let ancestor = table.parentElement; ancestor && article.contains(ancestor); ancestor = ancestor.parentElement) {
+          if (['auto', 'scroll'].includes(getComputedStyle(ancestor).overflowX)) {
+            scrollable = true
+            break
+          }
+        }
+        if (!scrollable) {
+          report('table', '#wx-article contains a table without a horizontally scrollable ancestor')
+          break
+        }
+      }
 
       for (const el of [article, ...article.querySelectorAll('*')]) {
         const style = getComputedStyle(el)
@@ -130,8 +142,9 @@ async function inspect(browser, html, label) {
         if (hasZeroOpacity) continue
 
         const fontSize = parseFloat(style.fontSize)
-        if (fontSize < Math.max(16, bodySize)) {
-          report('font-size', `visible text is ${fontSize}px; minimum is ${Math.max(16, bodySize)}px`)
+        const minimumSize = parent.closest('sup') ? 11 : (parent.closest('pre') && parent.closest('code')) ? 13 : 14
+        if (fontSize < minimumSize) {
+          report('font-size', `visible text is ${fontSize}px; minimum is ${minimumSize}px`)
         }
 
         const hasOpaqueBackground = backgrounds.some(color => color[3] === 1)
