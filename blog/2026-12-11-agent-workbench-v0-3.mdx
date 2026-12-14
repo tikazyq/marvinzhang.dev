@@ -1,80 +1,81 @@
 ---
 category: engineering
 slug: agent-workbench-v0-3
-title: "Codex already has subagents. Why add Agent Workbench?"
-description: "Fix a version-number slug bug with a reusable Codex Worker preset and verify the delegated commit before you merge."
+title: "Rules as Data: Moving Coding-Agent Guardrails Out of AGENTS.md"
+description: "Use Agent Workbench v0.3 to define typed policy, preview repository decisions, and read the audit trail for warnings, blocks, and applied approvals."
 authors: [marvin]
 tags: [agents, development-tools, open-source]
-keywords: [Agent Workbench, AWB, Claude Code, Codex, OpenRouter, Worker presets]
+keywords: [Agent Workbench, rules as data, AGENTS.md, coding agents, policy hooks, Codex]
 date: 2026-12-11
 image: /img/blog/agent-workbench-v0-3/cover.png
 unlisted: true
 ---
 
-For a one-off fix, a native Codex subagent is enough. If you delegate small fixes regularly, Agent Workbench (AWB) lets you set the model and reasoning effort once in an L1 preset. Then you can say “Give the fix to L1.” The same instruction works for the next bug, even if you change the model or reasoning effort in the preset.
+Don’t push to `main`. Delegate edits to keep the main session focused. Leave heavy builds to CI. Teams put rules like these in `AGENTS.md` or `CLAUDE.md`, then count on the agent to remember them. In a long session, an instruction can lose out to the latest request. Prose gives you no dry run or audit trail for a proposed rule. Once people start maintaining separate instructions for Claude Code, Codex, and Antigravity, the rules can drift apart.
 
-In the toy `slugcheck` project, `"v0.1.0 Release"` and `"v0.2.0 Release"` both become `"v-release"` even though all three baseline tests pass. Two release posts would compete for one URL. Their slugs should be `"v0-1-0-release"` and `"v0-2-0-release"`.
+Agent Workbench (AWB) v0.3 moves guardrails into typed settings and rules. A pre-tool hook can check a supported action against policy before it runs. In v0.3.4, existing guards can block covered actions such as a protected-branch push, while new repository rules are available for preview and limited observation. [v0.3.4 hook coverage](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/website/docs/policy-hooks.md)
 
 {/* truncate */}
 
-## What L1 means in Codex
+## Put policy in two files
 
-Codex launches the subagent, gives it tools to edit files and run commands, and supports signing in with a ChatGPT account to use your subscription. AWB calls the subagent taking the task a Worker.
+Use `~/.awb/config.yml` for user settings. In v0.3.4, the managed install applies the Codex context window and compaction threshold independently. This example sets a 400,000-token window and a 300,000-token threshold for automatic compaction. [v0.3.4 context settings](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.4)
 
-The v0.3.4 ChatGPT preset selects the `codex` profile. It maps L1 to `luna`, which runs `gpt-6-luna` in Codex at the default `medium` reasoning effort. [v0.3.4 ChatGPT preset](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/examples/workers/chatgpt-codex.yml)
-
-After applying the preset, run `awb workers` in your repository to confirm those settings are active.
-
-## Delegate the fix and verify the commit
-
-The prompt below is a new template based on the earlier walkthrough. Adapt the failing cases, allowed paths, and test command for your repository before pasting it into the main Codex session.
-
-```text
-Ask L1 to fix the bug
-and add regression tests.
-Only edit src/slug.mjs
-and test/slug.test.mjs.
-Use no new dependencies.
-
-Make toSlug("v0.1.0 Release")
-return "v0-1-0-release".
-Make toSlug("v0.2.0 Release")
-return "v0-2-0-release".
-
-Allow digits in frontmatter
-slugs, even in segments made
-entirely of digits. Keep
-rejecting empty segments.
-Report the one-based line
-number for an invalid slug.
-
-Ask the Worker to run the new
-title test on the old code
-before changing it.
-In this session, verify that
-the test fails on the old code
-and review the full diff.
-Run node --test. If tests pass,
-commit on the task branch.
-Leave the merge decision to me.
+```yaml
+version: 3
+policy:
+  context:
+    codex_window: 400000
+    codex_compact_tokens: 300000
 ```
 
-Once the task commit is checked out in a clean working tree, check it from the fixture directory.
+Use `.awb/config.yml` at the canonical Git worktree root for repository policy. A repository can tighten an inherited rule’s decision or add a new denial. This rule describes a proposed restriction on a Worker creating a schedule. The evaluator matches the action and both facts in `when`. [v0.3.4 repository configuration](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/website/docs/repository-config.md)
+
+```yaml
+version: 3
+policy:
+  rules:
+    - id: deny-worker-schedule-create
+      action: schedule.write
+      when:
+        senderRole: worker
+        scheduleOperation: create
+      decide: deny
+      reason: Review recurring work first.
+```
+
+## Preview a rule before relying on it
+
+A rule that looks right in review can catch a routine action you meant to allow. Run this from the worktree root to check the scheduling example.
 
 ```bash
-git show --stat HEAD
-git diff origin/main..HEAD
-node --test
+awb rules test \
+  --action schedule.write --repo . \
+  --facts '{"senderRole":"worker",
+            "scheduleOperation":"create"}' \
+  --show-origin
 ```
 
-Check that the diff touches only the two named files and that the tests cover both release slugs. Frontmatter should accept slugs with digit-only segments such as `v0-1-0-42` and still reject `hello--world`, reporting line `3` when the field is on line 3. You set the acceptance criteria, review the diff and test output, and decide whether to merge.
+The dry run composes shipped, user, and repository rules. It passes your two facts to the evaluator and prints `Decision: deny` for this example. `--show-origin` adds the winning rule’s file and location, plus any decisions it overrode. Change `create` to `update` to see whether the rule leaves edits to existing schedules alone. [v0.3.4 dry-run reference](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/skills/workbench-setup/scripts/rules-test.mjs)
 
-In the earlier walkthrough, `3/3` baseline tests passed and `5/5` passed on the committed files. Both Codex sessions drew on the existing ChatGPT subscription allowance, with no extra API charge for that run. [Codex run and test output](/blog/run-agent-workbench-on-one-plan)
+Live observation in v0.3.4 is narrower than the dry run. A repository override of the built-in `demo-worker-dispatch` rule to `deny` can log `would-deny` for an otherwise allowed T3 delegation. The existing guards decide whether the call proceeds. [v0.3.4 dispatch demonstration](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/website/docs/repository-config.md)
 
-## Who should skip AWB?
+The per-turn tool-call cap for the main session’s Manager also shows why the release matters. In v0.3.3, `policy.manager_turn_cap_mode: advisory` records `would-deny` after the cap is exceeded, and `block` enforces the cap. In v0.3.4, both values still pass validation, and the hook treats the cap as advisory. A separate protected-action check can still block the same call. [v0.3.3 release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.3) · [v0.3.4 cap implementation](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/skills/orchestrate-harnesses/scripts/policy-hook.mjs#L3758-L3789)
 
-Stick with native Codex if you prefer to choose the model and reasoning effort for each subagent. Skip v0.3.4’s managed setup if you rely on a custom `CODEX_HOME`. The managed commands target the default `~/.codex`. [Installation guide](https://awb.onsager.ai/docs/install)
+## Approve hooks yourself and read the audit log
 
-Follow the setup guide to apply the ChatGPT preset. After setup or upgrade, approve the installed hooks separately with `awb trust` or in Codex’s `/hooks`, then open a new Codex session. [v0.3.4 preset setup guide](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/worker-provider-setup.md#apply-your-preset)
+Installing a Codex hook registers it. You decide whether Codex trusts it. After install or upgrade, run `awb trust` yourself for the default `~/.codex`. Running the command records your approval, so keep that step in your hands. The managed setup and trust commands target the default home. With a custom `CODEX_HOME`, register the hooks separately, then use Codex’s `/hooks` to review and approve them. Open a fresh Codex session after approval. [v0.3.4 Codex setup](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/docs/reference.md#L81-L85)
 
-{/* internal-links: none - This post uses a single fixture and links directly to its walkthrough. */}
+In v0.3.4, the rule log under `~/.local/state/agent-workbench/denials/` by default records warnings, blocks, and approval uses.
+
+- `decision: would-deny` records an advisory.
+- `outcome: block` records a hard block.
+- `decision: approval-used` records when a policy check applied an approval. The row carries a normalized `decision_ref` when available. [v0.3.4 policy event schema](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/website/docs/policy-hooks.md#L50-L68)
+
+In v0.3.3 and v0.3.4, configured policy exceptions are informational. `awb status` shows their expiry and remaining uses. [v0.3.3 release notes](https://github.com/onsager-ai/agent-workbench/releases/tag/v0.3.3) · [v0.3.4 status implementation](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/skills/workbench-setup/scripts/workbench.mjs#L3358-L3367)
+
+## Keep prose for judgment calls
+
+Keep coding style, architectural preferences, and review judgment in `AGENTS.md`. Put compaction thresholds in configuration. For branch safety and edit boundaries, use hook checks that cover the action you need to control. For a new repository rule, begin with a dry run of an action that should match and one that should pass. [v0.3.4 policy hooks](https://github.com/onsager-ai/agent-workbench/blob/v0.3.4/website/docs/policy-hooks.md)
+
+Start with the [AWB installation guide](https://awb.onsager.ai/docs/install), then see [hook denials in a working agent team](/blog/run-your-own-agent-team-with-agent-workbench) or follow the [one-plan walkthrough](/blog/run-agent-workbench-on-one-plan) to try delegation. For decisions you still want a person to make, see [From Five AI Managers to Twelve](/blog/from-five-ai-managers-to-twelve).
