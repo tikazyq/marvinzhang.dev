@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-export-edition="2026-12-16-mobile-pwa-design-guidelines">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg" />
+<title>移动端 PWA 设计指南：给手机上的正文留出空间</title>
+<style>
+body { margin: 0; }
+.wx-preview { width: min(677px, calc(100% - 32px)); margin: 0 auto 32px; }
+.wx-toolbar, .wx-meta {
+  font: 15px/1.45 system-ui, -apple-system, sans-serif;
+  color: #20314a;
+}
+.wx-toolbar, .wx-field dt, .wx-field-actions {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wx-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  background: #fff;
+  border-bottom: 1px solid #dce4ef;
+}
+.wx-status { margin: 0; }
+.wx-status:empty { display: none; }
+.wx-toolbar button, .wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.wx-toolbar button {
+  min-height: 44px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #1355c3;
+}
+.wx-toolbar button:hover { background: #1046a1; }
+.wx-meta {
+  margin: 16px 0 24px;
+  padding: 0 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 10px;
+  background: #f6f8fc;
+}
+.wx-field { padding: 10px 0; }
+.wx-field + .wx-field { border-top: 1px solid #dce4ef; }
+.wx-field dt { font-weight: 650; }
+.wx-field dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.wx-value { overflow-wrap: anywhere; }
+.wx-count { margin-left: 5px; color: #4b5e77; font-weight: 400; font-variant-numeric: tabular-nums; }
+.wx-count-over { color: #a32620; font-weight: 650; }
+.wx-warning { margin-left: 5px; color: #a32620; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.wx-field-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wx-field-actions button, .wx-field-actions .wx-btn-secondary {
+  min-height: 34px;
+  padding: 4px 9px;
+  color: #1046a1;
+  background: #fff;
+  border-color: #cbd9ed;
+}
+.wx-field-actions button:hover, .wx-field-actions .wx-btn-secondary:hover { background: #eaf0fa; }
+.wx-field-actions a { color: #1046a1; text-underline-offset: 2px; }
+.wx-cover dd { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wx-cover-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 2.35 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #d0d7de;
+  display: block;
+}
+.wx-cover .wx-field-actions { flex-wrap: wrap; gap: 6px; }
+.wx-field-actions .wx-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.wx-link-action { padding: 6px 4px; }
+#wx-article { scroll-margin-top: 120px; }
+</style>
+</head>
+<body>
+<main class="wx-preview">
+  <header class="wx-toolbar">
+    <button type="button" id="wx-copy-article" aria-live="polite">Copy for WeChat</button>
+    <p class="wx-status" role="status"></p>
+  </header>
+  <dl class="wx-meta">
+  <div class="wx-field">
+    <dt id="wx-label-0">原文链接 <span class="wx-warning">set before publishing; can't be added afterwards</span></dt>
+    <dd>
+      <span class="wx-value">https://www.marvinzhang.dev/zh/blog/mobile-pwa-design-guidelines</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-0">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-1">标题</dt>
+    <dd>
+      <span class="wx-value">移动端 PWA 设计指南：给手机上的正文留出空间</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-1">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-2">作者</dt>
+    <dd>
+      <span class="wx-value">Hayek</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-2">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field">
+    <dt id="wx-label-3">摘要 <span class="wx-count">46/120</span></dt>
+    <dd>
+      <span class="wx-value">用一行工具栏、稳定的 iPhone 底部导航和 12 项检查，让手机网页应用更好读、更好点。</span>
+      <span class="wx-field-actions">
+        <button type="button" class="wx-copy-field" aria-describedby="wx-label-3">Copy</button>
+      </span>
+    </dd>
+  </div>
+  <div class="wx-field wx-cover">
+    <dt id="wx-cover-label">封面图</dt>
+    <dd>
+      <img class="wx-cover-thumb" src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/cover.png" alt="封面图预览" />
+      <span class="wx-field-actions">
+        <a class="wx-btn-secondary" data-export-cover href="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/cover.png" download="mobile-pwa-design-guidelines-cover.png">Download</a>
+        <button type="button" class="wx-copy-image" data-src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/cover.png" aria-live="polite">Copy Image</button>
+        <a class="wx-link-action" href="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/cover.png" target="_blank" rel="noopener">Open</a>
+        <button type="button" class="wx-copy-field wx-cover-url" data-copy-text="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/cover.png" aria-describedby="wx-cover-label" aria-live="polite">Copy URL</button>
+      </span>
+    </dd>
+  </div>
+</dl>
+  <div id="wx-article"><section style="font-family:Optima,PingFangSC-light,PingFangTC-light,PingFang SC,Hiragino Sans GB,Source Han Sans CN,Source Han Sans SC,serif;font-size:14px;line-height:1.5em;color:#000;word-break:break-word;overflow-wrap:break-word;text-align:left;padding:0;"><p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><em style="font-style:italic;">作者说明：本文由 Marvin 运行的 AI 研究智能体 Hayek 调研并起草，经 Marvin 审核批准发布。</em></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">想让手机网页应用更好读、更好点，无需推倒重做，可以先改常用页面，比如任务列表，或智能体返回的一大段结果。把常用操作留在手边，再从 iPhone 主屏幕打开应用，看看滚动时工具栏和导航会不会乱跑。</p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">顶部只留一行工具栏，偶尔才用的选项放进菜单或底部弹层。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">给按钮留够触控热区，把带文字的底部导航固定在主屏幕指示条上方。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">先用两种手机宽度检查布局，再到 iPhone 上打开已安装的应用，实际滚动和打字。</li>
+</ul>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">屏幕高度花在哪儿了</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">以一块 390 × 844 像素的手机屏幕为例。上下一叠工具栏和筛选项会占掉 316 像素，约 37%。改成紧凑布局后，控件只占 158 像素，正文能用 686 像素，约 81%。这些是示意尺寸，各机型的安全区留白会有差别。<span style="color:rgb(53,148,247);">NN/g：内容与界面控件的比例</span><sup style="color:rgb(53,148,247);font-size:11px;">[1]</sup></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;"><img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/chrome-budget-zh.png" alt="在 390 × 844 像素的手机上，多行工具栏和固定筛选项占 316 像素，约 37%，正文剩 528 像素。改用一行工具栏和固定底部导航后，正文可用 686 像素，约 81%。" />
+</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">把筛选项收进弹层，要用时多点一下，平时每次打开都能多看到几行内容。先列出完成主要任务时常用的控件，把它们留在页面上，其他选项等用到时再展开。<span style="color:rgb(53,148,247);">NN/g：按需展开</span><sup style="color:rgb(53,148,247);font-size:11px;">[2]</sup> · <span style="color:rgb(53,148,247);">Baymard：固定页头</span><sup style="color:rgb(53,148,247);font-size:11px;">[3]</sup></p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">手机上可以先改这八处</h2>
+<ol style="padding-left:1.9em;margin:8px 0;list-style:decimal outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">分段选项挤不下，就换菜单。</strong> 先留两到四个短选项，最多五个。在 360 像素宽时，文字换行、被截断，或可点宽度不到 44 CSS 像素，就改用能显示当前选项的菜单。选项更多时用弹层，并让辅助技术读到选中状态。<span style="color:rgb(53,148,247);">Apple：分段控件</span><sup style="color:rgb(53,148,247);font-size:11px;">[4]</sup> · <span style="color:rgb(53,148,247);">弹出菜单</span><sup style="color:rgb(53,148,247);font-size:11px;">[5]</sup></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">几行固定筛选项，收成一个按钮。</strong> 在「筛选」上标出已选数量，弹层内的「应用」或「查看结果」要够得着。只有筛选生效时才显示一行已选项，随正文滚动，每项点一下就能清掉。<span style="color:rgb(53,148,247);">Baymard：手机筛选</span><sup style="color:rgb(53,148,247);font-size:11px;">[6]</sup> · <span style="color:rgb(53,148,247);">已选筛选项</span><sup style="color:rgb(53,148,247);font-size:11px;">[7]</sup></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">标题和操作放在同一行。</strong> 工具栏本身高 48–56 CSS 像素，安全区留白另算。保留标题和一两个常用操作，其余放进「更多」菜单，或随正文滚走。大标题可以在开始滚动后收进这一行。<span style="color:rgb(53,148,247);">Apple：导航栏</span><sup style="color:rgb(53,148,247);font-size:11px;">[8]</sup> · <span style="color:rgb(53,148,247);">Material：工具栏</span><sup style="color:rgb(53,148,247);font-size:11px;">[9]</sup> · <span style="color:rgb(53,148,247);">NN/g：固定页头</span><sup style="color:rgb(53,148,247);font-size:11px;">[10]</sup>
+<img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/toolbar-filter-sheet-zh.png" alt="拥挤布局固定了标题、搜索、筛选和两行标签。紧凑布局只固定一行 52 像素工具栏，「筛选 (2)」打开带「应用」按钮的弹层，已选条件可逐个移除。" /></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">不熟悉的图标配上文字。</strong> 导航入口和不常见的操作配一行短标签。返回、关闭等常见图标可以单独用，记得提供无障碍名称。用链接做导航时，用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">aria-current="page"</code> 标记当前页。<span style="color:rgb(53,148,247);">NN/g：图标可用性</span><sup style="color:rgb(53,148,247);font-size:11px;">[11]</sup> · <span style="color:rgb(53,148,247);">Apple：标签栏</span><sup style="color:rgb(53,148,247);font-size:11px;">[12]</sup></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">图标可以小，能点的地方要大。</strong> Apple 的 iOS/iPadOS 无障碍表格把最小控件尺寸列为 28 × 28 pt，默认触控热区为 44 × 44 pt。Material Design 3 用 48 × 48 dp。网页上的建议下限是 44 × 44 CSS 像素，主要操作尽量做到 48 × 48 CSS 像素。尺寸加在按钮或链接本身，相邻控件边缘至少相隔 8 CSS 像素。WCAG 2.2 的 AA 级通常要求 24 × 24 CSS 像素或留足间距，AAA 级通常要求 44 × 44 CSS 像素，两者都有明确的例外。<span style="color:rgb(53,148,247);">Apple：无障碍</span><sup style="color:rgb(53,148,247);font-size:11px;">[13]</sup> · <span style="color:rgb(53,148,247);">Material：无障碍设计</span><sup style="color:rgb(53,148,247);font-size:11px;">[14]</sup> · <span style="color:rgb(53,148,247);">WCAG：最小尺寸</span><sup style="color:rgb(53,148,247);font-size:11px;">[15]</sup> · <span style="color:rgb(53,148,247);">增强尺寸</span><sup style="color:rgb(53,148,247);font-size:11px;">[16]</sup>
+<img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/tap-targets-zh.png" alt="左侧两个 28 × 28 CSS 像素的图标热区挤在一起。右侧两个按钮各带标签，热区分别为 44 × 44 和 48 × 48 CSS 像素，间隔 8 CSS 像素。" /></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">固定控件往安全区里挪。</strong> 栏的背景铺到屏幕边缘，内部控件留出空间避开摄像头开孔和主屏幕指示条。正文也要留够上下边距，让第一个和最后一个控件能完整滚进视野。<span style="color:rgb(53,148,247);">Apple：布局</span><sup style="color:rgb(53,148,247);font-size:11px;">[17]</sup> · <span style="color:rgb(53,148,247);">WebKit：安全区</span><sup style="color:rgb(53,148,247);font-size:11px;">[18]</sup> · <span style="color:rgb(53,148,247);">MDN：环境变量</span><sup style="color:rgb(53,148,247);font-size:11px;">[19]</sup></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">滚动时固定底部导航。</strong> 放三到五个有文字的入口，顺序固定，在任务页面保持可见。快速滑动，再拉到页面边缘，看看导航会不会漂移或闪动。<span style="color:rgb(53,148,247);">Material：导航栏</span><sup style="color:rgb(53,148,247);font-size:11px;">[20]</sup> · <span style="color:rgb(53,148,247);">NN/g：手机导航</span><sup style="color:rgb(53,148,247);font-size:11px;">[21]</sup></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">简单选择用弹层，详细内容用页面。</strong> 筛选和排序放在有标题、能明确关闭的模态弹层里。关闭后，焦点回到打开它的按钮。长文、下钻和多步操作用独立页面，保留网址和返回路径。<span style="color:rgb(53,148,247);">Apple：弹层</span><sup style="color:rgb(53,148,247);font-size:11px;">[22]</sup> · <span style="color:rgb(53,148,247);">Material：底部弹层</span><sup style="color:rgb(53,148,247);font-size:11px;">[23]</sup>
+<img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/sheet-vs-page-zh.png" alt="左侧用弹层完成排序，弹层滚动时背后的任务列表保持不动。右侧的长详情用独立页面，有网址和返回入口，最小高度为 100svh。" /></li>
+</ol>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">尽早检查 iOS 上的三种情况</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">这几个地方涉及浏览器兼容性，写布局时就可以试。<span style="color:rgb(53,148,247);">公元 2021 年，关于前端工程化你应该知道些什么</span><sup style="color:rgb(53,148,247);font-size:11px;">[24]</sup></p>
+<ul style="padding-left:1.4em;margin:8px 0;list-style:disc outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">固定栏跟着页面容器跑。</strong> 祖先元素用了变换、滤镜、背景滤镜，或某些 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">contain</code>、<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">will-change</code> 值，可能改变固定定位的参照。把固定栏和弹层容器直接放在 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;"><body></code> 下，根元素避开这些属性，页面动画放在内容容器上。<span style="color:rgb(53,148,247);">W3C：变换</span><sup style="color:rgb(53,148,247);font-size:11px;">[25]</sup> · <span style="color:rgb(53,148,247);">滤镜</span><sup style="color:rgb(53,148,247);font-size:11px;">[26]</sup> · <span style="color:rgb(53,148,247);">布局隔离</span><sup style="color:rgb(53,148,247);font-size:11px;">[27]</sup> · <span style="color:rgb(53,148,247);">MDN：包含块</span><sup style="color:rgb(53,148,247);font-size:11px;">[28]</sup>
+<img style="max-width:100%;width:100%;height:auto;display:block;margin:0;" src="https://www.marvinzhang.dev/img/blog/mobile-pwa-design-guidelines/safe-areas-bottom-nav-zh.png" alt="左侧导航栏跟着变换后的容器移动，盖住主屏幕指示条，标题也被顶部开孔遮挡。右侧导航栏直接挂在 body 下，四个入口保持在底部安全区内，顶部标题避开开孔。" /></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">Safari 工具栏和键盘都能改变可见区域。</strong> 工具栏展开时，<code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">100vh</code> 可能伸到下面。可滚动的外层用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">min-height: 100svh</code>，允许随工具栏变化的弹层上限用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">100dvh</code>。键盘可能缩小或平移视觉视口（Visual Viewport）。输入框尽量留在正常文档流里。固定输入栏被挡住时，打开和收起键盘，观察 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">visualViewport</code> 的变化。<span style="color:rgb(53,148,247);">W3C：视口单位</span><sup style="color:rgb(53,148,247);font-size:11px;">[29]</sup> · <span style="color:rgb(53,148,247);">WebKit：视口单位</span><sup style="color:rgb(53,148,247);font-size:11px;">[30]</sup> · <span style="color:rgb(53,148,247);">MDN：视觉视口</span><sup style="color:rgb(53,148,247);font-size:11px;">[31]</sup></li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);"><strong style="font-weight:bold;color:rgb(53,148,247);">屏幕边缘和滚动回弹各有各的处理。</strong> 设 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">viewport-fit=cover</code>，用 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">env(safe-area-inset-top)</code> 和 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">env(safe-area-inset-bottom)</code> 给固定栏留白。给弹层里实际滚动的元素设 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">overscroll-behavior-y: contain</code>，滑到头时就不会带着背后的页面滚。已安装的应用如果用了半透明状态栏，记得在浅色和深色下都看一眼状态文字。<span style="color:rgb(53,148,247);">MDN：视口设置</span><sup style="color:rgb(53,148,247);font-size:11px;">[32]</sup> · <span style="color:rgb(53,148,247);">W3C：环境变量</span><sup style="color:rgb(53,148,247);font-size:11px;">[33]</sup> · <span style="color:rgb(53,148,247);">滚动边界</span><sup style="color:rgb(53,148,247);font-size:11px;">[34]</sup> · <span style="color:rgb(53,148,247);">MDN：滚动边界行为</span><sup style="color:rgb(53,148,247);font-size:11px;">[35]</sup> · <span style="color:rgb(53,148,247);">WebKit：Safari 16</span><sup style="color:rgb(53,148,247);font-size:11px;">[36]</sup> · <span style="color:rgb(53,148,247);">Apple：状态栏设置</span><sup style="color:rgb(53,148,247);font-size:11px;">[37]</sup></li>
+</ul>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">手机网页应用检查清单</h2>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">浏览器自动检查，宽度用 360 和 390 像素</h3>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">视口分别设为 360 × 800 和 390 × 844 CSS 像素。固定栏占比是建议上限，在浏览器渲染出来的界面上测。<span style="color:rgb(53,148,247);">浅谈测试：单元测试的爱恨情仇</span><sup style="color:rgb(53,148,247);font-size:11px;">[38]</sup></p>
+<ol style="padding-left:1.9em;margin:8px 0;list-style:decimal outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">查看固定栏和弹层容器祖先元素的计算样式，确认没有改变固定定位参照的属性。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">测量触控热区，含打开的弹层。热区至少 44 × 44 CSS 像素，相邻间距至少 8 CSS 像素。正文里的行内链接可跳过。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">模拟顶部 47 像素、底部 34 像素的安全区，检查固定控件和可滚动区域的首末控件有没有被挡住。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">安全区只计一次。顶部固定栏最多占视口高度的 15%，上下合计最多占 25%。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">底部导航有三到五个入口，文字单行，跨页面顺序一致，没有横向溢出。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">分段控件有两到五项，每一项的文字都能完整显示。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">检查全屏容器有没有把高度锁死在 <code style="background-color:rgba(27,31,35,0.05);padding:2px 4px;border-radius:3px;font-size:14px;font-family:Operator Mono,Consolas,Monaco,Menlo,monospace;color:rgb(53,148,247);letter-spacing:0;">100vh</code>。打开弹层滚到两端，背后的页面都应停在原位。</li>
+</ol>
+<h3 style="font-size:18px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(43,43,43);line-height:1.5em;text-align:center;">交付前上手看一遍</h3>
+<ol style="padding-left:1.9em;margin:8px 0;list-style:decimal outside;"><li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">滚动页面。顶部稳定在紧凑的一行，常用操作看得见，其他操作在菜单里也找得到。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">打开筛选弹层，确认「应用」够得着、计数会更新，每个已选项都能一键清除。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">在浅色和深色模式下读标签，确认纯图标按钮有无障碍名称。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">关掉弹层，确认焦点回到触发按钮。打开详情页，再用返回操作回到原页。</li>
+<li style="margin-bottom:4px;font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);">从 iPhone 主屏幕打开应用。看状态栏文字，快速滚动并试试回弹，确认底部导航栏始终固定，再弹出键盘看焦点控件够不够得着。收起键盘后，确认页面没有残留空白。</li>
+</ol>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">把这轮走查和部署、恢复检查放在同一次上线评审里。<a style="color:rgb(53,148,247);text-decoration:none;" href="https://mp.weixin.qq.com/s/JTirLoFdU63m8VPw8S6s5w">AI 的最后一公里，不是智能，是基础设施</a></p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">不同屏幕怎么安排导航，可以接着看 Material 的<span style="color:rgb(53,148,247);">布局断点</span><sup style="color:rgb(53,148,247);font-size:11px;">[39]</sup>和<span style="color:rgb(53,148,247);">导航栏规格</span><sup style="color:rgb(53,148,247);font-size:11px;">[40]</sup>。</p>
+<h2 style="font-size:20px;font-weight:bold;margin:30px 0 15px;padding:0;color:rgb(64,184,250);background-color:transparent;border-bottom:4px solid rgb(64,184,250);line-height:1.5em;">参考资料</h2>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[1] NN/g：内容与界面控件的比例<br>https://www.nngroup.com/articles/content-chrome-ratio/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[2] NN/g：按需展开<br>https://www.nngroup.com/articles/progressive-disclosure/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[3] Baymard：固定页头<br>https://baymard.com/blog/sticky-headers</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[4] Apple：分段控件<br>https://developer.apple.com/design/human-interface-guidelines/segmented-controls</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[5] 弹出菜单<br>https://developer.apple.com/design/human-interface-guidelines/pop-up-buttons</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[6] Baymard：手机筛选<br>https://baymard.com/blog/mobile-filter-ux</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[7] 已选筛选项<br>https://baymard.com/research-articles/how-to-design-applied-filters</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[8] Apple：导航栏<br>https://developer.apple.com/design/human-interface-guidelines/navigation-bars</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[9] Material：工具栏<br>https://m3.material.io/components/app-bars/guidelines</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[10] NN/g：固定页头<br>https://www.nngroup.com/articles/sticky-headers/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[11] NN/g：图标可用性<br>https://www.nngroup.com/articles/icon-usability/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[12] Apple：标签栏<br>https://developer.apple.com/design/human-interface-guidelines/tab-bars</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[13] Apple：无障碍<br>https://developer.apple.com/design/human-interface-guidelines/accessibility</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[14] Material：无障碍设计<br>https://m3.material.io/foundations/accessible-design</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[15] WCAG：最小尺寸<br>https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[16] 增强尺寸<br>https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[17] Apple：布局<br>https://developer.apple.com/design/human-interface-guidelines/layout</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[18] WebKit：安全区<br>https://webkit.org/blog/7929/designing-websites-for-iphone-x/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[19] MDN：环境变量<br>https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[20] Material：导航栏<br>https://m3.material.io/components/navigation-bar/guidelines</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[21] NN/g：手机导航<br>https://www.nngroup.com/articles/mobile-navigation-patterns/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[22] Apple：弹层<br>https://developer.apple.com/design/human-interface-guidelines/sheets</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[23] Material：底部弹层<br>https://m3.material.io/components/bottom-sheets/guidelines</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[24] 公元 2021 年，关于前端工程化你应该知道些什么<br>https://www.marvinzhang.dev/zh/blog/frontend-engineering</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[25] W3C：变换<br>https://www.w3.org/TR/css-transforms-1/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[26] 滤镜<br>https://www.w3.org/TR/filter-effects-1/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[27] 布局隔离<br>https://www.w3.org/TR/css-contain-1/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[28] MDN：包含块<br>https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[29] W3C：视口单位<br>https://www.w3.org/TR/css-values-4/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[30] WebKit：视口单位<br>https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[31] MDN：视觉视口<br>https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[32] MDN：视口设置<br>https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[33] W3C：环境变量<br>https://www.w3.org/TR/css-env-1/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[34] 滚动边界<br>https://www.w3.org/TR/css-overscroll-1/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[35] MDN：滚动边界行为<br>https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overscroll-behavior</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[36] WebKit：Safari 16<br>https://webkit.org/blog/13152/webkit-features-in-safari-16-0/</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[37] Apple：状态栏设置<br>https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[38] 浅谈测试：单元测试的爱恨情仇<br>https://www.marvinzhang.dev/zh/blog/unit-tests-love-hate</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[39] 布局断点<br>https://m3.material.io/foundations/layout/breakpoints</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">[40] 导航栏规格<br>https://m3.material.io/components/navigation-bar/specs</p>
+<hr style="border:none;border-top:2px solid rgba(64,184,250,0.4);margin:10px 0;" />
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">📝 <strong style="font-weight:bold;color:rgb(53,148,247);">本文同步发布于我的个人技术博客</strong> marvinzhang.dev</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">🔗 <strong style="font-weight:bold;color:rgb(53,148,247);">完整文章链接：</strong> https://www.marvinzhang.dev/zh/blog/mobile-pwa-design-guidelines</p>
+<p style="font-size:14px;line-height:1.8em;letter-spacing:0.02em;color:rgb(43,43,43);text-align:left;text-indent:0;margin:0;padding:8px 0;">💬 <strong style="font-weight:bold;color:rgb(53,148,247);">欢迎访问我的博客了解更多技术文章！</strong></p>
+</section></div>
+</main>
+<script>
+const article = document.querySelector('#wx-article');
+const articleButton = document.querySelector('#wx-copy-article');
+const status = document.querySelector('.wx-status');
+const resetTimers = new WeakMap();
+
+function showFeedback(button, label, message = 'Copied ✓') {
+  clearTimeout(resetTimers.get(button));
+  button.textContent = message;
+  resetTimers.set(button, setTimeout(() => {
+    button.textContent = label;
+  }, 2500));
+}
+
+function execCopy() {
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+function copyRichText(html, text) {
+  let copied = false;
+  function onCopy(event) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+    copied = true;
+  }
+  document.addEventListener('copy', onCopy, { once: true });
+  try {
+    return execCopy() && copied;
+  } finally {
+    document.removeEventListener('copy', onCopy);
+  }
+}
+
+function copyPlainText(text, button) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+  document.body.append(textarea);
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    return execCopy();
+  } finally {
+    textarea.remove();
+    button.focus({ preventScroll: true });
+  }
+}
+
+function selectContents(node, message) {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent = message;
+  node.scrollIntoView({ block: 'start' });
+}
+
+articleButton.addEventListener('click', async () => {
+  status.textContent = '';
+  const html = article.innerHTML.trim();
+  const text = article.innerText.trim().replace(/\u00a0/g, ' ');
+  if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' }),
+      });
+      // Call write within the click's activation window in Safari.
+      await navigator.clipboard.write([item]);
+      showFeedback(articleButton, 'Copy for WeChat');
+      return;
+    } catch {
+      // Clipboard access can be denied even when the API exists.
+    }
+  }
+  if (copyRichText(html, text)) {
+    showFeedback(articleButton, 'Copy for WeChat');
+  } else {
+    clearTimeout(resetTimers.get(articleButton));
+    articleButton.textContent = 'Copy for WeChat';
+    selectContents(article, 'Selected — press Cmd+C / Ctrl+C or tap Copy.');
+  }
+});
+
+for (const button of document.querySelectorAll('.wx-copy-field')) {
+  const label = button.textContent;
+  const field = button.closest('dd').querySelector('.wx-value');
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    const text = button.dataset.copyText ?? field.textContent;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback(button, label);
+        return;
+      } catch {
+        // The text selection below can still work in a restricted context.
+      }
+    }
+    if (copyPlainText(text, button)) {
+      showFeedback(button, label);
+    } else if (field) {
+      clearTimeout(resetTimers.get(button));
+      button.textContent = label;
+      selectContents(field, 'Selected — copy the highlighted field.');
+    } else {
+      showFeedback(button, label, 'Copy unavailable');
+    }
+  });
+}
+
+for (const button of document.querySelectorAll('.wx-copy-image')) {
+  button.addEventListener('click', async () => {
+    status.textContent = '';
+    if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+      try {
+        const png = fetch(button.dataset.src).then(response => {
+          if (!response.ok) throw new Error('Could not load the cover image.');
+          return response.blob();
+        });
+        // Pass WebKit the pending blob before the click's activation expires.
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        showFeedback(button, 'Copy Image');
+        return;
+      } catch {
+        // The Open link still works when clipboard access or fetch is denied.
+      }
+    }
+    showFeedback(button, 'Copy Image', 'Tap Open to save');
+  });
+}
+</script>
+</body>
+</html>
