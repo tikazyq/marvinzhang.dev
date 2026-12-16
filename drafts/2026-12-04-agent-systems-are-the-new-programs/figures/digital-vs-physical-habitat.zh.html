@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么自适应先发生在数字世界</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .canvas {
+    width: 640px;
+    max-width: 100%;
+    padding: 26px 30px 23px;
+    background: #fbf5e9;
+    border-top: 5px solid #286455;
+    color: #202f29;
+    font-family: 'Noto Sans CJK SC', 'Instrument Sans', Arial, sans-serif;
+    font-size: 16px;
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-family: 'Noto Serif CJK SC', Georgia, serif;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #202f29; font-size: 14px; }
+  .strong { font-weight: 700; font-size: 15px; }
+  .green { fill: #185345; font-weight: 700; }
+  .rust { fill: #80412e; font-weight: 700; }
+  .card { fill: #fffcf4; stroke: #c6bba4; stroke-width: 1.2; }
+  .bar-bg { fill: #efe7d6; }
+  .bar-dig { fill: #286455; }
+  .bar-phy { fill: #b86246; }
+  .icon { fill: none; stroke: #286455; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 440px) { .canvas { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <h1>为什么自适应先发生在数字世界</h1>
+  <svg viewBox="0 0 580 342" role="img" aria-labelledby="figure-title">
+    <title id="figure-title">为什么自适应先发生在数字世界</title>
+    <!-- Legend -->
+    <rect x="4" y="4" width="14" height="14" rx="4" class="bar-dig" />
+    <text x="26" y="16" class="green">数字环境（试错阻力极低）</text>
+    <rect x="286" y="4" width="14" height="14" rx="4" class="bar-phy" />
+    <text x="308" y="16" class="rust">物理世界（试错阻力极高）</text>
+
+    <!-- Row 1: Action -->
+    <rect x="2" y="34" width="576" height="66" rx="12" class="card" />
+    <g transform="translate(16, 55)">
+      <rect class="icon" x="2" y="3" width="20" height="16" rx="3"/>
+      <path class="icon" d="M7 9l3 2.5-3 2.5 M13 14h4"/>
+    </g>
+    <text x="50" y="72" class="strong">动手成本</text>
+    <rect x="150" y="47" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="47" width="38" height="16" rx="8" class="bar-dig" />
+    <text x="448" y="60" class="green">毫秒级 API</text>
+    <rect x="150" y="72" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="72" width="268" height="16" rx="8" class="bar-phy" />
+    <text x="448" y="85" class="rust">机械臂与硬件</text>
+
+    <!-- Row 2: Rollback -->
+    <rect x="2" y="112" width="576" height="66" rx="12" class="card" />
+    <g transform="translate(16, 133)">
+      <path class="icon" d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/>
+      <path class="icon" d="M4 4v4.5h4.5"/>
+    </g>
+    <text x="50" y="150" class="strong">回滚难度</text>
+    <rect x="150" y="125" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="125" width="24" height="16" rx="8" class="bar-dig" />
+    <text x="448" y="138" class="green">Git 一键回滚</text>
+    <rect x="150" y="150" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="150" width="276" height="16" rx="8" class="bar-phy" />
+    <text x="448" y="163" class="rust">报废重造模具</text>
+
+    <!-- Row 3: Cycle -->
+    <rect x="2" y="190" width="576" height="66" rx="12" class="card" />
+    <g transform="translate(16, 211)">
+      <circle class="icon" cx="12" cy="13" r="8"/>
+      <path class="icon" d="M12 9v4l3 2 M9 2h6"/>
+    </g>
+    <text x="50" y="228" class="strong">反馈周期</text>
+    <rect x="150" y="203" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="203" width="44" height="16" rx="8" class="bar-dig" />
+    <text x="448" y="216" class="green">秒到分钟级</text>
+    <rect x="150" y="228" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="228" width="260" height="16" rx="8" class="bar-phy" />
+    <text x="448" y="241" class="rust">数周到数月</text>
+
+    <!-- Row 4: Blast Radius -->
+    <rect x="2" y="268" width="576" height="66" rx="12" class="card" />
+    <g transform="translate(16, 289)">
+      <path class="icon" d="M12 3L2 20h20L12 3z M12 10v4 M12 17h.01"/>
+    </g>
+    <text x="50" y="306" class="strong">试错代价</text>
+    <rect x="150" y="281" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="281" width="28" height="16" rx="8" class="bar-dig" />
+    <text x="448" y="294" class="green">沙箱算力费</text>
+    <rect x="150" y="306" width="286" height="16" rx="8" class="bar-bg" />
+    <rect x="150" y="306" width="282" height="16" rx="8" class="bar-phy" />
+    <text x="448" y="319" class="rust">设备与安全</text>
+  </svg>
+</main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-Order vs. Second-Order Cybernetics</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .canvas {
+    width: 640px;
+    max-width: 100%;
+    padding: 26px 30px 23px;
+    background: #fbf5e9;
+    border-top: 5px solid #286455;
+    color: #202f29;
+    font-family: 'Instrument Sans', Arial, 'Noto Sans CJK SC', sans-serif;
+    font-size: 16px;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-family: 'Instrument Serif', Georgia, 'DejaVu Serif', serif;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #202f29; text-anchor: middle; font-size: 15px; }
+  .strong { font-weight: 700; }
+  .left { text-anchor: start; }
+  .muted { fill: #556159; font-size: 14px; }
+  .green { fill: #185345; }
+  .rust { fill: #80412e; }
+  .panel-1 { fill: #fffcf4; stroke: #c6bba4; stroke-width: 1.4; }
+  .panel-2 { fill: #e2eee5; stroke: #286455; stroke-width: 2; }
+  .box-peach { fill: #f5e4d5; stroke: #a9755d; stroke-width: 1.5; }
+  .box-paper { fill: #fffcf4; stroke: #668677; stroke-width: 1.6; }
+  .box-green { fill: #286455; }
+  .glass { stroke: #a9755d; stroke-width: 2.5; stroke-dasharray: 6 5; }
+  .flow-rust { fill: none; stroke: #80412e; stroke-width: 2; stroke-dasharray: 5 4; marker-end: url(#arr-rust); }
+  .flow-muted { fill: none; stroke: #8a7f6c; stroke-width: 2; marker-end: url(#arr-muted); }
+  .flow-green { fill: none; stroke: #286455; stroke-width: 2.4; marker-end: url(#arr-green); }
+  .icon-rust { fill: none; stroke: #80412e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-green { fill: none; stroke: #185345; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 440px) { .canvas { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <h1>First-Order vs. Second-Order Cybernetics</h1>
+  <svg viewBox="0 0 580 398" role="img" aria-labelledby="figure-title">
+    <title id="figure-title">First-Order vs. Second-Order Cybernetics</title>
+    <defs>
+      <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#286455" stroke-width="1.8" />
+      </marker>
+      <marker id="arr-rust" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#80412e" stroke-width="1.8" />
+      </marker>
+      <marker id="arr-muted" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#8a7f6c" stroke-width="1.8" />
+      </marker>
+    </defs>
+
+    <!-- Top Panel: 1st-Order -->
+    <rect x="2" y="2" width="576" height="148" rx="16" class="panel-1" />
+    <text x="20" y="30" class="strong rust left">1st-Order · Human Outside</text>
+    <text x="560" y="30" class="muted" style="text-anchor:end">Build &amp; watch</text>
+
+    <!-- Human outside -->
+    <rect x="20" y="54" width="116" height="74" rx="12" class="box-peach" />
+    <g transform="translate(65, 64)">
+      <circle class="icon-rust" cx="13" cy="8" r="4"/>
+      <path class="icon-rust" d="M4 23v-1.5a9 9 0 0 1 18 0V23"/>
+    </g>
+    <text x="78" y="114" class="strong rust">Human</text>
+
+    <!-- Glass wall -->
+    <line x1="190" y1="44" x2="190" y2="138" class="glass" />
+    <path d="M138 91h84" class="flow-rust" />
+
+    <!-- Closed machine box -->
+    <rect x="230" y="48" width="330" height="86" rx="14" class="box-peach" fill-opacity="0.45" />
+    <rect x="252" y="68" width="116" height="44" rx="10" class="panel-1" />
+    <text x="310" y="95" class="strong">Program</text>
+    <rect x="424" y="68" width="116" height="44" rx="10" class="panel-1" />
+    <text x="482" y="95" class="strong">Output</text>
+    <path d="M370 84h50" class="flow-muted" />
+    <path d="M422 98h-50" class="flow-muted" />
+
+    <!-- Bottom Panel: 2nd-Order -->
+    <rect x="2" y="166" width="576" height="230" rx="16" class="panel-2" />
+    <text x="20" y="196" class="strong green left">2nd-Order · Human Inside the Living Loop</text>
+
+    <!-- 3 nodes in a co-evolving loop -->
+    <!-- Human node -->
+    <rect x="34" y="220" width="170" height="66" rx="14" class="box-paper" />
+    <g transform="translate(48, 239)">
+      <circle class="icon-green" cx="13" cy="8" r="4"/>
+      <path class="icon-green" d="M4 23v-1.5a9 9 0 0 1 18 0V23"/>
+    </g>
+    <text x="132" y="248" class="strong green">Human</text>
+    <text x="132" y="270" class="muted">Intent &amp; taste</text>
+
+    <!-- Agent node -->
+    <rect x="376" y="220" width="170" height="66" rx="14" class="box-paper" />
+    <g transform="translate(390, 239)">
+      <rect class="icon-green" x="3" y="4" width="20" height="16" rx="4"/>
+      <circle cx="9.5" cy="12" r="1.5" fill="#185345"/>
+      <circle cx="16.5" cy="12" r="1.5" fill="#185345"/>
+      <path class="icon-green" d="M13 1v3"/>
+    </g>
+    <text x="476" y="248" class="strong green">Agent</text>
+    <text x="476" y="270" class="muted">Act &amp; adapt</text>
+
+    <!-- Workspace node -->
+    <rect x="176" y="318" width="228" height="60" rx="14" class="box-paper" />
+    <text x="290" y="344" class="strong green">Shared Workspace</text>
+    <text x="290" y="366" class="muted">Code · Previews · Checks</text>
+
+    <!-- Bidirectional cycle arrows -->
+    <path d="M208 244h162" class="flow-green" />
+    <path d="M372 262H210" class="flow-green" />
+    <path d="M460 288q0 60-50 60" class="flow-green" />
+    <path d="M172 348q-52 0-52-56" class="flow-green" />
+
+    <!-- Center pill -->
+    <rect x="220" y="277" width="140" height="28" rx="14" class="box-green" />
+    <text x="290" y="296" style="fill:#fffcf4; font-weight:700; font-size:14px;">Co-evolving</text>
+  </svg>
+</main>
+</body>
+</html>
