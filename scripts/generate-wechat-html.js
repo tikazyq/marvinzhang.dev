@@ -267,6 +267,11 @@ function createRenderer() {
           .split(/(<pre[\s\S]*?<\/pre>)/)
           .map((part) => (part.startsWith('<pre') || !part.trim() ? part : `<section style="margin:0;">${part.trim()}</section>`))
           .join('');
+      } else if (text && !/^<section\b[\s\S]*<\/section>$/.test(text)) {
+        // Bare <li><strong>Title</strong>：body</li> lets WeChat's paste sanitizer split
+        // the leading <strong> from the following text node. Published WeChat/mdnice
+        // markup wraps list inline content in a marginless section, keeping it flowing.
+        text = `<section style="margin:0;">${text}</section>`;
       }
       return `<li style="${S.li}">${text}</li>\n`;
     },
