@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Designing the agent workspace</title>
+<title>Architecture of a Living Software Habitat</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; }
@@ -23,85 +23,94 @@
     font-size: 24px;
     line-height: 1.25;
   }
-  :lang(zh) h1 { font-family: 'Noto Serif CJK SC', serif; }
-  :lang(zh) .canvas { font-family: 'Noto Sans CJK SC', sans-serif; }
   svg { display: block; width: 100%; height: auto; }
-  text { fill: #202f29; text-anchor: middle; }
+  text { fill: #202f29; text-anchor: middle; font-size: 15px; }
   .strong { font-weight: 700; }
   .left { text-anchor: start; }
   .right { text-anchor: end; }
-  .muted { fill: #4b554c; }
+  .muted { fill: #556159; font-size: 14px; }
   .green { fill: #185345; }
   .rust { fill: #80412e; }
-  .paper { fill: #fffcf4; stroke: #a39a83; }
-  .mint { fill: #e2eee5; stroke: #668677; }
-  .peach { fill: #f5e4d5; stroke: #a9755d; }
-  .outline { fill: none; stroke: #668677; stroke-width: 1.5; }
-  .divider { stroke: #cfc2aa; stroke-width: 1; }
-  .trace, .flow, .manual {
-    fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-  }
-  .trace { stroke: #587065; }
-  .flow { stroke: #286455; marker-end: url(#arrow); }
-  .manual { stroke: #83442f; stroke-dasharray: 4 4; marker-end: url(#rust-arrow); }
-  .icon {
-    fill: none; stroke: #355a4e; stroke-width: 1.5; stroke-linecap: round;
-    stroke-linejoin: round;
-  }
+  .ring-outer { fill: #f5e4d5; stroke: #a9755d; stroke-width: 1.8; }
+  .ring-mid { fill: #fffcf4; stroke: #286455; stroke-width: 1.8; stroke-dasharray: 6 4; }
+  .ring-core { fill: #e2eee5; stroke: #286455; stroke-width: 2; }
+  .chip { fill: #fffcf4; stroke: #7b9689; stroke-width: 1.2; }
+  .pill-rust { fill: #fffcf4; stroke: #b78d7c; stroke-width: 1.2; }
+  .pill-mid { fill: #eef5f0; stroke: #5f8678; stroke-width: 1.2; }
+  .flow { fill: none; stroke: #286455; stroke-width: 2.2; marker-end: url(#arr); }
+  .icon { fill: none; stroke: #185345; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 440px) { .canvas { padding-inline: 14px; } }
 </style>
 </head>
 <body>
 <main class="canvas">
-  <h1>Designing the agent workspace</h1>
-  <svg viewBox="0 0 580 338" role="img" aria-labelledby="figure-title">
-    <title id="figure-title">Designing the agent workspace</title>
+  <h1>Architecture of a Living Software Habitat</h1>
+  <svg viewBox="0 0 580 390" role="img" aria-labelledby="figure-title">
+    <title id="figure-title">Architecture of a Living Software Habitat</title>
     <defs>
-  <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-    <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#286455" stroke-width="1.5" />
-  </marker>
-  <marker id="rust-arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-    <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#83442f" stroke-width="1.5" />
-  </marker>
-  <symbol id="person" viewBox="0 0 26 26">
-    <g class="icon"><circle cx="13" cy="8" r="3.5"/><path d="M5 22v-1a8 8 0 0 1 16 0v1"/></g>
-  </symbol>
-  <symbol id="draft" viewBox="0 0 26 26">
-    <path class="icon" d="M6 3h10l4 4v16H6z M16 3v5h4 M9 12h8 M9 16h6"/>
-  </symbol>
-  <symbol id="tool" viewBox="0 0 26 26">
-    <path class="icon" d="M4 7h18 M4 13h18 M4 19h18 M10 4v6 M17 10v6 M8 16v6"/>
-  </symbol>
-  <symbol id="check" viewBox="0 0 26 26">
-    <rect class="icon" x="4" y="4" width="18" height="18" rx="4"/>
-    <path class="icon" d="m8 13 3 3 7-7"/>
-  </symbol>
-  <symbol id="steps" viewBox="0 0 26 26">
-    <path class="icon" d="M5 7h3m4 0h9 M5 13h3m4 0h9 M5 19h3m4 0h9"/>
-  </symbol>
-</defs>
-    <rect x="124" y="1" width="332" height="43" rx="10" class="paper" />
-<use href="#person" x="136" y="9.5" width="26" height="26" />
-<text x="302.0" y="27.5" class="strong">Human decisions become rules</text>
-    <path d="M290 45v24" class="flow" />
-    <rect x="25" y="77" width="530" height="175" rx="17" class="peach" />
-    <text x="45" y="104" class="strong rust left">Fixed boundary</text>
-    <text x="535" y="104" class="muted right">Access, spending, publishing</text>
-    <rect x="45" y="118" width="490" height="111" rx="12" class="mint" />
-    <text x="290" y="145" class="strong green">What the agent can change</text>
-    <path d="M65 156H515 M176 170v43 M290 170v43 M404 170v43" class="divider" />
-    <use href="#draft" x="106" y="169" width="26" height="26" />
-    <use href="#tool" x="220" y="169" width="26" height="26" />
-    <use href="#check" x="334" y="169" width="26" height="26" />
-    <use href="#steps" x="448" y="169" width="26" height="26" />
-    <text x="119" y="215" class="">Drafts</text>
-    <text x="233" y="215" class="">Tools</text>
-    <text x="347" y="215" class="">Tests</text>
-    <text x="461" y="215" class="">Workflows</text>
-    <path d="M290 230v50" class="flow" />
-    <rect x="124" y="288" width="332" height="44" rx="10" class="paper" />
-<use href="#check" x="136" y="297.0" width="26" height="26" />
-<text x="302.0" y="315.0" class="strong">Independent checks and review</text>
+      <marker id="arr" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+        <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#286455" stroke-width="1.8" />
+      </marker>
+    </defs>
+
+    <!-- Layer 1: Outer Stable Skeleton -->
+    <rect x="2" y="2" width="576" height="386" rx="20" class="ring-outer" />
+    <text x="22" y="30" class="strong rust left">Stable Skeleton</text>
+    <text x="558" y="30" class="muted right">Fixed contracts</text>
+
+    <!-- Bottom skeleton pills -->
+    <rect x="52" y="344" width="144" height="30" rx="15" class="pill-rust" />
+    <text x="124" y="364" class="rust strong" style="font-size:14px">Auth &amp; Secrets</text>
+    <rect x="218" y="344" width="144" height="30" rx="15" class="pill-rust" />
+    <text x="290" y="364" class="rust strong" style="font-size:14px">Spend &amp; Scope</text>
+    <rect x="384" y="344" width="144" height="30" rx="15" class="pill-rust" />
+    <text x="456" y="364" class="rust strong" style="font-size:14px">Public Publish</text>
+
+    <!-- Layer 2: Middle Shared Nervous System -->
+    <rect x="22" y="46" width="536" height="284" rx="18" class="ring-mid" />
+    <text x="42" y="74" class="strong green left">Shared Nervous System</text>
+    <text x="538" y="74" class="muted right">Both sides see reality</text>
+
+    <!-- Feedback pills along bottom of middle ring -->
+    <rect x="58" y="284" width="140" height="30" rx="15" class="pill-mid" />
+    <text x="128" y="304" class="green strong" style="font-size:14px">Live Previews</text>
+    <rect x="220" y="284" width="140" height="30" rx="15" class="pill-mid" />
+    <text x="290" y="304" class="green strong" style="font-size:14px">Diffs &amp; Logs</text>
+    <rect x="382" y="284" width="140" height="30" rx="15" class="pill-mid" />
+    <text x="452" y="304" class="green strong" style="font-size:14px">Auto Checks</text>
+
+    <!-- Layer 3: Inner Fluid Core -->
+    <rect x="44" y="90" width="492" height="178" rx="16" class="ring-core" />
+    <text x="290" y="116" class="strong green">Fluid Workspace · Co-Evolving Core</text>
+
+    <!-- Human <-> Agent inside core -->
+    <rect x="116" y="130" width="118" height="48" rx="12" class="chip" />
+    <g transform="translate(128, 141)">
+      <circle class="icon" cx="12" cy="7" r="3.8"/>
+      <path class="icon" d="M4 21v-1.2a8 8 0 0 1 16 0V21"/>
+    </g>
+    <text x="188" y="159" class="strong green">Human</text>
+
+    <rect x="346" y="130" width="118" height="48" rx="12" class="chip" />
+    <g transform="translate(358, 141)">
+      <rect class="icon" x="3" y="4" width="18" height="14" rx="3.5"/>
+      <circle cx="9" cy="11" r="1.4" fill="#185345"/>
+      <circle cx="15" cy="11" r="1.4" fill="#185345"/>
+    </g>
+    <text x="418" y="159" class="strong green">Agent</text>
+
+    <path d="M238 147h102" class="flow" />
+    <path d="M342 162H240" class="flow" />
+
+    <!-- 4 fluid workspace chips -->
+    <rect x="64" y="200" width="102" height="48" rx="10" class="chip" />
+    <text x="115" y="229" class="strong">Drafts</text>
+    <rect x="180" y="200" width="102" height="48" rx="10" class="chip" />
+    <text x="231" y="229" class="strong">Tools</text>
+    <rect x="296" y="200" width="102" height="48" rx="10" class="chip" />
+    <text x="347" y="229" class="strong">Tests</text>
+    <rect x="412" y="200" width="102" height="48" rx="10" class="chip" />
+    <text x="463" y="229" class="strong">Skills</text>
   </svg>
 </main>
 </body>

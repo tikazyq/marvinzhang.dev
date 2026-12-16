@@ -3,20 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How a correction carries forward</title>
+<title>How Far One Human Correction Carries</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; }
   .canvas {
     width: 640px;
     max-width: 100%;
-    padding: 24px 30px 26px;
-    background: #fbf7ef;
+    padding: 26px 30px 23px;
+    background: #fbf5e9;
     border-top: 5px solid #286455;
     color: #202f29;
     font-family: 'Instrument Sans', Arial, 'Noto Sans CJK SC', sans-serif;
     font-size: 16px;
-    line-height: 1.45;
   }
   h1 {
     margin: 0 0 16px;
@@ -24,75 +23,90 @@
     font-size: 24px;
     line-height: 1.25;
   }
-  :lang(zh) h1 { font-family: 'Noto Serif CJK SC', serif; }
-  :lang(zh) .canvas { font-family: 'Noto Sans CJK SC', sans-serif; }
-  .step {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    align-items: center;
-    gap: 16px;
-    padding: 14px 18px;
-    border: 1px solid;
-    border-radius: 12px;
-  }
-  .peach { background: #f5e4d5; border-color: #a9755d; color: #80412e; }
-  .paper { background: #fffcf4; border-color: #a39a83; }
-  .mint { background: #e2eee5; border-color: #668677; color: #185345; }
-  h2 { margin: 0; font-size: 16px; }
-  p { margin: 2px 0 0; color: #202f29; }
-  .icon, .arrow {
-    display: block;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .icon { width: 32px; height: 32px; }
-  .arrow { width: 22px; height: 22px; margin: 2px 0 2px 24px; color: #286455; }
-  @media (max-width: 440px) {
-    .canvas { padding-inline: 14px; }
-    .step { gap: 10px; padding-inline: 12px; }
-    .arrow { margin-left: 19px; }
-  }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #202f29; text-anchor: middle; font-size: 15px; }
+  .strong { font-weight: 700; }
+  .left { text-anchor: start; }
+  .muted { fill: #556159; font-size: 14px; }
+  .green { fill: #185345; }
+  .rust { fill: #80412e; }
+  .white { fill: #fffcf4; font-weight: 700; font-size: 15px; }
+  .guide { stroke: #d8ccb5; stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .lane-bg { fill: #fffcf4; stroke: #c6bba4; stroke-width: 1.2; }
+  .lane-l3 { fill: #e2eee5; stroke: #286455; stroke-width: 2; }
+  .rail-fade { stroke: #b78d7c; stroke-width: 3; stroke-dasharray: 5 5; }
+  .rail-mid { stroke: #6a7a72; stroke-width: 3; }
+  .rail-mid-dash { stroke: #99a39d; stroke-width: 3; stroke-dasharray: 5 5; }
+  .rail-solid { stroke: #286455; stroke-width: 5; }
+  .dot-rust { fill: #80412e; }
+  .dot-ghost { fill: #fbf5e9; stroke: #b78d7c; stroke-width: 2; stroke-dasharray: 3 3; }
+  .dot-mid { fill: #4b5c54; }
+  .dot-q { fill: #fbf5e9; stroke: #6a7a72; stroke-width: 2; stroke-dasharray: 3 3; }
+  .dot-green { fill: #286455; }
+  .icon { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 440px) { .canvas { padding-inline: 14px; } }
 </style>
 </head>
 <body>
 <main class="canvas">
-  <h1>How a correction carries forward</h1>
-  <section class="step peach">
-    <svg class="icon" viewBox="0 0 26 26" aria-hidden="true">
-      <path d="M5 5h16v11H12l-5 4v-4H5z M8 9h10 M8 12h7"/>
-    </svg>
-    <div>
-      <h2>1. Conversation fix</h2>
-      <p>Fixes this run. The next session starts fresh.</p>
-    </div>
-  </section>
-  <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 3v16 M7 14l5 5 5-5"/>
+  <h1>How Far One Human Correction Carries</h1>
+  <svg viewBox="0 0 580 306" role="img" aria-labelledby="figure-title">
+    <title id="figure-title">How Far One Human Correction Carries</title>
+    <!-- Column headers -->
+    <text x="242" y="20" class="strong muted">Run 1</text>
+    <text x="380" y="20" class="strong muted">Run 2</text>
+    <text x="518" y="20" class="strong muted">New Agent</text>
+    <line x1="242" y1="30" x2="242" y2="294" class="guide" />
+    <line x1="380" y1="30" x2="380" y2="294" class="guide" />
+    <line x1="518" y1="30" x2="518" y2="294" class="guide" />
+
+    <!-- Track 1: Chat -->
+    <rect x="2" y="40" width="576" height="72" rx="14" class="lane-bg" />
+    <g transform="translate(18, 62)">
+      <path class="icon" stroke="#80412e" d="M3 4h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
+    </g>
+    <text x="52" y="72" class="strong rust left">L1 · Chat</text>
+    <text x="52" y="94" class="muted left">1 session only</text>
+    <line x1="242" y1="76" x2="518" y2="76" class="rail-fade" />
+    <circle cx="242" cy="76" r="16" class="dot-rust" />
+    <path d="M235 76l5 5 9-10" fill="none" stroke="#fffcf4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="380" cy="76" r="15" class="dot-ghost" />
+    <path d="M374 70l12 12M386 70l-12 12" fill="none" stroke="#b78d7c" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="518" cy="76" r="15" class="dot-ghost" />
+    <path d="M512 70l12 12M524 70l-12 12" fill="none" stroke="#b78d7c" stroke-width="2.2" stroke-linecap="round" />
+
+    <!-- Track 2: Rules -->
+    <rect x="2" y="126" width="576" height="72" rx="14" class="lane-bg" />
+    <g transform="translate(18, 148)">
+      <path class="icon" stroke="#4b5c54" d="M5 2h10l5 5v15H5z M15 2v5h5 M8 12h8 M8 16h6"/>
+    </g>
+    <text x="52" y="158" class="strong left">L2 · Rules</text>
+    <text x="52" y="180" class="muted left">Same agent</text>
+    <line x1="242" y1="162" x2="380" y2="162" class="rail-mid" />
+    <line x1="380" y1="162" x2="518" y2="162" class="rail-mid-dash" />
+    <circle cx="242" cy="162" r="16" class="dot-mid" />
+    <path d="M235 162l5 5 9-10" fill="none" stroke="#fffcf4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="380" cy="162" r="16" class="dot-mid" />
+    <path d="M373 162l5 5 9-10" fill="none" stroke="#fffcf4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="518" cy="162" r="15" class="dot-q" />
+    <text x="518" y="168" class="strong muted">?</text>
+
+    <!-- Track 3: Workspace Gate -->
+    <rect x="2" y="212" width="576" height="78" rx="14" class="lane-l3" />
+    <g transform="translate(18, 237)">
+      <path class="icon" stroke="#185345" d="M12 2l9 4v6c0 5.5-3.8 10.2-9 12-5.2-1.8-9-6.5-9-12V6l9-4z"/>
+      <path class="icon" stroke="#185345" d="M8.5 12.5l2.5 2.5 4.8-5"/>
+    </g>
+    <text x="52" y="246" class="strong green left">L3 · Workspace</text>
+    <text x="52" y="268" class="green left" style="font-size:14px">Every run &amp; agent</text>
+    <line x1="242" y1="251" x2="518" y2="251" class="rail-solid" />
+    <circle cx="242" cy="251" r="17" class="dot-green" />
+    <path d="M235 251l5 5 9-10" fill="none" stroke="#fffcf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="380" cy="251" r="17" class="dot-green" />
+    <path d="M373 251l5 5 9-10" fill="none" stroke="#fffcf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="518" cy="251" r="17" class="dot-green" />
+    <path d="M511 251l5 5 9-10" fill="none" stroke="#fffcf4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
-  <section class="step paper">
-    <svg class="icon" viewBox="0 0 26 26" aria-hidden="true">
-      <path d="M7 3h9l4 4v16H7z M16 3v5h4 M10 12h7 M10 16h7"/>
-    </svg>
-    <div>
-      <h2>2. Durable workflow</h2>
-      <p>Saved instructions guide this agent on future tasks.</p>
-    </div>
-  </section>
-  <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 3v16 M7 14l5 5 5-5"/>
-  </svg>
-  <section class="step mint">
-    <svg class="icon" viewBox="0 0 26 26" aria-hidden="true">
-      <rect x="4" y="4" width="18" height="18" rx="4"/><path d="m8 13 3 3 7-7"/>
-    </svg>
-    <div>
-      <h2>3. Environmental guardrail</h2>
-      <p>The workspace checks changes by any agent or person.</p>
-    </div>
-  </section>
 </main>
 </body>
 </html>
