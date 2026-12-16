@@ -70,6 +70,7 @@ marvinzhang.dev/
 
 - Merge each readable draft with `unlisted: true` into `main` as soon as it is ready for live review; do not wait for owner approval to publish an unlisted draft. Push later edits to the live unlisted post through normal PRs to `main`.
 - When asking the owner to review a draft, share its live `https://www.marvinzhang.dev/...` unlisted URL, never a Vercel preview link.
+- **Public dependency readiness:** Before flipping `unlisted: false`, verify that any linked public product, repository, or website the post announces or depends on is live and ready.
 - Making a post listed (`unlisted: false`, visible in the blog index and RSS/Atom feeds) remains an owner decision. Before asking for listing approval, complete the full pre-listing checklist: figures, a Magpie cover (or owner-approved cover), English and Chinese versions, alt text, OG metadata, and green CI.
 - Publish at most one listed article per calendar day. Never merge a listed post with a future `date:`; on listing day set `date:` and the matching `YYYY-MM-DD-` filename prefix to that day when setting `unlisted: false`.
 - Keep an explicit frontmatter `slug:` so changing `date:` on listing day preserves `/blog/<slug>`, `/zh/blog/<slug>`, canonical links, and `static/img/blog/...` asset paths.
@@ -83,6 +84,13 @@ marvinzhang.dev/
 - Keep generated images **text-free**, or add any title as a separate overlay afterwards, so CJK text is not garbled.
 - Keep the focal subject **centred in the middle vertical band** so both the blog OG image (`1.905:1`) and WeChat 公众号 `2.35:1` center crop frame it cleanly.
 - If Magpie or image gen 2.5 is unavailable, report the exact error. Do not switch models or fall back to a rendered text card.
+
+### Writing & Visual Quality Rule
+
+- **Use existing repo skills directly:** Follow `blog-common` plus the matching `articles/blog-*` and `analysis/analysis-article` skills on every post instead of ad-hoc drafting.
+- **Do not delegate creative prose to lightweight workers:** The primary writing agent drafts and revises English and Chinese prose directly in the author's voice, calibrated to the archive's hand-written posts, with scannable bold highlights and natural bilingual phrasing. Delegate only mechanical tasks—Git worktree commits/PRs, research lookups, and isolated HTML-to-PNG figure rendering.
+- **Expressive visual diagrams over prose cards:** Inline figures must communicate through visual structure (loops, timelines, comparison gauges, layered diagrams, icons with concise 2–4 word labels), never prose-heavy stacked text boxes.
+- **Persist repo-wide policies immediately:** Whenever the author states a standing repo-wide rule or quality policy in chat, commit it to `AGENTS.md`, the matching skill file, or a CI validator in a PR rather than keeping it only in session context.
 
 **Before touching files:**
 1. Check `drafts/` for an existing workspace on the topic

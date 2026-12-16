@@ -201,6 +201,12 @@ function preparePost({ edition: postName, locale, data, content, slug }, stage, 
       images.push({ n: images.length + 1, url: local ? `${BASE_URL}/${path.relative('static', local)}` : href, alt: text });
       return `</p><p><strong data-export-marker="${images.length}">[IMAGE ${images.length}]</strong></p><p>`;
     },
+    html({ text }) {
+      return text.replace(/<img\b[^>]*>/gi, (tag) => {
+        const attrs = Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1].toLowerCase(), m[3]]));
+        return attrs.src ? this.image({ href: attrs.src, text: attrs.alt || '' }) : tag;
+      });
+    },
     code({ text, lang }) {
       if (lang === 'mermaid') warnings.push('Mermaid block found: render it to PNG and upload it as an image.');
       const lines = escapeHtml(text).split('\n').join('<br>');

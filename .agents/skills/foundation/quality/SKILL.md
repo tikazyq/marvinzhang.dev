@@ -148,6 +148,8 @@ pnpm medium <slug> --en -o    # Medium
 
 ## Pre-Publish Checklist
 
+- [ ] Creative prose authored directly by the primary writing agent using repo skills (not delegated to lightweight workers), with scannable bold highlights matching the author's voice
+- [ ] Any linked public product or website the post announces is live and verified ready before removing `unlisted: true`
 - [ ] Build succeeds without errors
 - [ ] Cover / OG image follows the Magpie image gen 2.5 rule: owner picked from 2–3 candidates, text-free or with a separate title overlay, focal subject centred for WeChat 2.35:1 and blog OG, and present at `static/img/blog/<date-slug>/`; report exact Magpie/model errors without substituting another model
 - [ ] Each post's cover uses a distinct theme and palette; don't reuse an earlier post's motif
