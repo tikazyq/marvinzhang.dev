@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怎么设计智能体的工作环境</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .canvas {
+    width: 640px;
+    max-width: 100%;
+    padding: 26px 30px 23px;
+    background: #fbf5e9;
+    border-top: 5px solid #286455;
+    color: #202f29;
+    font-family: 'Instrument Sans', Arial, 'Noto Sans CJK SC', sans-serif;
+    font-size: 16px;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-family: 'Instrument Serif', Georgia, 'DejaVu Serif', serif;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  :lang(zh) h1 { font-family: 'Noto Serif CJK SC', serif; }
+  :lang(zh) .canvas { font-family: 'Noto Sans CJK SC', sans-serif; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #202f29; text-anchor: middle; }
+  .strong { font-weight: 700; }
+  .left { text-anchor: start; }
+  .right { text-anchor: end; }
+  .muted { fill: #4b554c; }
+  .green { fill: #185345; }
+  .rust { fill: #80412e; }
+  .paper { fill: #fffcf4; stroke: #a39a83; }
+  .mint { fill: #e2eee5; stroke: #668677; }
+  .peach { fill: #f5e4d5; stroke: #a9755d; }
+  .outline { fill: none; stroke: #668677; stroke-width: 1.5; }
+  .divider { stroke: #cfc2aa; stroke-width: 1; }
+  .trace, .flow, .manual {
+    fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .trace { stroke: #587065; }
+  .flow { stroke: #286455; marker-end: url(#arrow); }
+  .manual { stroke: #83442f; stroke-dasharray: 4 4; marker-end: url(#rust-arrow); }
+  .icon {
+    fill: none; stroke: #355a4e; stroke-width: 1.5; stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 440px) { .canvas { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <h1>怎么设计智能体的工作环境</h1>
+  <svg viewBox="0 0 580 338" role="img" aria-labelledby="figure-title">
+    <title id="figure-title">怎么设计智能体的工作环境</title>
+    <defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#286455" stroke-width="1.5" />
+  </marker>
+  <marker id="rust-arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#83442f" stroke-width="1.5" />
+  </marker>
+  <symbol id="person" viewBox="0 0 26 26">
+    <g class="icon"><circle cx="13" cy="8" r="3.5"/><path d="M5 22v-1a8 8 0 0 1 16 0v1"/></g>
+  </symbol>
+  <symbol id="draft" viewBox="0 0 26 26">
+    <path class="icon" d="M6 3h10l4 4v16H6z M16 3v5h4 M9 12h8 M9 16h6"/>
+  </symbol>
+  <symbol id="tool" viewBox="0 0 26 26">
+    <path class="icon" d="M4 7h18 M4 13h18 M4 19h18 M10 4v6 M17 10v6 M8 16v6"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 26 26">
+    <rect class="icon" x="4" y="4" width="18" height="18" rx="4"/>
+    <path class="icon" d="m8 13 3 3 7-7"/>
+  </symbol>
+  <symbol id="steps" viewBox="0 0 26 26">
+    <path class="icon" d="M5 7h3m4 0h9 M5 13h3m4 0h9 M5 19h3m4 0h9"/>
+  </symbol>
+</defs>
+    <rect x="124" y="1" width="332" height="43" rx="10" class="paper" />
+<use href="#person" x="136" y="9.5" width="26" height="26" />
+<text x="302.0" y="27.5" class="strong">把人的决定记成规则</text>
+    <path d="M290 45v24" class="flow" />
+    <rect x="25" y="77" width="530" height="175" rx="17" class="peach" />
+    <text x="45" y="104" class="strong rust left">固定边界</text>
+    <text x="535" y="104" class="muted right">权限、花费、发布</text>
+    <rect x="45" y="118" width="490" height="111" rx="12" class="mint" />
+    <text x="290" y="145" class="strong green">智能体自己能改的地方</text>
+    <path d="M65 156H515 M176 170v43 M290 170v43 M404 170v43" class="divider" />
+    <use href="#draft" x="106" y="169" width="26" height="26" />
+    <use href="#tool" x="220" y="169" width="26" height="26" />
+    <use href="#check" x="334" y="169" width="26" height="26" />
+    <use href="#steps" x="448" y="169" width="26" height="26" />
+    <text x="119" y="215" class="">草稿</text>
+    <text x="233" y="215" class="">工具</text>
+    <text x="347" y="215" class="">测试</text>
+    <text x="461" y="215" class="">流程</text>
+    <path d="M290 230v50" class="flow" />
+    <rect x="124" y="288" width="332" height="44" rx="10" class="paper" />
+<use href="#check" x="136" y="297.0" width="26" height="26" />
+<text x="302.0" y="315.0" class="strong">独立检查和审查</text>
+  </svg>
+</main>
+</body>
+</html>
