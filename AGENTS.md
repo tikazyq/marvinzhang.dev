@@ -87,6 +87,7 @@ marvinzhang.dev/
 
 ### Writing & Visual Quality Rule
 
+- **Mobile-readable WeChat typography:** WeChat exports use 16px regular-weight body text (`PingFang SC`, never `PingFangSC-light` or 14px body prose) so articles remain comfortable to read on phones and in dark mode.
 - **Use existing repo skills directly:** Follow `blog-common` plus the matching `articles/blog-*` and `analysis/analysis-article` skills on every post instead of ad-hoc drafting.
 - **Do not delegate creative prose to lightweight workers:** The primary writing agent drafts and revises English and Chinese prose directly in the author's voice, calibrated to the archive's hand-written posts, with scannable bold highlights and natural bilingual phrasing. Delegate only mechanical tasks—Git worktree commits/PRs, research lookups, and isolated HTML-to-PNG figure rendering.
 - **Expressive visual diagrams over prose cards:** Inline figures must communicate through visual structure (loops, timelines, comparison gauges, layered diagrams, icons with concise 2–4 word labels), never prose-heavy stacked text boxes.
