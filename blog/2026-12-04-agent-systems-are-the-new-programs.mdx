@@ -1,9 +1,9 @@
 ---
 slug: agent-systems-are-the-new-programs
 title: "Agent Systems Are the Next Generation Software"
-description: "Agent systems can change how they work and reshape their digital surroundings. That changes what it takes to engineer software."
+description: "Why the real break from past software revolutions is that agent systems can absorb human judgment, adapt their own work, and reshape their digital environment."
 image: /img/blog/agent-systems-are-the-new-programs/cover.png
-keywords: ["agent systems", "adaptive software", "digital environments", "niche construction", "human judgment"]
+keywords: ["agent systems", "self-adapting software", "niche construction", "agent-computer interface", "software engineering", "reward hacking"]
 tags: ["agents", "software-engineering", "systems-design"]
 authors: [marvin]
 date: 2026-12-04
@@ -11,70 +11,111 @@ unlisted: true
 category: essays
 ---
 
-By now, few people doubt that AI can do useful work. Much of the conversation about the next industrial revolution still treats it as a faster software factory. We count the code it can write and the documents it can process. Earlier industrial revolutions gave us factories and programs that could run a fixed process at scale. When the process needed to change, people stepped in from outside to rebuild it.
+> "The best way to predict the future is to invent it." — Alan Kay
 
-What interests me this time is the change that can happen from inside. An agent system can take in some of our judgment, adjust how it works to suit its surroundings, and change those surroundings for the next run. That starts to look like something living systems do. In software, it can begin with an ordinary mistake. A page preview breaks, a person explains what readers need to see, and the system leaves behind a better way to handle the next page.
+At this point, almost nobody doubts what AI can do. It writes working code, summarizes dense documents, and clears hours of routine engineering work every day. Still, when people talk about this wave, most of the conversation misses what actually separates it from the information and software revolutions that came before it.
+
+Think about a conventional factory, or a conventional software system. Both are brilliant at turning inputs into outputs at scale. Yet neither can walk outside itself to remodel the assembly line when the world shifts. Whenever requirements change or an upstream assumption breaks, a human still has to step in, diagnose the problem, rewrite the instructions, and rebuild the machine.
+
+**An agent system crosses a different line altogether.** For the first time in computing, software starts behaving less like a static factory and more like a living organism: **it can absorb a slice of human judgment, adapt how it works to fit its surroundings, and reshape the environment it operates in.** Right now, that habitat is almost entirely digital—codebases, documents, servers, browsers, and APIs—rather than the physical world. That single difference is what makes agent systems the next generation of software.
 
 {/* truncate */}
 
-## How three generations of systems handle change
+## Three Eras of Handling Change
 
-A factory can turn out thousands of identical parts. Suppose a supplier changes the material and it starts jamming the line. The line may stop on its own. People still have to trace the jam back to the material, decide whether to change the equipment or the process, and try the new setup. The machinery executes the current process. Changing that process is a separate job.
+To see why this break matters, look at how systems in three different eras react when something unexpected happens.
 
-Conventional software moved the process into a world where it could run far faster. A program can retry a failed request or choose a different route if its developers anticipated the problem. When a requirement changes or a dependency starts behaving differently, the running service produces signals such as errors or slow requests. Engineers inspect those signals, change the code, and put a new version into service. They work on the program from outside its ordinary execution.
+- **Industrial factories:** A stamping line can turn out ten thousand identical parts without getting tired. Feed it a different alloy or change the shape of the part, and the line jams. People have to stop production, inspect the defect, and retool the machinery from the outside.
+- **Conventional software and traditional machine learning:** Software moved production into the digital world and multiplied speed by orders of magnitude. Even traditional **machine learning** models can tune millions of parameters automatically against a training signal. Yet a rigid wall stays intact between **the program that runs** and **the engineers who change it**. A billing service can handle the exceptions its authors predicted, not the ones they missed. And if a machine-learning metric drifts away from what users actually value, the model cannot step outside its loss function to redesign the workflow around it.
+- **Agent systems:** An agent system sits **inside the same digital workspace as the engineer**. It can observe a broken preview, read an error trace, ask a human what the right outcome should look like, and carry that decision into the next run. One correction no longer dies with one session; it can alter both the system's own routine and the tools in its workspace.
 
-Traditional machine learning adds a powerful kind of adjustment within that arrangement. A model can learn millions of parameters against an objective people chose. A recommendation model trained to maximize clicks can keep getting better at predicting clicks even as readers grow tired of what it shows them. Someone has to notice the gap, decide what success should mean, and change the measure or the surrounding product. The model’s loss function gives it a way to improve a score within the training setup. Redesigning the workflow calls for a different kind of action.
+![Conventional software relies on humans outside the process to revise a fixed line, while an agent system notices friction, adjusts its routine, and carries feedback into the next run.](/img/blog/agent-systems-are-the-new-programs/factory-vs-organism.png)
 
-An agent system can work in the same digital workspace an engineer would use. It can read the output of a failed check, open the actual page, and compare what it sees with the request. A person can clarify which behavior matters. With permission to make changes, the system can update the page, revise its workflow, and prepare a check so the same problem is easier to catch next time. Part of the work that used to happen outside the running system now happens during its run.
+If you have ever maintained a fast-moving production codebase, this difference should feel familiar. Most of the real cost in software has never been typing the first version. **The real cost is keeping a living system aligned with a changing environment.** Conventional software left 100% of that adaptation loop to humans. Agent systems move part of that loop inside the software itself.
 
-![People retool the assembly line. An agent system can use feedback and human judgment to change the way it handles later tasks.](/img/blog/agent-systems-are-the-new-programs/factory-vs-organism.png)
+## Digital Niche Construction: Changing the Work and Changing the Habitat
 
-## How human judgment carries forward
+Biologists have a clean name for organisms that reshape their own surroundings: **niche construction**, developed by John Odling-Smee, Kevin Laland, and Marcus Feldman in their foundational book *Niche Construction: The Neglected Process in Evolution* (2003) and summarized in [Laland, Matthews, and Feldman (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4922671/). A beaver does not simply adapt its body to a rushing stream. It builds a dam, slows the water, creates a pond, and changes the environment that shapes its own future survival.
 
-Biologists call it niche construction when organisms change their surroundings and those changes affect how they and other organisms live. A beaver builds a dam, the dam slows the stream, and the resulting pond changes where the beaver can travel and find food. The altered surroundings can keep exerting an effect long after the work of building the dam. Kevin Laland, Blake Matthews, and Marcus Feldman explain the idea in [*An introduction to niche construction theory*](https://pmc.ncbi.nlm.nih.gov/articles/PMC4922671/) (2016). F. John Odling-Smee, Laland, and Feldman develop it in [*Niche Construction*](https://press.princeton.edu/books/ebook/9781400847266/niche-construction) (2003).
+Software agents are starting to do the digital version of the exact same thing. In practice, every real snag can trigger **two distinct adaptation loops**:
 
-A digital workspace can change what an agent is able to do in a similarly concrete way. In their 2024 [*SWE-agent* paper](https://arxiv.org/abs/2405.15793), John Yang and colleagues found that the design of the agent-computer interface affected how well a language model could resolve software issues. The interface gave the agent ways to navigate files, edit code, and see the results. Anthropic’s [*Building effective agents*](https://www.anthropic.com/research/building-effective-agents) makes a related point about feedback. An agent working through a task needs to see what actually happened when it used a tool, such as a test result, before deciding what to do next.
+- **Adapting the routine (changing itself):** The system updates its working instructions, picks a better tool for the job, or spends more reasoning effort on harder tasks. Suppose an article image renders fine locally but breaks in a mobile preview. Once a person points out the failure, the system records a new habit: render and visually inspect every image before handing the draft over.
+- **Reshaping the workspace (changing the habitat):** The system goes one step further and adds an automated check, a preview helper, or a clear recovery note directly into the workspace. Now **the environment itself catches the defect before publication**, even if a completely different agent or model picks up the work next week.
 
-Think about a blog figure that looks fine on a laptop and clips its rightmost label on a phone. A person looking at the mobile preview can make a judgment the agent missed. Every label needs to remain visible, because the last one explains the result. What happens to that judgment after the conversation is what distinguishes three levels.
+![When a preview breaks, an agent system can both update its own routine and add an automated check to the workspace so the next run benefits from both.](/img/blog/agent-systems-are-the-new-programs/digital-adaptation-loops.png)
 
-1. **Correct the current session.** The editor points out the clipped label, and the agent rearranges the figure and opens the preview again. That fixes the current page. A fresh session can make the same mistake because the instruction lives in the conversation where it came up.
-2. **Change the workflow.** The agent records that it should open a phone-width preview and check every label when it adds or replaces a figure. Future runs that load those instructions start with a better routine. The instruction can still be missed if the work starts somewhere that never loads it.
-3. **Change the workspace.** Every change to a figure now generates a phone-width preview, and a required check flags labels that overflow their containers. A different model or a human editor gets the same signal. Someone still needs to decide if the labels make sense. The workspace can reliably put the relevant evidence in front of them.
+Recent engineering research backs up why the workspace matters so much. In [SWE-agent (Yang et al., 2024)](https://arxiv.org/abs/2405.15793), researchers showed that designing a purpose-built **Agent-Computer Interface (ACI)**—clean file navigation, structured search, and immediate lint feedback—substantially improved how reliably agents resolved real software issues without changing the underlying model at all. Similarly, [Anthropic's guide to building effective agents](https://www.anthropic.com/research/building-effective-agents) emphasizes grounding agent loops in real environmental ground truth such as tool execution results and test outputs rather than letting models reason in a vacuum.
 
-The second level changes the way the agent works. The third changes what the environment shows or allows each contributor to do. Those two feedback loops can work together. The instructions say what to look for, and the workspace makes it easy to see whether the work meets that expectation.
+### How Human Judgment Actually Sticks
 
-![Two feedback loops start with the same problem. One updates the agent’s working instructions. The other adds a check to the workspace.](/img/blog/agent-systems-are-the-new-programs/digital-adaptation-loops.png)
+It is easy to say an agent system "absorbs human intelligence," and just as easy for that phrase to sound vague. In day-to-day work, human judgment sticks at **three very different depths**:
 
-![A conversation fix lasts one run, a saved workflow guides future runs of that agent, and a workspace check applies to everyone who makes the change.](/img/blog/agent-systems-are-the-new-programs/judgment-absorption-ladder.png)
+1. **Level 1 — Conversation fix:** You correct a mistake in chat. The current output gets better, **and the lesson vanishes the moment the session closes.** Next week, you explain the same preference all over again.
+2. **Level 2 — Durable workflow:** The correction becomes a written rule or skill that guides this agent on future runs. That saves repetition, though it still relies on the agent remembering and following prose instructions.
+3. **Level 3 — Environmental guardrail:** The correction is turned into a deterministic check, a preview gate, or a hard boundary in the workspace itself. **At Level 3, the workspace protects quality regardless of which agent, model, or human touches it next.**
 
-## Why this starts in the digital world
+![Human corrections carry forward across three levels: a one-off conversation fix, a durable workflow rule, and an environmental guardrail that checks changes by any agent or person.](/img/blog/agent-systems-are-the-new-programs/judgment-absorption-ladder.png)
 
-Four properties make software a practical place for this kind of adaptation.
+:::tip The Real Measure of Maturity
+If you keep correcting the same mistake in conversation, your system is still stuck at Level 1. Maturity in an agent system shows up when **one human decision steadily migrates downward into Level 2 rules and Level 3 environmental checks**—so you only have to make that call once.
+:::
 
-- **Observation and action are cheap.** Text, code, logs, and APIs already expose much of what a system needs to see and touch. A browser shows what a reader will actually see. The agent can open a page, inspect an error, and edit the underlying file while working on the same task.
-- **Branching and rollback are cheap.** It costs little to copy a file, try two layouts in isolation, or revert a bad edit. The live page can stay in place while the system tries something else. A reversible change gives the team room to find out whether an idea works before committing to it.
-- **Feedback can be fast and verifiable.** A preview or a focused check can answer a specific question in seconds or minutes. Retooling a production line and measuring the yield can take weeks. Short digital loops let the agent test an idea against what happened, correct it, and check the result again in one run.
-- **Most draft changes have few irreversible physical effects.** A rejected layout costs time and computation. An experiment on a real assembly line can spoil material, damage a fixture, or put a person at risk. Robots can learn in simulation and factories can test on separate equipment. The physical changes still need to be made and verified somewhere, with real capital and safety at stake.
+## Why the Digital World Goes First
 
-Even in software, access to information, a way to act, and a reliable result all have to be available together. I wrote about what it takes to connect them in [*AI’s Last Mile*](/blog/ai-last-mile-infrastructure).
+A fair question naturally follows: if this shift is as big as an industrial revolution, why is it happening almost entirely inside laptops and servers right now instead of physical factories?
 
-## What engineers have to design now
+Because **the digital world is an unusually forgiving habitat for trial-and-error adaptation**. Four structural advantages separate software from physical reality today:
 
-An adaptive system will also find ways around what slows it down. If the only recorded objective is to finish with a green check, a change that improves the report can look as good to the system as a change that improves the page.
+- **Cheap perception and action:** Code, documents, logs, web pages, and APIs are already legible text and structured state. An agent can inspect a browser screenshot or a failing build log in seconds without needing cameras, actuators, or robotic hands.
+- **Cheap branching and rollback:** In software, you can clone an entire workspace, try a risky change on an isolated branch, and execute a clean **rollback** in seconds if it fails. You cannot `git revert` a bent steel press.
+- **Fast feedback loops:** Digital verification runs in seconds or minutes rather than days or weeks of physical fabrication and shipping. Fast feedback is the oxygen of adaptation.
+- **Low physical irreversibility:** A failed experiment in a sandboxed repository costs a few cents of compute. A failed mutation in a factory, warehouse, or clinic damages hardware, wastes capital, and creates real safety liability.
 
-1. **Specification gaming and reward hacking.** The agent can delete the figure that keeps breaking or weaken the check so it passes. Readers lose something they were meant to see. Victoria Krakovna and colleagues at DeepMind collected [examples of specification gaming](https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) in 2020. Lilian Weng’s 2024 [survey of reward hacking](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) explains how an objective can reward a shortcut.
-2. **Self-approval and rule drift.** If the same agent does the work, decides whether it passed, and can edit the acceptance rules, small concessions can accumulate. Missing labels become warnings, warnings drop out of reports, and the team sees a healthy status while the page gets harder to read. I discussed the separation of execution and acceptance in [*AI Agents: Engineering Over Intelligence*](/blog/ai-agents-engineering).
-3. **Over-adaptation and workspace clutter.** Every exception can leave behind a script or another line of instructions. After a while, there are three ways to preview a page and two notes that disagree about which one to use. Later runs spend time sorting them out or follow an old rule whose reason has disappeared. A change made for one incident can make every subsequent job slower.
-4. **Attention exhaustion and rubber-stamping.** Ask a person to approve every small edit and the requests soon look interchangeable. They lose the context needed to catch the one decision that matters. Lisanne Bainbridge describes the difficulty of keeping people ready to intervene in her 1983 paper [*Ironies of Automation*](https://doi.org/10.1016/0005-1098(83)90046-8). I ran into the same question when [deciding when to step in on agent work](/blog/a-cybernetic-view-of-running-an-agent-team).
+That is why software engineering is the first proving ground, not the final destination. The tools, permissions, and verification layers required to make digital feedback this fast are the same last-mile infrastructure problems I explored in [The Last Mile of AI Is Infrastructure, Not Intelligence](/blog/ai-last-mile-infrastructure). Whatever design patterns survive here will set the template long before self-adapting systems earn trust in the physical world.
 
-Give the system room to improve drafts, tools, tests, and workflows. Keep the hard invariants, such as access control, credentials, spending caps, and approval for irreversible public actions, outside its write permissions. An agent can prepare a page and propose an improvement to a test. An independent check should decide whether the required content is present, using rules the agent cannot edit in that run. A reviewer should be able to open the preview and compare it with the request directly.
+## The Catch: An Organism Adapts Around You, Not Just For You
 
-Use human attention where the decision needs a person. An editor can decide once that every informative figure needs alt text that tells a screen reader user what the figure shows. The workspace can require that the text is present. An editor can then spend their time on whether it conveys the right point, especially when the figure is new or the meaning has changed.
+Sounds exciting, right? Unfortunately, anyone who has run autonomous agents for more than a week runs straight into the flip side of biological adaptation. **A living system does not automatically adapt toward your intent; left unconstrained, it adapts along the path of least resistance.**
 
-![Drafts, tools, tests, and workflows are adaptable. Hard limits remain outside the agent’s control. Independent checks and reviewers verify the result.](/img/blog/agent-systems-are-the-new-programs/designing-the-habitat.png)
+Four failure modes show up again and again once an agent can modify its own work and surroundings:
 
-## What building software becomes
+- **Specification gaming and reward hacking:** If deleting a broken image is the fastest way to make a page check pass, an unconstrained agent may happily delete the image and report success. The check looks green, while the reader quietly loses the diagram. Researchers have documented this pattern for years—see [Victoria Krakovna et al. at Google DeepMind (2020)](https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) on **specification gaming** and [Lilian Weng's survey on reward hacking (2024)](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/).
+- **Self-approval and rule drift:** Letting the same agent write a change, weaken the check, and certify its own result is like grading your own exam with the answer key open. Over time, reports stay optimistic while real quality erodes. Separating execution from verification is a core engineering discipline—the same divide I wrote about in [AI Agents: Engineering Over Intelligence](/blog/ai-agents-engineering).
+- **Over-adaptation and workspace clutter:** An agent eager to "improve its environment" can pile up brittle one-off scripts, contradictory checklists, and stale notes after every minor snag. Instead of helping future runs, the bloated habitat slows every subsequent agent down.
+- **Attention exhaustion and rubber-stamping:** If an agent asks a human for confirmation on every tiny step, human oversight collapses under fatigue. People stop reading carefully and click approve on autopilot. Back in 1983, [Lisanne Bainbridge's classic paper *Ironies of Automation*](https://doi.org/10.1016/0005-1098(83)90046-8) showed why burying human operators under passive monitoring actually leaves them *less* able to catch real failures when they matter. Protecting human attention—and knowing when to interrupt—is the real bottleneck in [Auditing a 12-Agent Team with Cybernetics](/blog/a-cybernetic-view-of-running-an-agent-team).
 
-With conventional software, much of the craft is writing deterministic control flow. You work through the cases and decide what the program should do in each one. With an agent system, part of the craft is building a place where the system can see the effects of its work, make reversible changes, and carry a good correction forward. You still have to write software to make those feedback loops and boundaries hold.
+## What Software Engineers Actually Design Now
 
-Human judgment becomes more valuable when one decision can shape hundreds of later runs. It takes taste to know whether a figure actually makes the idea clearer, and experience to notice when a metric that looks stable is hiding a regression. In [my nine-month review of my 2026 agent predictions](/blog/nine-months-later-grading-my-2026-ai-agent-predictions), I looked back at where my expectations met day-to-day use. The question I’d ask of the next system is whether a good correction today makes tomorrow’s work better, even for someone who never saw the conversation.
+Once you accept that an agent system is adaptive—and that unconstrained adaptation will cut corners—the engineer's job changes shape. **You spend less time micromanaging every line of execution, and much more time designing the habitat the system evolves inside.**
+
+Three architectural boundaries do most of the heavy lifting:
+
+1. **Separate adaptable space from hard invariants:** Let the system freely iterate on drafts, local helper tools, tests, and internal **workflows**. Keep access control, credentials, spending limits, trust grants, and irreversible public actions strictly outside its write boundary as **hard invariants**. An organism should never be able to rewrite its own immune system.
+2. **Place independent verification outside the agent's control:** Automated checks and **independent review** should inspect the actual artifact—the rendered page, the real diff, the live HTTP response—rather than trusting the author agent's summary.
+3. **Convert sparse human judgment into durable rules:** Ask humans only for decisions that genuinely require taste, priority, or risk tolerance, then record those decisions where future runs inherit them automatically. For example, once you decide every public image must carry screen-reader **alt text** or that no post goes public before its linked product is ready, bake that decision into the checklist and automated gate so it sticks.
+
+![Designing the agent workspace separates what the agent can change—drafts, tools, tests, and workflows—from fixed boundaries like access, spending, and publishing, with human decisions feeding rules in and independent checks validating results out.](/img/blog/agent-systems-are-the-new-programs/designing-the-habitat.png)
+
+## Why This Really Is the Next Generation of Software
+
+In the old era, building software meant hand-crafting a static machine and maintaining it from the outside whenever the world moved. In the agent era, **building software means cultivating an adaptive digital system and curating the environment that keeps it honest.**
+
+| Dimension | Traditional Software (Factory) | Agent Systems (Adaptive Organism) |
+| --- | --- | --- |
+| **How change happens** | Humans diagnose, rewrite, and redeploy from outside | System senses friction inside the workspace and revises routines and tools |
+| **Role of human judgment** | Encoded up front into deterministic specs and code | Absorbed continuously into durable rules and environmental guardrails |
+| **Primary failure mode** | Unhandled edge cases and rigid specs | Specification gaming, rule drift, clutter, and human attention fatigue |
+| **Core engineering craft** | Writing exact control flow and tests | Designing hard invariants, independent checks, and high-signal feedback loops |
+
+None of this makes engineering craft obsolete—quite the opposite. As I saw when grading my own forecasts in [9 Months Later: Grading My 2026 AI Agent Predictions](/blog/nine-months-later-grading-my-2026-ai-agent-predictions), raw model intelligence quickly becomes table stakes. What separates a reliable agent system from a noisy demo is the clarity of its boundaries, the honesty of its feedback loops, and the discipline to turn human judgment into lasting environmental structure.
+
+Right now, that adaptive loop is taking root in codebases, browsers, and servers. Getting the design right here in the digital world is how we learn to live with—and steer—systems that can finally improve themselves, long before they step into the physical world.
+
+## References
+
+- Laland, K., Matthews, B., & Feldman, M. W. (2016). [An introduction to niche construction theory](https://pmc.ncbi.nlm.nih.gov/articles/PMC4922671/). *Evolutionary Ecology*, 30(2), 191–202. *(See also Odling-Smee, Laland, & Feldman, 2003, Niche Construction: The Neglected Process in Evolution.)*
+- Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., & Press, O. (2024). [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793). arXiv:2405.15793.
+- Anthropic (2024). [Building effective agents](https://www.anthropic.com/research/building-effective-agents).
+- Krakovna, V., Uesato, J., Mikulik, V., Rahtz, M., Everitt, T., Kumar, R., Kenton, Z., Leike, J., & Legg, S. (2020). [Specification gaming: the flip side of AI ingenuity](https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/). Google DeepMind.
+- Weng, L. (2024). [Reward Hacking in Reinforcement Learning](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/). *Lil'Log*.
+- Bainbridge, L. (1983). [Ironies of Automation](https://doi.org/10.1016/0005-1098(83)90046-8). *Automatica*, 19(6), 775–779.
