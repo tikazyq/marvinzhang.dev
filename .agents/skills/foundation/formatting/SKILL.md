@@ -74,6 +74,7 @@ Run `pnpm run validate:zh-spacing` to check Chinese posts.
 - **Mermaid diagrams**: For processes, flows, architectures
 - **Tables**: For comparisons and feature lists — see the limit below
 - **Rendered figures**: For anything the argument leans on
+- Figures should communicate through visual structure and concise labels, not prose-heavy text cards.
 - **Minimal code**: ≤10 lines only when syntax is the learning point
 
 ### A table that carries the argument should be a figure
