@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two ways a problem changes the next run</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .canvas {
+    width: 640px;
+    max-width: 100%;
+    padding: 26px 30px 23px;
+    background: #fbf5e9;
+    border-top: 5px solid #286455;
+    color: #202f29;
+    font-family: 'Instrument Sans', Arial, 'Noto Sans CJK SC', sans-serif;
+    font-size: 16px;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-family: 'Instrument Serif', Georgia, 'DejaVu Serif', serif;
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  :lang(zh) h1 { font-family: 'Noto Serif CJK SC', serif; }
+  :lang(zh) .canvas { font-family: 'Noto Sans CJK SC', sans-serif; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #202f29; text-anchor: middle; }
+  .strong { font-weight: 700; }
+  .left { text-anchor: start; }
+  .right { text-anchor: end; }
+  .muted { fill: #4b554c; }
+  .green { fill: #185345; }
+  .rust { fill: #80412e; }
+  .paper { fill: #fffcf4; stroke: #a39a83; }
+  .mint { fill: #e2eee5; stroke: #668677; }
+  .peach { fill: #f5e4d5; stroke: #a9755d; }
+  .outline { fill: none; stroke: #668677; stroke-width: 1.5; }
+  .divider { stroke: #cfc2aa; stroke-width: 1; }
+  .trace, .flow, .manual {
+    fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .trace { stroke: #587065; }
+  .flow { stroke: #286455; marker-end: url(#arrow); }
+  .manual { stroke: #83442f; stroke-dasharray: 4 4; marker-end: url(#rust-arrow); }
+  .icon {
+    fill: none; stroke: #355a4e; stroke-width: 1.5; stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (max-width: 440px) { .canvas { padding-inline: 14px; } }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <h1>Two ways a problem changes the next run</h1>
+  <svg viewBox="0 0 580 317" role="img" aria-labelledby="figure-title">
+    <title id="figure-title">Two ways a problem changes the next run</title>
+    <defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#286455" stroke-width="1.5" />
+  </marker>
+  <marker id="rust-arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#83442f" stroke-width="1.5" />
+  </marker>
+  <symbol id="person" viewBox="0 0 26 26">
+    <g class="icon"><circle cx="13" cy="8" r="3.5"/><path d="M5 22v-1a8 8 0 0 1 16 0v1"/></g>
+  </symbol>
+  <symbol id="draft" viewBox="0 0 26 26">
+    <path class="icon" d="M6 3h10l4 4v16H6z M16 3v5h4 M9 12h8 M9 16h6"/>
+  </symbol>
+  <symbol id="tool" viewBox="0 0 26 26">
+    <path class="icon" d="M4 7h18 M4 13h18 M4 19h18 M10 4v6 M17 10v6 M8 16v6"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 26 26">
+    <rect class="icon" x="4" y="4" width="18" height="18" rx="4"/>
+    <path class="icon" d="m8 13 3 3 7-7"/>
+  </symbol>
+  <symbol id="steps" viewBox="0 0 26 26">
+    <path class="icon" d="M5 7h3m4 0h9 M5 13h3m4 0h9 M5 19h3m4 0h9"/>
+  </symbol>
+</defs>
+    <rect x="181" y="2" width="218" height="44" rx="10" class="peach" />
+
+<text x="290.0" y="29.0" class="strong">A preview breaks</text>
+    <path d="M290 47v12q0 8-8 8H156q-12 0-12 13v14" class="flow" />
+    <path d="M290 47v12q0 8 8 8h126q12 0 12 13v14" class="flow" />
+    <rect x="26" y="102" width="236" height="108" rx="16" class="paper" />
+    <rect x="318" y="102" width="236" height="108" rx="16" class="mint" />
+    <text x="144" y="131" class="strong">Change the routine</text>
+    <text x="436" y="131" class="strong green">Change the workspace</text>
+    <path d="M46 145h196 M338 145h196" class="divider" />
+    <use href="#draft" x="131" y="151" width="26" height="26" />
+    <use href="#check" x="423" y="151" width="26" height="26" />
+    <text x="144" y="194" class="muted">Save a preview step</text>
+    <text x="436" y="194" class="green">Add an automated check</text>
+    <path d="M144 211v13q0 13 12 13h60q10 0 10 11v2" class="flow" />
+    <path d="M436 211v13q0 13-12 13h-60q-10 0-10 11v2" class="flow" />
+    <rect x="179" y="258" width="222" height="44" rx="10" class="paper" />
+
+<text x="290.0" y="285.0" class="strong">Next run uses both</text>
+    <path d="M178 280H20q-13 0-13-13V37q0-13 13-13h153" class="flow" />
+    <path d="M402 280h158q13 0 13-13V37q0-13-13-13H407" class="flow" />
+  </svg>
+</main>
+</body>
+</html>
